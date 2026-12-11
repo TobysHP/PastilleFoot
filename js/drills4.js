@@ -842,6 +842,33 @@
       }
     }
   });
+  /* ======================= Slalom, version situation ======================= */
+  // Le même geste que le slalom entre les plots, mais en jeu libre : elle est seule, il faut marquer, et le chemin du but est
+  // barré par trois rangées d'adversaires immobiles, assez serrés pour que le ballon ne passe pas entre deux (moins de 46 px
+  // d'axe en axe : ni tir ni passe à travers). Chaque rangée part d'une ligne de touche et dépasse l'axe ; l'ouverture
+  // est tantôt en haut, tantôt en bas : le seul chemin est une chicane. Rien n'est imposé (cerveau du match).
+  const SJ_WALLS = 3, SJ_PER = 8, SJ_NAMES = Array.from({ length: SJ_WALLS * SJ_PER }, () => '\u00a0');   // pas d'étiquette sur les 24 adversaires
+  function layoutSlalomJeu(rng) {
+    // Parcours variés : écart des rangées (255 à 290 px), côté de chaque ouverture tiré au sort (pas toujours en alternance,
+    // mais jamais trois fois du même côté), ouvertures plus ou moins larges (la rangée s'arrête 20 px avant l'axe ou le
+    // dépasse jusqu'à 55 px). Départ à plus de 300 px de son but (pas de dégagement réflexe).
+    const px = -345 + rng() * 10, x0 = px + 195 + rng() * 15, dx = 255 + rng() * 35, opps = [], gaps = [], sides = [];
+    for (let k = 0; k < SJ_WALLS; k++) sides.push(rng() < 0.5 ? 1 : -1);
+    if (sides.every((x) => x === sides[0])) sides[1 + Math.floor(rng() * (SJ_WALLS - 1))] *= -1;
+    for (let k = 0; k < SJ_WALLS; k++) {
+      const side = sides[k], over = -20 + rng() * 75, step = (F.H - 20 + over) / (SJ_PER - 1), x = Math.min(F.W - 215, x0 + k * dx);   // side : côté fermé jusqu'à la touche
+      for (let i = 0; i < SJ_PER; i++) opps.push({ x: x + (rng() - 0.5) * 12, y: -side * over + side * step * i });
+      gaps.push({ x, y: -side * (over + (F.H - over) / 2), side: -side });
+    }
+    const P = { x: px, y: (rng() - 0.5) * 160 }, nm = (sd) => (sd > 0 ? 'haut' : 'bas');
+    return { P, ball: { x: P.x + 28, y: P.y }, opps, gaps, first: sides[0], style: nm(sides[0]), info: `Chicane de ${SJ_WALLS} rangées, côtés fermés : ${sides.map(nm).join(', ')}` };
+  }
+  DR.slalomJeu = freePlay('slalomJeu', {
+    label: 'Slalom entre des adversaires', defLabel: 'Adversaires immobiles', n: 6, seed: 21.7, layout: layoutSlalomJeu, mates: [], opps: SJ_NAMES, slots: [3], tmax: 1800, noKeeper: true, frozen: true, speedK: 1, bumpK: 0.15,
+    desc: 'Version « situation » du slalom. Jeu libre, cerveau du match, jusqu’au but : elle est seule avec le ballon, et le chemin du but est barré par trois rangées d’adversaires immobiles, trop serrés pour que le ballon passe entre deux. Chaque rangée part d’une ligne de touche ; l’ouverture est en haut ou en bas, plus ou moins large, et l’écart entre les rangées change d’un parcours à l’autre. Rien n’est imposé. Pas de gardien : ce n’est pas un exercice de tir. Plus le but vient vite, plus il rapporte ; un ballon qui touche un adversaire est perdu ; un contact du corps avec un adversaire est pénalisé. La situation dure jusqu’au but, à la perte du ballon ou 30 s.',
+    place(d, L) { const P = d.m.players; place(P[0], L.P.x, L.P.y); place(d.m.ball, L.ball.x, L.ball.y); L.opps.forEach((o, i) => place(P[1 + i], o.x, o.y)); },
+    opp(d, L) { L.opps.forEach((o, i) => { d.brs[1 + i].action = { type: 'support', spot: o, label: '' }; }); }
+  });
   Dr.CATEGORIES.decision = { label: 'Décision', drills: ['relance', 'uneSolution', 'seDemarquer', 'deuxContreUn'] };
 
   /* ======================= Organisation du labo ======================= */
