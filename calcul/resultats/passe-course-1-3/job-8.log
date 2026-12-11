@@ -1,0 +1,33 @@
+Exercices : passeCourse · garde-fous : remiseDeviation, quatrePlots, seDemarquer · 15 réglages · 6 parcours d'entraînement · population 14 · 4 cœurs · max 25 min · arrêt après 60 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : passeCourse 20.8 (0/6 réussis)
+[1:26 / max 25 min] gén 3 | meilleur 0.891 × départ (−10.9 %, plus bas = mieux) | génération 1.150 | sigma 0.71 | dernier progrès (≥ 0,5 %) il y a 3/60 gén | 28.7 s/gén
+[3:37 / max 25 min] gén 8 | meilleur 0.844 × départ (−15.6 %, plus bas = mieux) | génération 1.493 | sigma 0.80 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 27.1 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 17.2 (0/6) · remiseDeviation 6.9 → 6.9 (3/6) · quatrePlots 3.1 → 3.1 (6/6) · seDemarquer 7.8 → 7.5 (0/6)
+[5:19 / max 25 min] gén 12 | meilleur 0.828 × départ (−17.2 %, plus bas = mieux) | génération 1.472 | sigma 0.75 | dernier progrès (≥ 0,5 %) il y a 3/60 gén | 26.6 s/gén
+[7:25 / max 25 min] gén 17 | meilleur 0.806 × départ (−19.4 %, plus bas = mieux) | génération 1.030 | sigma 0.59 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 26.2 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 16.6 (0/6) · remiseDeviation 6.9 → 6.9 (3/6) · quatrePlots 3.1 → 3.0 (6/6) · seDemarquer 7.8 → 7.4 (0/6)
+[9:04 / max 25 min] gén 21 | meilleur 0.799 × départ (−20.1 %, plus bas = mieux) | génération 0.909 | sigma 0.49 | dernier progrès (≥ 0,5 %) il y a 5/60 gén | 25.9 s/gén
+[11:08 / max 25 min] gén 26 | meilleur 0.794 × départ (−20.6 %, plus bas = mieux) | génération 0.994 | sigma 0.45 | dernier progrès (≥ 0,5 %) il y a 5/60 gén | 25.7 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 16.4 (0/6) · remiseDeviation 6.9 → 6.0 (3/6) · quatrePlots 3.1 → 3.2 (6/6) · seDemarquer 7.8 → 7.4 (0/6)
+[14:50 / max 25 min] gén 35 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.927 | sigma 0.42 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 25.4 s/gén
+[16:52 / max 25 min] gén 40 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.880 | sigma 0.45 | dernier progrès (≥ 0,5 %) il y a 7/60 gén | 25.3 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 16.2 (0/6) · remiseDeviation 6.9 → 6.1 (3/6) · quatrePlots 3.1 → 3.2 (6/6) · seDemarquer 7.8 → 7.1 (0/6)
+[18:32 / max 25 min] gén 44 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.890 | sigma 0.53 | dernier progrès (≥ 0,5 %) il y a 11/60 gén | 25.3 s/gén
+[20:36 / max 25 min] gén 49 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.868 | sigma 0.48 | dernier progrès (≥ 0,5 %) il y a 16/60 gén | 25.2 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 16.2 (0/6) · remiseDeviation 6.9 → 6.1 (3/6) · quatrePlots 3.1 → 3.2 (6/6) · seDemarquer 7.8 → 7.1 (0/6)
+[22:17 / max 25 min] gén 53 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.853 | sigma 0.44 | dernier progrès (≥ 0,5 %) il y a 20/60 gén | 25.2 s/gén
+[24:22 / max 25 min] gén 58 | meilleur 0.786 × départ (−21.4 %, plus bas = mieux) | génération 0.856 | sigma 0.34 | dernier progrès (≥ 0,5 %) il y a 25/60 gén | 25.2 s/gén
+   meilleur actuel, par exercice : passeCourse 20.8 → 16.1 (0/6) · remiseDeviation 6.9 → 6.9 (3/6) · quatrePlots 3.1 → 3.1 (6/6) · seDemarquer 7.8 → 6.1 (0/6)
+
+Recherche terminée en 25:16 (60 générations). Test final sur des parcours jamais vus…
+
+TEST sur 4 parcours jamais vus (niveau 100)
+passeCourse départ 21.1 (0/4 réussis) → optimisé 16.5 (0/4 réussis)
+remiseDeviation départ 9.1 (0/4 réussis) → optimisé 10.0 (0/4 réussis)
+quatrePlots départ 2.9 (4/4 réussis) → optimisé 2.9 (4/4 réussis)
+seDemarquer départ 6.9 (0/4 réussis) → optimisé 6.5 (0/4 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+
+Réglages trouvés : {"precK":0.30332,"orbitPrec":0.044167,"orbitMax":0.76713,"orbitHyst":0.36686,"passOrbit":1.2643,"orbitLead":1.026,"orbitGap":4.5647,"orbitArrive":0.16454,"passBehind":-4.8396,"passThrough":10.528,"tolPass":0.63982,"kickCarry":0.0074864,"kickComp":1.0281,"stuckT":182.23,"stuckS":23.546}
