@@ -65,6 +65,50 @@
     const ov = P.overall(X.prof); $('px__ov').textContent = ov; if (k !== '_ov') document.querySelector('[data-px="_ov"]').value = ov;
   });
 
+  /* ---------- Revenir en arrière ---------- */
+  // Toutes les 30 images on garde une copie complète de l'exercice (et l'état du hasard). Pour revenir à un instant, on
+  // repart de la copie précédente et on rejoue jusqu'à l'image voulue : le hasard étant le même, la suite est la même.
+  const RNG = { s: (Date.now() ^ 0x9e3779b9) | 0 };
+  Math.random = () => { RNG.s |= 0; RNG.s = RNG.s + 0x6D2B79F5 | 0; let t = Math.imul(RNG.s ^ RNG.s >>> 15, 1 | RNG.s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function deepClone(o, seen = new WeakMap()) {
+    if (o === null || typeof o !== 'object') return o;                          // nombres, textes, fonctions : tels quels
+    if (seen.has(o)) return seen.get(o);
+    if (ArrayBuffer.isView(o)) { const c = o.slice(); seen.set(o, c); return c; }
+    if (o instanceof Set) { const c = new Set(); seen.set(o, c); for (const x of o) c.add(deepClone(x, seen)); return c; }
+    if (o instanceof Map) { const c = new Map(); seen.set(o, c); for (const [k, x] of o) c.set(k, deepClone(x, seen)); return c; }
+    const c = Array.isArray(o) ? [] : {}; seen.set(o, c);
+    for (const k of Object.keys(o)) c[k] = k === 'prof' ? o[k] : deepClone(o[k], seen);   // les fiches de joueur restent partagées (les curseurs d'attributs agissent toujours)
+    return c;
+  }
+  const TL = { n: 0, max: 0, cps: [], drag: false };
+  const live = () => !!X.run && (!X.run.done || (X.run2 && !X.run2.done));
+  function step() {                                                              // une image, sur les deux terrains s'il y en a deux
+    if (TL.n % 30 === 0 && !TL.cps.some((c) => c.n === TL.n)) {
+      TL.cps.push({ n: TL.n, a: deepClone(X.run), b: X.run2 ? deepClone(X.run2) : null, rng: RNG.s });
+      if (TL.cps.length > 260) TL.cps = TL.cps.filter((c, i) => i === 0 || i > 130 || i % 2 === 0);   // on éclaircit les plus anciennes
+    }
+    if (!X.run.done) D.tick(X.run); if (X.run2 && !X.run2.done) D.tick(X.run2);
+    TL.n++; if (TL.n > TL.max) TL.max = TL.n;
+  }
+  function seek(n) {
+    if (!X.run || !TL.cps.length) return;
+    n = Math.max(0, Math.min(TL.max, Math.round(n)));
+    let cp = TL.cps[0]; for (const c of TL.cps) if (c.n <= n && c.n >= cp.n) cp = c;
+    X.run = deepClone(cp.a); X.run2 = cp.b ? deepClone(cp.b) : null; RNG.s = cp.rng; TL.n = cp.n;
+    while (TL.n < n && live()) step();
+    X.speed = 0; for (const x of $('exSpeed').children) x.classList.toggle('on', x.dataset.s === '0');   // on s'arrête sur l'image
+  }
+  $('tlBar').addEventListener('input', (e) => { TL.drag = true; seek(+e.target.value); });
+  $('tlBar').addEventListener('change', () => { TL.drag = false; });
+  $('tlPrev').addEventListener('click', () => seek(TL.n - 1));
+  $('tlNext').addEventListener('click', () => { if (TL.n >= TL.max && live()) { step(); X.speed = 0; for (const x of $('exSpeed').children) x.classList.toggle('on', x.dataset.s === '0'); } else seek(TL.n + 1); });
+  $('tlBack').addEventListener('click', () => seek(TL.n - 60));
+  $('tlFwd').addEventListener('click', () => seek(Math.min(TL.max, TL.n + 60)));
+  addEventListener('keydown', (e) => {   // flèches gauche / droite : une image ; avec Maj : une seconde
+    if (document.body.dataset.tab !== 'ex' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
+    if (e.key === 'ArrowLeft') { seek(TL.n - (e.shiftKey ? 60 : 1)); e.preventDefault(); } else if (e.key === 'ArrowRight') { e.shiftKey ? $('tlFwd').click() : $('tlNext').click(); e.preventDefault(); }
+  });
+
   /* ---------- Essai visible ---------- */
   // Choix du jeu de réglages de l'IA (comparer visuellement un résultat d'optimisation, même refusé)
   X.set = 'actuel';
@@ -89,7 +133,7 @@
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
     $('exDefCard').hidden = !(D.DRILLS[X.key].protect || D.DRILLS[X.key].usesDef);
     { const dl = D.DRILLS[X.key].defLabel; $('exDefTitle').textContent = dl ? dl : 'Défenseur'; $('exDefLab').textContent = 'Niveau du ' + (dl ? dl.toLowerCase() : 'défenseur'); }
-    X.logged = false;
+    X.logged = false; TL.n = 0; TL.max = 0; TL.cps = [];
     $('exInfo').textContent = `Parcours n° ${X.seed} · ${X.run.L.info}`;
   }
   function logResult() {
@@ -226,14 +270,15 @@
   function loop(now) {
     const dt = Math.min(now - last, 100); last = now;
     if (document.body.dataset.tab === 'ex' && X.run) {
-      const r2 = X.run2, live = () => !X.run.done || (r2 && !r2.done), step = () => { if (!X.run.done) D.tick(X.run); if (r2 && !r2.done) D.tick(r2); };   // les deux terrains avancent ensemble
       if (live()) {
         if (X.speed === 99) { const t0 = performance.now(); while (performance.now() - t0 < 12 && live()) step(); }
         else { acc += dt * X.speed; let n = 0; while (acc >= 1000 / 60 && n++ < 80 && live()) { acc -= 1000 / 60; step(); } }
       }
       if (X.run.done && !X.logged) { X.logged = true; logResult(); }
       draw();
-      if (r2) draw(r2, V[1]);
+      if (X.run2) draw(X.run2, V[1]);
+      if (!TL.drag) { const bar = $('tlBar'); bar.max = TL.max; bar.value = TL.n; }
+      $('tlLab').textContent = `${(TL.n / 60).toFixed(2).replace('.', ',')} s / ${(TL.max / 60).toFixed(1).replace('.', ',')} s` + (TL.n < TL.max ? ' · retour en arrière' : '');
     }
     requestAnimationFrame(loop);
   }

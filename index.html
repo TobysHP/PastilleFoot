@@ -179,6 +179,10 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
 .sitrow{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0003;font-weight:600;font-size:14px;cursor:pointer;flex-wrap:wrap}
 .sitrow[hidden]{display:none}
 .sitrow .muted{font-weight:400;font-size:12.5px}
+.tl{display:flex;align-items:center;gap:8px;padding:8px 4px 0;flex-wrap:wrap}
+.tl input[type=range]{flex:1 1 260px;min-width:160px;accent-color:#ffe066}
+.tl .btn{min-height:36px;padding:0 10px;font-size:13px}
+.tl span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:150px}
 .exfluid{font-size:13px;color:#cfe3d5;padding:2px 6px 0}
 .exfluid b{color:#ffe066;font-weight:700}
 .cmptag{font-weight:800;font-size:13px;letter-spacing:.02em;padding:2px 6px 8px;color:#ffe066}
@@ -198,6 +202,7 @@ body.excmp .exgrid .pitch{max-width:880px}
       <canvas id="exCv" aria-label="Terrain d'exercice"></canvas>
       <div class="exhud"><span id="exClock">0.0 s</span><span id="exPen"></span><span id="exInfo"></span></div>
       <div class="exfluid" id="exFluid"></div>
+      <div class="tl" role="group" aria-label="Revenir en arrière"><button class="btn" id="tlBack" title="Reculer d’une seconde (Maj + flèche gauche)">−1 s</button><button class="btn" id="tlPrev" title="Image précédente (flèche gauche)">◀ image</button><input type="range" id="tlBar" min="0" max="0" value="0" step="1" aria-label="Instant affiché"><button class="btn" id="tlNext" title="Image suivante (flèche droite)">image ▶</button><button class="btn" id="tlFwd" title="Avancer d’une seconde (Maj + flèche droite)">+1 s</button><span id="tlLab">0,00 s</span></div>
       <div class="legend"><label><input type="checkbox" id="exAides" checked> Aides à la décision</label>
         <label>Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
         <span>Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span></div>
