@@ -882,13 +882,13 @@
   Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'controleCourse', 'quatrePlots', 'remiseDeviation', 'passeCourse', 'tirConduite', 'faceAFace'] };
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
-  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer'] };
+  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', 'toro'] };
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();

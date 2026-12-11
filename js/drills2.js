@@ -230,6 +230,104 @@
     hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / 20 s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses}` }),
     endText: (d) => `${d.passes} passes, ${d.losses} perdu(s)`
   };
+  /* ======================= Taureau 3 contre 1 (nouvelle version, 11 déc.) ======================= */
+  // Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur. Rien n'est scripté d'avance : elles décident avec ce
+  // que le cerveau SAIT maintenant.
+  //   · la porteuse ne passe que si la passe a le temps de partir (temps de frappe mesuré, table TX, contre le temps du presseur) ;
+  //   · la receveuse rejoue en UNE touche dès que l'angle le permet (remise / déviation), sinon contrôle orienté vers sa prochaine passe ;
+  //   · les deux autres se placent là où la passe arrive ET d'où la passe suivante sera jouable vite (triangle ouvert, loin du défenseur).
+  // L'ancien « Toro 3 contre 1 » (clé rondo) reste dans le code, masqué.
+  const TORO = { half: 250, T: 20, margin: 60, safe: 15 };   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
+  const toroLane = (ax, ay, bx, by, def, v0 = 4) => PF.aiUtil.laneClear(ax, ay, bx, by, [{ x: def.x, y: def.y, vx: def.vx, vy: def.vy, seen: true, q: def }], v0);
+  DR.toro = {
+    label: 'Taureau 3 contre 1', timeout: TORO.T, usesDef: true, defLabel: 'Défenseur', geste: 'passe',
+    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse rejoue en une touche dès que l’angle le permet ; les deux autres se placent pour la passe d’après. Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
+    build() { const half = TORO.half; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * half, y: y * half })), steps: [], half, start: { x: 0, y: 0 }, info: `carré de ${2 * half} px` }; },
+    teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof)], [Dr.defenderProfile(o.defLevel ?? 100)]],
+    setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 1.3 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetRondo(d); },
+    think(d) {
+      const m = d.m, b = m.ball, half = d.L.half, A3 = m.players.filter((q) => q.team === 0), def = m.players[3], inp = [], U = PF.aiUtil;
+      if (d.reset > 0) { for (const br of d.brs) { br.action = { type: 'support', spot: { x: br.p.x, y: br.p.y }, label: 'Replacement' }; inp[br.p.id] = play(d, br); } return inp; }
+      const bv = hyp(b.vx, b.vy), tp = U.intercept(def, b, def.acc, 120).t;                       // images avant que le défenseur rejoigne le ballon
+      let near = null, nd = 1e9; for (const q of A3) { const dd = hyp(q.x - b.x, q.y - b.y); if (dd < nd) { nd = dd; near = q; } }
+      const where = (e) => ({ x: e.x + e.vx * 10, y: e.y + e.vy * 10 });
+      const inside = (p, mg = 30) => Math.abs(p.x) < half - mg && Math.abs(p.y) < half - mg;
+      for (const q of A3) {
+        const br = d.brs[q.id], mates = A3.filter((x) => x !== q);
+        if (d.passTo === q.id) {
+          // --- RECEVEUSE : en une touche si l'angle le permet, sinon contrôle orienté vers la meilleure suite ---
+          const back = bv > 0.3 ? { x: -b.vx / bv, y: -b.vy / bv } : norm(b.x - q.x, b.y - q.y);   // d'où vient le ballon
+          let best = null, bs = 0, plan = mates[0], ps = -1;
+          for (const e of mates) {
+            const L = where(e), dir = norm(L.x - q.x, L.y - q.y), dev = Math.acos(Math.max(-1, Math.min(1, back.x * dir.x + back.y * dir.y))) * 180 / Math.PI;
+            const lane = toroLane(q.x, q.y, L.x, L.y, def), far = Math.min(1, hyp(def.x - L.x, def.y - L.y) / 170), ok = inside(L, 24) ? 1 : 0.3;
+            const s1 = lane * (0.45 + 0.55 * far) * ok * (dev < 35 ? 0.97 : dev < 95 ? 0.9 : dev < 135 ? 0.75 : 0);      // réussite mesurée du geste selon l'angle
+            if (s1 > bs) { bs = s1; best = { e, L, dev }; }
+            const s2 = lane * (0.45 + 0.55 * far) * ok; if (s2 > ps) { ps = s2; plan = e; }
+          }
+          // une touche seulement si le défenseur ne peut pas être sur le ballon avant qu'il m'arrive (marge TORO.safe images)
+          const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + TORO.safe;
+          if (best && bs >= 0.5 && safe) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, tw: 28, vEnd: 1.9, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
+          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: 'Contrôle orienté → ' + plan.prof.name };
+        } else if (q === near && d.passTo == null) {
+          // --- PORTEUSE : la passe a-t-elle le temps de partir ? ---
+          const bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl };
+          let best = null, bs = 0;
+          for (const e of mates) {
+            const L = where(e), dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80) continue;
+            const dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = 1 / (1 + Math.exp(-(tp - W().txP * tex - W().txLat) / W().txScale));
+            const sc = part * toroLane(b.x, b.y, L.x, L.y, def) * (0.45 + 0.55 * Math.min(1, hyp(def.x - L.x, def.y - L.y) / 170)) * (inside(L, 24) ? 1 : 0.3);
+            if (sc > bs) { bs = sc; best = { e, L, tex }; }
+          }
+          br.hold = (br.hold || 0) + 1;
+          const go = best && (bs >= 0.6 || (tp < 45 && bs >= 0.35) || (br.hold > 45 && bs >= 0.4));     // bonne passe : tout de suite ; pressée : la moins mauvaise ; sinon elle attend un peu
+          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, tw: 28, vEnd: 2.1, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
+          else br.action = { type: 'protect', C: { x: 0, y: 0 }, R: half * 0.8, label: tp < 45 ? 'Protège le ballon' : 'Attend une solution' };
+        } else {
+          // --- PARTENAIRE SANS BALLON : se placer pour recevoir, et pour que la passe d'après soit jouable vite ---
+          const src = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : b, other = mates.find((x) => x !== near && x.id !== d.passTo) || mates[0], O = d.spots[other.id] || other, old = d.spots[q.id];
+          if (!old || m.tick % 10 === q.id) {
+            let bsc = -1e9, bp = old || { x: q.x, y: q.y }; const mg = half - TORO.margin;
+            for (let gx = -mg; gx <= mg; gx += 50) for (let gy = -mg; gy <= mg; gy += 50) {
+              const db = hyp(gx - src.x, gy - src.y); if (db < 150) continue;
+              const u1 = norm(src.x - gx, src.y - gy), u2 = norm(O.x - gx, O.y - gy), ang = Math.acos(Math.max(-1, Math.min(1, u1.x * u2.x + u1.y * u2.y))) * 180 / Math.PI;
+              const sc = 0.9 * toroLane(src.x, src.y, gx, gy, def) + 0.5 * Math.min(1, hyp(def.x - gx, def.y - gy) / 220) + 0.35 * Math.max(0, 1 - Math.abs(ang - 70) / 60)
+                + 0.3 * toroLane(gx, gy, O.x, O.y, def) - Math.abs(db - 230) / 250 - (hyp(gx - O.x, gy - O.y) < 180 ? 0.6 : 0) + (old && hyp(gx - old.x, gy - old.y) < 60 ? 0.15 : 0) - hyp(gx - q.x, gy - q.y) / 900;
+              if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
+            }
+            d.spots[q.id] = bp;
+          }
+          br.hold = 0; br.action = { type: 'support', spot: d.spots[q.id], label: 'Se place pour la suite' };
+        }
+        inp[q.id] = play(d, br);
+      }
+      d.brs[3].action = d.defWait > 0 ? { type: 'support', spot: { x: def.x, y: def.y }, label: 'Attend' } : { type: 'chase', tackle: true, label: 'Presse et tacle' };
+      if (d.defWait > 0) d.defWait--;
+      inp[def.id] = play(d, d.brs[3]);
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, b = m.ball, half = d.L.half;
+      if (d.reset > 0) { if (--d.reset === 0) { resetRondo(d); d.streak0 = d.t; } return; }
+      for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; delete d.spots[e.p.id]; }   // la passe précédente est arrivée (rejouée en une touche) ; la passeuse se replace
+      const L = m.lastTouch;
+      if (L && L.lastTouchTick === m.tick) {
+        if (L.team === 1) lose('défenseur');
+        else if (d.passFrom != null && L.id !== d.passFrom) { d.passes++; d.passFrom = null; if (d.passTo !== L.id) d.passTo = null; else if (!(d.brs[L.id].action && d.brs[L.id].action.oneTouch)) d.passTo = null; }
+      }
+      if (d.passTo != null && d.passFrom == null && !(d.brs[d.passTo].action && d.brs[d.passTo].action.oneTouch)) d.passTo = null;
+      if (Math.abs(b.x) > half || Math.abs(b.y) > half) lose('sorti');
+      d.best = Math.max(d.best, (d.t - d.streak0) / 60);
+      function lose(w) { d.why = d.why || {}; d.why[w] = (d.why[w] || 0) + 1; d.losses++; if (d.first == null) d.first = d.t / 60; d.passFrom = null; d.passTo = null; d.reset = 40; place(b, b.x, b.y); }
+      if (d.t >= TORO.T * 60) { d.done = true; d.ok = d.losses === 0; }
+    },
+    score(d) { return { time: d.t / 60, whip: 0, lost: d.losses, touch: 0, miss: d.losses, stops: 0, ok: d.done && d.losses === 0, prog: Math.min(1, d.t / (TORO.T * 60)), passes: d.passes, one: d.one, best: d.best,
+      total: 6 * d.losses + Math.max(0, 20 - d.passes) * 0.5, res: `${d.losses} ballon(s) perdu(s) · ${d.passes} passes dont ${d.one} en une touche · plus longue série ${d.best.toFixed(1).replace('.', ',')} s` }; },
+    draw(ctx, d) { const h = d.L.half; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(-h, -h, 2 * h, 2 * h); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-h, -h, 2 * h, 2 * h); },
+    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${TORO.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · en une touche ${d.one}` }),
+    endText: (d) => DR.toro.score(d).res
+  };
+
   function resetRondo(d) {
     // remise en jeu variée : triangle tourné au hasard, ballon au pied d'un joueur au hasard, défenseur au centre
     const h = d.L.half, P = d.m.players, rng = d.rrng || (d.rrng = Dr.mulberry(d.seed + 17)), rot = Math.floor(rng() * 4), j = () => (rng() - 0.5) * 30;

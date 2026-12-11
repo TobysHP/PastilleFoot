@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SHOWN = ['reaction', 'technique', 'vitesse', 'anticipation', 'vision'];   // attributs qui comptent en conduite seul
   const X = {
-    cat: 'gestes', key: 'slalom', defLevel: 60, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
+    cat: 'gestes', key: 'slalom', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
     prof: P.makePlayer('Testeur', 3, 100, 0)
   };
   P.setOverall(X.prof, 100);                     // par défaut : joueur parfait (la référence)
