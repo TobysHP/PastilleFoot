@@ -5,7 +5,7 @@
   const PF = window.PF;
   PF.paramSets = [
     { key: 'actuel', label: 'Actuel', note: 'Réglages en place dans le jeu.', w: {} },
-    { key: 'passeCourse1', label: 'Passe en course, essai n° 1', note: 'Essai du 11 déc. au soir : elle tourne autour du ballon en visant là où il sera et en passant un peu plus large, et elle frappe dès que l’axe suffit pour la cible. Passe en course : 58 réussies sur 144 contre 22. Pas encore validé en duel.', w: { precK: 0.6, orbitLead: 16, orbitGap: 6 } },
+    { key: 'avantPasseCourse', label: 'Avant la passe en course', note: 'Les réglages d’avant le 11 déc. au soir : elle tourne au ras du ballon en le poussant et attend d’être alignée à ±3° pour frapper. Passe en course : 22 réussies sur 144, contre 58 aujourd’hui.', w: { precK: 0.3087, orbitLead: 0, orbitGap: 2 } },
     { key: 'receptionLancee', label: 'Réception lancée, essai n° 1', note: 'Essai du 11 déc. au soir : au lieu d’attendre le ballon à l’arrêt, elle arrive dessus en courant, dans le sens où elle veut repartir, s’il y a de la place. Contrôle en course : 134 réussis sur 144 contre 55. En match : ni mieux ni moins bien pour l’instant, donc pas dans le jeu.', w: { rlOn: 1 } },
     { key: 'coupAvance', label: 'Coup d’avance de la conduite', note: 'Pour ses meilleures directions de conduite, elle prévoit où sera chacun dans une demi-seconde et note ses passes depuis là. Construit le 11 déc., éteint : mieux en 2 contre 1, moins bien quand son seul partenaire est marqué.', w: { fwOn: 1 } },
     { key: 'filet', label: 'Chemin seulement quand elle est seule', note: 'L’avantage donné au chemin disparaît dès qu’un partenaire est à portée. Essai du 11 déc., éteint : aide « Se rendre disponible », fait reculer la Relance.', w: { rtMate: 1, rtMateN: 1 } },
