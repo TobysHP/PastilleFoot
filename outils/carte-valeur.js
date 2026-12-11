@@ -22,7 +22,8 @@ if (mode === 'sim') {
     Math.random = mulberry(S0 + k);
     const mk = (n) => { const p = { name: n, poste: '', attr: {} }; for (const a of P.ATTRS) p.attr[a.k] = 50; P.setOverall(p, 100); return p; };
     // format : CARTE_FMT="5,0" = 5 contre 5 sans gardien (format de référence depuis le 11 déc.) ; par défaut l'ancien 6 contre 6 avec gardiens
-    const [NPL, GK] = (process.env.CARTE_FMT || '6,1').split(',').map(Number), ids = Array.from({ length: NPL }, (_, i) => i);
+    const [NPL, GK, TER] = (process.env.CARTE_FMT || '6,1,1').split(',').map(Number), ids = Array.from({ length: NPL }, (_, i) => i);
+    E.setField(TER || 1);
     const m = E.createMatch([ids.map((i) => mk('A' + i)), ids.map((i) => mk('B' + i))], { minutes: 3, roles: E.format(NPL, !!GK) });
     let prev = null, goal = null, koT = 0;        // prev = { team, c } à l'échantillon précédent ; koT = image du dernier coup d'envoi
     while (!m.over && m.tick < 3 * 3600 + 600) {

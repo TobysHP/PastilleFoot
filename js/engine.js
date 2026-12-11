@@ -258,5 +258,10 @@
     return { x: x + vx * k, y: y + vy * k };
   }
 
-  PF.engine = { format, createMatch, step, resetKickoff, snapshot, predictBall, applyPhysicalAttrs };
+  // Taille du terrain : 1 = celle des exercices (1300 × 580), 2 = +17 % (1520 × 680, celle des MATCHS depuis le 11 déc.), 3 = +31 %.
+  // Format de référence des matchs : 6 contre 6 avec gardiens sur le terrain 2 (PF.REF).
+  const SIZES = { 1: [650, 290], 2: [760, 340], 3: [850, 380] };
+  function setField(k) { const [w, h] = SIZES[k] || SIZES[1]; if (F.W === w && F.H === h) return; F.W = w; F.H = h; if (PF.aiUtil && PF.aiUtil.resetField) PF.aiUtil.resetField(); }
+  PF.REF = { n: 6, gk: true, terrain: 2, minutes: 3 };
+  PF.engine = { format, createMatch, step, resetKickoff, snapshot, predictBall, applyPhysicalAttrs, setField, SIZES };
 })();

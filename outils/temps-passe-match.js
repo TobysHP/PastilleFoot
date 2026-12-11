@@ -7,11 +7,13 @@ const path = require('path'), fs = require('fs'), dir = path.resolve(__dirname, 
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'decision']) require(dir + '/js/' + f + '.js');
 const P = PF.profiles, F = PF.F, U = PF.aiUtil, S0 = +process.argv[2] || 1, N = +process.argv[3] || 10, OUT = process.argv[4] || path.join(__dirname, 'temps-passe-match.jsonl');
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const hyp = Math.hypot, rows = [], NP = 5, MIN = 3;
+// format : par défaut celui de référence (6 contre 6 avec gardiens, terrain +17 %) ; PASSE_FMT="5,0,1" = 5 contre 5 sans gardien, terrain 1
+const [NP, GK, TER] = (process.env.PASSE_FMT || `${PF.REF.n},${PF.REF.gk ? 1 : 0},${PF.REF.terrain}`).split(',').map(Number); PF.engine.setField(TER || 1);
+const hyp = Math.hypot, rows = [], MIN = 3;
 for (let s = S0; s < S0 + N; s++) {
   Math.random = mulberry(s + 4000); const rnd = mulberry(s * 977 + 5);
   const mk = (n) => { const p = { name: n, poste: '', attr: {} }; for (const a of P.ATTRS) p.attr[a.k] = 50; P.setOverall(p, 100); return p; };
-  const ids = Array.from({ length: NP }, (_, i) => i), m = PF.engine.createMatch([ids.map((i) => mk('A' + i)), ids.map((i) => mk('B' + i))], { minutes: MIN, roles: PF.engine.format(NP, false) });
+  const ids = Array.from({ length: NP }, (_, i) => i), m = PF.engine.createMatch([ids.map((i) => mk('A' + i)), ids.map((i) => mk('B' + i))], { minutes: MIN, roles: PF.engine.format(NP, !!GK) });
   const held = {}; let cur = null, fly = null;                       // cur : passe imposée en cours ; fly : passe partie, on attend de voir qui la touche
   PF.ai.think(m);
   while (!m.over && m.tick < MIN * 3600 + 600) {
@@ -19,7 +21,7 @@ for (let s = S0; s < S0 + N; s++) {
     if (B && m.phase === 'play') {
       for (const q of m.players) { const at = hyp(b.x - q.x, b.y - q.y) < q.r + b.r + 6 && m.lastTouch === q; held[q.id] = at ? (held[q.id] || 0) + 1 : 0; }
       if (!cur && !fly) for (const q of m.players) if (held[q.id] >= 12 && rnd() < 1 / 30) {
-        const mates = m.players.filter((e) => e.team === q.team && e !== q && hyp(e.x - b.x, e.y - b.y) > 80 && hyp(e.x - b.x, e.y - b.y) < 420); if (!mates.length) break;
+        const mates = m.players.filter((e) => e.team === q.team && e !== q && e.slot !== 0 && hyp(e.x - b.x, e.y - b.y) > 80 && hyp(e.x - b.x, e.y - b.y) < 420); if (!mates.length) break;
         const e = mates[Math.floor(rnd() * mates.length)], bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl }, d = hyp(e.x - b.x, e.y - b.y), dr = { x: (e.x - b.x) / d, y: (e.y - b.y) / d }, bv = hyp(b.vx, b.vy);
         let op = 1e9, tp = 120, tm = 1e9; for (const o of m.players) if (o.team !== q.team) { op = Math.min(op, hyp(o.x - b.x, o.y - b.y)); tp = Math.min(tp, U.intercept(o, b, o.acc, 120).t); tm = Math.min(tm, hyp(o.x - e.x, o.y - e.y)); }
         const cross = ax.x * dr.y - ax.y * dr.x;                     // côté de la passe par rapport à l'axe
