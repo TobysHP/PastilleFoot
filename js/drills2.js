@@ -237,11 +237,21 @@
   //   · la receveuse rejoue en UNE touche dès que l'angle le permet (remise / déviation), sinon contrôle orienté vers sa prochaine passe ;
   //   · les deux autres se placent là où la passe arrive ET d'où la passe suivante sera jouable vite (triangle ouvert, loin du défenseur).
   // L'ancien « Toro 3 contre 1 » (clé rondo) reste dans le code, masqué.
-  const TORO = { half: 250, T: 20, margin: 60, safe: 15 };   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
+  const TORO = { half: 250, T: 20, margin: 60, safe: 15, dyn: 1, apart: 180, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5 };   // dyn : placements par la valeur dynamique (0 = anciens placements) · walk : coût du déplacement (px pour 1 point) · vEnd / vOT : vitesse d'arrivée voulue des passes (appuyées)   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
+  /* Valeur dynamique d'une place (recalculée en continu selon le défenseur) : si la passe m'arrive là, combien d'images d'avance
+     j'aurai sur le défenseur, comparées au temps de ma passe suivante (table mesurée) — fois le couloir pour me trouver, fois le couloir d'après. */
+  const toroValue = (c, src, O, def) => {
+    const U = PF.aiUtil, W = PF.aiParams, D = hyp(c.x - src.x, c.y - src.y), tB = U.travelTime(D, Math.min(6, TORO.vEnd + 0.01 * D)); if (tB === Infinity) return 0;
+    const M = U.reachTime(def, c.x, c.y, def.acc) - tB;                                           // avance de la receveuse sur le défenseur (images)
+    const u1 = norm(src.x - c.x, src.y - c.y), u2 = norm(O.x - c.x, O.y - c.y), tex = PF.execT(u1.x * u2.x + u1.y * u2.y, 1.5);   // temps de la passe suivante vers la troisième
+    const time = 1 / (1 + Math.exp(-(M - W.txP * tex - W.txLat) / W.txScale));
+    return toroLane(src.x, src.y, c.x, c.y, def) * time * (0.6 + 0.4 * toroLane(c.x, c.y, O.x, O.y, def));
+  };
   const toroLane = (ax, ay, bx, by, def, v0 = 4) => PF.aiUtil.laneClear(ax, ay, bx, by, [{ x: def.x, y: def.y, vx: def.vx, vy: def.vy, seen: true, q: def }], v0);
+  Dr.TORO = TORO;
   DR.toro = {
     label: 'Taureau 3 contre 1', timeout: TORO.T, usesDef: true, defLabel: 'Défenseur', geste: 'passe',
-    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse rejoue en une touche dès que l’angle le permet ; les deux autres se placent pour la passe d’après. Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
+    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse rejoue en une touche dès que l’angle le permet ; les deux autres se placent selon la valeur dynamique des places (en vert : là où elles auraient le temps de rejouer avant le défenseur). Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
     build() { const half = TORO.half; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * half, y: y * half })), steps: [], half, start: { x: 0, y: 0 }, info: `carré de ${2 * half} px` }; },
     teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof)], [Dr.defenderProfile(o.defLevel ?? 100)]],
     setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 1.3 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetRondo(d); },
@@ -267,7 +277,7 @@
           }
           // une touche seulement si le défenseur ne peut pas être sur le ballon avant qu'il m'arrive (marge TORO.safe images)
           const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + TORO.safe;
-          if (best && bs >= 0.5 && safe) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, tw: 28, vEnd: 1.9, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
+          if (best && bs >= 0.5 && safe) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, tw: 28, vEnd: TORO.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
           else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: 'Contrôle orienté → ' + plan.prof.name };
         } else if (q === near && d.passTo == null) {
           // --- PORTEUSE : la passe a-t-elle le temps de partir ? ---
@@ -281,21 +291,23 @@
           }
           br.hold = (br.hold || 0) + 1;
           const go = best && (bs >= 0.6 || (tp < 45 && bs >= 0.35) || (br.hold > 45 && bs >= 0.4));     // bonne passe : tout de suite ; pressée : la moins mauvaise ; sinon elle attend un peu
-          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, tw: 28, vEnd: 2.1, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
+          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, tw: 28, vEnd: TORO.vEnd, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
           else br.action = { type: 'protect', C: { x: 0, y: 0 }, R: half * 0.8, label: tp < 45 ? 'Protège le ballon' : 'Attend une solution' };
         } else {
           // --- PARTENAIRE SANS BALLON : se placer pour recevoir, et pour que la passe d'après soit jouable vite ---
           const src = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : b, other = mates.find((x) => x !== near && x.id !== d.passTo) || mates[0], O = d.spots[other.id] || other, old = d.spots[q.id];
           if (!old || m.tick % 10 === q.id) {
             let bsc = -1e9, bp = old || { x: q.x, y: q.y }; const mg = half - TORO.margin;
-            for (let gx = -mg; gx <= mg; gx += 50) for (let gy = -mg; gy <= mg; gy += 50) {
+            for (let gx = -mg; gx <= mg; gx += TORO.step) for (let gy = -mg; gy <= mg; gy += TORO.step) {
               const db = hyp(gx - src.x, gy - src.y); if (db < 150) continue;
               const u1 = norm(src.x - gx, src.y - gy), u2 = norm(O.x - gx, O.y - gy), ang = Math.acos(Math.max(-1, Math.min(1, u1.x * u2.x + u1.y * u2.y))) * 180 / Math.PI;
-              const sc = 0.9 * toroLane(src.x, src.y, gx, gy, def) + 0.5 * Math.min(1, hyp(def.x - gx, def.y - gy) / 220) + 0.35 * Math.max(0, 1 - Math.abs(ang - 70) / 60)
+              const sc = TORO.dyn
+                ? toroValue({ x: gx, y: gy }, src, O, def) - (hyp(gx - O.x, gy - O.y) < TORO.apart ? 0.6 : 0) + (old && hyp(gx - old.x, gy - old.y) < 60 ? TORO.stay : 0) - hyp(gx - q.x, gy - q.y) / TORO.walk
+                : 0.9 * toroLane(src.x, src.y, gx, gy, def) + 0.5 * Math.min(1, hyp(def.x - gx, def.y - gy) / 220) + 0.35 * Math.max(0, 1 - Math.abs(ang - 70) / 60)
                 + 0.3 * toroLane(gx, gy, O.x, O.y, def) - Math.abs(db - 230) / 250 - (hyp(gx - O.x, gy - O.y) < 180 ? 0.6 : 0) + (old && hyp(gx - old.x, gy - old.y) < 60 ? 0.15 : 0) - hyp(gx - q.x, gy - q.y) / 900;
               if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
             }
-            d.spots[q.id] = bp;
+            d.spots[q.id] = bp; (d.ctx || (d.ctx = {}))[q.id] = { src: { x: src.x, y: src.y }, O: { x: O.x, y: O.y } };
           }
           br.hold = 0; br.action = { type: 'support', spot: d.spots[q.id], label: 'Se place pour la suite' };
         }
@@ -323,7 +335,20 @@
     },
     score(d) { return { time: d.t / 60, whip: 0, lost: d.losses, touch: 0, miss: d.losses, stops: 0, ok: d.done && d.losses === 0, prog: Math.min(1, d.t / (TORO.T * 60)), passes: d.passes, one: d.one, best: d.best,
       total: 6 * d.losses + Math.max(0, 20 - d.passes) * 0.5, res: `${d.losses} ballon(s) perdu(s) · ${d.passes} passes dont ${d.one} en une touche · plus longue série ${d.best.toFixed(1).replace('.', ',')} s` }; },
-    draw(ctx, d) { const h = d.L.half; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(-h, -h, 2 * h, 2 * h); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-h, -h, 2 * h, 2 * h); },
+    draw(ctx, d) {
+      const h = d.L.half; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(-h, -h, 2 * h, 2 * h);
+      // valeur dynamique des places (vert = la receveuse y aurait le temps de rejouer avant le défenseur), et les deux places choisies
+      if (TORO.dyn && d.ctx && !(d.reset > 0)) {
+        const def = d.m.players[3], cs = Object.keys(d.ctx).filter((id) => d.spots[id]).map((id) => d.ctx[id]), st = 50;
+        if (cs.length) for (let gx = -h + st / 2; gx < h; gx += st) for (let gy = -h + st / 2; gy < h; gy += st) {
+          let v = 0; for (const c of cs) v = Math.max(v, toroValue({ x: gx, y: gy }, c.src, c.O, def));
+          if (v > 0.05) { ctx.fillStyle = `rgba(120,255,140,${(0.32 * v).toFixed(3)})`; ctx.fillRect(gx - st / 2 + 1, gy - st / 2 + 1, st - 2, st - 2); }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+        for (const id in d.spots) { const sp = d.spots[id]; ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-h, -h, 2 * h, 2 * h);
+    },
     hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${TORO.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · en une touche ${d.one}` }),
     endText: (d) => DR.toro.score(d).res
   };
