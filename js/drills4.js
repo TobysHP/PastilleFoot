@@ -444,11 +444,18 @@
   // adversaire. Il doit se démarquer pour qu'une passe VERS L'AVANT devienne possible, puis le duo franchit la ligne.
   // Variante : un 2e adversaire suit le partenaire.
   const NDM = 8, DLINE = -F.W + 520;
-  function layoutDM(rng) {
+  // 2 contre 1 : le porteur, un partenaire caché derrière l'adversaire, et quatre façons de défendre (deux situations de chaque) :
+  //   agressif : il fonce sur le porteur dès le départ ;   ligne : il monte en fermant la ligne de passe ;
+  //   homme    : il reste collé au partenaire, côté ballon ; recule : il temporise, entre les deux, en reculant.
+  const DM_STYLES = [{ k: 'agressif', n: 'Presse tout de suite le porteur' }, { k: 'ligne', n: 'Monte en fermant la ligne de passe' }, { k: 'homme', n: 'Reste sur le partenaire' }, { k: 'recule', n: 'Recule et temporise' }];
+  function layoutDM(rng, i = 0) {
+    const st = DM_STYLES[i % DM_STYLES.length];
     const j = (k) => (rng() - 0.5) * k, A = { x: -F.W + 160, y: j(200) }, D = { x: A.x + 170 + rng() * 60, y: A.y + j(40) };
     const u = norm(D.x - A.x, D.y - A.y), dB = hyp(D.x - A.x, D.y - A.y) + 70 + rng() * 50, B = { x: A.x + u.x * dB + j(20), y: A.y + u.y * dB + j(20) };
-    rng(); rng();   // (ancien 2e adversaire, retiré pour l'instant : un seul défenseur, le presseur)
-    return { A, B, D, ball: { x: A.x + 24, y: A.y }, info: 'un presseur' };
+    rng(); rng();   // (ancien 2e adversaire, retiré : un seul défenseur)
+    if (st.k === 'homme') { D.x = B.x - u.x * 34; D.y = B.y - u.y * 34; }            // collé au partenaire, côté ballon
+    else if (st.k === 'recule') { D.x = A.x + 230; D.y = (A.y + B.y) / 2; }
+    return { A, B, D, ball: { x: A.x + 24, y: A.y }, style: st.k, info: st.n };
   }
   /* ======================= Exercices de décision : jeu libre jusqu'au but ======================= */
   // Notre équipe est jouée par le cerveau du match, sans rien d'imposé ; l'exercice place les joueurs, fait jouer les
@@ -475,7 +482,7 @@
     const SPD = cfg.speedK ?? 0.3;  // poids de la vitesse dans la récompense d'un but : 1 + SPD × part du temps gagnée
     const D = {
       label: cfg.label, timeout: 200, usesDef: true, defLabel: cfg.defLabel || 'Adversaires', decision: true, pitch: true, toGoal: true, desc: cfg.desc,
-      build(rng) { const sits = []; for (let i = 0; i < cfg.n; i++) { let L = null; while (!L) L = cfg.layout(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${cfg.n} situations` }; },
+      build(rng) { const sits = []; for (let i = 0; i < cfg.n; i++) { let L = null; while (!L) L = cfg.layout(rng, i); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${cfg.n} situations` }; },
       teams: (prof, o) => [[prof].concat(cfg.mates.map((n) => copyProf(n, prof))),
         cfg.opps.concat(cfg.noKeeper ? [] : ['Gardien']).map((n) => { const q = Dr.defenderProfile(o.defLevel ?? 60); q.name = n; return q; })],
       setup(d) {
@@ -578,49 +585,31 @@
     }
   });
   DR.seDemarquer = freePlay('seDemarquer', {
-    label: 'Se rendre disponible', defLabel: 'Presseur', n: NDM, seed: 17.3, layout: layoutDM, mates: ['Partenaire'], opps: ['Presseur'], slots: [3, 4],
-    desc: 'Jeu libre, cerveau du match, jusqu’au but. Le porteur a le ballon, un adversaire monte le presser et ferme l’axe ; le partenaire part caché derrière lui. Rien n’est imposé : le partenaire doit de lui-même se rendre disponible. La situation dure jusqu’au but, à la perte du ballon ou 18 s.',
+    label: '2 contre 1', defLabel: 'Défenseur', n: NDM, seed: 17.3, layout: layoutDM, mates: ['Partenaire'], opps: ['Défenseur'], slots: [3, 4],
+    desc: 'Jeu libre, cerveau du match, jusqu’au but. Le porteur a le ballon, son partenaire part caché derrière le défenseur. Rien n’est imposé. Le défenseur change de façon de défendre d’une situation à l’autre : il presse tout de suite le porteur, il monte en fermant la ligne de passe, il reste collé au partenaire, ou il recule et temporise. La situation dure jusqu’au but, à la perte du ballon ou 18 s.',
     place(d, L) { const P = d.m.players; place(P[0], L.A.x, L.A.y); place(P[1], L.B.x, L.B.y); place(P[2], L.D.x, L.D.y); place(d.m.ball, L.ball.x, L.ball.y); },
-    tick(d) {   // disponible = passe au pied ouverte (juge) vers le partenaire, et partenaire au-delà du presseur
+    tick(d) {   // disponible = passe au pied ouverte (juge) vers le partenaire, et partenaire au-delà du défenseur
       const m = d.m, P = m.players, b = m.ball;
       if (d.tAvail == null && d.passTo == null && d.carrier < 2) { const o = P[1 - d.carrier], jr = J().pass({ x: b.x, y: b.y }, { x: o.x, y: o.y }, o, P[d.carrier], P, P[d.carrier].kick); if (jr.open && o.x > P[2].x + 5) d.tAvail = (d.t - d.t0) / 60; }
     },
     opp(d, L) {
-      const m = d.m, P = m.players, b = m.ball, bd = d.brs[2], car = P[d.carrier], other = P[1 - d.carrier];
-      if (d.passTo != null || hyp(b.x - P[2].x, b.y - P[2].y) < 42) bd.action = { type: 'chase', tackle: true, label: 'Presse' };
-      else {   // il monte progressivement jusqu'à ~60 px du porteur, entre lui et le partenaire (côté de son but)
-        const tw = norm(other.x - car.x, other.y - car.y), fw = norm(tw.x + 1.2, tw.y), dc = hyp(P[2].x - car.x, P[2].y - car.y), r = Math.max(58, dc - 25);
+      const m = d.m, P = m.players, b = m.ball, bd = d.brs[2], D0 = P[2], car = P[d.carrier], other = P[1 - d.carrier], dc = hyp(D0.x - car.x, D0.y - car.y);
+      const press = (lab) => { bd.action = { type: 'chase', tackle: true, label: lab || 'Presse' }; };
+      if (d.passTo != null || hyp(b.x - D0.x, b.y - D0.y) < 42) return press();                    // passe en route ou ballon à portée : il y va
+      if (L.style === 'agressif') { if (d.phaseT < 15) bd.action = { type: 'support', spot: { x: L.D.x, y: L.D.y }, label: 'Attend' }; else press('Presse le porteur'); }
+      else if (L.style === 'homme') {   // entre le partenaire et le ballon, à 34 px du partenaire ; il ne sort que si le porteur arrive sur lui
+        if (dc < 70) return press();
+        const t = norm(car.x - other.x, car.y - other.y); bd.action = { type: 'support', spot: { x: other.x + t.x * 34, y: other.y + t.y * 34 }, label: 'Reste sur le partenaire' };
+      }
+      else if (L.style === 'recule') {  // devant le porteur, entre les deux, en gardant ses distances ; il attaque si le porteur s'approche trop
+        if (dc < 70) return press();
+        bd.action = { type: 'support', spot: { x: Math.min(F.W - 140, car.x + 120), y: car.y * 0.5 + other.y * 0.5 }, label: 'Recule et temporise' };
+      }
+      else {                             // il monte progressivement jusqu'à ~60 px du porteur, entre lui et le partenaire (côté de son but)
+        const tw = norm(other.x - car.x, other.y - car.y), fw = norm(tw.x + 1.2, tw.y), r = Math.max(58, dc - 25);
         bd.action = { type: 'support', spot: { x: car.x + fw.x * r, y: car.y + fw.y * r }, label: dc > 70 ? 'Monte, ferme la ligne' : 'Ferme la ligne' };
       }
     }
-  });
-
-  /* ======================= Slalom, version situation ======================= */
-  // Le même geste que le slalom entre les plots, mais en jeu libre : elle est seule, il faut marquer, et le chemin du but est
-  // barré par trois rangées d'adversaires immobiles, assez serrés pour que le ballon ne passe pas entre deux (moins de 46 px
-  // d'axe en axe : ni tir ni passe à travers). Chaque rangée part d'une ligne de touche et dépasse l'axe ; l'ouverture
-  // est tantôt en haut, tantôt en bas : le seul chemin est une chicane. Rien n'est imposé (cerveau du match).
-  const SJ_WALLS = 3, SJ_PER = 8, SJ_NAMES = Array.from({ length: SJ_WALLS * SJ_PER }, () => '\u00a0');   // pas d'étiquette sur les 24 adversaires
-  function layoutSlalomJeu(rng) {
-    // Parcours variés : écart des rangées (255 à 290 px), côté de chaque ouverture tiré au sort (pas toujours en alternance,
-    // mais jamais trois fois du même côté), ouvertures plus ou moins larges (la rangée s'arrête 20 px avant l'axe ou le
-    // dépasse jusqu'à 55 px). Départ à plus de 300 px de son but (pas de dégagement réflexe).
-    const px = -345 + rng() * 10, x0 = px + 195 + rng() * 15, dx = 255 + rng() * 35, opps = [], gaps = [], sides = [];
-    for (let k = 0; k < SJ_WALLS; k++) sides.push(rng() < 0.5 ? 1 : -1);
-    if (sides.every((x) => x === sides[0])) sides[1 + Math.floor(rng() * (SJ_WALLS - 1))] *= -1;
-    for (let k = 0; k < SJ_WALLS; k++) {
-      const side = sides[k], over = -20 + rng() * 75, step = (F.H - 20 + over) / (SJ_PER - 1), x = Math.min(F.W - 215, x0 + k * dx);   // side : côté fermé jusqu'à la touche
-      for (let i = 0; i < SJ_PER; i++) opps.push({ x: x + (rng() - 0.5) * 12, y: -side * over + side * step * i });
-      gaps.push({ x, y: -side * (over + (F.H - over) / 2), side: -side });
-    }
-    const P = { x: px, y: (rng() - 0.5) * 160 }, nm = (sd) => (sd > 0 ? 'haut' : 'bas');
-    return { P, ball: { x: P.x + 28, y: P.y }, opps, gaps, first: sides[0], style: nm(sides[0]), info: `Chicane de ${SJ_WALLS} rangées, côtés fermés : ${sides.map(nm).join(', ')}` };
-  }
-  DR.slalomJeu = freePlay('slalomJeu', {
-    label: 'Slalom entre des adversaires', defLabel: 'Adversaires immobiles', n: 6, seed: 21.7, layout: layoutSlalomJeu, mates: [], opps: SJ_NAMES, slots: [3], tmax: 1800, noKeeper: true, frozen: true, speedK: 1, bumpK: 0.15,
-    desc: 'Version « situation » du slalom. Jeu libre, cerveau du match, jusqu’au but : elle est seule avec le ballon, et le chemin du but est barré par trois rangées d’adversaires immobiles, trop serrés pour que le ballon passe entre deux. Chaque rangée part d’une ligne de touche ; l’ouverture est en haut ou en bas, plus ou moins large, et l’écart entre les rangées change d’un parcours à l’autre. Rien n’est imposé. Pas de gardien : ce n’est pas un exercice de tir. Plus le but vient vite, plus il rapporte ; un ballon qui touche un adversaire est perdu ; un contact du corps avec un adversaire est pénalisé. La situation dure jusqu’au but, à la perte du ballon ou 30 s.',
-    place(d, L) { const P = d.m.players; place(P[0], L.P.x, L.P.y); place(d.m.ball, L.ball.x, L.ball.y); L.opps.forEach((o, i) => place(P[1 + i], o.x, o.y)); },
-    opp(d, L) { L.opps.forEach((o, i) => { d.brs[1 + i].action = { type: 'support', spot: o, label: '' }; }); }
   });
   Dr.CATEGORIES.decision = { label: 'Décision', drills: ['relance', 'uneSolution', 'seDemarquer', 'deuxContreUn'] };
 
@@ -633,7 +622,9 @@
   Dr.ANCIENNES = JSON.parse(JSON.stringify(Dr.CATEGORIES));
   for (const k of Object.keys(Dr.CATEGORIES)) delete Dr.CATEGORIES[k];
   Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'quatrePlots', 'remiseDeviation', 'tirConduite', 'faceAFace'] };
-  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['relance', 'uneSolution', 'deuxContreUn', 'seDemarquer'] };
+  // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
+  // solution, ancien 2 contre 1) restent dans le code, masquées.
+  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer'] };
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
