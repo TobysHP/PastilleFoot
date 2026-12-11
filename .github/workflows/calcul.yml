@@ -46,11 +46,21 @@ jobs:
           pattern: job-*
           merge-multiple: true
       - run: node outils/ci.js bilan
+        env:
+          CALCUL_RUN: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilan
+          path: calcul/resultats/
+          retention-days: 30
       - name: Enregistre le bilan dans le dépôt
         run: |
+          mkdir -p /tmp/res && cp -r calcul/resultats/. /tmp/res/
+          git fetch origin main && git reset --hard origin/main
+          mkdir -p calcul/resultats && cp -r /tmp/res/. calcul/resultats/
           git config user.name "calcul"
           git config user.email "calcul@users.noreply.github.com"
           git add calcul/resultats
-          git commit -m "Bilan du calcul $(node -p "require('./calcul/demande.json').nom")" || exit 0
-          git pull --rebase
+          git commit -m "Bilan du calcul $(node -p "require('./calcul/demande.json').nom") (n° ${{ github.run_number }})" || exit 0
           git push

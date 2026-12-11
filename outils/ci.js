@@ -74,7 +74,7 @@ if (cmd === 'plan') {
     }
     if (best) md += `\n## Réglages proposés (recherche n° ${best.id})\n\n| réglage | départ | proposé |\n|---|---|---|\n` + Object.keys(best.w).map((k) => `| ${k} | ${DEF[k]} | ${best.w[k]} |`).join('\n') + '\n';
     md += `\nCalcul du bilan : ${Math.round((Date.now() - T0) / 1000)} s.\n`;
-    const dir = path.join(DIR, 'calcul', 'resultats', D.nom); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(DIR, 'calcul', 'resultats', D.nom + (process.env.CALCUL_RUN ? '-' + process.env.CALCUL_RUN : '')); fs.mkdirSync(dir, { recursive: true });   // un dossier par calcul lancé
     fs.writeFileSync(path.join(dir, 'bilan.md'), md);
     fs.writeFileSync(path.join(dir, 'bilan.json'), JSON.stringify({ nom: D.nom, date: new Date().toISOString(), demande: D, base, base2: r2[0], propose: best ? { id: best.id, groupe: best.groupe, gain: best.gain, w: best.w } : null,
       candidats: cands.map((c) => ({ id: c.id, groupe: c.groupe, gen: c.gen, score: c.score, gain: c.gain, bad: c.bad, bad2: c.bad2 || null, r: c.r, r2: c.r2 || null, w: c.w })) }, null, 1));
