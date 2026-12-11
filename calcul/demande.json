@@ -1,39 +1,39 @@
 {
- "nom": "controle-course-2",
+ "nom": "passe-course-2",
  "exercices": [
-  "controleCourse"
+  "passeCourse"
  ],
  "gardeFous": [
-  "controleOriente",
-  "seDemarquer"
+  "remiseDeviation",
+  "quatrePlots",
+  "seDemarquer",
+  "deuxContreUn"
  ],
- "parcours": 6,
+ "parcours": 8,
  "minutes": 25,
  "patience": 60,
  "groupes": [
   {
-   "nom": "lancee",
-   "jobs": 5,
-   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate"
+   "nom": "contournement",
+   "jobs": 6,
+   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough"
   },
   {
-   "nom": "reception",
-   "jobs": 5,
-   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate,orientBack,orientDist,orientSpeed,orientLead,recvArrive,recvOff"
+   "nom": "large",
+   "jobs": 4,
+   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough,tolPass,kickCarry,kickComp"
   }
  ],
  "bilan": {
   "parcours": 24,
   "parcoursAutres": 12,
   "finalistes": 4,
-  "matchs": 24,
+  "matchs": 40,
   "autres": [
    "relance",
    "uneSolution",
-   "deuxContreUn",
-   "remiseDeviation",
-   "passeCourse",
-   "quatrePlots",
+   "controleOriente",
+   "controleCourse",
    "tirConduite",
    "faceAFace",
    "slalom"
