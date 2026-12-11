@@ -540,6 +540,7 @@
     const fv = (vv - V[i]) / (V[i + 1] - V[i]), fa = Math.max(0, Math.min(1, (a - A[j]) / (A[j + 1] - A[j])));
     return (TX.T[i][j] * (1 - fa) + TX.T[i][j + 1] * fa) * (1 - fv) + (TX.T[i + 1][j] * (1 - fa) + TX.T[i + 1][j + 1] * fa) * fv;
   }
+  PF.execT = execT;   // (pour les outils de mesure)
   function passOptionsAI(m, br, A, v, p, bp, ax, hurry, range, W, deep, lead = 0) {
     const Jg = PF.judge || (typeof require === 'function' ? (require('./decision.js'), PF.judge) : null); if (!Jg) return [];
     const me = { x: bp.x, y: bp.y, vx: 0, vy: 0, acc: p.acc, prof: p.prof, team: p.team, id: p.id };
@@ -561,7 +562,10 @@
     // réel du geste (mesuré : ~14 images si je suis déjà derrière le ballon, jusqu'à ~60 s'il faut en faire le tour).
     // lead = images avant que le ballon soit dans mes pieds (coup d'avance : il est encore en route).
     const bvNow = hyp(v.ball.vx, v.ball.vy), txOn = W.txOn > 0.5 && deep;   // txOn : temps d'exécution mesuré (vraie décision, ballon au pied)
-    let tPress = 1e9; if (W.execRisk || txOn) for (const o of opps) { const t = Jg.reachT(o, bp.x, bp.y, 6); if (t < tPress) tPress = t; }
+    let tPress = 1e9; if (W.execRisk && !txOn) for (const o of opps) { const t = Jg.reachT(o, bp.x, bp.y, 6); if (t < tPress) tPress = t; }
+    // txOn : le presseur ne court pas vers un point fixe — pendant que je tourne autour du ballon, il continue de rouler.
+    // Son temps = le premier instant où il peut rejoindre le ballon EN MOUVEMENT (au-delà de 2 s : pas de pression).
+    if (txOn) for (const o of v.opps) if (o.seen) { const t = intercept(o, v.ball, o.q.acc, 120).t; if (t < tPress) tPress = t; }
     for (const r of mates) {
       const e = r.e;
       if (nz(br.seed + e.id * 7.7, m.tick * 0.3) > -0.9 + 1.9 * A.collectif) continue;      // passes « oubliées » (peu collectif)
