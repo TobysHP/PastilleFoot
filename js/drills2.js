@@ -375,6 +375,163 @@
     endText: (d) => DR.toro.score(d).res
   };
 
+  /* ======================= 3 ter. Quatre contre deux ======================= */
+  // Le pas d'après le taureau : deux défenseurs. L'un presse le ballon (et feinte parfois), l'autre COUVRE : il se tient entre les deux
+  // meilleures solutions de la porteuse et saute sur la passe s'il peut l'intercepter. Mêmes principes pour les quatre joueuses :
+  // passe seulement si elle a le temps de partir, contrôle posé si la receveuse a le temps (sinon une touche), placements par la valeur dynamique.
+  const KA = { hx: 320, hy: 250, T: 20, margin: 60, safe: 15, apart: 170, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3 };
+  // hx, hy : demi-côtés du rectangle · cover : où se tient le défenseur de couverture entre la porteuse (0) et le milieu de ses deux meilleures solutions (1) · jump : avance (images) qu'il lui faut pour sauter sur une passe
+  const kaOpp = (D, look) => D.map((o) => ({ x: o.x + o.vx * look, y: o.y + o.vy * look, vx: o.vx, vy: o.vy, seen: true, q: o }));
+  const kaLane = (ax, ay, bx, by, D, v0 = 4) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KA.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KA.look), v0) : 1);
+  const kaReach = (D, x, y) => { let t = 1e9; for (const o of D) t = Math.min(t, PF.aiUtil.reachTime(o, x, y, o.acc)); return t; };
+  const kaNear = (D, x, y) => { let t = 1e9; for (const o of D) t = Math.min(t, hyp(o.x - x, o.y - y)); return t; };
+  // valeur dynamique d'une place : couloir pour m'y trouver × la meilleure suite que j'y aurais (temps d'avance sur le défenseur le plus proche, comparé au temps de ma passe suivante, et couloir de cette passe)
+  const kaValue = (c, src, nexts, D) => {
+    const U = PF.aiUtil, W = PF.aiParams, dist = hyp(c.x - src.x, c.y - src.y), tB = U.travelTime(dist, Math.min(6, KA.vEnd + 0.01 * dist)); if (tB === Infinity) return 0;
+    const M = kaReach(D, c.x, c.y) - tB, u1 = norm(src.x - c.x, src.y - c.y); let best = 0;
+    for (const O of nexts) { const u2 = norm(O.x - c.x, O.y - c.y), tex = PF.execT(u1.x * u2.x + u1.y * u2.y, 1.5); best = Math.max(best, (0.6 + 0.4 * kaLane(c.x, c.y, O.x, O.y, D)) / (1 + Math.exp(-(M - W.txP * tex - W.txLat) / W.txScale))); }
+    return kaLane(src.x, src.y, c.x, c.y, D) * best;
+  };
+  Dr.KA = KA;
+  DR.quatreDeux = {
+    label: 'Quatre contre deux', timeout: KA.T, usesDef: true, defLabel: 'Défenseurs', geste: 'jeu',
+    desc: 'Quatre joueuses gardent le ballon dans un rectangle de 640 × 500 px face à deux défenseurs, pendant 20 secondes. Un défenseur presse le ballon (et feinte parfois), l’autre couvre : il se tient entre les deux meilleures solutions et saute sur la passe s’il peut l’intercepter. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse contrôle et redonne quand elle en a le temps, sinon elle joue en une touche ; les autres se placent selon la valeur dynamique des places (en vert). Ballon perdu si un défenseur le touche ou s’il sort. Mesure : ballons perdus, passes, plus longue série sans perte.',
+    build() { const { hx, hy } = KA; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * hx, y: y * hy })), steps: [], hx, hy, start: { x: 0, y: 0 }, info: `rectangle de ${2 * hx} × ${2 * hy} px` }; },
+    teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof), copyProf('Partenaire 3', prof)], [0, 1].map((i) => { const q = Dr.defenderProfile(o.defLevel ?? 100); q.name = i ? 'Défenseur 2' : 'Défenseur 1'; return q; })],
+    setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 2.7 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetKA(d); },
+    think(d) {
+      const m = d.m, b = m.ball, { hx, hy } = d.L, A4 = m.players.filter((q) => q.team === 0), D2 = m.players.filter((q) => q.team === 1), inp = [], U = PF.aiUtil;
+      if (d.reset > 0) { for (const br of d.brs) { br.action = { type: 'support', spot: { x: br.p.x, y: br.p.y }, label: 'Replacement' }; inp[br.p.id] = play(d, br); } return inp; }
+      const bv = hyp(b.vx, b.vy); let tp = 1e9; for (const o of D2) tp = Math.min(tp, U.intercept(o, b, o.acc, 120).t);     // images avant qu'un défenseur rejoigne le ballon
+      let near = null, nd = 1e9; for (const q of A4) { const dd = hyp(q.x - b.x, q.y - b.y); if (dd < nd) { nd = dd; near = q; } }
+      const where = (e) => ({ x: e.x + e.vx * 10, y: e.y + e.vy * 10 });
+      const inside = (p, mg = 30) => Math.abs(p.x) < hx - mg && Math.abs(p.y) < hy - mg;
+      const holder = d.passTo != null ? m.players[d.passTo] : near;
+      for (const q of A4) {
+        const br = d.brs[q.id], mates = A4.filter((x) => x !== q);
+        if (d.passTo === q.id) {
+          // --- RECEVEUSE ---
+          const back = bv > 0.3 ? { x: -b.vx / bv, y: -b.vy / bv } : norm(b.x - q.x, b.y - q.y);
+          let best = null, bs = 0, plan = mates[0], ps = -1;
+          for (const e of mates) {
+            const L = where(e), dir = norm(L.x - q.x, L.y - q.y), dev = Math.acos(Math.max(-1, Math.min(1, back.x * dir.x + back.y * dir.y))) * 180 / Math.PI;
+            const lane = kaLane(q.x, q.y, L.x, L.y, D2), far = Math.min(1, kaNear(D2, L.x, L.y) / 170), ok = inside(L, 24) ? 1 : 0.3;
+            const s1 = lane * (0.45 + 0.55 * far) * ok * (dev < 35 ? 0.97 : dev < 95 ? 0.9 : dev < 135 ? 0.75 : 0);
+            if (s1 > bs) { bs = s1; best = { e, L, dev }; }
+            const s2 = lane * (0.45 + 0.55 * far) * ok; if (s2 > ps) { ps = s2; plan = e; }
+          }
+          if (br.planId != null && br.planId !== plan.id) d.changes = (d.changes || 0) + 1; br.planId = plan.id;
+          const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + KA.safe;
+          const M = kaReach(D2, q.x, q.y) - tBall, calm = KA.ctl > 0 && M >= KA.ctl;      // assez de temps pour contrôler et bien rejouer ?
+          if (best && bs >= 0.5 && safe && !calm) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, tw: 28, vEnd: KA.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
+          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, pose: true, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: 'Contrôle posé → ' + plan.prof.name };
+        } else if (q === near && d.passTo == null) {
+          // --- PORTEUSE ---
+          const bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl };
+          let best = null, bs = 0;
+          for (const e of mates) {
+            const L = where(e), dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80) continue;
+            const dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = 1 / (1 + Math.exp(-(tp - W().txP * tex - W().txLat) / W().txScale));
+            const sc = part * kaLane(b.x, b.y, L.x, L.y, D2) * (0.45 + 0.55 * Math.min(1, kaNear(D2, L.x, L.y) / 170)) * (inside(L, 24) ? 1 : 0.3);
+            if (sc > bs) { bs = sc; best = { e, L, tex }; }
+          }
+          br.hold = (br.hold || 0) + 1;
+          const go = best && (bs >= 0.6 || (tp < 45 && bs >= 0.35) || (br.hold > 45 && bs >= 0.4));
+          if (br.action && br.action.type === 'pass' && !br.action.oneTouch && (!go || br.action.mate !== best.e.id)) d.changes = (d.changes || 0) + 1;
+          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, tw: 28, vEnd: KA.vEnd, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
+          else br.action = { type: 'protect', C: { x: 0, y: 0 }, R: Math.min(hx, hy) * 0.8, label: tp < 45 ? 'Protège le ballon' : 'Attend une solution' };
+        } else {
+          // --- SANS BALLON : la place qui vaut le plus (être trouvable, et avoir une bonne suite), sans marcher sur celle d'une partenaire ---
+          const srcP = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : near, src = d.passTo != null && d.passTo !== q.id ? srcP : b, old = d.spots[q.id];
+          const others = mates.filter((x) => x !== srcP).map((x) => d.spots[x.id] || x);
+          if (!old || m.tick % 10 === q.id) {
+            let bsc = -1e9, bp = old || { x: q.x, y: q.y };
+            for (let gx = -hx + KA.margin; gx <= hx - KA.margin; gx += KA.step) for (let gy = -hy + KA.margin; gy <= hy - KA.margin; gy += KA.step) {
+              if (hyp(gx - src.x, gy - src.y) < 150) continue;
+              let sc = kaValue({ x: gx, y: gy }, src, others, D2) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk;
+              for (const O of others) if (hyp(gx - O.x, gy - O.y) < KA.apart) sc -= 0.6;
+              if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
+            }
+            d.spots[q.id] = bp; (d.ctx || (d.ctx = {}))[q.id] = { src: { x: src.x, y: src.y }, others: others.map((O) => ({ x: O.x, y: O.y })) };
+          }
+          br.hold = 0; br.action = { type: 'support', spot: d.spots[q.id], label: 'Se place pour la suite' };
+        }
+        inp[q.id] = play(d, br);
+      }
+      // --- DÉFENSEURS : le plus près du ballon presse (et feinte parfois), l'autre couvre ---
+      const rng = d.rrng || Math.random, ti = D2.map((o) => U.intercept(o, b, o.acc, 120).t);
+      if (d.presser == null || ti[1 - d.presser] < ti[d.presser] - 10) d.presser = ti[0] <= ti[1] ? 0 : 1;
+      const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
+      let dm = d.dm;
+      if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+        const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
+        dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
+          : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
+          : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
+        d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
+      }
+      const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
+      if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
+      else {
+        if (cut) { const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(KA.cutD, 0.45 * L);
+          d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + e.prof.name }; }
+        else d.brs[pr.id].action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
+        // couverture : entre les deux solutions que le presseur ne gêne pas ; il saute si la passe est interceptable ou si le ballon traîne près de lui
+        const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tr = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
+        if ((rec && tc < tr - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+        else {
+          const rk = opts.map((e) => ({ e, s: PF.aiUtil.laneClear(holder.x, holder.y, e.x, e.y, kaOpp([pr], 0), 4) - hyp(e.x - holder.x, e.y - holder.y) / 2000 })).sort((x, y) => y.s - x.s);
+          const e1 = rk[0].e, e2 = (rk[1] || rk[0]).e, mx = (e1.x + e2.x) / 2, my = (e1.y + e2.y) / 2;
+          d.brs[cv.id].action = { type: 'support', spot: { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }, label: 'Couvre ' + e1.prof.name + ' et ' + e2.prof.name };
+        }
+      }
+      for (const o of D2) inp[o.id] = play(d, d.brs[o.id]);
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, b = m.ball, { hx, hy } = d.L;
+      if (d.reset > 0) { if (--d.reset === 0) { resetKA(d); d.streak0 = d.t; d.dm = null; d.presser = null; } return; }
+      for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; d.brs[e.p.id].planId = null; delete d.spots[e.p.id]; }
+      const L = m.lastTouch;
+      if (L && L.lastTouchTick === m.tick) {
+        if (L.team === 1) lose('défenseur');
+        else if (d.passFrom != null && L.id !== d.passFrom) { d.passes++; d.passFrom = null; if (d.passTo !== L.id) d.passTo = null; else if (!(d.brs[L.id].action && d.brs[L.id].action.oneTouch)) d.passTo = null; }
+      }
+      if (d.passTo != null && d.passFrom == null && !(d.brs[d.passTo].action && d.brs[d.passTo].action.oneTouch)) d.passTo = null;
+      if (Math.abs(b.x) > hx || Math.abs(b.y) > hy) lose('sorti');
+      d.best = Math.max(d.best, (d.t - d.streak0) / 60);
+      function lose(w) { d.why = d.why || {}; d.why[w] = (d.why[w] || 0) + 1; d.losses++; if (d.first == null) d.first = d.t / 60; d.passFrom = null; d.passTo = null; d.reset = 40; place(b, b.x, b.y); }
+      if (d.t >= KA.T * 60) { d.done = true; d.ok = d.losses === 0; }
+    },
+    score(d) { return { time: d.t / 60, whip: 0, lost: d.losses, touch: 0, miss: d.losses, stops: 0, ok: d.done && d.losses === 0, prog: Math.min(1, d.t / (KA.T * 60)), passes: d.passes, one: d.one, best: d.best,
+      total: 6 * d.losses + Math.max(0, 20 - d.passes) * 0.5, res: `${d.losses} ballon(s) perdu(s) · ${d.passes} passes dont ${d.one} en une touche · plus longue série ${d.best.toFixed(1).replace('.', ',')} s` }; },
+    draw(ctx, d) {
+      const { hx, hy } = d.L; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(-hx, -hy, 2 * hx, 2 * hy);
+      if (d.ctx && !(d.reset > 0)) {
+        const D2 = d.m.players.filter((q) => q.team === 1), cs = Object.keys(d.ctx).filter((id) => d.spots[id]).map((id) => d.ctx[id]), st = 50;
+        if (cs.length) for (let gx = -hx + st / 2; gx < hx; gx += st) for (let gy = -hy + st / 2; gy < hy; gy += st) {
+          let v = 0; for (const c of cs) v = Math.max(v, kaValue({ x: gx, y: gy }, c.src, c.others, D2));
+          if (v > 0.05) { ctx.fillStyle = `rgba(120,255,140,${(0.32 * v).toFixed(3)})`; ctx.fillRect(gx - st / 2 + 1, gy - st / 2 + 1, st - 2, st - 2); }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+        for (const id in d.spots) { const sp = d.spots[id]; ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-hx, -hy, 2 * hx, 2 * hy);
+    },
+    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${KA.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · changements de décision ${d.changes || 0} · feintes du presseur ${d.feints || 0}` }),
+    endText: (d) => DR.quatreDeux.score(d).res
+  };
+  function resetKA(d) {
+    // remise en jeu variée : les quatre joueuses près des coins (un peu décalées), ballon au pied de l'une d'elles, les deux défenseurs au milieu
+    const { hx, hy } = d.L, P = d.m.players, rng = d.rrng || (d.rrng = Dr.mulberry(d.seed + 17)), j = () => (rng() - 0.5) * 40;
+    const spots = [[-hx + 50, -hy + 50], [hx - 50, -hy + 50], [hx - 50, hy - 50], [-hx + 50, hy - 50]], k0 = Math.floor(rng() * 4);
+    for (let i = 0; i < 4; i++) { const s = spots[(i + k0) % 4]; place(P[i], s[0] + j(), s[1] + j()); }
+    place(P[4], -40 + j(), j()); place(P[5], 40 + j(), j());
+    const c = P[Math.floor(rng() * 4)], dir = norm(-c.x, -c.y);
+    place(d.m.ball, c.x + dir.x * 26, c.y + dir.y * 26); d.defWait = 30; d.passFrom = null; d.passTo = null; d.spots = {}; d.ctx = {};
+    for (const br of d.brs) { br.action = null; br.hold = 0; br.planId = null; }
+  }
+
   function resetRondo(d) {
     // remise en jeu variée : triangle tourné au hasard, ballon au pied d'un joueur au hasard, défenseur au centre
     const h = d.L.half, P = d.m.players, rng = d.rrng || (d.rrng = Dr.mulberry(d.seed + 17)), rot = Math.floor(rng() * 4), j = () => (rng() - 0.5) * 30;
