@@ -688,6 +688,113 @@
     }
   };
 
+  /* ======================= Contrôle d'une passe appuyée ======================= */
+  // Geste. Le joueur attend à l'arrêt ; une passe frappée à pleine puissance lui arrive (de près : très vite ; de loin : un peu moins).
+  // Un défenseur part du passeur en même temps que le ballon et vient le presser. Il doit contrôler puis donner proprement à un partenaire
+  // placé à un angle imposé. On mesure : le temps entre le premier contact et le départ de sa passe, jusqu'où le ballon s'éloigne de lui, et si la passe arrive.
+  const CA_ANG = [{ k: 'retour', label: 'Presque en retour', a0: 25, a1: 40 }, { k: 'cote', label: 'Sur le côté', a0: 65, a1: 85 }, { k: 'large', label: 'Côté opposé', a0: 110, a1: 130 }, { k: 'devant', label: 'Dans le prolongement', a0: 150, a1: 170 }];
+  const CA_DIST = [{ k: 'pres', label: 'de près', d0: 115, d1: 150 }, { k: 'moyen', label: 'à mi-distance', d0: 185, d1: 220 }, { k: 'loin', label: 'de loin', d0: 270, d1: 305 }];
+  const CA = { zone: 38, dT: 200, tmax: 1, vEnd: 5, defSide: 45, sansPose: 0 };   // rayon du cercle autour du partenaire · distance du partenaire · délai accepté (s) · vitesse d'arrivée voulue de sa passe · décalage du défenseur
+  const caGood = (r) => r.ok && r.tk <= CA.tmax;
+  Dr.CA = CA;
+  DR.controleAppuye = {
+    label: 'Contrôle d’une passe appuyée', timeout: 120, usesDef: true, defLabel: 'Défenseur', geste: 'controle',
+    desc: 'Le joueur attend à l’arrêt. Une passe frappée à pleine puissance lui arrive, de près, à mi-distance ou de loin, et un défenseur part du passeur en même temps que le ballon. Il doit contrôler, puis donner à un partenaire placé à 200 px : presque en retour, sur le côté, du côté opposé ou dans le prolongement. 12 ballons. Les chiffres à regarder : le temps entre son premier contact et le départ de sa passe, et jusqu’où le ballon s’éloigne de lui. Un ballon est réussi si la passe arrive au partenaire en moins d’une seconde.',
+    build(rng) {
+      const combos = []; for (let a = 0; a < 4; a++) for (let s = 0; s < 3; s++) combos.push([a, s]);
+      for (let i = combos.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [combos[i], combos[j]] = [combos[j], combos[i]]; }
+      const inF = (q) => Math.abs(q.x) < F.W - 40 && Math.abs(q.y) < F.H - 40;
+      const reps = combos.map(([ai, si]) => {
+        const TA = CA_ANG[ai], TD = CA_DIST[si]; let L;
+        for (let k = 0; k < 200; k++) {
+          const R = { x: (rng() - 0.5) * 200, y: (rng() - 0.5) * 100 }, phi = rng() * Math.PI * 2, D = TD.d0 + rng() * (TD.d1 - TD.d0), side = rng() < 0.5 ? -1 : 1, ang = Math.round(TA.a0 + rng() * (TA.a1 - TA.a0));
+          const u = { x: Math.cos(phi), y: Math.sin(phi) }, S = { x: R.x + u.x * D, y: R.y + u.y * D }, th = phi + side * ang * Math.PI / 180, T = { x: R.x + Math.cos(th) * CA.dT, y: R.y + Math.sin(th) * CA.dT };
+          const perp = { x: -u.y * side, y: u.x * side }, Df = { x: S.x - perp.x * CA.defSide, y: S.y - perp.y * CA.defSide }, off = (rng() - 0.5) * 16;    // défenseur à côté du passeur, du côté opposé au partenaire · passe pas tout à fait dans les pieds
+          L = { type: TA.k, label: TA.label, dk: TD.k, dlabel: TD.label, ang, D: Math.round(D), R, S, T, Df, aim: { x: R.x + perp.x * off, y: R.y + perp.y * off } };
+          if (inF(S) && inF(T) && inF(Df)) break;
+        }
+        return L;
+      });
+      return { cones: [], steps: [], balls: reps, start: reps[0].R, info: '12 ballons : 4 angles de passe × 3 distances de la passe reçue' };
+    },
+    teams: (prof, o) => [[prof, copyProf('Partenaire', prof)], [Dr.defenderProfile(o.defLevel ?? 100)]],
+    setup(d) {
+      const m = d.m;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 31.7 + i * 2.3)), rep: 0, results: [], phase: 'wait', phaseT: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      DR.controleAppuye.rep(d);
+    },
+    rep(d) {
+      const m = d.m, L = d.L.balls[d.rep], P = m.players;
+      place(P[0], L.R.x, L.R.y); place(P[1], L.T.x, L.T.y); place(P[2], L.Df.x, L.Df.y); place(m.ball, L.S.x, L.S.y); m.lastTouch = null;
+      resetHist(m); for (const br of d.brs) { br.action = null; br.next = 0; br.prescan = null; br.rplan = null; br.orbit = 0; br.side = 0; br.stuck = 0; br.orientNow = false; }
+      m.ai.pass = null; d.phase = 'wait'; d.phaseT = 0; d.meas = null; if (d.trail) d.trail.length = 0;
+    },
+    think(d) {
+      const m = d.m, P = m.players, L = d.L.balls[d.rep], inp = [];
+      for (let i = 0; i < 3; i++) {
+        const br = d.brs[i], q = P[i];
+        if (!L || d.phase === 'after' || d.phase === 'wait') br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: d.phase === 'wait' ? 'Prêt' : '' };
+        else if (i === 1) br.action = { type: 'support', spot: L.T, label: '' };
+        else if (i === 2) br.action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
+        // comme en match : réception avec contrôle orienté vers sa prochaine passe, puis la passe
+        else if (d.phase === 'flight') { if (!br.action || br.action.type !== 'receive') br.action = { type: 'receive', orient: true, pose: !CA.sansPose, planDir: norm(L.T.x - L.R.x, L.T.y - L.R.y), planLabel: 'Partenaire', noOT: true, label: 'Contrôle posé → Partenaire' }; }
+        else if (d.phase === 'ctrl') { if (!br.action || br.action.type !== 'pass') br.action = { type: 'pass', mate: 1, aim: { x: L.T.x, y: L.T.y }, fixed: true, noInstinct: true, vEnd: CA.vEnd, err: 0, label: 'Passe → Partenaire (' + L.ang + '°)' }; }
+        else br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: 'Regarde sa passe' };
+        inp[q.id] = play(d, br);
+      }
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, P = m.players, p = P[0], df = P[2], L = d.L.balls[d.rep], b = m.ball; if (!L) return;
+      d.phaseT++;
+      const end = (r) => { d.results.push({ type: L.type, dk: L.dk, ang: L.ang, ok: false, tk: null, ...(d.meas || {}), ...r }); d.phase = 'after'; d.phaseT = 0; };
+      if (d.phase === 'after') { if (d.phaseT >= 45) { d.rep++; if (d.rep >= d.L.balls.length) { d.done = true; d.ok = d.results.every(caGood); } else DR.controleAppuye.rep(d); } return; }
+      if (d.phase === 'wait') {
+        if (d.phaseT > 20) { const u = norm(L.aim.x - L.S.x, L.aim.y - L.S.y), S = P[1].kick; b.vx = u.x * S; b.vy = u.y * S; d.phase = 'flight'; d.phaseT = 0; d.tKick = d.t; }   // la passe part, à pleine puissance
+        return;
+      }
+      if (m.lastTouch === df && df.lastTouchTick === m.tick) return end({ out: d.phase === 'flight' ? 'Passe coupée avant le contrôle' : d.phase === 'ctrl' ? 'Ballon pris par le défenseur après le contrôle' : 'Sa passe est coupée' });
+      if (Math.abs(b.x) > F.W - 3 || Math.abs(b.y) > F.H - 3) return end({ out: 'Ballon sorti' });
+      if (d.phase === 'flight') {
+        if (touchedNow(m, p)) { d.phase = 'ctrl'; d.phaseT = 0; d.tTouch = d.t; d.meas = { vArr: d.vPrev, far: 0, defAt: Math.round(hyp(df.x - p.x, df.y - p.y)) }; d.brs[0].action = null; }
+        else if (d.phaseT > 240) end({ out: 'Ballon jamais contrôlé' });
+        d.vPrev = hyp(b.vx, b.vy); return;
+      }
+      if (d.phase === 'ctrl') {
+        d.meas.far = Math.max(d.meas.far, hyp(b.x - p.x, b.y - p.y));
+        if (kicked(m, p)) { const u = norm(b.vx, b.vy), w = norm(L.T.x - b.x, L.T.y - b.y); d.meas.tk = (d.t - d.tTouch) / 60; d.meas.v0 = hyp(b.vx, b.vy); d.meas.dev = Math.acos(Math.max(-1, Math.min(1, u.x * w.x + u.y * w.y))) * 180 / Math.PI; d.phase = 'pass'; d.phaseT = 0; }
+        else if (d.phaseT > 240) end({ out: 'Passe jamais donnée' });
+        return;
+      }
+      // sa passe est partie : arrive-t-elle au partenaire ?
+      if (hyp(b.x - L.T.x, b.y - L.T.y) < CA.zone) return end({ ok: true, out: d.meas.tk <= CA.tmax ? 'Contrôle et passe réussis' : 'Passe réussie, mais trop lente à partir' });
+      const along = (b.x - L.R.x) * (L.T.x - L.R.x) + (b.y - L.R.y) * (L.T.y - L.R.y);
+      if (along > (CA.dT + CA.zone) * CA.dT || d.phaseT > 200 || hyp(b.vx, b.vy) < 0.05) end({ out: 'Passe à côté du partenaire' });
+    },
+    score(d) {
+      const rs = d.results, n = d.L.balls.length, okN = rs.filter(caGood).length, arr = rs.filter((r) => r.ok), ctl = rs.filter((r) => r.far != null);
+      const avg = (x, f) => (x.length ? x.reduce((s, r) => s + f(r), 0) / x.length : null), tk = avg(rs.filter((r) => r.tk != null), (r) => r.tk), far = avg(ctl, (r) => r.far);
+      const by = CA_DIST.map((T) => { const x = rs.filter((r) => r.dk === T.k); return { k: T.k, label: T.label, n: x.length, ok: x.filter(caGood).length }; });
+      // pénalité : le délai entre le contrôle et la passe (s) ; 4 par ballon perdu ou passe manquée
+      const pen = rs.reduce((s, r) => s + (r.ok ? r.tk : 4), 0) + (n - rs.length) * 4;
+      return { time: d.t / 60, whip: 0, lost: n - arr.length, touch: 0, miss: n - okN, stops: 0, ok: d.done && okN === n, prog: rs.length / n, okN, n, by, tk, far, total: pen,
+        res: `${okN}/${n} réussis · ${arr.length} passes arrivées` + (tk != null ? ` · ${tk.toFixed(2).replace('.', ',')} s entre le contrôle et la passe` : '') + (far != null ? ` · ballon jusqu’à ${Math.round(far)} px du corps` : '') + ' · ' + by.map((x) => `${x.label} ${x.ok}/${d.L.balls.filter((r) => r.dk === x.k).length}`).join(' · ') };
+    },
+    hud(d) {
+      const s = DR.controleAppuye.score(d), L = d.L.balls[d.rep], last = d.results[d.results.length - 1];
+      return { clock: `Ballon ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.okN} réussi${s.okN > 1 ? 's' : ''}`, pen: (L ? `Passe reçue ${L.dlabel} · à donner ${L.label.toLowerCase()} (${L.ang}°)` : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.tk != null ? ` (${last.tk.toFixed(2).replace('.', ',')} s)` : '') : '') };
+    },
+    endText: (d) => DR.controleAppuye.score(d).res,
+    draw(ctx, d) {
+      const L = d.L.balls[d.rep]; if (!L) return;
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(L.S.x, L.S.y); ctx.lineTo(L.R.x, L.R.y); ctx.lineTo(L.T.x, L.T.y); ctx.stroke(); ctx.setLineDash([]);   // la passe reçue, puis la passe à donner
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L.T.x, L.T.y, CA.zone, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(L.S.x, L.S.y, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 11px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Passe appuyée', L.S.x, L.S.y + (L.S.y > L.R.y ? 20 : -12));
+    }
+  };
+
   /* ======================= Exercices de décision : jeu libre jusqu'au but ======================= */
   // Notre équipe est jouée par le cerveau du match, sans rien d'imposé ; l'exercice place les joueurs, fait jouer les
   // adversaires de champ selon un scénario simple et ajoute un gardien adverse. Chaque situation dure jusqu'au but,
@@ -879,7 +986,7 @@
   // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
   Dr.ANCIENNES = JSON.parse(JSON.stringify(Dr.CATEGORIES));
   for (const k of Object.keys(Dr.CATEGORIES)) delete Dr.CATEGORIES[k];
-  Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'controleCourse', 'quatrePlots', 'remiseDeviation', 'passeCourse', 'tirConduite', 'faceAFace'] };
+  Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'controleCourse', 'controleAppuye', 'quatrePlots', 'remiseDeviation', 'passeCourse', 'tirConduite', 'faceAFace'] };
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', 'toro'] };
@@ -887,7 +994,7 @@
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
-  const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
+  const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
     relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };

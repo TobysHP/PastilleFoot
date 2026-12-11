@@ -33,7 +33,7 @@
     // Notion d'obstacle : contournement planifié et zone de répulsion autour des plots (et plus tard des adversaires)
     planClear: 37.7994, planDist: 22.3555, mpcClearR: 14.6926, mpcClear: 0.0179, mpcClearP: 17.8468,
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
-    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
+    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientStill: 0.3, orientSideK: 0.75, orientSideC: 0.2, kickSettle: 2, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
     rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2,
     vmAlt: 0, sxOn: 1, sxK: 1, sxMin: 0, sxV: 0, txOn: 1, txK: 0, txP: 0.549, txLat: -6.3, txScale: 14.4, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
@@ -1331,7 +1331,9 @@
     return { T: a.T, r: 28, path: [{ x: v.ball.x, y: v.ball.y }, ...pts] };
   }
   function execute(m, br, A, v) {
-    const p = br.p, a = br.action; if (!a) return ZERO;
+    const p = br.p, a = br.action;
+    if (!a) return ZERO;
+    if (a.type === 'receive' && a.pose) br.rcvT = m.tick;             // contrôle posé : dernière image passée à contrôler
     const W = W_(m, p.team);
     if (a.type === 'receive' && W.otShot > 0 && (!a.planDir || a.psDir) && !a.noOT && prescanFresh(m, br) && br.prescan.best.kind === 'tir') {
       // Reprise : le tir prévu est bon et le ballon m'arrive d'un angle jouable → je frappe en une touche
@@ -1540,6 +1542,9 @@
           const c0 = (bx * d.x + by * d.y) / bl, nx = bx + v.ball.vx - p.vx, ny = by + v.ball.vy - p.vy, nl = hyp(nx, ny) || 1, c1 = (nx * d.x + ny * d.y) / nl;
           fire = bl - R < F.KDIST && (c0 > W.otAlign || c1 < c0 || nl - R < 0.5);
         }
+        // passe juste après un contrôle posé : attendre kickSettle images que le ballon soit stabilisé, sinon la frappe est corrigée sur
+        // la vitesse qu'il avait AVANT le contrôle (ce que le joueur perçoit a une image de retard) et part de travers
+        if (fire && a.type === 'pass' && !a.oneTouch && W.kickSettle > 0 && m.tick - (br.rcvT ?? -99) <= W.kickSettle) fire = false;
         if (fire) { k = true; p.intent = a.type; if (a.type === 'pass' || a.type === 'bank') { kickD = hyp(aim.x - bp.x, aim.y - bp.y); br.kimp = kimp; } }
       }
       // Approche imprécise : le joueur peu technique met plus de temps à se caler derrière le ballon
@@ -1646,7 +1651,27 @@
               tx = bq.x - a.planDir.x * (o2 + k); ty = bq.y - a.planDir.y * (o2 + k); arrive = W.rlArr; lance = true;
             }
           }
-          if (!lance) for (let t = 0; t <= 120; t += 3) {
+          // Contrôle POSÉ (a.pose : passe appuyée reçue sur place, pour redonner juste après) : je me place à côté de la trajectoire, du côté qui me met
+          // derrière le ballon par rapport à ma prochaine passe. Si la passe suivante part vers l'arrière du ballon (retour, côté), je le
+          // prends de face dans cette direction ; si elle part dans le sens où il roule, je le laisse venir sur mon flanc au lieu de le bloquer.
+          if (a.sideOn == null) a.sideOn = !!a.pose && W.orientSideK > 0 && (v.me.vx * a.planDir.x + v.me.vy * a.planDir.y) < 0.6 * p.acc / (1 - F.PDAMP) && !a.runDir;
+          if (!lance && a.sideOn) {
+            const bs = hyp(v.ball.vx, v.ball.vy), R0 = (F.PR + F.BR) * W.orientSideK;
+            if (bs > 0.5) {
+              const w = { x: v.ball.vx / bs, y: v.ball.vy / bs }, c = a.planDir.x * w.x + a.planDir.y * w.y;
+              const nd = c > -W.orientSideC ? norm(a.planDir.x - (c + W.orientSideC) * w.x, a.planDir.y - (c + W.orientSideC) * w.y) : a.planDir;   // contact voulu (joueur → ballon)
+              let tc = 0, dc = 1e9, found = null;
+              for (let t = 0; t <= 120; t += 2) { const q = E.predictBall(v.ball.x, v.ball.y, v.ball.vx, v.ball.vy, t), dd = hyp(q.x - p.x, q.y - p.y); if (dd < dc) { dc = dd; tc = t; } }
+              for (let t = 0; t <= tc + 4; t += 2) {
+                const q = clampField(E.predictBall(v.ball.x, v.ball.y, v.ball.vx, v.ball.vy, t), 5), sx = q.x - nd.x * R0, sy = q.y - nd.y * R0;
+                if (reachTime(v.me, sx, sy, p.acc) <= t - W.orientLead) { found = { x: sx, y: sy }; break; }
+              }
+              if (found) a.os = found;
+              else if (!a.os) { const q = clampField(E.predictBall(v.ball.x, v.ball.y, v.ball.vx, v.ball.vy, tc), 5); a.os = { x: q.x - nd.x * R0, y: q.y - nd.y * R0 }; }
+            }
+            if (a.os) { tx = a.os.x; ty = a.os.y; arrive = W.recvArrive; }
+          }
+          else if (!lance) for (let t = 0; t <= 120; t += 3) {
             const q = clampField(E.predictBall(v.ball.x, v.ball.y, v.ball.vx, v.ball.vy, t), 5), sx = q.x - a.planDir.x * o2, sy = q.y - a.planDir.y * o2;
             if (reachTime(v.me, sx, sy, p.acc) <= t - W.orientLead) { tx = sx; ty = sy; arrive = W.recvArrive; break; }
           }
@@ -1676,7 +1701,9 @@
     } else out.power = 1;
     // Contrôle : sans frapper, le joueur amortit les ballons qui lui arrivent dessus (qualité = technique, baisse sous stress)
     out.ctrl = k ? 0 : (0.2 + 0.8 * A.technique) / v.stress;
-    if (!k && br.orientNow && a && a.planDir) { out.orient = a.planDir; out.orientQ = Math.min(1, W.orientQ * (0.3 + 0.7 * A.technique) / v.stress); out.orientS = a.rl && W.rlPush >= 0 ? 0.5 * hyp(p.vx, p.vy) + W.rlPush : W.orientSpeed; }
+    if (!k && br.orientNow && a && a.planDir) { out.orient = a.planDir; out.orientQ = Math.min(1, W.orientQ * (0.3 + 0.7 * A.technique) / v.stress); out.orientS = a.rl && W.rlPush >= 0 ? 0.5 * hyp(p.vx, p.vy) + W.rlPush
+      // contrôle posé : le ballon est à peine poussé (orientStill) pour rester à portée de pied ; si elle court déjà dans la direction voulue, on retrouve la poussée normale
+      : a.pose && W.orientStill > 0 ? W.orientStill + (W.orientSpeed - W.orientStill) * clamp01(Math.max(0, p.vx * a.planDir.x + p.vy * a.planDir.y) / (0.8 * p.acc / (1 - F.PDAMP))) : W.orientSpeed; }
     return out;
   }
 

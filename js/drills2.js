@@ -237,7 +237,7 @@
   //   · la receveuse rejoue en UNE touche dès que l'angle le permet (remise / déviation), sinon contrôle orienté vers sa prochaine passe ;
   //   · les deux autres se placent là où la passe arrive ET d'où la passe suivante sera jouable vite (triangle ouvert, loin du défenseur).
   // L'ancien « Toro 3 contre 1 » (clé rondo) reste dans le code, masqué.
-  const TORO = { half: 250, T: 20, margin: 60, safe: 15, dyn: 1, apart: 180, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 0 };   // dyn : placements par la valeur dynamique (0 = anciens placements) · walk : coût du déplacement (px pour 1 point) · vEnd / vOT : vitesse d'arrivée voulue des passes (appuyées)   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
+  const TORO = { half: 250, T: 20, margin: 60, safe: 15, dyn: 1, apart: 180, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, pose: 1 };   // dyn : placements par la valeur dynamique (0 = anciens placements) · walk : coût du déplacement (px pour 1 point) · vEnd / vOT : vitesse d'arrivée voulue des passes (appuyées)   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
   /* Valeur dynamique d'une place (recalculée en continu selon le défenseur) : si la passe m'arrive là, combien d'images d'avance
      j'aurai sur le défenseur, comparées au temps de ma passe suivante (table mesurée) — fois le couloir pour me trouver, fois le couloir d'après. */
   const toroValue = (c, src, O, def) => {
@@ -251,7 +251,7 @@
   Dr.TORO = TORO;
   DR.toro = {
     label: 'Taureau 3 contre 1', timeout: TORO.T, usesDef: true, defLabel: 'Défenseur', geste: 'passe',
-    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse rejoue en une touche dès que l’angle le permet ; les deux autres se placent selon la valeur dynamique des places (en vert : là où elles auraient le temps de rejouer avant le défenseur). Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
+    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse contrôle et redonne proprement quand elle en a le temps, et ne joue en une touche que si le défenseur est trop près ; les deux autres se placent selon la valeur dynamique des places (en vert : là où elles auraient le temps de rejouer avant le défenseur). Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
     build() { const half = TORO.half; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * half, y: y * half })), steps: [], half, start: { x: 0, y: 0 }, info: `carré de ${2 * half} px` }; },
     teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof)], [Dr.defenderProfile(o.defLevel ?? 100)]],
     setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 1.3 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetRondo(d); },
@@ -280,7 +280,7 @@
           // temps dont elle disposera une fois le ballon arrivé : assez pour contrôler et bien rejouer → contrôle ; sinon une touche pour l'écarter vite
           const M = U.reachTime(def, q.x, q.y, def.acc) - tBall, calm = TORO.ctl > 0 && M >= TORO.ctl;
           if (best && bs >= 0.5 && safe && !calm) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, tw: 28, vEnd: TORO.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
-          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: 'Contrôle orienté → ' + plan.prof.name };
+          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, pose: !!TORO.pose, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: (TORO.pose ? 'Contrôle posé → ' : 'Contrôle orienté → ') + plan.prof.name };
         } else if (q === near && d.passTo == null) {
           // --- PORTEUSE : la passe a-t-elle le temps de partir ? ---
           const bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl };
