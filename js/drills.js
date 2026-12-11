@@ -232,6 +232,28 @@
   }
 
   /* ---------- Un pas de simulation + arbitrage ---------- */
+  /* FLUIDITÉ DE LA CONDUITE : ce que fait le JOUEUR pendant qu'il a le ballon au pied (pas le ballon : sa trajectoire peut être
+     propre alors que le joueur gigote autour). Trois mesures, cumulées sur tout l'exercice :
+       vitesse  : sa vitesse moyenne, en part de sa vitesse maximale ;
+       ralenti  : part du temps passée sous 55 % de sa vitesse maximale (il freine, il hésite) ;
+       à-coups  : nombre de fois où il change de côté de virage, pour 100 px parcourus par le ballon (il tourne autour). */
+  function fluidStep(d, p, b) {
+    const f = d.fl || (d.fl = { tk: 0, sp: 0, slow: 0, dB: 0, rev: 0, h: [], sg: 0, bx: b.x, by: b.y, vmax: p.acc / (1 - F.PDAMP) });
+    if (hyp(b.x - p.x, b.y - p.y) > p.r + b.r + 30) { f.h.length = 0; f.sg = 0; f.bx = b.x; f.by = b.y; return; }   // ballon pas au pied : on ne compte pas
+    const sp = hyp(p.vx, p.vy); f.tk++; f.sp += sp; if (sp < 0.55 * f.vmax) f.slow++;
+    f.dB += hyp(b.x - f.bx, b.y - f.by); f.bx = b.x; f.by = b.y;
+    f.h.push(p.x, p.y); if (f.h.length > 20) f.h.splice(0, 2);                                   // 10 dernières positions
+    if (f.tk % 3 === 0 && f.h.length === 20) {                                                   // cap sur 6 images, comparé au cap 3 images plus tôt
+      const n = f.h.length, ax = f.h[n - 2] - f.h[n - 14], ay = f.h[n - 1] - f.h[n - 13], bx = f.h[n - 8] - f.h[0], by = f.h[n - 7] - f.h[1];
+      if (hyp(ax, ay) > 3 && hyp(bx, by) > 3) { let a = Math.atan2(ay, ax) - Math.atan2(by, bx); while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
+        const sg = Math.abs(a) > 0.06 ? Math.sign(a) : 0; if (sg && f.sg && sg !== f.sg) f.rev++; if (sg) f.sg = sg; }
+    }
+  }
+  function fluidStats(d) {
+    const f = d.fl; if (!f || f.tk < 30) return null;
+    const vit = f.sp / f.tk / f.vmax, ral = f.slow / f.tk, ac = f.rev / Math.max(1, f.dB / 100);
+    return { vit, ral, ac, txt: `vitesse ${Math.round(vit * 100)} % de son maximum · ralentie ${Math.round(ral * 100)} % du temps · ${ac.toFixed(2).replace('.', ',')} à-coup pour 100 px` };
+  }
   function tick(d) {
     if (d.done) return;
     const D0 = DRILLS[d.key];
@@ -244,6 +266,7 @@
         const t = d.m.players.some((q) => q.team === 0 && hyp(q.x - c.x, q.y - c.y) < c.r + q.r + 0.6) || hyp(d.m.ball.x - c.x, d.m.ball.y - c.y) < c.r + d.m.ball.r + 0.6;
         if (t && !d.touching.has(i)) { d.touching.add(i); d.st.touch++; } else if (!t) d.touching.delete(i);
       });
+      if (D0.toGoal && d.phase === 'play' && d.carrier != null && d.m.players[d.carrier]) fluidStep(d, d.m.players[d.carrier], d.m.ball);   // situations de jeu : le porteur
       D0.rules(d, pb0);
       if (d.t >= D0.timeout * 60 && !d.done) { d.done = true; d.ok = false; }
       return;
@@ -255,8 +278,9 @@
     E.step(m, inp);
     m.kickoff = false; m.phase = 'play';
     const b = m.ball; d.t++;
+    fluidStep(d, p, b);
     if (d.t % 3 === 0) { d.trail.push({ x: b.x, y: b.y }); if (d.trail.length > 400) d.trail.shift(); }
-    // Fluidité : virage cumulé de la trajectoire du ballon (mesuré toutes les 6 images, quand il roule)
+    // Zigzag du ballon : virage cumulé de la trajectoire du ballon (mesuré toutes les 6 images, quand il roule)
     if (d.t % 6 === 0) {
       const sp = Math.hypot(b.vx, b.vy);
       if (sp > 0.4) { const h = Math.atan2(b.vy, b.vx); if (d.lastHead != null) { let dh = Math.abs(h - d.lastHead); if (dh > Math.PI) dh = 2 * Math.PI - dh; d.turnSum += dh; } d.lastHead = h; }
@@ -342,7 +366,8 @@
     if (d.t >= DRILLS[d.key].timeout * 60) { d.done = true; d.ok = false; d.st.miss += L.steps.length - d.step; }
   }
 
-  function score(d) {
+  function score(d) { const r = score0(d); r.fl = fluidStats(d); return r; }   // + la fluidité de la conduite, pour tous les exercices
+  function score0(d) {
     if (DRILLS[d.key].score) return DRILLS[d.key].score(d);
     if (DRILLS[d.key].pass) {
       const rs = d.results, hits = rs.filter((r) => r.ok), plays = rs.filter((r) => r.play != null).map((r) => r.play / 60);

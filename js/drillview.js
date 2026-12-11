@@ -205,6 +205,7 @@
     ctx.fillStyle = '#fff'; circle(b.x, b.y, b.r); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#111'; ctx.stroke();
     // chrono
     const sc = D.score(d);
+    $('exFluid' + SFX).innerHTML = sc.fl ? '<b>Fluidité de la conduite</b> : ' + sc.fl.txt : '';
     if (D0.panel && !SFX) { if (!X.pT || performance.now() - X.pT > 120) { X.pT = performance.now(); const pn = D0.panel(d); $('exPanelCard').hidden = false; $('exPanelTitle').textContent = pn.title; $('exPanel').innerHTML = pn.html; $('exPanelNote').innerHTML = pn.note || ''; } }
     else if (!SFX) $('exPanelCard').hidden = true;
     if (D0.hud) { const h = D0.hud(d); $('exClock' + SFX).textContent = h.clock; $('exPen' + SFX).textContent = h.pen; } else {
