@@ -21,7 +21,9 @@ if (mode === 'sim') {
   for (let k = 0; k < N; k++) {
     Math.random = mulberry(S0 + k);
     const mk = (n) => { const p = { name: n, poste: '', attr: {} }; for (const a of P.ATTRS) p.attr[a.k] = 50; P.setOverall(p, 100); return p; };
-    const m = E.createMatch([[0, 1, 2, 3, 4, 5].map((i) => mk('A' + i)), [0, 1, 2, 3, 4, 5].map((i) => mk('B' + i))], { minutes: 3, roles: E.format(6, true) });
+    // format : CARTE_FMT="5,0" = 5 contre 5 sans gardien (format de référence depuis le 11 déc.) ; par défaut l'ancien 6 contre 6 avec gardiens
+    const [NPL, GK] = (process.env.CARTE_FMT || '6,1').split(',').map(Number), ids = Array.from({ length: NPL }, (_, i) => i);
+    const m = E.createMatch([ids.map((i) => mk('A' + i)), ids.map((i) => mk('B' + i))], { minutes: 3, roles: E.format(NPL, !!GK) });
     let prev = null, goal = null, koT = 0;        // prev = { team, c } à l'échantillon précédent ; koT = image du dernier coup d'envoi
     while (!m.over && m.tick < 3 * 3600 + 600) {
       E.step(m, PF.ai.think(m));
@@ -77,8 +79,9 @@ if (mode === 'sim') {
   PF.valueMap = M;
 })();
 `;
-  fs.writeFileSync(dir + '/js/valeur.js', js);
-  console.log(`${matches} matchs, ${goals} buts → js/valeur.js`);
+  const cible = process.env.CARTE_OUT || 'js/valeur.js';   // CARTE_OUT=js/valeur-essai.js : écrire à côté, sans toucher au jeu
+  fs.writeFileSync(path.join(dir, cible), js);
+  console.log(`${matches} matchs, ${goals} buts → ${cible}`);
   const show = (a, k) => { for (let y = 0; y < NY / 2; y++) console.log([...a.slice(y * NX, y * NX + NX)].map((x) => (x * k).toFixed(1).padStart(6)).join('')); };
   console.log('att (% de marquer avant de perdre le ballon), moitié haute :'); show(att, 100);
   console.log('net (×100) :'); show(net, 100);
