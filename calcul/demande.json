@@ -1,31 +1,26 @@
 {
- "nom": "chicane-1",
+ "nom": "passe-course-1",
  "exercices": [
-  "slalomJeu"
+  "passeCourse"
  ],
  "gardeFous": [
-  "seDemarquer",
-  "slalom",
-  "protection"
+  "remiseDeviation",
+  "quatrePlots",
+  "seDemarquer"
  ],
  "parcours": 6,
- "minutes": 15,
+ "minutes": 25,
  "patience": 60,
  "groupes": [
   {
-   "nom": "chemin",
-   "jobs": 4,
-   "keys": "rtBlock,rtSoft,rtPen,rtLambda,rtAhead,rtBonus,rtHyst,itStill,itAway,itV"
+   "nom": "contournement",
+   "jobs": 5,
+   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough"
   },
   {
-   "nom": "conduite",
-   "jobs": 3,
-   "keys": "mpcH,mpcSplit,mpcProg,mpcGap,mpcGapMax,mpcHit,mpcVel,mpcVelK,mpcStop,mpcEvery,mpcLat,mpcCorner,mpcBehind,mpcZone,mpcTurnRate,mpcLatD,mpcLook,mpcSwitch,planClear,planDist,mpcClearR,mpcClear,mpcClearP"
-  },
-  {
-   "nom": "tout",
-   "jobs": 3,
-   "keys": "rtBlock,rtSoft,rtPen,rtLambda,rtAhead,rtBonus,rtHyst,itStill,itAway,itV,mpcH,mpcSplit,mpcProg,mpcGap,mpcGapMax,mpcHit,mpcVel,mpcVelK,mpcStop,mpcEvery,mpcLat,mpcCorner,mpcBehind,mpcZone,mpcTurnRate,mpcLatD,mpcLook,mpcSwitch,planClear,planDist,mpcClearR,mpcClear,mpcClearP"
+   "nom": "large",
+   "jobs": 5,
+   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough,tolPass,kickCarry,kickComp,stuckT,stuckS"
   }
  ],
  "bilan": {
@@ -38,10 +33,10 @@
    "uneSolution",
    "deuxContreUn",
    "controleOriente",
-   "quatrePlots",
-   "remiseDeviation",
+   "controleCourse",
    "tirConduite",
-   "faceAFace"
+   "faceAFace",
+   "slalom"
   ]
  }
 }
