@@ -23,19 +23,21 @@ for (let s = S0; s < S0 + N; s++) {
       for (const q of m.players) { const at = hyp(b.x - q.x, b.y - q.y) < q.r + b.r + 6 && m.lastTouch === q; held[q.id] = at ? (held[q.id] || 0) + 1 : 0; }
       if (!cur && !fly) for (const q of m.players) if (held[q.id] >= 12 && B[q.id].view) {
         const sg = q.team === 0 ? 1 : -1, gd = hyp(sg * F.W - b.x, b.y);
-        const v = B[q.id].view, sq = U.shotQuality({ x: b.x, y: b.y }, v, q.kick + 1), aim = sq.aim, bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl }, d = hyp(aim.x - b.x, aim.y - b.y), dr = { x: (aim.x - b.x) / d, y: (aim.y - b.y) / d }, bv = hyp(b.vx, b.vy);
-        let op = 1e9, tp = 120, lm = 1e9, nb = 0, lmg = 99;              // lmg : la même marge, pour le gardien seul (99 s'il n'y en a pas)
+        // point visé : tiré au hasard parmi 7 points de la ligne de but (pour apprendre quel point marche), pas celui que le cerveau préfère
+        const v = B[q.id].view, sq = U.shotQuality({ x: b.x, y: b.y }, v, q.kick + 1), ay = [-0.8, -0.55, -0.3, 0, 0.3, 0.55, 0.8][Math.floor(rnd() * 7)], aim = { x: sg * F.W, y: ay * F.GY }, bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl }, d = hyp(aim.x - b.x, aim.y - b.y), dr = { x: (aim.x - b.x) / d, y: (aim.y - b.y) / d }, bv = hyp(b.vx, b.vy);
+        let op = 1e9, tp = 120, lm = 1e9, nb = 0, lmg = 99, lmf = 99, kd = 999;   // lmg : marge du gardien seul (99 s'il n'y en a pas) ; lmf : des joueurs de champ ; kd : distance gardien → point visé
         for (const o of m.players) if (o.team !== q.team) {
           op = Math.min(op, hyp(o.x - b.x, o.y - b.y)); tp = Math.min(tp, U.intercept(o, b, o.acc, 120).t);
           // marge sur la trajectoire : (temps du défenseur pour y être) − (temps du ballon), au point le plus favorable pour lui
-          for (let k = 20; k <= d; k += 15) { const x = b.x + dr.x * k, y = b.y + dr.y * k, mg = U.reachTime(o, x, y, o.acc) - U.travelTime(k, q.kick); if (mg < lm) lm = mg; if (o.slot === 0 && mg < lmg) lmg = mg; }
-          const al = (o.x - b.x) * dr.x + (o.y - b.y) * dr.y, la = Math.abs(-(o.x - b.x) * dr.y + (o.y - b.y) * dr.x); if (al > 0 && al < d && la < 60) nb++;
+          for (let k = 20; k <= d; k += 15) { const x = b.x + dr.x * k, y = b.y + dr.y * k, mg = U.reachTime(o, x, y, o.acc) - U.travelTime(k, q.kick); if (mg < lm) lm = mg; if (o.slot === 0) { if (mg < lmg) lmg = mg; } else if (mg < lmf) lmf = mg; }
+          if (o.slot === 0) kd = hyp(o.x - aim.x, o.y - aim.y);
+          const al = (o.x - b.x) * dr.x + (o.y - b.y) * dr.y, la = Math.abs(-(o.x - b.x) * dr.y + (o.y - b.y) * dr.x); if (o.slot !== 0 && al > 0 && al < d && la < 60) nb++;
         }
         // ouverture du but vue du ballon (radians)
         const a1 = Math.atan2(F.GY - b.y, sg * F.W - b.x), a2 = Math.atan2(-F.GY - b.y, sg * F.W - b.x); let ouv = Math.abs(a1 - a2); if (ouv > Math.PI) ouv = 2 * Math.PI - ouv;
         // tirage : souvent quand la trajectoire a l'air libre (ce sont les tirs qui nous intéressent, et ils sont rares), sinon de temps en temps
-        if (rnd() >= (lm > 0 && gd < 600 ? 1 / 3 : gd < 450 ? 1 / 25 : gd < 800 ? 1 / 80 : 1 / 300)) continue;
-        cur = { t0: m.tick, q, rec: { gd, gy: Math.abs(b.y), ouv: ouv * 180 / Math.PI, d, ang: Math.acos(Math.max(-1, Math.min(1, ax.x * dr.x + ax.y * dr.y))) * 180 / Math.PI, bv, pv: hyp(q.vx, q.vy), op, tp, lm: Math.max(-99, Math.min(99, lm)), lmg: Math.max(-99, Math.min(99, lmg)), nb, sq: sq.q } };
+        if (rnd() >= (lmf > 0 && gd < 450 ? 1 / 2 : lmf > -15 && gd < 450 ? 1 / 6 : gd < 450 ? 1 / 30 : gd < 600 ? 1 / 120 : 1 / 600)) continue;
+        cur = { t0: m.tick, q, rec: { gd, gy: Math.abs(b.y), ouv: ouv * 180 / Math.PI, d, ang: Math.acos(Math.max(-1, Math.min(1, ax.x * dr.x + ax.y * dr.y))) * 180 / Math.PI, bv, pv: hyp(q.vx, q.vy), op, tp, lm: Math.max(-99, Math.min(99, lm)), lmg: Math.max(-99, Math.min(99, lmg)), lmf: Math.max(-99, Math.min(99, lmf)), kd, ay: Math.abs(ay), nb, sq: sq.q } };
         B[q.id].force = { type: 'shoot', aim: { x: aim.x, y: aim.y }, err: 0, label: 'Tir imposé' };
         break;
       }
