@@ -28,9 +28,10 @@
   }
   const toward = (q, X, cap) => { const dx = X.x - q.x, dy = X.y - q.y, d = hyp(dx, dy); if (d < 1e-6) return [0, 0]; const k = Math.min(d, cap) / d; return [dx * k, dy * k]; };
   // Ce que voit l'équipe `view` du joueur q, pour l'horizon T : son rôle visible et les traits (vecteurs) à mélanger
-  function features(S, q, view, T) {
+  // ballAt (facultatif) : « et si le ballon était LÀ dans T images ? » — pour prévoir la réaction à une conduite envisagée
+  function features(S, q, view, T, ballAt) {
     const same = q.team === view, cap = VMAX * T, c = S.carrier != null ? S.players[S.carrier] : null;
-    const ballT = c ? { x: S.ball.x + c.vx * T * 0.8, y: S.ball.y + c.vy * T * 0.8 } : E.predictBall(S.ball.x, S.ball.y, S.ball.vx, S.ball.vy, T);
+    const ballT = ballAt ? ballAt : c ? { x: S.ball.x + c.vx * T * 0.8, y: S.ball.y + c.vy * T * 0.8 } : E.predictBall(S.ball.x, S.ball.y, S.ball.vx, S.ball.vy, T);
     let cls;
     if (c && q.i === c.i) cls = 'porteur';
     else if (same) cls = q.tg ? 'partenaire annoncé' : 'partenaire';
@@ -40,14 +41,14 @@
     return { cls, f: [[q.vx * T, q.vy * T], toward(q, ballT, cap), same && q.tg ? toward(q, q.tg, cap) : [0, 0], near ? toward(q, near, cap) : [0, 0], toward(q, { x: -s * F.W, y: 0 }, cap), toward(q, { x: s * F.W, y: 0 }, cap)] };
   }
   // Positions prévues dans T images (T parmi HORIZONS, sinon l'horizon le plus proche), vues par l'équipe `view`
-  function forecast(m, view, T, S) {
+  function forecast(m, view, T, S, ballAt) {
     S = S || snapshot(m);
     let hi = 0; HORIZONS.forEach((h, k) => { if (Math.abs(h - T) < Math.abs(HORIZONS[hi] - T)) hi = k; });
     const Th = HORIZONS[hi];
     return S.players.map((q) => {
       let dx = q.vx * Math.min(T, 12), dy = q.vy * Math.min(T, 12), cls = 'gardien';
       if (!q.keeper) {
-        const ft = features(S, q, view, Th), w = DATA && DATA.W[ft.cls] && DATA.W[ft.cls][hi]; cls = ft.cls;
+        const ft = features(S, q, view, Th, ballAt), w = DATA && DATA.W[ft.cls] && DATA.W[ft.cls][hi]; cls = ft.cls;
         if (w) { dx = 0; dy = 0; for (let k = 0; k < NF; k++) { dx += w[k] * ft.f[k][0]; dy += w[k] * ft.f[k][1]; } dx *= T / Th; dy *= T / Th; }
         else { dx = q.vx * T; dy = q.vy * T; }
       }
