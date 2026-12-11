@@ -1,11 +1,10 @@
 {
- "nom": "passe-course-1",
+ "nom": "controle-course-1",
  "exercices": [
-  "passeCourse"
+  "controleCourse"
  ],
  "gardeFous": [
-  "remiseDeviation",
-  "quatrePlots",
+  "controleOriente",
   "seDemarquer"
  ],
  "parcours": 6,
@@ -13,14 +12,14 @@
  "patience": 60,
  "groupes": [
   {
-   "nom": "contournement",
+   "nom": "lancee",
    "jobs": 5,
-   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough"
+   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush"
   },
   {
-   "nom": "large",
+   "nom": "reception",
    "jobs": 5,
-   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough,tolPass,kickCarry,kickComp,stuckT,stuckS"
+   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,orientBack,orientDist,orientSpeed,orientLead,recvArrive,recvOff"
   }
  ],
  "bilan": {
@@ -32,8 +31,9 @@
    "relance",
    "uneSolution",
    "deuxContreUn",
-   "controleOriente",
-   "controleCourse",
+   "remiseDeviation",
+   "passeCourse",
+   "quatrePlots",
    "tirConduite",
    "faceAFace",
    "slalom"
