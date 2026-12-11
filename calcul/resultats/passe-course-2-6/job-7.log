@@ -1,0 +1,22 @@
+Exercices : passeCourse · garde-fous : remiseDeviation, quatrePlots, seDemarquer, deuxContreUn · 13 réglages · 8 parcours d'entraînement · population 14 · 4 cœurs · max 25 min · arrêt après 60 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : passeCourse 12.4 (0/8 réussis)
+[3:53 / max 25 min] gén 3 | meilleur 1.071 × départ (+7.1 %, plus bas = mieux) | génération 2.130 | sigma 0.67 | dernier progrès (≥ 0,5 %) il y a 3/60 gén | 77.7 s/gén
+[10:14 / max 25 min] gén 8 | meilleur 1.065 × départ (+6.5 %, plus bas = mieux) | génération 1.728 | sigma 0.58 | dernier progrès (≥ 0,5 %) il y a 4/60 gén | 76.8 s/gén
+   meilleur actuel, par exercice : passeCourse 12.4 → 11.2 (0/8) · remiseDeviation 7.0 → 6.8 (4/8) · quatrePlots 3.2 → 3.4 (8/8) · seDemarquer 5.8 → 5.6 (1/8) · deuxContreUn 4.1 → 4.6 (1/8)
+[15:16 / max 25 min] gén 12 | meilleur 1.054 × départ (+5.4 %, plus bas = mieux) | génération 1.695 | sigma 0.52 | dernier progrès (≥ 0,5 %) il y a 3/60 gén | 76.4 s/gén
+[21:33 / max 25 min] gén 17 | meilleur 1.054 × départ (+5.4 %, plus bas = mieux) | génération 1.657 | sigma 0.47 | dernier progrès (≥ 0,5 %) il y a 8/60 gén | 76.1 s/gén
+   meilleur actuel, par exercice : passeCourse 12.4 → 11.2 (0/8) · remiseDeviation 7.0 → 6.8 (4/8) · quatrePlots 3.2 → 3.4 (8/8) · seDemarquer 5.8 → 5.6 (1/8) · deuxContreUn 4.1 → 4.6 (1/8)
+
+Recherche terminée en 25:26 (20 générations). Test final sur des parcours jamais vus…
+
+TEST sur 4 parcours jamais vus (niveau 100)
+passeCourse départ 12.6 (0/4 réussis) → optimisé 11.3 (0/4 réussis)
+remiseDeviation départ 9.1 (0/4 réussis) → optimisé 8.5 (1/4 réussis)
+quatrePlots départ 3.1 (4/4 réussis) → optimisé 3.3 (4/4 réussis)
+seDemarquer départ 5.0 (0/4 réussis) → optimisé 5.7 (0/4 réussis)
+deuxContreUn départ 4.1 (0/4 réussis) → optimisé 5.5 (0/4 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+
+Réglages trouvés : {"precK":0.65567,"orbitPrec":0.35095,"orbitMax":0.31897,"orbitHyst":0.29206,"passOrbit":0.89951,"orbitLead":20.403,"orbitGap":4.3057,"orbitArrive":0.76743,"passBehind":-4.4594,"passThrough":21.786,"tolPass":0.75299,"kickCarry":0.016307,"kickComp":0.91917}

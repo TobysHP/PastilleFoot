@@ -1,0 +1,714 @@
+{
+ "nom": "passe-course-2",
+ "date": "2026-12-11T19:10:58.474Z",
+ "demande": {
+  "nom": "passe-course-2",
+  "exercices": [
+   "passeCourse"
+  ],
+  "gardeFous": [
+   "remiseDeviation",
+   "quatrePlots",
+   "seDemarquer",
+   "deuxContreUn"
+  ],
+  "parcours": 8,
+  "minutes": 25,
+  "patience": 60,
+  "groupes": [
+   {
+    "nom": "contournement",
+    "jobs": 6,
+    "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough"
+   },
+   {
+    "nom": "large",
+    "jobs": 4,
+    "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough,tolPass,kickCarry,kickComp"
+   }
+  ],
+  "bilan": {
+   "parcours": 24,
+   "parcoursAutres": 12,
+   "finalistes": 4,
+   "matchs": 40,
+   "autres": [
+    "relance",
+    "uneSolution",
+    "controleOriente",
+    "controleCourse",
+    "tirConduite",
+    "faceAFace",
+    "slalom"
+   ]
+  }
+ },
+ "base": {
+  "passeCourse": {
+   "score": 12.433333333333335,
+   "ok": 0
+  },
+  "remiseDeviation": {
+   "score": 7.491319444444444,
+   "ok": 11
+  },
+  "quatrePlots": {
+   "score": 3.0465339610299367,
+   "ok": 24
+  },
+  "seDemarquer": {
+   "score": 6.3734736599909025,
+   "ok": 0
+  },
+  "deuxContreUn": {
+   "score": 4.6712191604612405,
+   "ok": 0
+  }
+ },
+ "base2": {
+  "relance": {
+   "score": 6.34501192875481,
+   "ok": 0
+  },
+  "uneSolution": {
+   "score": 5.164795779287609,
+   "ok": 0
+  },
+  "controleOriente": {
+   "score": 7.036951769780019,
+   "ok": 12
+  },
+  "controleCourse": {
+   "score": 16.533333333333335,
+   "ok": 0
+  },
+  "tirConduite": {
+   "score": 2.899305555555556,
+   "ok": 12
+  },
+  "faceAFace": {
+   "score": 4.278935185185184,
+   "ok": 12
+  },
+  "slalom": {
+   "score": 11.971494604786635,
+   "ok": 12
+  },
+  "matchDuel": {
+   "score": 5,
+   "ok": 0
+  }
+ },
+ "propose": {
+  "id": 3,
+  "groupe": "contournement",
+  "gain": 0.10325386597938147,
+  "w": {
+   "precK": 0.35469,
+   "orbitPrec": 0.00079203,
+   "orbitMax": 0.26925,
+   "orbitHyst": 0.036779,
+   "passOrbit": 0.42159,
+   "orbitLead": 5.4021,
+   "orbitGap": 0.47464,
+   "orbitArrive": 0.15967,
+   "passBehind": -5.0089,
+   "passThrough": 0.76775
+  }
+ },
+ "candidats": [
+  {
+   "id": 0,
+   "groupe": "contournement",
+   "gen": 26,
+   "score": 11.691666666666665,
+   "gain": 0.05734536082474262,
+   "bad": [
+    "seDemarquer"
+   ],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 11.691666666666665,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 3.153640922220618,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 7.0962669059828585,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.269104492516669,
+     "ok": 3
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.52142,
+    "orbitPrec": 0.37706,
+    "orbitMax": 0.38192,
+    "orbitHyst": 0.27668,
+    "passOrbit": 1.1592,
+    "orbitLead": 26.337,
+    "orbitGap": 9.4152,
+    "orbitArrive": 0.37399,
+    "passBehind": -5.2873,
+    "passThrough": 18.172
+   }
+  },
+  {
+   "id": 1,
+   "groupe": "contournement",
+   "gen": 20,
+   "score": 11.037500000000001,
+   "gain": 0.10792525773195882,
+   "bad": [],
+   "bad2": [
+    "uneSolution",
+    "duel"
+   ],
+   "r": {
+    "passeCourse": {
+     "score": 11.037500000000001,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 2.914871851191105,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.542451002018601,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.437783605782457,
+     "ok": 1
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 6.676728402210141,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 6.01564568566258,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.036951769780019,
+     "ok": 12
+    },
+    "controleCourse": {
+     "score": 16.533333333333335,
+     "ok": 0
+    },
+    "tirConduite": {
+     "score": 2.9009259259259252,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.2756944444444445,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 5.333333333333333,
+     "ok": 0
+    }
+   },
+   "w": {
+    "precK": 0.44706,
+    "orbitPrec": 0.35535,
+    "orbitMax": 0.65976,
+    "orbitHyst": 0.059857,
+    "passOrbit": 0.73262,
+    "orbitLead": 15.911,
+    "orbitGap": 5.452,
+    "orbitArrive": 0.078767,
+    "passBehind": -5.5303,
+    "passThrough": 16
+   }
+  },
+  {
+   "id": 2,
+   "groupe": "contournement",
+   "gen": 29,
+   "score": 12.646527777777779,
+   "gain": -0.01648410652920962,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 12.646527777777779,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 3.0114945907150994,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 5.97968350734606,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.534734761703181,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.50552,
+    "orbitPrec": 0.89146,
+    "orbitMax": 0.53158,
+    "orbitHyst": 0.22992,
+    "passOrbit": 1.1833,
+    "orbitLead": 13.166,
+    "orbitGap": 5.9065,
+    "orbitArrive": 0.16261,
+    "passBehind": -3.3897,
+    "passThrough": 19.744
+   }
+  },
+  {
+   "id": 3,
+   "groupe": "contournement",
+   "gen": 35,
+   "score": 11.097916666666668,
+   "gain": 0.10325386597938147,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "passeCourse": {
+     "score": 11.097916666666668,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 2.6481987455007947,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.731155401840489,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.544531651635354,
+     "ok": 1
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 6.495756147711799,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 5.00984976470557,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.036951769780019,
+     "ok": 12
+    },
+    "controleCourse": {
+     "score": 16.533333333333335,
+     "ok": 0
+    },
+    "tirConduite": {
+     "score": 2.9000000000000004,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.274768518518518,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4.875,
+     "ok": 1
+    }
+   },
+   "w": {
+    "precK": 0.35469,
+    "orbitPrec": 0.00079203,
+    "orbitMax": 0.26925,
+    "orbitHyst": 0.036779,
+    "passOrbit": 0.42159,
+    "orbitLead": 5.4021,
+    "orbitGap": 0.47464,
+    "orbitArrive": 0.15967,
+    "passBehind": -5.0089,
+    "passThrough": 0.76775
+   }
+  },
+  {
+   "id": 4,
+   "groupe": "contournement",
+   "gen": 19,
+   "score": 13.38125,
+   "gain": -0.07329252577319578,
+   "bad": [
+    "seDemarquer"
+   ],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 13.38125,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 2.980999948664111,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 7.028181736998754,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.483395142472696,
+     "ok": 1
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.4782,
+    "orbitPrec": 0.48653,
+    "orbitMax": 0.54422,
+    "orbitHyst": 0.24461,
+    "passOrbit": 1.1252,
+    "orbitLead": 9.4506,
+    "orbitGap": 3.5584,
+    "orbitArrive": 0.49309,
+    "passBehind": -4.1221,
+    "passThrough": 17.429
+   }
+  },
+  {
+   "id": 5,
+   "groupe": "contournement",
+   "gen": 21,
+   "score": 12.265277777777781,
+   "gain": 0.012993986254295486,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 12.265277777777781,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.491319444444444,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 3.1801217780308915,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.72639533674761,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.4031853087603805,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.39174,
+    "orbitPrec": 0.35367,
+    "orbitMax": 0.75558,
+    "orbitHyst": 0.43695,
+    "passOrbit": 1.0893,
+    "orbitLead": 12.496,
+    "orbitGap": 5.0052,
+    "orbitArrive": 0.24934,
+    "passBehind": -5.3281,
+    "passThrough": 16.572
+   }
+  },
+  {
+   "id": 6,
+   "groupe": "large",
+   "gen": 26,
+   "score": 12.263194444444446,
+   "gain": 0.013155068728522346,
+   "bad": [
+    "seDemarquer"
+   ],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 12.263194444444446,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.841666666666666,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 3.0405056686625165,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.988968780462017,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.260571489043593,
+     "ok": 5
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.45884,
+    "orbitPrec": 0.071862,
+    "orbitMax": 0.54326,
+    "orbitHyst": 0.43391,
+    "passOrbit": 1.2861,
+    "orbitLead": 17.106,
+    "orbitGap": 10.119,
+    "orbitArrive": 0.7948,
+    "passBehind": -5.419,
+    "passThrough": 20.402,
+    "tolPass": 0.98819,
+    "kickCarry": 0.011912,
+    "kickComp": 0.99502
+   }
+  },
+  {
+   "id": 7,
+   "groupe": "large",
+   "gen": 20,
+   "score": 11.180555555555557,
+   "gain": 0.09686426116838487,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "passeCourse": {
+     "score": 11.180555555555557,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.794097222222223,
+     "ok": 9
+    },
+    "quatrePlots": {
+     "score": 3.3964795344854775,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.7239640884847525,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.7844489699666,
+     "ok": 0
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 7.262446816883112,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 5.389952812690815,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.036951769780019,
+     "ok": 12
+    },
+    "controleCourse": {
+     "score": 16.533333333333335,
+     "ok": 0
+    },
+    "tirConduite": {
+     "score": 2.8995370370370366,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.691620370370371,
+     "ok": 11
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4,
+     "ok": 1
+    }
+   },
+   "w": {
+    "precK": 0.65567,
+    "orbitPrec": 0.35095,
+    "orbitMax": 0.31897,
+    "orbitHyst": 0.29206,
+    "passOrbit": 0.89951,
+    "orbitLead": 20.403,
+    "orbitGap": 4.3057,
+    "orbitArrive": 0.76743,
+    "passBehind": -4.4594,
+    "passThrough": 21.786,
+    "tolPass": 0.75299,
+    "kickCarry": 0.016307,
+    "kickComp": 0.91917
+   }
+  },
+  {
+   "id": 8,
+   "groupe": "large",
+   "gen": 19,
+   "score": 11.633333333333331,
+   "gain": 0.06185567010309312,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "passeCourse": {
+     "score": 11.633333333333331,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.338888888888891,
+     "ok": 11
+    },
+    "quatrePlots": {
+     "score": 2.836300204330127,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 5.974648101925993,
+     "ok": 1
+    },
+    "deuxContreUn": {
+     "score": 4.6452479563354485,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "precK": 0.3315,
+    "orbitPrec": 0.28729,
+    "orbitMax": 0.62092,
+    "orbitHyst": 0.28139,
+    "passOrbit": 0.94224,
+    "orbitLead": 14.959,
+    "orbitGap": 3.5795,
+    "orbitArrive": 0.38949,
+    "passBehind": 0.88833,
+    "passThrough": 22.508,
+    "tolPass": 0.96423,
+    "kickCarry": 0.30031,
+    "kickComp": 0.90252
+   }
+  },
+  {
+   "id": 9,
+   "groupe": "large",
+   "gen": 34,
+   "score": 11.427083333333334,
+   "gain": 0.0778028350515465,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "passeCourse": {
+     "score": 11.427083333333334,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 7.468750000000001,
+     "ok": 10
+    },
+    "quatrePlots": {
+     "score": 3.0504022797362076,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.884867117016107,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.337577086864082,
+     "ok": 1
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 6.6892983529838395,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 5.556759058007832,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.036951769780019,
+     "ok": 12
+    },
+    "controleCourse": {
+     "score": 16.533333333333335,
+     "ok": 0
+    },
+    "tirConduite": {
+     "score": 2.896064814814815,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.684490740740741,
+     "ok": 11
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4.833333333333333,
+     "ok": 1
+    }
+   },
+   "w": {
+    "precK": 0.5089,
+    "orbitPrec": 0.15387,
+    "orbitMax": 0.71953,
+    "orbitHyst": 0.11827,
+    "passOrbit": 1.3702,
+    "orbitLead": 35.08,
+    "orbitGap": 18.612,
+    "orbitArrive": 0.4038,
+    "passBehind": -4.0399,
+    "passThrough": 21.095,
+    "tolPass": 0.93953,
+    "kickCarry": 0.015442,
+    "kickComp": 0.92048
+   }
+  }
+ ]
+}

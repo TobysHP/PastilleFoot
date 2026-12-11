@@ -1,0 +1,21 @@
+Exercices : passeCourse · garde-fous : remiseDeviation, quatrePlots, seDemarquer, deuxContreUn · 10 réglages · 8 parcours d'entraînement · population 14 · 4 cœurs · max 25 min · arrêt après 60 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : passeCourse 12.4 (0/8 réussis)
+[4:05 / max 25 min] gén 3 | meilleur 1.108 × départ (+10.8 %, plus bas = mieux) | génération 1.730 | sigma 0.58 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 81.6 s/gén
+[10:42 / max 25 min] gén 8 | meilleur 1.087 × départ (+8.7 %, plus bas = mieux) | génération 1.633 | sigma 0.50 | dernier progrès (≥ 0,5 %) il y a 5/60 gén | 80.3 s/gén
+   meilleur actuel, par exercice : passeCourse 12.4 → 13.0 (0/8) · remiseDeviation 7.0 → 7.0 (4/8) · quatrePlots 3.2 → 3.4 (8/8) · seDemarquer 5.8 → 5.3 (0/8) · deuxContreUn 4.1 → 4.4 (1/8)
+[16:00 / max 25 min] gén 12 | meilleur 1.087 × départ (+8.7 %, plus bas = mieux) | génération 1.452 | sigma 0.45 | dernier progrès (≥ 0,5 %) il y a 9/60 gén | 80.0 s/gén
+[22:32 / max 25 min] gén 17 | meilleur 1.087 × départ (+8.7 %, plus bas = mieux) | génération 1.510 | sigma 0.40 | dernier progrès (≥ 0,5 %) il y a 14/60 gén | 79.5 s/gén
+
+Recherche terminée en 25:18 (19 générations). Test final sur des parcours jamais vus…
+
+TEST sur 4 parcours jamais vus (niveau 100)
+passeCourse départ 12.6 (0/4 réussis) → optimisé 13.3 (0/4 réussis)
+remiseDeviation départ 9.1 (0/4 réussis) → optimisé 9.1 (0/4 réussis)
+quatrePlots départ 3.1 (4/4 réussis) → optimisé 2.9 (4/4 réussis)
+seDemarquer départ 5.0 (0/4 réussis) → optimisé 6.4 (0/4 réussis)
+deuxContreUn départ 4.1 (0/4 réussis) → optimisé 4.1 (0/4 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+
+Réglages trouvés : {"precK":0.4782,"orbitPrec":0.48653,"orbitMax":0.54422,"orbitHyst":0.24461,"passOrbit":1.1252,"orbitLead":9.4506,"orbitGap":3.5584,"orbitArrive":0.49309,"passBehind":-4.1221,"passThrough":17.429}

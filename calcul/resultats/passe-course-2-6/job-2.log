@@ -1,0 +1,24 @@
+Exercices : passeCourse · garde-fous : remiseDeviation, quatrePlots, seDemarquer, deuxContreUn · 10 réglages · 8 parcours d'entraînement · population 14 · 4 cœurs · max 25 min · arrêt après 60 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : passeCourse 12.4 (0/8 réussis)
+[2:44 / max 25 min] gén 3 | meilleur 1.064 × départ (+6.4 %, plus bas = mieux) | génération 1.856 | sigma 0.64 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 54.7 s/gén
+[7:09 / max 25 min] gén 8 | meilleur 1.050 × départ (+5.0 %, plus bas = mieux) | génération 1.368 | sigma 0.51 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 53.7 s/gén
+   meilleur actuel, par exercice : passeCourse 12.4 → 12.6 (0/8) · remiseDeviation 7.0 → 7.0 (4/8) · quatrePlots 3.2 → 3.4 (8/8) · seDemarquer 5.8 → 5.9 (0/8) · deuxContreUn 4.1 → 4.3 (1/8)
+[10:42 / max 25 min] gén 12 | meilleur 1.031 × départ (+3.1 %, plus bas = mieux) | génération 1.469 | sigma 0.40 | dernier progrès (≥ 0,5 %) il y a 4/60 gén | 53.5 s/gén
+[15:08 / max 25 min] gén 17 | meilleur 1.031 × départ (+3.1 %, plus bas = mieux) | génération 1.406 | sigma 0.35 | dernier progrès (≥ 0,5 %) il y a 9/60 gén | 53.4 s/gén
+   meilleur actuel, par exercice : passeCourse 12.4 → 12.8 (0/8) · remiseDeviation 7.0 → 7.0 (4/8) · quatrePlots 3.2 → 3.1 (8/8) · seDemarquer 5.8 → 4.8 (0/8) · deuxContreUn 4.1 → 4.2 (1/8)
+[18:39 / max 25 min] gén 21 | meilleur 1.030 × départ (+3.0 %, plus bas = mieux) | génération 1.354 | sigma 0.29 | dernier progrès (≥ 0,5 %) il y a 13/60 gén | 53.3 s/gén
+[23:04 / max 25 min] gén 26 | meilleur 1.020 × départ (+2.0 %, plus bas = mieux) | génération 1.330 | sigma 0.26 | dernier progrès (≥ 0,5 %) il y a 5/60 gén | 53.2 s/gén
+
+Recherche terminée en 25:47 (29 générations). Test final sur des parcours jamais vus…
+
+TEST sur 4 parcours jamais vus (niveau 100)
+passeCourse départ 12.6 (0/4 réussis) → optimisé 12.7 (0/4 réussis)
+remiseDeviation départ 9.1 (0/4 réussis) → optimisé 9.1 (0/4 réussis)
+quatrePlots départ 3.1 (4/4 réussis) → optimisé 3.0 (4/4 réussis)
+seDemarquer départ 5.0 (0/4 réussis) → optimisé 5.5 (0/4 réussis)
+deuxContreUn départ 4.1 (0/4 réussis) → optimisé 4.2 (1/4 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+
+Réglages trouvés : {"precK":0.50552,"orbitPrec":0.89146,"orbitMax":0.53158,"orbitHyst":0.22992,"passOrbit":1.1833,"orbitLead":13.166,"orbitGap":5.9065,"orbitArrive":0.16261,"passBehind":-3.3897,"passThrough":19.744}
