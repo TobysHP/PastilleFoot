@@ -4,8 +4,14 @@
 (function () {
   const PF = window.PF;
   PF.paramSets = [
-    { key: 'actuel', label: 'Actuel', note: 'Réglages en place dans le jeu.', w: {} }
+    { key: 'actuel', label: 'Actuel', note: 'Réglages en place dans le jeu.', w: {} },
+    { key: 'coupAvance', label: 'Coup d’avance de la conduite', note: 'Pour ses meilleures directions de conduite, elle prévoit où sera chacun dans une demi-seconde et note ses passes depuis là. Construit le 11 déc., éteint : mieux en 2 contre 1, moins bien quand son seul partenaire est marqué.', w: { fwOn: 1 } },
+    { key: 'filet', label: 'Chemin seulement quand elle est seule', note: 'L’avantage donné au chemin disparaît dès qu’un partenaire est à portée. Essai du 11 déc., éteint : aide « Se rendre disponible », fait reculer la Relance.', w: { rtMate: 1, rtMateN: 1 } },
+    { key: 'sansChemin', label: 'Sans carte des chemins', note: 'Comme le 11 déc. à midi : pas de conduite « par le chemin ».', w: { rtOn: 0 } },
+    { key: 'sansIntention', label: 'Sans lecture d’intention', note: 'Un adversaire immobile est jugé aussi dangereux qu’un adversaire qui fonce.', w: { itOn: 0 } },
+    { key: 'matin', label: 'Ni chemins ni intention', note: 'Les réglages du 11 déc. au matin.', w: { rtOn: 0, itOn: 0 } },
+    { key: 'chicane1', label: 'Calcul chicane n° 1 (refusé)', note: 'Réglages trouvés par le calcul GitHub du 11 déc. : 14,5 % de mieux sur la chicane, mais elle rase les rangées et perd en 2 contre 1.', w: { rtBlock: 57.687, rtSoft: 81.846, rtPen: 5.339, rtLambda: 0.00021457, rtAhead: 63.269, rtBonus: 0.65021, rtHyst: 0.0045499, itStill: 24.309, itAway: 14.611, itV: 0.94744 } }
   ];
-  const base = { ...PF.aiParams };
+  const base = { ...PF.aiParams }; PF.paramBase = base;
   PF.applyParamSet = (key) => { const s = PF.paramSets.find((x) => x.key === key) || PF.paramSets[0]; for (const k in PF.aiParams) delete PF.aiParams[k]; Object.assign(PF.aiParams, base, s.w); return s; };
 })();

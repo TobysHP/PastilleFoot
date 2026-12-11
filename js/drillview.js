@@ -72,11 +72,21 @@
     $('exSet').innerHTML = PF.paramSets.map((s) => `<button role="tab" class="${s.key === X.set ? 'on' : ''}" data-set="${s.key}">${s.label}</button>`).join('');
     $('exSetNote').textContent = (PF.paramSets.find((s) => s.key === X.set) || {}).note || '';
     $('exSetCard').hidden = PF.paramSets.length < 2;   // carte visible seulement s'il y a des réglages à comparer
+    $('exCmp').innerHTML = '<option value="">rien (un seul terrain)</option>' + PF.paramSets.filter((s) => s.key !== X.set).map((s) => `<option value="${s.key}" ${s.key === X.cmp ? 'selected' : ''}>${s.label}</option>`).join('');
+    if (X.cmp === X.set) X.cmp = '';
+    const on = !!X.cmp, lab = (k) => (PF.paramSets.find((s) => s.key === k) || {}).label || '';
+    $('exPitch2').hidden = !on; $('exTag1').hidden = !on; $('exTag1').textContent = lab(X.set); $('exTag2').textContent = lab(X.cmp);
+    document.body.classList.toggle('excmp', on); setTimeout(() => resize(), 0);
   }
+  X.cmp = '';
+  $('exCmp').addEventListener('change', (e) => { X.cmp = e.target.value; renderSets(); newRun(); });
   $('exSet').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (!b) return; X.set = b.dataset.set; PF.applyParamSet(X.set); renderSets(); newRun(); $('serie').innerHTML = ''; });
   renderSets();
   function newRun() {
     X.run = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel });
+    // comparaison : le même parcours, joué en même temps avec un autre jeu de réglages (réglages propres à ce terrain)
+    X.run2 = null;
+    if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
     $('exDefCard').hidden = !(D.DRILLS[X.key].protect || D.DRILLS[X.key].usesDef);
     { const dl = D.DRILLS[X.key].defLabel; $('exDefTitle').textContent = dl ? dl : 'Défenseur'; $('exDefLab').textContent = 'Niveau du ' + (dl ? dl.toLowerCase() : 'défenseur'); }
     X.logged = false;
@@ -120,16 +130,20 @@
   });
 
   /* ---------- Dessin ---------- */
-  const cv = $('exCv'), ctx = cv.getContext('2d'), ui = { scale: 1, dpr: 1 };
+  // Deux vues : le terrain principal, et un second terrain quand on compare deux jeux de réglages sur le même parcours
+  const V = [{ cv: $('exCv'), sfx: '' }, { cv: $('exCv2'), sfx: '2' }]; for (const v of V) { v.ctx = v.cv.getContext('2d'); v.ui = { scale: 1, dpr: 1 }; }
+  let cv = V[0].cv, ctx = V[0].ctx, ui = V[0].ui, SFX = '';
   function resize() {
-    const w = cv.parentElement.clientWidth - 20; if (w <= 0) return;
-    const h = w * R.VH / R.VW; ui.dpr = devicePixelRatio || 1; ui.scale = w / (2 * R.VW);
-    cv.style.height = h + 'px'; cv.width = Math.round(w * ui.dpr); cv.height = Math.round(h * ui.dpr);
+    for (const v of V) {
+      const w = v.cv.parentElement.clientWidth - 20; if (w <= 0) continue;
+      const h = w * R.VH / R.VW; v.ui.dpr = devicePixelRatio || 1; v.ui.scale = w / (2 * R.VW);
+      v.cv.style.height = h + 'px'; v.cv.width = Math.round(w * v.ui.dpr); v.cv.height = Math.round(h * v.ui.dpr);
+    }
   }
-  const ro = new ResizeObserver(resize); ro.observe(cv.parentElement);
+  const ro = new ResizeObserver(resize); for (const v of V) ro.observe(v.cv.parentElement);
   const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); };
-  function draw() {
-    const d = X.run; if (!d) return;
+  function draw(d = X.run, view = V[0]) {
+    if (!d) return; cv = view.cv; ctx = view.ctx; ui = view.ui; SFX = view.sfx;
     ctx.setTransform(ui.scale * ui.dpr, 0, 0, ui.scale * ui.dpr, R.VW * ui.scale * ui.dpr, R.VH * ui.scale * ui.dpr);
     if (D.DRILLS[d.key].pitch) {                        // exercices de tir : vrai terrain (buts, surfaces) et poteaux, comme en match
       R.field(ctx);
@@ -191,13 +205,13 @@
     ctx.fillStyle = '#fff'; circle(b.x, b.y, b.r); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#111'; ctx.stroke();
     // chrono
     const sc = D.score(d);
-    if (D0.panel) { if (!X.pT || performance.now() - X.pT > 120) { X.pT = performance.now(); const pn = D0.panel(d); $('exPanelCard').hidden = false; $('exPanelTitle').textContent = pn.title; $('exPanel').innerHTML = pn.html; $('exPanelNote').innerHTML = pn.note || ''; } }
-    else $('exPanelCard').hidden = true;
-    if (D0.hud) { const h = D0.hud(d); $('exClock').textContent = h.clock; $('exPen').textContent = h.pen; } else {
-    $('exClock').textContent = D.DRILLS[d.key].protect ? `Tenu ${sc.held.toFixed(1)} / 10 s`
+    if (D0.panel && !SFX) { if (!X.pT || performance.now() - X.pT > 120) { X.pT = performance.now(); const pn = D0.panel(d); $('exPanelCard').hidden = false; $('exPanelTitle').textContent = pn.title; $('exPanel').innerHTML = pn.html; $('exPanelNote').innerHTML = pn.note || ''; } }
+    else if (!SFX) $('exPanelCard').hidden = true;
+    if (D0.hud) { const h = D0.hud(d); $('exClock' + SFX).textContent = h.clock; $('exPen' + SFX).textContent = h.pen; } else {
+    $('exClock' + SFX).textContent = D.DRILLS[d.key].protect ? `Tenu ${sc.held.toFixed(1)} / 10 s`
       : D.DRILLS[d.key].pass ? `Ballon ${Math.min(d.rep + 1, d.L.reps.length)} / ${d.L.reps.length} · ${sc.hits} réussie${sc.hits > 1 ? 's' : ''}` : `${sc.time.toFixed(1)} s`;
-    if (D.DRILLS[d.key].pass) { const last = d.results[d.results.length - 1]; $('exPen').textContent = `Contrôle → passe ${sc.avgPlay.toFixed(2)} s · écart au centre ${sc.acc.toFixed(0)} px` + (last ? ` · dernier ballon : ${last.ok ? 'réussi' : last.why}` : ''); } else
-    $('exPen').textContent = `Pertes ${sc.lost} · Plots touchés ${sc.touch} · Manqués ${sc.miss} · Zigzag ${(sc.whip / (2 * Math.PI)).toFixed(1)} tour · Score ${sc.total.toFixed(1)}`; }
+    if (D.DRILLS[d.key].pass) { const last = d.results[d.results.length - 1]; $('exPen' + SFX).textContent = `Contrôle → passe ${sc.avgPlay.toFixed(2)} s · écart au centre ${sc.acc.toFixed(0)} px` + (last ? ` · dernier ballon : ${last.ok ? 'réussi' : last.why}` : ''); } else
+    $('exPen' + SFX).textContent = `Pertes ${sc.lost} · Plots touchés ${sc.touch} · Manqués ${sc.miss} · Zigzag ${(sc.whip / (2 * Math.PI)).toFixed(1)} tour · Score ${sc.total.toFixed(1)}`; }
     if (d.done) {
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-R.VW, -40, 2 * R.VW, 80);
       ctx.font = '900 40px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -211,12 +225,14 @@
   function loop(now) {
     const dt = Math.min(now - last, 100); last = now;
     if (document.body.dataset.tab === 'ex' && X.run) {
-      if (!X.run.done) {
-        if (X.speed === 99) { const t0 = performance.now(); while (performance.now() - t0 < 12 && !X.run.done) D.tick(X.run); }
-        else { acc += dt * X.speed; let n = 0; while (acc >= 1000 / 60 && n++ < 80 && !X.run.done) { acc -= 1000 / 60; D.tick(X.run); } }
+      const r2 = X.run2, live = () => !X.run.done || (r2 && !r2.done), step = () => { if (!X.run.done) D.tick(X.run); if (r2 && !r2.done) D.tick(r2); };   // les deux terrains avancent ensemble
+      if (live()) {
+        if (X.speed === 99) { const t0 = performance.now(); while (performance.now() - t0 < 12 && live()) step(); }
+        else { acc += dt * X.speed; let n = 0; while (acc >= 1000 / 60 && n++ < 80 && live()) { acc -= 1000 / 60; step(); } }
       }
       if (X.run.done && !X.logged) { X.logged = true; logResult(); }
       draw();
+      if (r2) draw(r2, V[1]);
     }
     requestAnimationFrame(loop);
   }
