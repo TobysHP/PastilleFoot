@@ -1,0 +1,37 @@
+Exercices : controleCourse · garde-fous : controleOriente, seDemarquer · 17 réglages · 6 parcours d'entraînement · population 14 · 4 cœurs · max 25 min · arrêt après 60 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : controleCourse 16.7 (0/6 réussis)
+[1:06 / max 25 min] gén 3 | meilleur 0.537 × départ (−46.3 %, plus bas = mieux) | génération 1.501 | sigma 0.75 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 21.9 s/gén
+[2:41 / max 25 min] gén 8 | meilleur 0.432 × départ (−56.8 %, plus bas = mieux) | génération 1.446 | sigma 0.75 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 20.1 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 5.3 (1/6) · controleOriente 5.8 → 6.4 (6/6) · seDemarquer 5.8 → 5.6 (0/6)
+[3:58 / max 25 min] gén 12 | meilleur 0.416 × départ (−58.4 %, plus bas = mieux) | génération 1.159 | sigma 0.74 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 19.9 s/gén
+[5:34 / max 25 min] gén 17 | meilleur 0.328 × départ (−67.2 %, plus bas = mieux) | génération 1.209 | sigma 0.80 | dernier progrès (≥ 0,5 %) il y a 4/60 gén | 19.6 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.6 (6/6) · controleOriente 5.8 → 6.4 (6/6) · seDemarquer 5.8 → 4.7 (0/6)
+[6:50 / max 25 min] gén 21 | meilleur 0.328 × départ (−67.2 %, plus bas = mieux) | génération 0.747 | sigma 0.78 | dernier progrès (≥ 0,5 %) il y a 8/60 gén | 19.5 s/gén
+[8:24 / max 25 min] gén 26 | meilleur 0.299 × départ (−70.1 %, plus bas = mieux) | génération 0.654 | sigma 0.74 | dernier progrès (≥ 0,5 %) il y a 3/60 gén | 19.4 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.0 (5/6) · controleOriente 5.8 → 6.3 (6/6) · seDemarquer 5.8 → 4.8 (1/6)
+[11:11 / max 25 min] gén 35 | meilleur 0.260 × départ (−74.0 %, plus bas = mieux) | génération 0.496 | sigma 0.79 | dernier progrès (≥ 0,5 %) il y a 6/60 gén | 19.2 s/gén
+[12:43 / max 25 min] gén 40 | meilleur 0.260 × départ (−74.0 %, plus bas = mieux) | génération 0.617 | sigma 0.74 | dernier progrès (≥ 0,5 %) il y a 11/60 gén | 19.1 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.0 (5/6) · controleOriente 5.8 → 6.3 (6/6) · seDemarquer 5.8 → 4.8 (1/6)
+[13:58 / max 25 min] gén 44 | meilleur 0.260 × départ (−74.0 %, plus bas = mieux) | génération 0.475 | sigma 0.77 | dernier progrès (≥ 0,5 %) il y a 15/60 gén | 19.0 s/gén
+[15:32 / max 25 min] gén 49 | meilleur 0.240 × départ (−76.0 %, plus bas = mieux) | génération 0.879 | sigma 0.94 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 19.0 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.2 (5/6) · controleOriente 5.8 → 6.2 (6/6) · seDemarquer 5.8 → 5.8 (0/6)
+[16:48 / max 25 min] gén 53 | meilleur 0.240 × départ (−76.0 %, plus bas = mieux) | génération 0.541 | sigma 0.99 | dernier progrès (≥ 0,5 %) il y a 6/60 gén | 19.0 s/gén
+[18:23 / max 25 min] gén 58 | meilleur 0.232 × départ (−76.8 %, plus bas = mieux) | génération 0.630 | sigma 0.97 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 19.0 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.2 (5/6) · controleOriente 5.8 → 6.1 (6/6) · seDemarquer 5.8 → 5.2 (0/6)
+[19:40 / max 25 min] gén 62 | meilleur 0.232 × départ (−76.8 %, plus bas = mieux) | génération 0.770 | sigma 0.89 | dernier progrès (≥ 0,5 %) il y a 6/60 gén | 19.0 s/gén
+[21:15 / max 25 min] gén 67 | meilleur 0.226 × départ (−77.4 %, plus bas = mieux) | génération 0.359 | sigma 0.82 | dernier progrès (≥ 0,5 %) il y a 4/60 gén | 19.0 s/gén
+   meilleur actuel, par exercice : controleCourse 16.7 → 3.2 (6/6) · controleOriente 5.8 → 6.1 (6/6) · seDemarquer 5.8 → 4.6 (1/6)
+[22:31 / max 25 min] gén 71 | meilleur 0.221 × départ (−77.9 %, plus bas = mieux) | génération 0.354 | sigma 0.81 | dernier progrès (≥ 0,5 %) il y a 2/60 gén | 19.0 s/gén
+[24:06 / max 25 min] gén 76 | meilleur 0.212 × départ (−78.8 %, plus bas = mieux) | génération 0.287 | sigma 0.85 | dernier progrès (≥ 0,5 %) il y a 1/60 gén | 19.0 s/gén
+
+Recherche terminée en 25:04 (79 générations). Test final sur des parcours jamais vus…
+
+TEST sur 4 parcours jamais vus (niveau 100)
+controleCourse départ 14.3 (0/4 réussis) → optimisé 2.6 (4/4 réussis)
+controleOriente départ 8.3 (4/4 réussis) → optimisé 9.4 (4/4 réussis)
+seDemarquer départ 5.0 (0/4 réussis) → optimisé 5.3 (0/4 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+
+Réglages trouvés : {"rlOn":0.00029886,"rlK":0.76544,"rlArr":0.075954,"rlLead":0.82457,"rlRun":0.85262,"rlMax":28.009,"rlTurn":0.000021919,"rlSafe":4.2202,"rlAhead":54.329,"rlPush":1.4924,"rlLate":1.9328,"orientBack":0.6377,"orientDist":3.1676,"orientSpeed":2.9521,"orientLead":18.994,"recvArrive":0.15589,"recvOff":0.24428}

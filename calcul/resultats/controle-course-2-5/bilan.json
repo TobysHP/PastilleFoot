@@ -1,0 +1,692 @@
+{
+ "nom": "controle-course-2",
+ "date": "2026-12-11T18:41:55.969Z",
+ "demande": {
+  "nom": "controle-course-2",
+  "exercices": [
+   "controleCourse"
+  ],
+  "gardeFous": [
+   "controleOriente",
+   "seDemarquer"
+  ],
+  "parcours": 6,
+  "minutes": 25,
+  "patience": 60,
+  "groupes": [
+   {
+    "nom": "lancee",
+    "jobs": 5,
+    "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate"
+   },
+   {
+    "nom": "reception",
+    "jobs": 5,
+    "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate,orientBack,orientDist,orientSpeed,orientLead,recvArrive,recvOff"
+   }
+  ],
+  "bilan": {
+   "parcours": 24,
+   "parcoursAutres": 12,
+   "finalistes": 4,
+   "matchs": 24,
+   "autres": [
+    "relance",
+    "uneSolution",
+    "deuxContreUn",
+    "remiseDeviation",
+    "passeCourse",
+    "quatrePlots",
+    "tirConduite",
+    "faceAFace",
+    "slalom"
+   ]
+  }
+ },
+ "base": {
+  "controleCourse": {
+   "score": 16.838888888888892,
+   "ok": 0
+  },
+  "controleOriente": {
+   "score": 7.326591492720168,
+   "ok": 22
+  },
+  "seDemarquer": {
+   "score": 6.3734736599909025,
+   "ok": 0
+  }
+ },
+ "base2": {
+  "relance": {
+   "score": 6.34501192875481,
+   "ok": 0
+  },
+  "uneSolution": {
+   "score": 5.164795779287609,
+   "ok": 0
+  },
+  "deuxContreUn": {
+   "score": 5.536842198332097,
+   "ok": 0
+  },
+  "remiseDeviation": {
+   "score": 5.679861111111111,
+   "ok": 7
+  },
+  "passeCourse": {
+   "score": 12.5,
+   "ok": 0
+  },
+  "quatrePlots": {
+   "score": 3.048276497166609,
+   "ok": 12
+  },
+  "tirConduite": {
+   "score": 2.899305555555556,
+   "ok": 12
+  },
+  "faceAFace": {
+   "score": 4.278935185185184,
+   "ok": 12
+  },
+  "slalom": {
+   "score": 11.971494604786635,
+   "ok": 12
+  },
+  "matchDuel": {
+   "score": 5,
+   "ok": 0
+  }
+ },
+ "propose": {
+  "id": 5,
+  "groupe": "reception",
+  "gain": 0.7841637295738546,
+  "w": {
+   "rlOn": 0.0012926,
+   "rlK": 0.40367,
+   "rlArr": 0.10774,
+   "rlLead": 8.0071,
+   "rlRun": 30.745,
+   "rlMax": 45.651,
+   "rlTurn": 0.025384,
+   "rlSafe": 38.663,
+   "rlAhead": 23.803,
+   "rlPush": 1.4965,
+   "rlLate": 1.2958,
+   "orientBack": 0.43956,
+   "orientDist": 21.723,
+   "orientSpeed": 2.9484,
+   "orientLead": 19.377,
+   "recvArrive": 0.1374,
+   "recvOff": 0.01807
+  }
+ },
+ "candidats": [
+  {
+   "id": 0,
+   "groupe": "lancee",
+   "gen": 60,
+   "score": 16.838888888888892,
+   "gain": 0,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 16.838888888888892,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.326591492720168,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.3734736599909025,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.0012888,
+    "rlK": 0.86066,
+    "rlArr": 0.049914,
+    "rlLead": 27.182,
+    "rlRun": 26.662,
+    "rlMax": 100.53,
+    "rlTurn": 0.025593,
+    "rlSafe": 34.919,
+    "rlAhead": 45.983,
+    "rlPush": 0.51137,
+    "rlLate": 6.8232
+   }
+  },
+  {
+   "id": 1,
+   "groupe": "lancee",
+   "gen": 40,
+   "score": 16.838888888888892,
+   "gain": 0,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 16.838888888888892,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.326591492720168,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.3734736599909025,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.00077451,
+    "rlK": 0.80702,
+    "rlArr": 0.12603,
+    "rlLead": 25.409,
+    "rlRun": 17.969,
+    "rlMax": 129.67,
+    "rlTurn": 0.019114,
+    "rlSafe": 26.52,
+    "rlAhead": 56.866,
+    "rlPush": 0.75143,
+    "rlLate": 16.508
+   }
+  },
+  {
+   "id": 2,
+   "groupe": "lancee",
+   "gen": 42,
+   "score": 16.838888888888892,
+   "gain": 0,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 16.838888888888892,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.326591492720168,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.3734736599909025,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.00030085,
+    "rlK": 0.89006,
+    "rlArr": 0.093569,
+    "rlLead": 19.835,
+    "rlRun": 31.217,
+    "rlMax": 110.37,
+    "rlTurn": 0.025287,
+    "rlSafe": 30.77,
+    "rlAhead": 69.996,
+    "rlPush": 0.18842,
+    "rlLate": 13.237
+   }
+  },
+  {
+   "id": 3,
+   "groupe": "lancee",
+   "gen": 55,
+   "score": 16.838888888888892,
+   "gain": 0,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 16.838888888888892,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.326591492720168,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.3734736599909025,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.00035198,
+    "rlK": 0.51459,
+    "rlArr": 0.16218,
+    "rlLead": 14.944,
+    "rlRun": 47.967,
+    "rlMax": 74.382,
+    "rlTurn": 0.023072,
+    "rlSafe": 30.572,
+    "rlAhead": 47.276,
+    "rlPush": 0.10908,
+    "rlLate": 4.0377
+   }
+  },
+  {
+   "id": 4,
+   "groupe": "lancee",
+   "gen": 60,
+   "score": 16.838888888888892,
+   "gain": 0,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 16.838888888888892,
+     "ok": 0
+    },
+    "controleOriente": {
+     "score": 7.326591492720168,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.3734736599909025,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.00041693,
+    "rlK": 0.71335,
+    "rlArr": 0.079328,
+    "rlLead": 31.238,
+    "rlRun": 30.396,
+    "rlMax": 83.032,
+    "rlTurn": 0.047262,
+    "rlSafe": 38.669,
+    "rlAhead": 83.759,
+    "rlPush": 0.63783,
+    "rlLate": 22.781
+   }
+  },
+  {
+   "id": 5,
+   "groupe": "reception",
+   "gen": 43,
+   "score": 3.2423611111111117,
+   "gain": 0.7841637295738546,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "controleCourse": {
+     "score": 3.2423611111111117,
+     "ok": 17
+    },
+    "controleOriente": {
+     "score": 7.167563184363799,
+     "ok": 24
+    },
+    "seDemarquer": {
+     "score": 6.680583805582455,
+     "ok": 1
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 7.218673783734658,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 5.474095105596007,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 5.160456451720183,
+     "ok": 0
+    },
+    "remiseDeviation": {
+     "score": 5.679861111111111,
+     "ok": 7
+    },
+    "passeCourse": {
+     "score": 12.5,
+     "ok": 0
+    },
+    "quatrePlots": {
+     "score": 3.1396211952015474,
+     "ok": 12
+    },
+    "tirConduite": {
+     "score": 2.899305555555556,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.278935185185184,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 5.125,
+     "ok": 0
+    }
+   },
+   "w": {
+    "rlOn": 0.0012926,
+    "rlK": 0.40367,
+    "rlArr": 0.10774,
+    "rlLead": 8.0071,
+    "rlRun": 30.745,
+    "rlMax": 45.651,
+    "rlTurn": 0.025384,
+    "rlSafe": 38.663,
+    "rlAhead": 23.803,
+    "rlPush": 1.4965,
+    "rlLate": 1.2958,
+    "orientBack": 0.43956,
+    "orientDist": 21.723,
+    "orientSpeed": 2.9484,
+    "orientLead": 19.377,
+    "recvArrive": 0.1374,
+    "recvOff": 0.01807
+   }
+  },
+  {
+   "id": 6,
+   "groupe": "reception",
+   "gen": 58,
+   "score": 5.844444444444445,
+   "gain": 0.6340916372957386,
+   "bad": [],
+   "bad2": null,
+   "r": {
+    "controleCourse": {
+     "score": 5.844444444444445,
+     "ok": 8
+    },
+    "controleOriente": {
+     "score": 7.524516405990217,
+     "ok": 23
+    },
+    "seDemarquer": {
+     "score": 6.787909369576187,
+     "ok": 0
+    }
+   },
+   "r2": null,
+   "w": {
+    "rlOn": 0.002948,
+    "rlK": 0.89216,
+    "rlArr": 0.053279,
+    "rlLead": 16.457,
+    "rlRun": 38.864,
+    "rlMax": 56.764,
+    "rlTurn": 0.61186,
+    "rlSafe": 28.887,
+    "rlAhead": 78.536,
+    "rlPush": 0.89467,
+    "rlLate": 18.426,
+    "orientBack": 0.41896,
+    "orientDist": 3.529,
+    "orientSpeed": 2.968,
+    "orientLead": 18.373,
+    "recvArrive": 0.1363,
+    "recvOff": 1.5331
+   }
+  },
+  {
+   "id": 7,
+   "groupe": "reception",
+   "gen": 43,
+   "score": 3.6534722222222222,
+   "gain": 0.7604533803268184,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "controleCourse": {
+     "score": 3.6534722222222222,
+     "ok": 14
+    },
+    "controleOriente": {
+     "score": 7.43399734160802,
+     "ok": 23
+    },
+    "seDemarquer": {
+     "score": 6.134366644687554,
+     "ok": 0
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 6.82051062955752,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 4.650457601436391,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 3.9677704561542373,
+     "ok": 2
+    },
+    "remiseDeviation": {
+     "score": 5.679861111111111,
+     "ok": 7
+    },
+    "passeCourse": {
+     "score": 12.5,
+     "ok": 0
+    },
+    "quatrePlots": {
+     "score": 3.300119965026916,
+     "ok": 12
+    },
+    "tirConduite": {
+     "score": 2.899305555555556,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.278935185185184,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4.916666666666667,
+     "ok": 1
+    }
+   },
+   "w": {
+    "rlOn": 0.00011341,
+    "rlK": 0.40686,
+    "rlArr": 0.29969,
+    "rlLead": 7.7483,
+    "rlRun": 3.5313,
+    "rlMax": 26.79,
+    "rlTurn": 0.037375,
+    "rlSafe": 9.0329,
+    "rlAhead": 44.855,
+    "rlPush": 1.0654,
+    "rlLate": 8.2761,
+    "orientBack": 0.40322,
+    "orientDist": 6.8201,
+    "orientSpeed": 2.868,
+    "orientLead": 18.952,
+    "recvArrive": 0.16201,
+    "recvOff": 5.2331
+   }
+  },
+  {
+   "id": 8,
+   "groupe": "reception",
+   "gen": 54,
+   "score": 3.4180555555555547,
+   "gain": 0.7740307593719963,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "controleCourse": {
+     "score": 3.4180555555555547,
+     "ok": 21
+    },
+    "controleOriente": {
+     "score": 7.306429154954273,
+     "ok": 23
+    },
+    "seDemarquer": {
+     "score": 6.584586070041549,
+     "ok": 0
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 6.733361213281314,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 4.726628957478084,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.344872654596213,
+     "ok": 1
+    },
+    "remiseDeviation": {
+     "score": 5.679861111111111,
+     "ok": 7
+    },
+    "passeCourse": {
+     "score": 12.5,
+     "ok": 0
+    },
+    "quatrePlots": {
+     "score": 3.1325346321163767,
+     "ok": 12
+    },
+    "tirConduite": {
+     "score": 2.899305555555556,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.278935185185184,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4.916666666666667,
+     "ok": 1
+    }
+   },
+   "w": {
+    "rlOn": 0.0023789,
+    "rlK": 0.75148,
+    "rlArr": 0.11214,
+    "rlLead": 11.647,
+    "rlRun": 40.132,
+    "rlMax": 108.15,
+    "rlTurn": 0.3098,
+    "rlSafe": 28.86,
+    "rlAhead": 37.379,
+    "rlPush": 1.169,
+    "rlLate": 20.468,
+    "orientBack": 0.54918,
+    "orientDist": 13.877,
+    "orientSpeed": 2.9442,
+    "orientLead": 18.533,
+    "recvArrive": 0.13037,
+    "recvOff": 0.53478
+   }
+  },
+  {
+   "id": 9,
+   "groupe": "reception",
+   "gen": 79,
+   "score": 3.7618055555555556,
+   "gain": 0.7542053828900993,
+   "bad": [],
+   "bad2": [],
+   "r": {
+    "controleCourse": {
+     "score": 3.7618055555555556,
+     "ok": 18
+    },
+    "controleOriente": {
+     "score": 7.454421512571418,
+     "ok": 22
+    },
+    "seDemarquer": {
+     "score": 6.076147229565247,
+     "ok": 0
+    }
+   },
+   "r2": {
+    "relance": {
+     "score": 7.009725389150973,
+     "ok": 0
+    },
+    "uneSolution": {
+     "score": 4.436353977670042,
+     "ok": 0
+    },
+    "deuxContreUn": {
+     "score": 4.3663213413695185,
+     "ok": 2
+    },
+    "remiseDeviation": {
+     "score": 5.679861111111111,
+     "ok": 7
+    },
+    "passeCourse": {
+     "score": 12.5,
+     "ok": 0
+    },
+    "quatrePlots": {
+     "score": 3.0816276528440465,
+     "ok": 12
+    },
+    "tirConduite": {
+     "score": 2.899305555555556,
+     "ok": 12
+    },
+    "faceAFace": {
+     "score": 4.278935185185184,
+     "ok": 12
+    },
+    "slalom": {
+     "score": 11.971494604786635,
+     "ok": 12
+    },
+    "matchDuel": {
+     "score": 4.916666666666667,
+     "ok": 1
+    }
+   },
+   "w": {
+    "rlOn": 0.00029886,
+    "rlK": 0.76544,
+    "rlArr": 0.075954,
+    "rlLead": 0.82457,
+    "rlRun": 0.85262,
+    "rlMax": 28.009,
+    "rlTurn": 0.000021919,
+    "rlSafe": 4.2202,
+    "rlAhead": 54.329,
+    "rlPush": 1.4924,
+    "rlLate": 1.9328,
+    "orientBack": 0.6377,
+    "orientDist": 3.1676,
+    "orientSpeed": 2.9521,
+    "orientLead": 18.994,
+    "recvArrive": 0.15589,
+    "recvOff": 0.24428
+   }
+  }
+ ]
+}
