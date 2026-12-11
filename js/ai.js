@@ -35,7 +35,7 @@
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
     precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 15.8077, orientBack: 0.6505, orientLead: 27.6017, orientQ: 0.9945, orientSpeed: 1.9506, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
-    rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, psShot: 0, otShot: 0, otShotAng: 1.2, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
+    rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
     protOpp: 0.1107, protRange: 49.2515, protOut: 0.8281, protMargin: 59.9674, protTouch: 3.5711,
     protH: 46.4642, protSplit: 9.5388, protEvery: 2.228, protGap: 0.0101, protGapMax: 19.9998
   };
@@ -1550,7 +1550,9 @@
             // ma touche, avant moi (marge rlSafe). Sinon, réception classique (j'arrive tôt et je protège) pour toute cette réception.
             const safe = (q, t) => { for (const o of v.opps) if (reachTime(o, q.x, q.y, o.q.acc) < t + W.rlSafe || reachTime(o, q.x + a.planDir.x * W.rlAhead, q.y + a.planDir.y * W.rlAhead, o.q.acc) < t + W.rlSafe + W.rlAhead / 2.4) return false; return true; };
             let rl = a.rl;
-            if (rl) { const t = rl.T - m.tick, q = t >= 0 ? at(t) : null; if (!q || hyp(q.x - rl.x, q.y - rl.y) > 10) rl = a.rl = null; else if (W.rlSafe > 0 && !safe(q, t)) { rl = a.rl = null; a.rlNo = true; } }
+            if (rl) { const t = rl.T - m.tick, q = t >= -W.rlLate ? at(Math.max(0, t)) : null;
+              if (!q) { rl = a.rl = null; a.rlNo = true; }                      // rendez-vous manqué : je ne recule pas pour reprendre de l'élan, je vais au ballon (réception classique)
+              else if (t >= 0 && hyp(q.x - rl.x, q.y - rl.y) > 10) rl = a.rl = null; else if (W.rlSafe > 0 && !safe(q, t)) { rl = a.rl = null; a.rlNo = true; } }
             if (!rl && !a.rlNo) for (let t = 0; t <= 150; t += 3) {
               const q = at(t), sx = q.x - a.planDir.x * o2, sy = q.y - a.planDir.y * o2, back = Math.min(W.rlRun, vk * t);
               const gx = sx - a.planDir.x * back - p.x, gy = sy - a.planDir.y * back - p.y, gd = hyp(gx, gy) || 1;
@@ -1561,8 +1563,12 @@
               rl = a.rl = { T: m.tick + t, x: q.x, y: q.y }; break;
             }
             if (rl) {
-              const t = rl.T - m.tick, k = Math.max(-40, Math.min(W.rlMax, vk * (t - 1 / W.rlArr)));
-              tx = rl.x - a.planDir.x * (o2 + k); ty = rl.y - a.planDir.y * (o2 + k); arrive = W.rlArr; lance = true;
+              const t = rl.T - m.tick, bq = t >= 0 ? rl : at(0);                 // en retard : je vise le ballon là où il est
+              let k = Math.max(-40, Math.min(W.rlMax, vk * (t - 1 / W.rlArr)));
+              // jamais en arrière : si je suis en avance, j'attends sur la droite au lieu de reculer pour prendre de l'élan
+              const mine = (bq.x - a.planDir.x * o2 - p.x) * a.planDir.x + (bq.y - a.planDir.y * o2 - p.y) * a.planDir.y;   // ce qu'il me reste à parcourir jusqu'au point de contact
+              if (W.rlNoBack && k > mine) k = Math.max(mine, -40);
+              tx = bq.x - a.planDir.x * (o2 + k); ty = bq.y - a.planDir.y * (o2 + k); arrive = W.rlArr; lance = true;
             }
           }
           if (!lance) for (let t = 0; t <= 120; t += 3) {

@@ -1,5 +1,5 @@
 {
- "nom": "controle-course-1",
+ "nom": "controle-course-2",
  "exercices": [
   "controleCourse"
  ],
@@ -14,12 +14,12 @@
   {
    "nom": "lancee",
    "jobs": 5,
-   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush"
+   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate"
   },
   {
    "nom": "reception",
    "jobs": 5,
-   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,orientBack,orientDist,orientSpeed,orientLead,recvArrive,recvOff"
+   "keys": "rlOn,rlK,rlArr,rlLead,rlRun,rlMax,rlTurn,rlSafe,rlAhead,rlPush,rlLate,orientBack,orientDist,orientSpeed,orientLead,recvArrive,recvOff"
   }
  ],
  "bilan": {
