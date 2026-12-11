@@ -44,6 +44,7 @@ Object.assign(SPACE, { dmT: [0, 0.6], dmBase: [0, 1], dmProg: [0, 2], dmBeyond: 
 // Passe en une touche « posée » (sans adversaire sur le ballon) : placement, attente, moment de la frappe
 // Carte des chemins du porteur et lecture de l'intention des adversaires
 Object.assign(SPACE, { orbitLead: [0, 30], orbitGap: [0, 14], orbitArrive: [0, 0.6] });
+Object.assign(SPACE, { psShot: [0.05, 0.9], otShot: [0.05, 0.9], otShotAng: [0.3, 2.2] });   // tir prévu avant de recevoir, reprise
 Object.assign(SPACE, { rlOn: [0, 1], rlK: [0.4, 1], rlArr: [0.04, 0.3], rlLead: [0, 40], rlRun: [0, 80], rlMax: [20, 160], rlTurn: [0, 40], rlSafe: [1, 40], rlAhead: [20, 120], rlPush: [0, 1.5] });   // réception lancée (contrôle en course)   // contournement du ballon avant une passe (passe en course)
 Object.assign(SPACE, { rtBlock: [30, 110], rtSoft: [80, 220], rtPen: [0, 10], rtLambda: [0.00005, 0.001], rtAhead: [60, 260], rtBonus: [0, 0.8], rtHyst: [0, 0.6], itStill: [0, 30], itAway: [0, 45], itV: [0.3, 2.5] });
 PASS.push('rtBlock', 'rtSoft', 'rtPen', 'rtLambda', 'rtAhead', 'rtBonus', 'rtHyst', 'itStill', 'itAway', 'itV');
