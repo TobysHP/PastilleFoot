@@ -1,0 +1,109 @@
+{
+ "nom": "chicane-1",
+ "date": "2026-12-11T15:03:25.935Z",
+ "demande": {
+  "nom": "chicane-1",
+  "exercices": [
+   "slalomJeu"
+  ],
+  "gardeFous": [
+   "seDemarquer",
+   "slalom",
+   "protection"
+  ],
+  "parcours": 6,
+  "minutes": 25,
+  "patience": 60,
+  "groupes": [
+   {
+    "nom": "chemin",
+    "jobs": 8,
+    "keys": "rtBlock,rtSoft,rtPen,rtLambda,rtAhead,rtBonus,rtHyst,itStill,itAway,itV"
+   },
+   {
+    "nom": "conduite",
+    "jobs": 6,
+    "keys": "mpcH,mpcSplit,mpcProg,mpcGap,mpcGapMax,mpcHit,mpcVel,mpcVelK,mpcStop,mpcEvery,mpcLat,mpcCorner,mpcBehind,mpcZone,mpcTurnRate,mpcLatD,mpcLook,mpcSwitch,planClear,planDist,mpcClearR,mpcClear,mpcClearP"
+   },
+   {
+    "nom": "tout",
+    "jobs": 6,
+    "keys": "rtBlock,rtSoft,rtPen,rtLambda,rtAhead,rtBonus,rtHyst,itStill,itAway,itV,mpcH,mpcSplit,mpcProg,mpcGap,mpcGapMax,mpcHit,mpcVel,mpcVelK,mpcStop,mpcEvery,mpcLat,mpcCorner,mpcBehind,mpcZone,mpcTurnRate,mpcLatD,mpcLook,mpcSwitch,planClear,planDist,mpcClearR,mpcClear,mpcClearP"
+   }
+  ],
+  "bilan": {
+   "parcours": 24,
+   "parcoursAutres": 12,
+   "finalistes": 4,
+   "matchs": 24,
+   "autres": [
+    "relance",
+    "uneSolution",
+    "deuxContreUn",
+    "controleOriente",
+    "quatrePlots",
+    "remiseDeviation",
+    "tirConduite",
+    "faceAFace"
+   ]
+  }
+ },
+ "base": {
+  "slalomJeu": {
+   "score": 5.332259465029597,
+   "ok": 17
+  },
+  "seDemarquer": {
+   "score": 8.846951509158906,
+   "ok": 0
+  },
+  "slalom": {
+   "score": 10.993737748529895,
+   "ok": 24
+  },
+  "protection": {
+   "score": 9.911111111111113,
+   "ok": 13
+  }
+ },
+ "base2": {
+  "relance": {
+   "score": 7.061941336550881,
+   "ok": 0
+  },
+  "uneSolution": {
+   "score": 5.135276057106449,
+   "ok": 1
+  },
+  "deuxContreUn": {
+   "score": 4.237738454426027,
+   "ok": 0
+  },
+  "controleOriente": {
+   "score": 7.036951769780019,
+   "ok": 12
+  },
+  "quatrePlots": {
+   "score": 3.1407252458223183,
+   "ok": 12
+  },
+  "remiseDeviation": {
+   "score": 5.679861111111111,
+   "ok": 7
+  },
+  "tirConduite": {
+   "score": 3.206481481481482,
+   "ok": 10
+  },
+  "faceAFace": {
+   "score": 8.264236111111112,
+   "ok": 4
+  },
+  "matchDuel": {
+   "score": 5,
+   "ok": 0
+  }
+ },
+ "propose": null,
+ "candidats": []
+}
