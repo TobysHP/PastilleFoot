@@ -36,7 +36,7 @@
     precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
     rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2,
-    sxOn: 1, sxK: 1, sxMin: 0, sxV: 0, txOn: 1, txK: 0, txP: 0.549, txLat: -6.3, txScale: 14.4, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
+    vmAlt: 0, sxOn: 1, sxK: 1, sxMin: 0, sxV: 0, txOn: 1, txK: 0, txP: 0.549, txLat: -6.3, txScale: 14.4, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
     protOpp: 0.1107, protRange: 49.2515, protOut: 0.8281, protMargin: 59.9674, protTouch: 3.5711,
     protH: 46.4642, protSplit: 9.5388, protEvery: 2.228, protGap: 0.0101, protGapMax: 19.9998
   };
@@ -134,6 +134,15 @@
     }
     return VMAP;
   }
+  // Deux cartes peuvent cohabiter (pour comparer une nouvelle carte en duel) : PF.valueMap, et PF.valueMapAlt pour l'équipe dont le
+  // réglage vmAlt vaut 1. useMap() est appelé avant de faire réfléchir chaque joueur.
+  let VSETS = null, VCUR = 0;
+  function useMap(alt) {
+    if (!alt && !VCUR) return;
+    valueMap(); if (!VSETS) VSETS = [{ M: VMAP, VMAX, NMIN, NMAX }, null];
+    if (alt && !VSETS[1] && PF.valueMapAlt) { const M = PF.valueMapAlt; VSETS[1] = { M, VMAX: Math.max(...M.att), NMIN: Math.min(...M.net), NMAX: Math.max(...M.net) }; }
+    const S = (alt && VSETS[1]) || VSETS[0]; VMAP = S.M; VMAX = S.VMAX; NMIN = S.NMIN; NMAX = S.NMAX; VCUR = alt && VSETS[1] ? 1 : 0;
+  }
   function rawValue(x, y, s, key = 'att') {
     const M = valueMap(); if (!M) return 0;
     const a = M[key], gx = Math.max(0, Math.min(M.NX - 1, (x * s + F.W) / (2 * F.W) * M.NX - 0.5)), gy = Math.max(0, Math.min(M.NY - 1, (y * s + F.H) / (2 * F.H) * M.NY - 0.5));
@@ -169,7 +178,7 @@
   function routeMap(opps, s, W) {
     const NX = RT_NX, NY = RT_NY, n = NX * NY, cw = 2 * F.W / NX, ch = 2 * F.H / NY, R = new Float32Array(n), pen = new Float32Array(n), blk = new Uint8Array(n);
     // valeur du terrain de chaque case : elle ne dépend que du sens d'attaque et de deux réglages → calculée une fois
-    const bk = (s > 0 ? 'a' : 'b') + W.xtPow + '/' + W.xtNet; let base = RT_BASE[bk];
+    const bk = VCUR + (s > 0 ? 'a' : 'b') + W.xtPow + '/' + W.xtNet; let base = RT_BASE[bk];
     if (!base) { base = RT_BASE[bk] = new Float32Array(n); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) base[j * NX + i] = fieldValue({ x: -F.W + (i + 0.5) * cw, y: -F.H + (j + 0.5) * ch }, s, W); }
     const ox = opps.map((o) => o.x + (o.vx || 0) * W.rtLead), oy = opps.map((o) => o.y + (o.vy || 0) * W.rtLead), rb2 = W.rtBlock * W.rtBlock;
     const heap = [], push = (i) => { let k = heap.length; heap.push(i); while (k > 0) { const q = (k - 1) >> 1; if (R[heap[q]] >= R[heap[k]]) break; const t = heap[q]; heap[q] = heap[k]; heap[k] = t; k = q; } };
@@ -1682,7 +1691,7 @@
     if (m.phase !== 'play') { for (const br of m.ai.brains) br.action = null; return []; }
     // m.aiTeams (exercices) : seules ces équipes sont jouées par le cerveau du match ; les autres sont scriptées par l'exercice
     const only = m.aiTeams, on = (t) => !only || only.includes(t);
-    if (m.tick % 6 === 0 || !m.ai.teams[only ? only[0] : 0].roles[m.players.find((q) => on(q.team)).id]) { for (const t of [0, 1]) if (on(t) && m.players.some((q) => q.team === t) && m.players.some((q) => q.team !== t)) coordinate(m, t); }
+    if (m.tick % 6 === 0 || !m.ai.teams[only ? only[0] : 0].roles[m.players.find((q) => on(q.team)).id]) { for (const t of [0, 1]) if (on(t) && m.players.some((q) => q.team === t) && m.players.some((q) => q.team !== t)) { useMap(W_(m, t).vmAlt > 0.5 ? 1 : 0); coordinate(m, t); } }
     const inputs = [];
     // Un ballon frappé (par n'importe qui) déclenche une nouvelle réflexion, après le temps de réaction du joueur
     for (const e of m.events) if (e.type === 'kick') {           // passe partie : on note pour qui
@@ -1703,6 +1712,7 @@
     }
     for (const br of m.ai.brains) {
       if (!on(br.p.team)) continue;
+      useMap(W_(m, br.p.team).vmAlt > 0.5 ? 1 : 0);
       const A = attrs(br.p), v = perceive(m, br, A);
       const nearNow = hyp(m.ball.x - br.p.x, m.ball.y - br.p.y) < br.p.r + F.BR + 8;
       if (nearNow && !br.wasNear) br.next = Math.min(br.next, m.tick);   // au contact : on décide avec la géométrie réelle
