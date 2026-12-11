@@ -1697,7 +1697,8 @@
     }
     return best;
   }
-  PF.aiUtil = { intercept, laneClear, travelTime, reachTime, shotQuality, posValue, shotAim, fieldValue, rawValue, valueMap, net01, routeMap };
+  const resetField = () => { for (const k in RT_BASE) delete RT_BASE[k]; };   // la taille du terrain a changé : les cartes en cache sont à refaire
+  PF.aiUtil = { resetField, intercept, laneClear, travelTime, reachTime, shotQuality, posValue, shotAim, fieldValue, rawValue, valueMap, net01, routeMap };
   // Briques utilisées par les exercices (mêmes gestes qu'en match)
   PF.aiCore = { perceive, execute, attrs, gauss, planAround, decide, demarqueSpot, W: (m, t) => W_(m, t) };
 })();

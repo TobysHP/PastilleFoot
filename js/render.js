@@ -2,11 +2,13 @@
 (function () {
   const PF = window.PF, F = PF.F;
   const COL = ['#e5584a', '#4c7fe6'], COL_D = ['#f2a196', '#9dbaf2'];
-  const VW = F.W + F.GD + 34, VH = F.H + 44;
+  let VW = F.W + F.GD + 34, VH = F.H + 44;                       // suit la taille du terrain (elle peut changer : voir PF.terrain)
+  const sync = () => { VW = F.W + F.GD + 34; VH = F.H + 44; };
 
   function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 
   function field(ctx) {
+    sync();
     ctx.fillStyle = '#5c8749'; ctx.fillRect(-VW, -VH, 2 * VW, 2 * VH);
     const sw = (2 * F.W) / 14;
     for (let i = 0; i < 14; i++) if (i % 2) { ctx.fillStyle = '#64904f'; ctx.fillRect(-F.W + i * sw, -F.H, sw, 2 * F.H); }
@@ -27,6 +29,7 @@
   }
 
   function draw(ctx, m, ui) {
+    sync();
     const { scale, dpr } = ui;
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, VW * scale * dpr, VH * scale * dpr);
     field(ctx);
@@ -98,5 +101,5 @@
     }
   }
 
-  PF.render = { draw, field, VW, VH, COL };
+  PF.render = { draw, field, get VW() { return F.W + F.GD + 34; }, get VH() { return F.H + 44; }, COL };
 })();

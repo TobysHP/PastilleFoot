@@ -25,7 +25,7 @@
   }
   const S = {
     full: [roster('equilibre'), roster('equilibre')],      // effectif de 7 par équipe ; le format en choisit une partie
-    teams: [[], []], format: { n: 6, gk: true },
+    teams: [[], []], format: { n: 5, gk: false }, terrain: 1,
     presets: ['equilibre', 'equilibre'],
     coaches: [C.makeCoach('equilibre', 0), C.makeCoach('pressing', 1)],
     speed: 1, m: null, frame: 0,
@@ -294,10 +294,16 @@
     $('fmtGk').checked = S.format.gk && S.format.n >= 2; $('fmtGk').disabled = S.format.n < 2;
     const ro = roles(); $('fmtInfo').textContent = ro.map((x) => x.poste).join(' · ');
   }
+  // Taille du terrain (pour comparer à l'œil) : 1 = l'actuel, 2 = +17 % par côté, 3 = +31 %. Les exercices restent sur le terrain 1.
+  const TERRAINS = { 1: [650, 290, 'Actuel'], 2: [760, 340, '+17 %'], 3: [850, 380, '+31 %'] };
+  function setField(k) { const [w, h] = TERRAINS[k]; if (PF.F.W === w && PF.F.H === h) return; PF.F.W = w; PF.F.H = h; if (PF.aiUtil && PF.aiUtil.resetField) PF.aiUtil.resetField(); }
+  PF.terrain = { std: () => setField(1), match: () => { setField(S.terrain); resize(); } };
+  function renderTerrain() { $('fmtT').innerHTML = [1, 2, 3].map((k) => `<button class="${k === S.terrain ? 'on' : ''}" data-ter="${k}">${k} · ${TERRAINS[k][2]}</button>`).join(''); $('fmtTInfo').textContent = `${2 * TERRAINS[S.terrain][0]} × ${2 * TERRAINS[S.terrain][1]} px`; }
+  $('fmtT').addEventListener('click', (e) => { const b = e.target.closest('[data-ter]'); if (!b) return; S.terrain = +b.dataset.ter; setField(S.terrain); resize(); renderTerrain(); newMatch(); });
   function changeFormat() { applyFormat(); renderFormat(); renderTeams(); newMatch(); renderAttrs(true); }
-  $('fmtN').addEventListener('click', (e) => { const b = e.target.closest('[data-fmt]'); if (!b) return; S.format.n = +b.dataset.fmt; S.format.gk = S.format.n >= 5; changeFormat(); });
+  $('fmtN').addEventListener('click', (e) => { const b = e.target.closest('[data-fmt]'); if (!b) return; S.format.n = +b.dataset.fmt; if (S.format.n < 2) S.format.gk = false; changeFormat(); });
   $('fmtGk').addEventListener('change', (e) => { S.format.gk = e.target.checked; changeFormat(); });
-  applyFormat(); renderFormat();
+  applyFormat(); renderFormat(); renderTerrain();
   renderTeams(); renderCoaches(); newMatch(); renderAttrs(true);
   addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); document.querySelector(`#speed [data-s="${S.speed ? 0 : 1}"]`).click(); } });
   requestAnimationFrame(loop);

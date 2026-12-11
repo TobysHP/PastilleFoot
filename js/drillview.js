@@ -14,6 +14,7 @@
   document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     document.body.dataset.tab = b.dataset.tab;
     document.querySelectorAll('.tabs [data-tab]').forEach((x) => x.classList.toggle('on', x === b));
+    if (PF.terrain) { if (b.dataset.tab === 'ex') PF.terrain.std(); else PF.terrain.match(); }   // les exercices se jouent sur le terrain de taille 1
     if (b.dataset.tab === 'ex') { resize(); if (!X.run) newRun(); }
   }));
 
