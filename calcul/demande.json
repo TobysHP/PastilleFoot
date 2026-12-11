@@ -1,42 +1,39 @@
 {
- "nom": "passe-course-2",
+ "nom": "deux-contre-un-1",
  "exercices": [
-  "passeCourse"
- ],
- "gardeFous": [
-  "remiseDeviation",
-  "quatrePlots",
   "seDemarquer",
   "deuxContreUn"
  ],
- "parcours": 8,
- "minutes": 25,
+ "gardeFous": [
+  "relance",
+  "uneSolution"
+ ],
+ "parcours": 12,
+ "minutes": 30,
  "patience": 60,
  "groupes": [
   {
-   "nom": "contournement",
+   "nom": "decision",
    "jobs": 6,
-   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough"
+   "keys": "holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,turnT,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase"
   },
   {
-   "nom": "large",
+   "nom": "decision-tir-prevu",
    "jobs": 4,
-   "keys": "precK,orbitPrec,orbitMax,orbitHyst,passOrbit,orbitLead,orbitGap,orbitArrive,passBehind,passThrough,tolPass,kickCarry,kickComp"
+   "keys": "holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,turnT,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase,psShot,otShot,otShotAng"
   }
  ],
  "bilan": {
-  "parcours": 24,
+  "parcours": 32,
   "parcoursAutres": 12,
   "finalistes": 4,
   "matchs": 40,
   "autres": [
-   "relance",
-   "uneSolution",
-   "controleOriente",
+   "passeCourse",
    "controleCourse",
-   "tirConduite",
-   "faceAFace",
-   "slalom"
+   "remiseDeviation",
+   "quatrePlots",
+   "slalomJeu"
   ]
  }
 }
