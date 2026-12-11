@@ -5,6 +5,7 @@
   const PF = window.PF;
   PF.paramSets = [
     { key: 'actuel', label: 'Actuel', note: 'Réglages en place dans le jeu.', w: {} },
+    { key: 'passeCourse1', label: 'Passe en course, essai n° 1', note: 'Essai du 11 déc. au soir : elle tourne autour du ballon en visant là où il sera et en passant un peu plus large, et elle frappe dès que l’axe suffit pour la cible. Passe en course : 58 réussies sur 144 contre 22. Pas encore validé en duel.', w: { precK: 0.6, orbitLead: 16, orbitGap: 6 } },
     { key: 'coupAvance', label: 'Coup d’avance de la conduite', note: 'Pour ses meilleures directions de conduite, elle prévoit où sera chacun dans une demi-seconde et note ses passes depuis là. Construit le 11 déc., éteint : mieux en 2 contre 1, moins bien quand son seul partenaire est marqué.', w: { fwOn: 1 } },
     { key: 'filet', label: 'Chemin seulement quand elle est seule', note: 'L’avantage donné au chemin disparaît dès qu’un partenaire est à portée. Essai du 11 déc., éteint : aide « Se rendre disponible », fait reculer la Relance.', w: { rtMate: 1, rtMateN: 1 } },
     { key: 'sansChemin', label: 'Sans carte des chemins', note: 'Comme le 11 déc. à midi : pas de conduite « par le chemin ».', w: { rtOn: 0 } },
