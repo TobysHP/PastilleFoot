@@ -457,6 +457,117 @@
     else if (st.k === 'recule') { D.x = A.x + 230; D.y = (A.y + B.y) / 2; }
     return { A, B, D, ball: { x: A.x + 24, y: A.y }, style: st.k, info: st.n };
   }
+  /* ======================= Passe en course ======================= */
+  // Geste. Le joueur conduit le ballon tout droit ; après une distance tirée au sort, un partenaire appelle le ballon (son
+  // cercle s'allume), à un angle donné par rapport à la course. Il faut lui donner le ballon SANS S'ARRÊTER.
+  //   vers l'avant (10–30°) · en diagonale (40–65°) · sur le côté (75–105°) · en retrait (120–150°)
+  // Réussie = arrivée dans le cercle du partenaire, bien dosée, sans s'être arrêté, et frappée dans la seconde qui suit le signal.
+  // (Un cercle autour du partenaire et pas une porte fixe : une passe tardive part de plus loin, une porte la ferait rater pour
+  //  une question de géométrie ; ici la précision et le retard sont mesurés séparément.)
+  const PC_TYPES = [{ k: 'avant', label: 'Vers l’avant', a0: 10, a1: 30 }, { k: 'diagonale', label: 'En diagonale', a0: 40, a1: 65 }, { k: 'cote', label: 'Sur le côté', a0: 75, a1: 105 }, { k: 'retrait', label: 'En retrait', a0: 120, a1: 150 }];
+  const PC_ZONE = 38, PC_STOP = 0.3, PC_TMAX = 1;   // rayon du cercle autour du partenaire · « à l'arrêt » = sous 30 % de sa vitesse maximale · délai accepté entre le signal et la frappe (s)
+  const pcGood = (r) => r.gate && r.vok && r.run && r.tk <= PC_TMAX;
+  DR.passeCourse = {
+    label: 'Passe en course', timeout: 150, geste: 'passe',
+    desc: 'Le joueur conduit le ballon tout droit. Après une distance tirée au sort, un partenaire appelle le ballon (son cercle s’allume) : il faut le lui donner sans s’arrêter. Quatre types, selon l’angle entre la course et le partenaire au moment du signal : vers l’avant (10 à 30°), en diagonale (40 à 65°), sur le côté (75 à 105°), en retrait (120 à 150°). 12 ballons. Une passe est réussie si le ballon arrive dans le cercle du partenaire, bien dosé, sans que le joueur se soit arrêté (il ne descend pas sous 30 % de sa vitesse maximale), et s’il a frappé dans la seconde qui suit le signal. Le chiffre à regarder : le temps entre le signal et la frappe.',
+    build(rng) {
+      const order = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3]; for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const reps = order.map((ti) => {
+        const T = PC_TYPES[ti]; let R;
+        for (let k = 0; k < 40; k++) {
+          const h = (rng() - 0.5) * 0.6, hd = { x: Math.cos(h), y: Math.sin(h) }, s = { x: -470 + rng() * 200, y: (rng() - 0.5) * 120 }, sig = 90 + rng() * 80;
+          const ang = (T.a0 + rng() * (T.a1 - T.a0)) * (rng() < 0.5 ? -1 : 1), dG = 170 + rng() * 50, th = h + ang * Math.PI / 180, gd = { x: Math.cos(th), y: Math.sin(th) };
+          const B = { x: s.x + hd.x * sig, y: s.y + hd.y * sig }, tgt = { x: B.x + gd.x * dG, y: B.y + gd.y * dG };
+          R = { type: T.k, label: T.label, ang: Math.round(Math.abs(ang)), s, hd, sig, dG, B, tgt, T: { x: s.x + hd.x * (sig + 320), y: s.y + hd.y * (sig + 320) } };
+          if (Math.abs(tgt.y) < F.H - 50 && Math.abs(tgt.x) < F.W - 50) break;
+        }
+        return R;
+      });
+      return { cones: [], steps: [], balls: reps, start: reps[0].s, info: '12 ballons : 3 vers l’avant, 3 en diagonale, 3 sur le côté, 3 en retrait' };
+    },
+    teams: (prof) => [[prof, copyProf('Partenaire', prof)]],
+    setup(d) {
+      const m = d.m;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 23.9 + i * 2.1)), rep: 0, results: [], phase: 'wait', phaseT: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      DR.passeCourse.rep(d);
+    },
+    rep(d) {
+      const m = d.m, L = d.L.balls[d.rep], P = m.players;
+      place(P[0], L.s.x - L.hd.x * 26, L.s.y - L.hd.y * 26); place(P[1], L.tgt.x, L.tgt.y); place(m.ball, L.s.x, L.s.y);
+      resetHist(m); for (const br of d.brs) { br.action = null; br.next = 0; br.prescan = null; br.orbit = 0; br.side = 0; br.stuck = 0; }
+      m.ai.pass = null; d.phase = 'wait'; d.phaseT = 0; d.meas = null; if (d.trail) d.trail.length = 0;   // (pas de trait entre deux ballons)
+    },
+    think(d) {
+      const m = d.m, P = m.players, b = m.ball, L = d.L.balls[d.rep], inp = [], tech = P[0].prof.attr.technique / 100;
+      for (let i = 0; i < 2; i++) {
+        const br = d.brs[i], q = P[i];
+        if (!L) br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' };
+        else if (i === 1) br.action = { type: 'support', spot: L.tgt, label: '' };
+        else if (d.phase === 'carry') br.action = { type: 'carry', T: L.T, path: [{ x: b.x, y: b.y }, L.T], label: 'Conduit tout droit' };
+        else if (d.phase === 'play') { if (!br.action || br.action.type !== 'pass') br.action = { type: 'pass', mate: 1, aim: { x: L.tgt.x, y: L.tgt.y }, fixed: true, noInstinct: true, err: core().gauss() * (1 - tech) * 0.35, label: 'Passe ' + L.label.toLowerCase() + ' (' + L.ang + '°)' }; }
+        else br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: d.phase === 'wait' ? 'Prêt' : 'Regarde sa passe' };
+        inp[i] = play(d, br);
+      }
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, P = m.players, p = P[0], L = d.L.balls[d.rep], b = m.ball; if (!L) return;
+      d.phaseT++;
+      const end = (r) => { d.results.push({ type: L.type, ang: L.ang, gate: false, vok: false, run: false, ...r }); d.phase = 'after'; d.phaseT = 0; };
+      if (d.phase === 'after') { if (d.phaseT >= 45) { d.rep++; if (d.rep >= d.L.balls.length) { d.done = true; d.ok = d.results.every(pcGood); } else DR.passeCourse.rep(d); } return; }
+      if (d.phase === 'wait') { if (d.phaseT > 20) { d.phase = 'carry'; d.phaseT = 0; } return; }
+      const sp = hyp(p.vx, p.vy), vmax = p.acc / (1 - F.PDAMP);
+      if (d.phase === 'carry') {                                   // le signal : le ballon a parcouru la distance tirée au sort
+        if ((b.x - L.s.x) * L.hd.x + (b.y - L.s.y) * L.hd.y >= L.sig) { d.phase = 'play'; d.phaseT = 0; d.v0 = sp; d.vmin = sp; d.touches = 0; d.inTouch = true; d.brs[0].action = null; }
+        else if (d.phaseT > 400) end({ out: 'Ballon jamais amené' });
+        return;
+      }
+      if (d.phase === 'play') {
+        d.vmin = Math.min(d.vmin, sp);
+        if (kicked(m, p)) {
+          d.tk = d.phaseT / 60; d.phase = 'fly'; d.phaseT = 0; d.K = { x: b.x, y: b.y };
+          // écart de direction à la sortie du pied (degrés) : − = pas assez tourné (le ballon part trop dans le sens de la course), + = trop tourné
+          const e = norm(L.tgt.x - b.x, L.tgt.y - b.y), a = norm(b.vx, b.vy), cr = e.x * a.y - e.y * a.x, sg = -(Math.sign(e.x * L.hd.y - e.y * L.hd.x) || 1);
+          d.err = Math.round(Math.atan2(cr, e.x * a.x + e.y * a.y) * 180 / Math.PI * sg);
+          d.meas = { tk: d.tk, err: d.err, v0: d.v0 / vmax, vmin: d.vmin / vmax, vk: sp / vmax, run: d.vmin >= PC_STOP * vmax, touches: d.touches };
+        } else {
+          const tn = touchedNow(m, p); if (tn && !d.inTouch) d.touches++; d.inTouch = tn;      // prises de balle entre le signal et la frappe
+          if (d.phaseT > 240) end({ out: 'Passe jamais jouée', vmin: d.vmin / vmax });
+          return;
+        }
+      }
+      // le ballon est parti : arrive-t-il dans le cercle du partenaire ?
+      if (hyp(b.x - L.tgt.x, b.y - L.tgt.y) <= PC_ZONE) { const v = hyp(b.vx, b.vy), vok = v >= OT_VMIN && v <= OT_VMAX, M = d.meas;
+        return end({ ...M, gate: true, v, vok, out: v < OT_VMIN ? 'Reçue, mais trop molle' : v > OT_VMAX ? 'Reçue, mais trop forte' : !M.run ? 'Reçue, mais il s’est arrêté' : M.tk > PC_TMAX ? 'Reçue, mais frappée trop tard' : 'Reçue, dans le rythme' }); }
+      if (hyp(b.x - d.K.x, b.y - d.K.y) > hyp(L.tgt.x - d.K.x, L.tgt.y - d.K.y) + 60 || hyp(b.vx, b.vy) < 0.05 || d.phaseT > 240)
+        end({ ...d.meas, out: 'À côté du partenaire' + (Math.abs(d.err) >= 3 ? (d.err < 0 ? ' : pas assez tourné de ' : ' : trop tourné de ') + Math.abs(d.err) + '°' : '') });
+    },
+    score(d) {
+      const rs = d.results, n = d.L.balls.length, good = pcGood, okN = rs.filter(good).length, gate = rs.filter((r) => r.gate).length, run = rs.filter((r) => r.run).length;
+      const by = PC_TYPES.map((T) => { const x = rs.filter((r) => r.type === T.k); const pl = x.filter((r) => r.tk != null); return { k: T.k, label: T.label, n: x.length, ok: x.filter(good).length, gate: x.filter((r) => r.gate).length, run: x.filter((r) => r.run).length, tk: pl.length ? pl.reduce((s, r) => s + r.tk, 0) / pl.length : null }; });
+      const played = rs.filter((r) => r.tk != null), avg = (f) => (played.length ? played.reduce((s, r) => s + f(r), 0) / played.length : 0), tk = avg((r) => r.tk), vmin = avg((r) => r.vmin);
+      // pénalité : 4 par ballon qui n'arrive pas (ou jamais joué), 1 si mal dosé, 1 s'il s'est arrêté ; plus 1 par seconde entre le signal et la frappe
+      const pen = rs.reduce((s, r) => s + (!r.gate ? 4 : (r.vok ? 0 : 1) + (r.run ? 0 : 1)) + (r.tk != null ? r.tk : 0), 0) + (n - rs.length) * 4;
+      return { time: d.t / 60, whip: 0, lost: n - gate, touch: 0, miss: n - okN, stops: played.length - run, ok: d.done && okN === n, prog: rs.length / n,
+        okN, gate, run, n, by, tk, vmin, total: pen,
+        res: `${okN}/${n} réussies · ${gate} reçues` + (played.length ? ` · frappe ${tk.toFixed(2).replace('.', ',')} s après le signal` : '') + ' · ' + by.map((x) => `${x.label.toLowerCase()} ${x.ok}/${d.L.balls.filter((r) => r.type === x.k).length}` + (x.tk != null ? ` (${x.tk.toFixed(1).replace('.', ',')} s)` : '')).join(' · ') };
+    },
+    hud(d) {
+      const s = DR.passeCourse.score(d), L = d.L.balls[d.rep], last = d.results[d.results.length - 1];
+      return { clock: `Ballon ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.okN} réussie${s.okN > 1 ? 's' : ''}`, pen: (L ? `${L.label} · ${L.ang}°` : '') + (last ? ` · dernière : ${last.out.toLowerCase()}` + (last.tk != null ? ` (${last.tk.toFixed(2).replace('.', ',')} s)` : '') : '') };
+    },
+    endText: (d) => DR.passeCourse.score(d).res,
+    draw(ctx, d) {
+      const L = d.L.balls[d.rep]; if (!L) return;
+      const lit = d.phase === 'play' || d.phase === 'fly' || d.phase === 'after', col = lit ? '#ffe066' : 'rgba(255,255,255,.3)';
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(L.s.x, L.s.y); ctx.lineTo(L.T.x, L.T.y); ctx.stroke();   // la course
+      ctx.strokeStyle = col; ctx.lineWidth = lit ? 3 : 1.5; ctx.setLineDash(lit ? [] : [5, 5]); ctx.beginPath(); ctx.arc(L.tgt.x, L.tgt.y, PC_ZONE, 0, 7); ctx.stroke(); ctx.setLineDash([]);   // le cercle du partenaire
+      ctx.fillStyle = lit ? '#ffe066' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(L.B.x, L.B.y, 3, 0, 7); ctx.fill();                                                       // là où le signal est donné
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 11px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${L.label} · ${L.ang}°`, L.tgt.x, L.tgt.y + (L.tgt.y > L.B.y ? PC_ZONE + 16 : -PC_ZONE - 8));
+    }
+  };
+
   /* ======================= Exercices de décision : jeu libre jusqu'au but ======================= */
   // Notre équipe est jouée par le cerveau du match, sans rien d'imposé ; l'exercice place les joueurs, fait jouer les
   // adversaires de champ selon un scénario simple et ajoute un gardien adverse. Chaque situation dure jusqu'au but,
@@ -621,7 +732,7 @@
   // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
   Dr.ANCIENNES = JSON.parse(JSON.stringify(Dr.CATEGORIES));
   for (const k of Object.keys(Dr.CATEGORIES)) delete Dr.CATEGORIES[k];
-  Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'quatrePlots', 'remiseDeviation', 'tirConduite', 'faceAFace'] };
+  Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'quatrePlots', 'remiseDeviation', 'passeCourse', 'tirConduite', 'faceAFace'] };
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer'] };
@@ -629,7 +740,7 @@
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
-  const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', tirConduite: 'tir', faceAFace: 'tir',
+  const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
     relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
