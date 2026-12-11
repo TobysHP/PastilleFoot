@@ -237,7 +237,7 @@
   //   · la receveuse rejoue en UNE touche dès que l'angle le permet (remise / déviation), sinon contrôle orienté vers sa prochaine passe ;
   //   · les deux autres se placent là où la passe arrive ET d'où la passe suivante sera jouable vite (triangle ouvert, loin du défenseur).
   // L'ancien « Toro 3 contre 1 » (clé rondo) reste dans le code, masqué.
-  const TORO = { half: 250, T: 20, margin: 60, safe: 15, dyn: 1, apart: 180, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, pose: 1 };   // dyn : placements par la valeur dynamique (0 = anciens placements) · walk : coût du déplacement (px pour 1 point) · vEnd / vOT : vitesse d'arrivée voulue des passes (appuyées)   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
+  const TORO = { half: 250, T: 20, margin: 60, safe: 15, dyn: 1, apart: 180, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, pose: 1, feint: 0.5, cutD: 110, look: 20 };   // ctl : contrôle posé dès ce nombre d'images d'avance (sinon une touche) · feint : part des choix du défenseur qui ne sont pas « presser » (0 = il court toujours au ballon) · cutD : distance à laquelle il coupe la ligne · look : images d'anticipation de sa course par les joueuses   // dyn : placements par la valeur dynamique (0 = anciens placements) · walk : coût du déplacement (px pour 1 point) · vEnd / vOT : vitesse d'arrivée voulue des passes (appuyées)   // demi-côté du carré · durée (s) · marge des placements au bord · avance exigée sur le défenseur pour jouer en une touche (images)
   /* Valeur dynamique d'une place (recalculée en continu selon le défenseur) : si la passe m'arrive là, combien d'images d'avance
      j'aurai sur le défenseur, comparées au temps de ma passe suivante (table mesurée) — fois le couloir pour me trouver, fois le couloir d'après. */
   const toroValue = (c, src, O, def) => {
@@ -247,11 +247,13 @@
     const time = 1 / (1 + Math.exp(-(M - W.txP * tex - W.txLat) / W.txScale));
     return toroLane(src.x, src.y, c.x, c.y, def) * time * (0.6 + 0.4 * toroLane(c.x, c.y, O.x, O.y, def));
   };
-  const toroLane = (ax, ay, bx, by, def, v0 = 4) => PF.aiUtil.laneClear(ax, ay, bx, by, [{ x: def.x, y: def.y, vx: def.vx, vy: def.vy, seen: true, q: def }], v0);
+  // couloir de passe face au défenseur, là où il SERA dans TORO.look images s'il garde sa course (il peut se jeter dans une ligne)
+  const toroLane = (ax, ay, bx, by, def, v0 = 4) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, [{ x: def.x, y: def.y, vx: def.vx, vy: def.vy, seen: true, q: def }], v0),
+    TORO.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, [{ x: def.x + def.vx * TORO.look, y: def.y + def.vy * TORO.look, vx: def.vx, vy: def.vy, seen: true, q: def }], v0) : 1);
   Dr.TORO = TORO;
   DR.toro = {
     label: 'Taureau 3 contre 1', timeout: TORO.T, usesDef: true, defLabel: 'Défenseur', geste: 'passe',
-    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse contrôle et redonne proprement quand elle en a le temps, et ne joue en une touche que si le défenseur est trop près ; les deux autres se placent selon la valeur dynamique des places (en vert : là où elles auraient le temps de rejouer avant le défenseur). Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
+    desc: 'Trois joueuses gardent le ballon dans un carré de 500 px face à un défenseur, pendant 20 secondes. Le défenseur ne court pas toujours droit au ballon : une fois sur deux il se jette dans une ligne de passe, à gauche ou à droite, ou il feinte de presser avant de la couper. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse contrôle et redonne proprement quand elle en a le temps, et ne joue en une touche que si le défenseur est trop près ; les deux autres se placent selon la valeur dynamique des places (en vert : là où elles auraient le temps de rejouer avant le défenseur). Ballon perdu si le défenseur le touche ou s’il sort du carré. Mesure : ballons perdus, passes, plus longue série sans perte.',
     build() { const half = TORO.half; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * half, y: y * half })), steps: [], half, start: { x: 0, y: 0 }, info: `carré de ${2 * half} px` }; },
     teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof)], [Dr.defenderProfile(o.defLevel ?? 100)]],
     setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 1.3 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetRondo(d); },
@@ -275,6 +277,7 @@
             if (s1 > bs) { bs = s1; best = { e, L, dev }; }
             const s2 = lane * (0.45 + 0.55 * far) * ok; if (s2 > ps) { ps = s2; plan = e; }
           }
+          if (br.planId != null && br.planId !== plan.id) d.changes = (d.changes || 0) + 1; br.planId = plan.id;                          // elle change de suite prévue pendant que le ballon arrive
           // une touche seulement si le défenseur ne peut pas être sur le ballon avant qu'il m'arrive (marge TORO.safe images)
           const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + TORO.safe;
           // temps dont elle disposera une fois le ballon arrivé : assez pour contrôler et bien rejouer → contrôle ; sinon une touche pour l'écarter vite
@@ -293,6 +296,7 @@
           }
           br.hold = (br.hold || 0) + 1;
           const go = best && (bs >= 0.6 || (tp < 45 && bs >= 0.35) || (br.hold > 45 && bs >= 0.4));     // bonne passe : tout de suite ; pressée : la moins mauvaise ; sinon elle attend un peu
+          if (br.action && br.action.type === 'pass' && !br.action.oneTouch && (!go || br.action.mate !== best.e.id)) d.changes = (d.changes || 0) + 1;      // elle change d'avis : autre partenaire, ou elle renonce à sa passe
           if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, tw: 28, vEnd: TORO.vEnd, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
           else br.action = { type: 'protect', C: { x: 0, y: 0 }, R: half * 0.8, label: tp < 45 ? 'Protège le ballon' : 'Attend une solution' };
         } else {
@@ -315,15 +319,31 @@
         }
         inp[q.id] = play(d, br);
       }
-      d.brs[3].action = d.defWait > 0 ? { type: 'support', spot: { x: def.x, y: def.y }, label: 'Attend' } : { type: 'chase', tackle: true, label: 'Presse et tacle' };
+      // --- DÉFENSEUR : il ne court pas toujours droit sur le ballon. À chaque passe (et de temps en temps), il choisit : presser, se jeter
+      // dans une ligne de passe (à gauche ou à droite de celle qui a le ballon), ou feinter (presser, puis couper une ligne au dernier moment).
+      const holder = d.passTo != null ? m.players[d.passTo] : near, opts = A3.filter((x) => x !== holder), rng = d.rrng || Math.random;
+      let dm = d.dm;
+      if (TORO.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+        const r = rng(), f = TORO.feint, e = opts[rng() < 0.5 ? 0 : 1];
+        dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
+          : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
+          : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
+        d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
+      }
+      const cut = dm && TORO.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - def.x, b.y - def.y) > 55;
+      if (d.defWait > 0) d.brs[3].action = { type: 'support', spot: { x: def.x, y: def.y }, label: 'Attend' };
+      else if (cut) {
+        const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(TORO.cutD, 0.45 * L);
+        d.brs[3].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + e.prof.name };
+      } else d.brs[3].action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
       if (d.defWait > 0) d.defWait--;
       inp[def.id] = play(d, d.brs[3]);
       return inp;
     },
     rules(d) {
       const m = d.m, b = m.ball, half = d.L.half;
-      if (d.reset > 0) { if (--d.reset === 0) { resetRondo(d); d.streak0 = d.t; } return; }
-      for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; delete d.spots[e.p.id]; }   // la passe précédente est arrivée (rejouée en une touche) ; la passeuse se replace
+      if (d.reset > 0) { if (--d.reset === 0) { resetRondo(d); d.streak0 = d.t; d.dm = null; } return; }
+      for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; d.brs[e.p.id].planId = null; delete d.spots[e.p.id]; }   // la passe précédente est arrivée (rejouée en une touche) ; la passeuse se replace
       const L = m.lastTouch;
       if (L && L.lastTouchTick === m.tick) {
         if (L.team === 1) lose('défenseur');
@@ -351,7 +371,7 @@
       }
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-h, -h, 2 * h, 2 * h);
     },
-    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${TORO.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · en une touche ${d.one}` }),
+    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${TORO.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · changements de décision ${d.changes || 0} · feintes du défenseur ${d.feints || 0}` }),
     endText: (d) => DR.toro.score(d).res
   };
 
