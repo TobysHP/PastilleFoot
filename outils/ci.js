@@ -57,7 +57,9 @@ if (cmd === 'plan') {
     // 2) les meilleurs qui respectent les garde-fous : toutes les situations, les autres exercices et un duel de match
     const fin = cands.filter((c) => !c.bad.length && c.gain > 0).sort((a, b) => a.score - b.score).slice(0, B.finalistes || 4);
     const AUT = (B.autres || []).filter((k) => !EX.includes(k) && !GF.includes(k)), DU = B.duel === false ? [] : ['matchDuel'];
-    const r2 = await evalMany([DEF, ...fin.map((c) => ({ ...DEF, ...c.w }))], TEST.slice(0, B.parcoursAutres || 12), [...AUT, ...DU]);
+    const ws2 = [DEF, ...fin.map((c) => ({ ...DEF, ...c.w }))], r2 = await evalMany(ws2, TEST.slice(0, B.parcoursAutres || 12), AUT);
+    // le duel a ses propres graines, autant que de matchs demandés (avant le 11 déc. il n'en recevait que 12 : 24 matchs, trop peu)
+    if (DU.length) { const NM = +process.env.OPT_MATCHN, rd = await evalMany(ws2, Array.from({ length: NM }, (_, i) => (i + 501) * 32452843 % 2147483647), DU); rd.forEach((r, i) => Object.assign(r2[i], r)); }
     fin.forEach((c, i) => { c.r2 = r2[i + 1]; c.bad2 = AUT.filter((k) => c.r2[k].score > r2[0][k].score * 1.10 + 0.3); if (DU.length && c.r2.matchDuel.score > 5.2) c.bad2.push('duel'); });
     const ok = fin.filter((c) => !c.bad2.length), best = ok.find((c) => c.gain >= 0.02) || null;
     // 3) le bilan
