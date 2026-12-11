@@ -35,7 +35,8 @@
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
     precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
-    rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
+    rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2,
+    txOn: 0, txK: 0.5, txP: 1, txLat: 0, txScale: 8, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
     protOpp: 0.1107, protRange: 49.2515, protOut: 0.8281, protMargin: 59.9674, protTouch: 3.5711,
     protH: 46.4642, protSplit: 9.5388, protEvery: 2.228, protGap: 0.0101, protGapMax: 19.9998
   };
@@ -528,6 +529,17 @@
   /* Options de passe d'un porteur, telles qu'il les voit. Chaque option : receveur, point visé, manière (pied / espace),
      marge (images d'avance du ballon sur l'adversaire, course du juge) et chance de réussite P. */
   const SPACE_ANG = [0, 0.75, -0.75];                          // devant le receveur, puis en diagonale de chaque côté
+  // « Le cerveau connaît son corps » : images entre la décision de passer et la frappe, MESURÉES au niveau 100 (ballon au pied,
+  // cible à 200 px), selon la vitesse du ballon (lignes V, px/image) et l'angle entre l'axe joueur→ballon et la passe (colonnes A, degrés).
+  // Table refaite par : node outils/temps-passe.js ecrire   (à relancer quand le geste de passe change)
+  const TX = /*TEMPS*/{ V: [0, 0.5, 1, 1.5, 2, 2.4], A: [0, 20, 40, 60, 80, 100, 120, 140, 160, 180], T: [[1,14,22,29,36,42,48,54,59,65],[1,16,25,33,40,46,52,57,62,67],[1,18,29,38,46,53,59,65,69,73],[1,21,34,45,55,62,68,73,77,81],[1,27,45,58,68,75,80,86,90,95],[1,40,59,73,82,87,93,98,102,106]] }/*FIN*/;
+  function execT(cosA, bv) {
+    const a = Math.acos(Math.max(-1, Math.min(1, cosA))) * 180 / Math.PI, V = TX.V, A = TX.A, vv = Math.max(V[0], Math.min(V[V.length - 1], bv));
+    let i = 0; while (i < V.length - 2 && vv > V[i + 1]) i++;
+    let j = 0; while (j < A.length - 2 && a > A[j + 1]) j++;
+    const fv = (vv - V[i]) / (V[i + 1] - V[i]), fa = Math.max(0, Math.min(1, (a - A[j]) / (A[j + 1] - A[j])));
+    return (TX.T[i][j] * (1 - fa) + TX.T[i][j + 1] * fa) * (1 - fv) + (TX.T[i + 1][j] * (1 - fa) + TX.T[i + 1][j + 1] * fa) * fv;
+  }
   function passOptionsAI(m, br, A, v, p, bp, ax, hurry, range, W, deep, lead = 0) {
     const Jg = PF.judge || (typeof require === 'function' ? (require('./decision.js'), PF.judge) : null); if (!Jg) return [];
     const me = { x: bp.x, y: bp.y, vx: 0, vy: 0, acc: p.acc, prof: p.prof, team: p.team, id: p.id };
@@ -548,7 +560,8 @@
     // Ai-je le temps de faire cette passe ? Temps avant que le premier adversaire soit sur le ballon, comparé au temps
     // réel du geste (mesuré : ~14 images si je suis déjà derrière le ballon, jusqu'à ~60 s'il faut en faire le tour).
     // lead = images avant que le ballon soit dans mes pieds (coup d'avance : il est encore en route).
-    let tPress = 1e9; if (W.execRisk) for (const o of opps) { const t = Jg.reachT(o, bp.x, bp.y, 6); if (t < tPress) tPress = t; }
+    const bvNow = hyp(v.ball.vx, v.ball.vy), txOn = W.txOn > 0.5 && deep;   // txOn : temps d'exécution mesuré (vraie décision, ballon au pied)
+    let tPress = 1e9; if (W.execRisk || txOn) for (const o of opps) { const t = Jg.reachT(o, bp.x, bp.y, 6); if (t < tPress) tPress = t; }
     for (const r of mates) {
       const e = r.e;
       if (nz(br.seed + e.id * 7.7, m.tick * 0.3) > -0.9 + 1.9 * A.collectif) continue;      // passes « oubliées » (peu collectif)
@@ -581,11 +594,15 @@
         if (d < 60 || d > range) continue;
         const jr = Jg.pass(bp, T, r, me, all, p.kick);
         // se retourner autour du ballon retarde la frappe : autant d'images de gagnées pour l'adversaire
-        const dir = norm(T.x - bp.x, T.y - bp.y), tTurn = W.turnT * hurry * (1 - (dir.x * ax.x + dir.y * ax.y)) / 2;
+        const dir = norm(T.x - bp.x, T.y - bp.y), tEx = txOn ? execT(dir.x * ax.x + dir.y * ax.y, bvNow) : 0;
+        // txOn : la part txK du temps d'exécution mesuré est comptée à l'adversaire qui peut couper la passe (il avance pendant que je tourne)
+        const tTurn = txOn ? W.txK * tEx : W.turnT * hurry * (1 - (dir.x * ax.x + dir.y * ax.y)) / 2;
         const misr = nz(br.seed + e.id * 3.3 + (pt.side || 0) * 5, m.tick * 0.2) * (1 - A.decision) * W.readNoise;   // erreur de lecture
         const margin = Math.max(-60, Math.min(60, jr.margin)) - tTurn + misr;
         let P = 1 / (1 + Math.exp(-(margin - W.pMargin) / W.pScale));
-        if (W.execRisk && tPress < 1e8) {
+        // … et un adversaire qui sera sur moi avant que la passe parte la rend risquée : c'est ce qui dit à quelle distance d'un presseur je peux encore la tenter
+        if (txOn) { if (tPress < 1e8) P *= 1 / (1 + Math.exp(-(tPress - W.txP * tEx - W.txLat) / W.txScale)); }
+        else if (W.execRisk && tPress < 1e8) {
           const t01 = (1 - (dir.x * ax.x + dir.y * ax.y)) / 2, oneTouch = !deep && W.otOn && Math.acos(Math.max(-1, Math.min(1, dir.x * ax.x + dir.y * ax.y))) <= W.otMaxAng;
           const tExec = lead + (oneTouch ? 3 : (deep ? 0 : W.recvLat) + W.kickLat + W.kickTurn * t01);
           P *= 1 / (1 + Math.exp(-(tPress - tExec) / W.pScale));

@@ -1,39 +1,36 @@
 {
- "nom": "deux-contre-un-1",
+ "nom": "decision-temps-passe-1",
  "exercices": [
   "seDemarquer",
-  "deuxContreUn"
+  "deuxContreUn",
+  "uneSolution",
+  "relance"
  ],
- "gardeFous": [
-  "relance",
-  "uneSolution"
- ],
- "parcours": 12,
+ "gardeFous": [],
+ "fixe": { "txOn": 1 },
+ "parcours": 10,
  "minutes": 30,
  "patience": 60,
  "groupes": [
   {
-   "nom": "decision",
-   "jobs": 6,
-   "keys": "holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,turnT,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase"
+   "nom": "temps",
+   "jobs": 4,
+   "keys": "txK,txP,txLat,txScale,pMargin,pScale,pRisk,holdU,cBase,shootBase"
   },
   {
-   "nom": "decision-tir-prevu",
-   "jobs": 4,
-   "keys": "holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,turnT,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase,psShot,otShot,otShotAng"
+   "nom": "decision",
+   "jobs": 6,
+   "keys": "txK,txP,txLat,txScale,holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase"
   }
  ],
  "bilan": {
   "parcours": 32,
-  "parcoursAutres": 12,
+  "parcoursAutres": 8,
   "finalistes": 4,
-  "matchs": 40,
+  "matchs": 50,
   "autres": [
-   "passeCourse",
-   "controleCourse",
-   "remiseDeviation",
-   "quatrePlots",
-   "slalomJeu"
+   "slalomJeu",
+   "passeCourse"
   ]
  }
 }

@@ -21,6 +21,7 @@ if (cmd === 'plan') {
   Object.assign(process.env, { OPT_DRILLS: D.exercices.join(','), OPT_KEYS: j.keys, OPT_GUARD: (D.gardeFous || []).join(','), OPT_NTRAIN: String(D.parcours || 6), OPT_NTEST: '4',
     OPT_LEVELS: '', OPT_PATIENCE: String(D.patience || 60), OPT_SEED: String(1000 + 7919 * j.id), OPT_LOG: path.join(OUT, `job-${j.id}.log`) });
   if (D.poids) process.env.OPT_W = D.poids;
+  if (D.fixe) process.env.OPT_FIX = Object.entries(D.fixe).map(([k, x]) => k + ':' + x).join(',');   // réglages imposés (ex. un interrupteur allumé)
   delete process.env.OPT_APPLY; delete process.env.OPT_CHECK;
   process.argv = [process.argv[0], path.join(__dirname, 'optimise-exercices.js'), String(D.minutes), '100', path.join('..', 'calcul', 'out', `job-${j.id}.json`)];
   require('./optimise-exercices.js');
@@ -45,7 +46,7 @@ if (cmd === 'plan') {
     for (const f of files) {
       const st = JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')), id = +f.match(/\d+/)[0];
       let meta = {}; try { meta = JSON.parse(fs.readFileSync(path.join(OUT, `job-${id}.meta.json`), 'utf8')); } catch (e) {}
-      if (st.bestW) cands.push({ id, groupe: meta.groupe || '?', gen: st.gen, fit: st.best && st.best.fit, w: st.bestW });
+      if (st.bestW) cands.push({ id, groupe: meta.groupe || '?', gen: st.gen, fit: st.best && st.best.fit, w: { ...(D.fixe || {}), ...st.bestW } });
     }
     cands.sort((a, b) => a.id - b.id);
     const EX = D.exercices, GF = D.gardeFous || [], T0 = Date.now();

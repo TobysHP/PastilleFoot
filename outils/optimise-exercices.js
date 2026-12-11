@@ -44,6 +44,7 @@ Object.assign(SPACE, { dmT: [0, 0.6], dmBase: [0, 1], dmProg: [0, 2], dmBeyond: 
 // Passe en une touche « posée » (sans adversaire sur le ballon) : placement, attente, moment de la frappe
 // Carte des chemins du porteur et lecture de l'intention des adversaires
 Object.assign(SPACE, { orbitLead: [0, 70], orbitGap: [0, 30], orbitArrive: [0, 0.8] });
+Object.assign(SPACE, { txK: [0, 1.2], txP: [0, 1.5], txLat: [-20, 30], txScale: [2, 30] });   // temps d'exécution mesuré des passes (txOn)
 Object.assign(SPACE, { psShot: [0.05, 0.9], otShot: [0.05, 0.9], otShotAng: [0.3, 2.2] });   // tir prévu avant de recevoir, reprise
 Object.assign(SPACE, { rlOn: [0, 1], rlK: [0.4, 1], rlArr: [0.04, 0.3], rlLead: [0, 40], rlRun: [0, 80], rlMax: [20, 160], rlTurn: [0, 40], rlSafe: [1, 40], rlAhead: [20, 120], rlPush: [0, 1.5], rlLate: [0, 30] });   // réception lancée (contrôle en course)   // contournement du ballon avant une passe (passe en course)
 Object.assign(SPACE, { rtBlock: [30, 110], rtSoft: [80, 220], rtPen: [0, 10], rtLambda: [0.00005, 0.001], rtAhead: [60, 260], rtBonus: [0, 0.8], rtHyst: [0, 0.6], itStill: [0, 30], itAway: [0, 45], itV: [0.3, 2.5] });
@@ -60,6 +61,8 @@ Object.assign(SPACE, { xtK: [0, 1.5], xtGain: [0, 8], xtCarry: [0, 2], xtRisk: [
 PASS.push('xtK', 'xtGain', 'xtCarry', 'xtRisk', 'xtPow', 'cLook', 'carryH', 'shootBase', 'dmVal', 'dmFree', 'dmClose', 'dmNear', 'dmCrowd', 'dmSpread', 'givego', 'supportBase', 'runBase', 'widthBase', 'coverBase');
 // Sous-ensemble optionnel : OPT_KEYS="protOpp,protRange" et OPT_DRILLS="protection"
 const KEYS = (process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',') : Object.keys(SPACE).filter((k) => !k.startsWith('prot') && !PASS.includes(k))), n = KEYS.length, DEF = { ...PF.aiDefaults };
+// Réglages imposés pour toute la recherche (OPT_FIX="txOn:1,…") : ils font partie du point de départ et de tous les candidats
+const FIX = {}; for (const a of (process.env.OPT_FIX || '').split(',')) { const [k, x] = a.split(':'); if (k && x !== undefined && x !== '') FIX[k] = +x; } Object.assign(DEF, FIX);
 const toX = (w) => KEYS.map((k) => { const [a, b] = SPACE[k], u = Math.min(0.999, Math.max(0.001, (w[k] - a) / (b - a))); return Math.log(u / (1 - u)); });
 const decode = (x) => { const w = { ...DEF }; KEYS.forEach((k, i) => { const [a, b] = SPACE[k]; w[k] = a + (b - a) / (1 + Math.exp(-x[i])); }); return w; };
 
