@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pastille Foot · Labo IA</title>
+<meta name="claude:search" content="Un laboratoire de foot en disques vu de dessus où des agents IA s'affrontent en 6 contre 6 sur un grand terrain. On règle en direct les attributs de chaque joueur (réaction, vision, lecture défensive, collectif, technique, vitesse…), on voit leurs intentions et leur perception, et on lance des séries de matchs pour comparer des équipes. Proche d'une simulation de type jeu de foot physique sur navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un labo de match, précis mais vivant
+   IDEA: le banc de touche d'un analyste vidéo : terrain au centre, fiches joueurs à côté
+   PICTURE: le terrain qui joue, grand, avec les intentions tracées dessus
+   COLOUR and TYPE: vert gazon nuit, rouge et bleu d'équipe, jaune analyste ; Rubik
+   LAYOUT: barre de score, terrain à gauche, panneau de réglages à droite (empilé sous 1000px) */
+:root{color-scheme:dark;--bg:#0b1711;--panel:#12231a;--panel2:#183024;--line:#2a4636;--ink:#eef4ef;--mute:#a9bdb0;--red:#e5584a;--blue:#4c7fe6;--hi:#ffe066}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 40% -20%,#21483a 0,var(--bg) 55%) fixed;color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="match">
+<style>
+.tabs{display:flex;gap:4px;background:#0005;border:1px solid var(--line);border-radius:11px;padding:3px}
+.tabs button{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:700;cursor:pointer}
+.tabs button.on{background:#2f6a47}
+body[data-tab=ex] .matchonly,body[data-tab=match] .exonly{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px max(2vw,12px)}
+.top h1{margin:0;font-size:20px;font-weight:900;margin-right:auto}
+.top h1 b{color:var(--red)}.top h1 i{color:var(--blue);font-style:normal}
+.score{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+.sc{min-width:52px;padding:2px 12px;border-radius:9px;text-align:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+#sr{background:var(--red)}#sb{background:var(--blue)}
+#clock{font-size:20px;min-width:96px;text-align:center;background:#0006;border:1px solid var(--line);border-radius:9px;padding:3px 10px}
+#clock.ot{color:var(--hi)}
+.speed{display:flex;gap:4px;flex-wrap:wrap}
+.btn{min-height:38px;padding:0 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:600}
+.btn.on{background:#2f6a47;border-color:#53a576}
+.btn.go{background:var(--hi);color:#1b2410;border:0;font-weight:700}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:0 max(2vw,12px) 16px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <h1><b>Pastille</b> <i>Foot</i> · labo IA</h1>
+  <div class="tabs" role="tablist"><button class="on" data-tab="match">Match</button><button data-tab="ex">Exercices</button></div>
+  <div class="score matchonly"><div class="sc" id="sr">0</div><div id="clock">0:00</div><div class="sc" id="sb">0</div></div>
+  <div class="speed matchonly" id="speed" aria-label="Vitesse de simulation">
+    <button class="btn" data-s="0">Pause</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="8">×8</button><button class="btn" data-s="99">Max</button>
+  </div>
+  <button class="btn go matchonly" id="newMatch">Nouveau match</button>
+</header>
+
+<style>
+.pitch{background:linear-gradient(#1b3426,#0e1e15);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 18px 50px #0009}
+.pitch canvas{display:block;width:100%;height:auto;border-radius:10px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);padding:8px 4px 0}
+.legend label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.legend input{width:18px;height:18px;accent-color:#53a576}
+#feed{font-size:13px;color:var(--mute);padding:6px 4px 0;min-height:22px}
+</style>
+<div class="main matchonly">
+<section>
+  <div class="pitch">
+    <canvas id="cv" aria-label="Terrain"></canvas>
+    <div class="legend">
+      <label><input type="checkbox" id="optIntent" checked> Aides à la décision</label>
+      <label><input type="checkbox" id="optOnly"> Seulement le joueur sélectionné</label>
+      <label><input type="checkbox" id="optPercep" checked> Perception du joueur sélectionné</label>
+      <label>Carte <select id="optValue" aria-label="Carte affichée sur le terrain">
+        <option value="">masquée</option>
+        <option value="dyn:1">Valeur dynamique · Rouges</option><option value="dyn:-1">Valeur dynamique · Bleus</option>
+        <option value="ctl">Maîtrise du terrain</option>
+        <option value="rt">Chemins du porteur</option><option value="dm">Où se démarquer (joueur sélectionné)</option>
+        <option value="fixe:1">Valeur fixe · Rouges</option><option value="fixe:-1">Valeur fixe · Bleus</option></select></label>
+      <span>Clique sur un joueur pour le régler. Pointillés : ce qu'il croit voir. Zone sombre : son angle mort.</span>
+      <span>Carte « valeur dynamique » : plus c'est rouge vif, plus la zone vaut cher ET l'équipe y arrive la première. « Maîtrise » : rouge = les Rouges y arrivent avant, bleu = les Bleus, sans couleur = disputé. « Chemins du porteur » : cases sombres = fermées par un adversaire ; plus c’est vert, plus l’endroit mène vite à une zone qui vaut cher en passant par l’espace ouvert ; pointillé blanc = le chemin que la carte propose.</span>
+    </div>
+    <div id="feed"></div>
+  </div>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.scroll{overflow-x:auto}
+</style>
+  <div class="card">
+    <h2>Statistiques du match</h2>
+    <div class="scroll"><table id="stats"></table></div>
+  </div>
+</section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px}
+.side .card{margin-top:0}
+.team{margin-bottom:12px}
+.team-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.team-h strong{font-size:15px}
+.team-h select{margin-left:auto;min-height:34px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.prow{display:grid;grid-template-columns:118px minmax(0,1fr) 30px;align-items:center;gap:8px;padding:3px 0}
+.prow button{all:unset;cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 4px;border-radius:6px}
+.prow button.sel{background:#ffe0661f;color:var(--hi)}
+.prow button:focus-visible{outline:2px solid var(--hi)}
+.prow small{display:block;font-weight:500;color:var(--mute);font-size:11.5px}
+.prow output,.arow output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;height:28px;accent-color:#53a576;cursor:pointer}
+.r input[type=range]{accent-color:var(--red)}.b input[type=range]{accent-color:var(--blue)}
+.teamlvl{display:grid;grid-template-columns:118px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:4px;margin-top:2px}
+.arow{display:grid;grid-template-columns:132px minmax(0,1fr) 30px;align-items:center;gap:8px}
+.arow span{font-size:13px;cursor:help}
+.arow span em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.mind{font-size:13px;background:#0005;border-radius:10px;padding:8px 10px;margin:8px 0 10px}
+.mind .bar{height:6px;border-radius:3px;background:var(--hi);margin:2px 0 6px}
+.muted{color:var(--mute);font-size:13px}
+.coach{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}.coach:first-child{border:0;padding:0;margin:0}
+.coach-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.crow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.crow select{min-height:34px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 6px;width:100%}
+.crow.slider{grid-template-columns:118px minmax(0,1fr) 30px}
+.now{font-size:12.5px;color:var(--mute);margin-top:6px}.now b{color:var(--hi);font-weight:600}
+.simrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.simrow select{min-height:38px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 6px}
+#simOut{margin-top:10px;font-size:14px}
+progress{width:100%;height:8px;accent-color:var(--hi)}
+</style>
+<aside class="side">
+  <div class="card">
+    <h2>Format du match</h2>
+    <div class="seg2" id="fmtN" role="group" aria-label="Nombre de joueurs par équipe"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fmtGk"> Avec gardien</label>
+    <p class="muted" id="fmtInfo" style="margin:8px 0 0"></p>
+  </div>
+  <div class="card">
+    <h2>Niveau des joueurs (en direct)</h2>
+    <div id="teams"></div>
+  </div>
+  <div class="card">
+    <h2>Coachs et plans de jeu</h2>
+    <div id="coaches"></div>
+  </div>
+  <div class="card" id="editor">
+    <h2 id="edTitle">Joueur</h2>
+    <div class="mind" id="mind"></div>
+    <div id="attrs"></div>
+  </div>
+  <div class="card">
+    <h2>Simulation rapide</h2>
+    <p class="muted" style="margin:0 0 10px">Fait jouer les deux équipes et leurs coachs actuels sans affichage, côtés alternés, matchs de 2 minutes.</p>
+    <div class="simrow">
+      <select id="simN" aria-label="Nombre de matchs"><option>10</option><option selected>20</option><option>50</option></select>
+      <button class="btn" id="simGo">Lancer la série</button>
+    </div>
+    <div id="simOut"></div>
+  </div>
+</aside>
+</div>
+
+<style>
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:0 max(2vw,12px) 16px;align-items:start}
+@media(max-width:1000px){.exgrid{grid-template-columns:minmax(0,1fr)}}
+.exhud{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:8px 4px 0}
+#exClock{font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+#exPen,#exInfo{font-size:13px;color:var(--mute)}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+.seg2 button{flex:1 1 auto;min-height:42px;font-weight:600;background:#0005;border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:0 10px}
+.seg2 button.on{background:#2f6a47;border-color:#53a576}
+#exList button{display:flex;align-items:center;justify-content:center;gap:8px}
+.exico{flex:none;opacity:.8}
+.exrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#exCat{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cattabs button{font-weight:800;font-size:15px}
+.sitrow{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0003;font-weight:600;font-size:14px;cursor:pointer;flex-wrap:wrap}
+.sitrow[hidden]{display:none}
+.sitrow .muted{font-weight:400;font-size:12.5px}
+#exDesc{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.bars{display:grid;gap:6px;margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:80px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.bar-track{height:12px;background:#0005;border-radius:6px;overflow:hidden}.bar-fill{height:100%;background:var(--hi);border-radius:6px}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<div class="exgrid exonly">
+  <section>
+    <div class="pitch">
+      <canvas id="exCv" aria-label="Terrain d'exercice"></canvas>
+      <div class="exhud"><span id="exClock">0.0 s</span><span id="exPen"></span><span id="exInfo"></span></div>
+      <div class="legend"><label><input type="checkbox" id="exAides" checked> Aides à la décision</label>
+        <label>Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
+        <span>Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span></div>
+    </div>
+    <div class="card" id="exPanelCard" hidden><h2 id="exPanelTitle">Ce que voit le joueur</h2><div class="scroll"><table id="exPanel"></table></div><p class="muted" id="exPanelNote" style="margin:8px 0 0"></p></div>
+    <div class="card"><h2>Derniers essais</h2><div class="scroll"><table id="exHist"><tbody><tr><td class="muted">Les résultats des essais apparaîtront ici.</td></tr></tbody></table></div></div>
+    <div class="card"><h2>Série de 0 à 100</h2>
+      <p class="muted" style="margin:0 0 10px">Fait passer l'exercice choisi à 6 niveaux de joueur, sur les mêmes 10 parcours, sans affichage. Les autres attributs du joueur testé sont conservés, décalés pour atteindre chaque niveau.</p>
+      <button class="btn" id="exSerie">Lancer la série</button><div id="serie" style="margin-top:12px"></div></div>
+  </section>
+  <aside class="side">
+    <div class="card"><h2>Exercice</h2>
+      <div class="seg2 cattabs" id="exCat" role="tablist" aria-label="Catégorie"></div>
+      <div class="seg2" id="exList"></div>
+      <label id="exSitRow" class="sitrow" hidden><input type="checkbox" id="exSit"> Version situation de jeu <span class="muted">(même geste, en jeu libre jusqu’au but)</span></label>
+      <p id="exDesc"></p>
+      <div class="exrow"><button class="btn go" id="exNew">Nouveau parcours</button><button class="btn" id="exAgain">Rejouer le même</button></div>
+      <div class="exrow speed" id="exSpeed"><button class="btn" data-s="0">Pause</button><button class="btn" data-s="0.25">×¼</button><button class="btn" data-s="0.5">×½</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="99">Max</button></div>
+    </div>
+    <div class="card" id="exDefCard" hidden><h2 id="exDefTitle">Défenseur (protection)</h2>
+      <div class="arow"><span id="exDefLab">Niveau du défenseur</span><input type="range" min="0" max="100" value="60" id="exDef" aria-label="Niveau du défenseur"><output id="exDefOut">60</output></div>
+      <p class="muted" style="margin:8px 0 0">Le défenseur joue avec l'IA de match : il presse, lit l'orientation du porteur et tacle.</p></div>
+    <div class="card" id="exSetCard"><h2>Réglages de l’IA</h2><div class="seg2" id="exSet" role="tablist" aria-label="Réglages de l’IA"></div>
+      <p class="muted" id="exSetNote" style="margin:8px 0 0"></p></div>
+    <div class="card"><h2>Joueur testé (en direct)</h2><div id="exPlayer" class="r"></div>
+      <p class="muted" style="margin:8px 0 0">Les attributs qui comptent le plus dans ces exercices. Possession : réglages de conduite optimisés sur les exercices (l'anticipation n'est pas encore utilisée en match). Passing : gestes de match actuels, pas encore optimisés.</p></div>
+  </aside>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/valeur.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/gestes.js"></script>
+<script src="js/render.js"></script>
+<script src="js/overlay.js"></script>
+<script src="js/drills.js"></script>
+<script src="js/drills2.js"></script>
+<script src="js/drills3.js"></script>
+<script src="js/decision.js"></script>
+<script src="js/drills4.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/app.js"></script>
+<script src="js/drillview.js"></script>
+</body>
+</html>

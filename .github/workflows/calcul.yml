@@ -1,0 +1,56 @@
+# Lance les recherches décrites dans calcul/demande.json sur les machines de GitHub (une recherche par machine,
+# toutes en parallèle), puis compare les résultats et écrit le bilan dans calcul/resultats/<nom>/.
+# Déclenchement : à la main (onglet Actions) ou à chaque modification de calcul/demande.json.
+name: calcul
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/demande.json']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: node -v && nproc && node outils/ci.js plan
+  recherche:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node outils/ci.js job ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: job-${{ matrix.job }}
+          path: calcul/out/
+          retention-days: 7
+  bilan:
+    needs: recherche
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: calcul/out
+          pattern: job-*
+          merge-multiple: true
+      - run: node outils/ci.js bilan
+      - name: Enregistre le bilan dans le dépôt
+        run: |
+          git config user.name "calcul"
+          git config user.email "calcul@users.noreply.github.com"
+          git add calcul/resultats
+          git commit -m "Bilan du calcul $(node -p "require('./calcul/demande.json').nom")" || exit 0
+          git pull --rebase
+          git push

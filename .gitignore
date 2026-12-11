@@ -1,0 +1,4 @@
+calcul/out/
+outils/tmp/
+node_modules/
+*.avant-*

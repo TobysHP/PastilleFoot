@@ -1,0 +1,645 @@
+/* Exercices de DÉCISION : jeu libre joué par le cerveau du match (PF.ai.think), jusqu'au but. L'exercice place les
+   joueurs, fait jouer les adversaires selon un scénario simple et note le résultat ; PF.judge (decision.js) juge les décisions.
+   Contient aussi « Conduite face à des adversaires » (Possession) et « Passes en une touche » (Passes). */
+(function () {
+  const PF = window.PF, F = PF.F, Dr = PF.drills, DR = Dr.DRILLS, J = () => PF.judge;
+  const hyp = Math.hypot, core = () => PF.aiCore, norm = (x, y) => { const l = hyp(x, y) || 1; return { x: x / l, y: y / l }; };
+  const copyProf = (name, base) => ({ name, poste: '', attr: { ...base.attr } });
+  const brain = (p, seed) => ({ p, action: null, next: 0, seed, view: null, cands: [], role: '' });
+  const place = (q, x, y) => { q.x = x; q.y = y; q.vx = 0; q.vy = 0; };
+  const kicked = (m, p) => m.events.some((e) => e.type === 'kick' && e.p === p);
+  const touchedNow = (m, p) => m.lastTouch === p && p.lastTouchTick === m.tick;
+  function play(d, br) { const A = core().attrs(br.p), v = core().perceive(d.m, br, A); br.view = v; return core().execute(d.m, br, A, v); }
+  function resetHist(m) {                       // téléportation : la mémoire de perception repart des nouvelles positions
+    for (let i = 0; i < F.HIST; i++) { const h = m.hist[i], b = m.ball; h[0] = b.x; h[1] = b.y; h[2] = 0; h[3] = 0; for (const q of m.players) { const o = (q.id + 1) * 4; h[o] = q.x; h[o + 1] = q.y; h[o + 2] = 0; h[o + 3] = 0; } }
+    m.histN = F.HIST;
+  }
+  /* ---------- Le cerveau du match joue notre équipe ---------- */
+  // Dans les exercices de décision, aucune action n'est imposée à notre équipe : c'est exactement l'IA de match
+  // (PF.ai.think) qui joue. L'exercice ne fait que placer les joueurs, scripter les adversaires et juger le résultat.
+  // Chaque joueur reçoit un poste dont la position de référence est sa position de départ (comme en match).
+  function roleUp(m, slots) {
+    const b = m.ball; let i = 0;
+    for (const q of m.players) if (q.team === 0) {
+      q.slot = slots[i++] ?? 3;
+      q.form = [(q.x - b.x * 0.5) / F.W, (q.y - b.y * 0.25) / F.H];
+    }
+  }
+  function teamThink(d) {
+    const m = d.m; m.aiTeams = [0]; m.phase = 'play';
+    for (const br of d.brs) if (br.p.team === 0) br.only = null;
+    return PF.ai.think(m);
+  }
+  // Suivi générique de la possession (passes jugées, porteur, réception) ; renvoie un événement ou null.
+  function trackPlay(d) {
+    const m = d.m, P = m.players, b = m.ball;
+    for (const e of m.events) if (e.type === 'kick' && e.p.team === 0) {
+      const a = d.brs[e.p.id].action;
+      if (e.p.intent === 'pass' && a && a.mate != null) {
+        const rcv = P[a.mate], jb = { x: b.x - b.vx, y: b.y - b.vy }, T = a.aim ? { x: a.aim.x, y: a.aim.y } : { x: rcv.x, y: rcv.y };
+        const verdict = J().pass(jb, T, rcv, e.p, P, e.p.kick), o = a.opt || {};
+        const rec = { from: e.p.id, mate: a.mate, T, src: jb, kind: a.kind || 'pied', oneTouch: !!a.oneTouch, thoughtP: o.P, thoughtM: o.margin, ...verdict, tDec: (d.t - d.t0) / 60, fwd: T.x - jb.x };
+        d.passes.push(rec); if (!d.choice) d.choice = rec;
+        d.passTo = a.mate;
+      } else d.passTo = null;
+      d.lastKick = e.p.intent;
+    }
+    const Lt = m.lastTouch;
+    if (Lt && Lt.lastTouchTick === m.tick) {
+      if (Lt.team === 1) return { lost: true, why: d.passTo != null ? 'Interceptée' : d.passes.length ? 'Ballon perdu après la réception' : 'Ballon perdu avant la passe' };
+      if (d.passTo != null && Lt.id === d.passTo) { if (d.recvT == null) { d.recvT = d.t; d.x0 = b.x; d.firstRecv = Lt.id; } d.carrier = Lt.id; d.passTo = null; return { recv: Lt.id }; }
+      if (Lt.id !== d.carrier && d.passTo != null && Lt.id !== d.passes[d.passes.length - 1].from) { d.carrier = Lt.id; d.passTo = null; return { stolen: true }; }
+      if (d.passTo == null) d.carrier = Lt.id;
+    }
+    return null;
+  }
+  const hasBall = (d) => d.passTo == null && hyp(d.m.players[d.carrier].x - d.m.ball.x, d.m.players[d.carrier].y - d.m.ball.y) < 45;
+  function freshRep(d) {
+    for (const br of d.brs) { br.action = null; br.next = 0; br.plan = null; br.gg = null; br.passOpts = null; br.carryOpts = null; br.rplan = null; br.dm = null; br.prescan = null; br.optsT = null; br.avCands = null; }
+    d.m.ai.pass = null; d.m.ai.teams[0].roles = {}; d.phase = 'play'; d.phaseT = 0; d.t0 = d.t;
+    d.carrier = 0; d.passTo = null; d.passes = []; d.choice = null; d.recvT = null; d.firstRecv = null; d.decs = []; d.lastDec = null;
+  }
+  // Note chaque nouvelle décision du porteur avec le juge (positions réelles)
+  function judgeDecision(d) {
+    const m = d.m, P = m.players, b = m.ball; if (d.passTo != null) return;
+    const me = P[d.carrier], br = d.brs[d.carrier], a = br && br.action; if (!a || me.team !== 0) return;
+    if (a.type !== 'pass' && a.type !== 'dribble') return;
+    const key = d.carrier + a.type + (a.mate ?? '') + (a.dir ? Math.round(Math.atan2(a.dir.y, a.dir.x) * 6 / Math.PI) : '');
+    if (key === d.lastDec) return; d.lastDec = key;
+    const A = core().attrs(me), jb = { x: b.x, y: b.y };
+    const jr = a.type === 'pass' ? J().pass(jb, a.aim, P[a.mate], me, P, me.kick) : J().carry(jb, a.dir, me, P, PF.aiParams.carryH, PF.aiParams.carryV * (0.8 + 0.2 * A.vitesse));
+    d.decs.push({ type: a.type, kind: a.kind, P: a.opt && a.opt.P, open: jr.open, margin: jr.margin, label: a.label });
+  }
+  const AFTER = 70, NREP = 10, REF100 = { attr: { reaction: 100 } }, REF60 = { attr: { reaction: 60 } };
+
+  /* ======================= Relance (défenseur central) ======================= */
+  // Disposition de départ : notre but derrière, le défenseur central a le ballon ; devant lui un milieu et deux latéraux,
+  // dont deux sont marqués (serré ou lâche) par un attaquant adverse. L'exercice lui-même est défini plus bas (jeu libre).
+  const LINE = 0, NREL = 8, NAMES = ['Milieu', 'Latéral gauche', 'Latéral droit'];
+  function layoutRelance(rng) {
+    for (let tries = 0; tries < 300; tries++) {
+      const j = (k) => (rng() - 0.5) * k;
+      const P = { x: -F.W + 140, y: j(60), team: 0, id: 0, acc: 0.11, vx: 0, vy: 0, prof: REF100 };
+      const ball = { x: P.x + 24, y: P.y };
+      const mates = [
+        { x: -F.W + 330 + j(60), y: j(90), team: 0, id: 1, acc: 0.11, vx: 0, vy: 0, prof: REF100 },
+        { x: -F.W + 250 + j(70), y: -190 + j(70), team: 0, id: 2, acc: 0.11, vx: 0, vy: 0, prof: REF100 },
+        { x: -F.W + 250 + j(70), y: 190 + j(70), team: 0, id: 3, acc: 0.11, vx: 0, vy: 0, prof: REF100 }];
+      const free = Math.floor(rng() * 3), defs = [];
+      for (let k = 0; k < 3; k++) {
+        if (k === free) continue;
+        const q = mates[k], tight = rng() < 0.6, b = norm(ball.x - q.x, ball.y - q.y);
+        let dx = 0.6 + 0.4 * b.x, dy = 0.4 * b.y; const l = hyp(dx, dy); dx /= l; dy /= l;    // côté de leur but (+x), un peu vers le ballon
+        const a = j(0.9), c0 = Math.cos(a), s0 = Math.sin(a), dm = tight ? 30 + rng() * 10 : 62 + rng() * 22;
+        const spot = { x: q.x + (dx * c0 - dy * s0) * dm, y: q.y + (dx * s0 + dy * c0) * dm };
+        defs.push({ x: spot.x, y: spot.y, team: 1, id: 4 + defs.length, acc: 0.1, vx: 0, vy: 0, prof: REF60, start: { x: spot.x + 70 + rng() * 60, y: spot.y + j(80) }, mark: k, tight });
+      }
+      const all = [P, ...mates, ...defs];
+      if (all.some((o) => Math.abs(o.y) > F.H - 30) || defs.some((d) => all.some((o) => o !== d && hyp(o.x - d.x, o.y - d.y) < 2 * F.PR + 4))) continue;
+      const opts = J().passOptions(ball, P, all, 6), nOpen = opts.filter((o) => o.open).length;
+      if (nOpen >= 1 && nOpen <= 2) return { P, ball, mates, defs, free, info: defs.map((d) => NAMES[d.mark] + (d.tight ? ' serré' : ' lâche')).join(', ') };
+    }
+    return null;
+  }
+  const passColor = (P, a = 1) => `hsla(${Math.round(P * 120)}, 85%, 55%, ${a})`;
+
+  /* ======================= Une seule solution, marquée ======================= */
+  // Même relance, mais un seul receveur (milieu ou latéral, au hasard), toujours marqué (serré ou lâche, devant,
+  // à côté ou dans son dos). Le défenseur central doit lui donner le ballon de façon qu'il le touche en premier
+  // et que la possession reste chez nous : au pied, ou dans l'espace du côté opposé au marqueur.
+  const KEEP_T = 90, SPOTS = [{ n: 'Milieu', x: 330, y: 0, jx: 60, jy: 90 }, { n: 'Latéral gauche', x: 250, y: -190, jx: 70, jy: 70 }, { n: 'Latéral droit', x: 250, y: 190, jx: 70, jy: 70 }];
+  function layoutOne(rng) {
+    for (let tries = 0; tries < 300; tries++) {
+      const j = (k) => (rng() - 0.5) * k;
+      const P = { x: -F.W + 140, y: j(60), team: 0, id: 0, acc: 0.11, vx: 0, vy: 0, prof: REF100 }, ball = { x: P.x + 24, y: P.y };
+      const S = SPOTS[Math.floor(rng() * 3)], q = { x: -F.W + S.x + j(S.jx), y: S.y + j(S.jy), team: 0, id: 1, acc: 0.11, vx: 0, vy: 0, prof: REF100 };
+      const tight = rng() < 0.65, b = norm(ball.x - q.x, ball.y - q.y);
+      // le marqueur peut être devant (côté de leur but), à côté, ou dans le dos du receveur (côté ballon)
+      const a = (rng() - 0.5) * 2 * 2.4, c0 = Math.cos(a), s0 = Math.sin(a), dm = tight ? 28 + rng() * 14 : 55 + rng() * 25;
+      const spot = { x: q.x + (c0) * dm, y: q.y + (s0) * dm };
+      const def = { x: spot.x, y: spot.y, team: 1, id: 2, acc: 0.1, vx: 0, vy: 0, prof: REF60, start: { x: spot.x + 50 + rng() * 50, y: spot.y + j(60) }, tight };
+      if (Math.abs(q.y) > F.H - 40 || Math.abs(def.y) > F.H - 25 || hyp(def.x - P.x, def.y - P.y) < 70 || hyp(def.x - q.x, def.y - q.y) < 2 * F.PR + 4) continue;
+      const all = [P, q, def], o = J().passOptions(ball, P, all, 6)[0];
+      if (o.open) return { P, ball, mates: [q], defs: [def], name: S.n, tight, footOpen: o.foot.open, info: `${S.n} ${tight ? 'serré' : 'lâche'}` };
+    }
+    return null;
+  }
+
+  /* ======================= 2 contre 1 : passer ou conduire ======================= */
+  // Nos deux défenseurs, écartés, devant notre but ; un attaquant adverse en face. Objectif : franchir le milieu de
+  // terrain avec le ballon. Le porteur décide en continu entre passes et conduites (même calcul de chance de réussite).
+  const STYLES = [
+    { k: 'ligne', n: 'sur la ligne de passe' }, { k: 'porteur', n: 'sur le porteur' }, { k: 'milieu', n: 'entre les deux, recule' }];
+  function layout21(rng) {
+    const j = (k) => (rng() - 0.5) * k, side = rng() < 0.5 ? -1 : 1, w = 110 + rng() * 50;
+    const A = { x: -F.W + 190 + j(40), y: side * w + j(30) }, B = { x: -F.W + 190 + j(40), y: -side * w + j(30) };
+    const st = STYLES[Math.floor(rng() * 3)];
+    const D = st.k === 'porteur' ? { x: A.x + 150 + rng() * 60, y: A.y * 0.7 } : st.k === 'ligne' ? { x: A.x + 90 + rng() * 50, y: (A.y + B.y) / 2 + j(40) } : { x: A.x + 200 + rng() * 60, y: (A.y * 0.4 + B.y * 0.6) / 2 + j(40) };
+    return { A, B, D, style: st.k, styleName: st.n, ball: { x: A.x + 24, y: A.y }, info: st.n };
+  }
+  function decNote(d) {
+    const ds = d.decs || []; if (!ds.length) return 'Flèches courtes = conduites, longues = passes ; couleur = chance de réussite estimée par le porteur. Chaque nouvelle décision est notée par le juge.';
+    return '<b>Décisions de cette situation :</b> ' + ds.map((x) => `<span style="color:${x.open ? '#7CFC9A' : '#ff6e60'}">${x.label.toLowerCase()} (${x.P != null ? Math.round(x.P * 100) + ' %' : '–'} → ${x.open ? 'ouverte' : 'fermée'})</span>`).join(' · ');
+  }
+
+  /* ======================= Conduite face à des adversaires mobiles ======================= */
+  // Exécution (pas de décision) : le porteur doit amener le ballon dans une zone cible de l'autre côté du terrain.
+  // Adversaires simples et prévisibles : garde-barrière (aller-retour sur une ligne), gardien de zone (sort sur le
+  // porteur s'il entre dans son cercle), poursuivant (part en retard et court après le ballon).
+  const NCA = 6, ZW = 100, ZH = 130, TYPES = ['barriere', 'zone', 'poursuivant'];
+  function layoutCA(rng) {
+    const j = (k) => (rng() - 0.5) * k;
+    const start = { x: -F.W + 70, y: j(300) }, zone = { x: F.W - 30 - ZW, y: j(280) - ZH / 2, w: ZW, h: ZH };
+    const n = 2 + (rng() < 0.6 ? 1 : 0), ops = [];
+    for (let i = 0; i < 3; i++) {
+      if (i >= n) { ops.push({ type: 'off', x: F.W - 40, y: F.H - 40 }); continue; }
+      const type = i === 0 ? 'barriere' : TYPES[Math.floor(rng() * 3)];
+      if (type === 'barriere') { const x = -250 + i * 180 + j(120), y1 = -F.H + 50 + rng() * 60, y2 = F.H - 50 - rng() * 60, sp = 1.0 + rng() * 0.7; ops.push({ type, x, y: y1 + rng() * (y2 - y1), y1, y2, sp, dir: rng() < 0.5 ? 1 : -1 }); }
+      else if (type === 'zone') { const c = { x: -150 + rng() * 500, y: j(300) }; ops.push({ type, x: c.x, y: c.y, c, R: 70 + rng() * 30 }); }
+      else ops.push({ type, x: start.x + 60 + rng() * 120, y: start.y + (rng() < 0.5 ? -1 : 1) * (140 + rng() * 60), delay: 50 + Math.floor(rng() * 60) });
+    }
+    return { start, ball: { x: start.x + 24, y: start.y }, zone, ops, info: ops.filter((o) => o.type !== 'off').map((o) => ({ barriere: 'barrière', zone: 'zone', poursuivant: 'poursuivant' })[o.type]).join(' + ') };
+  }
+  const inZone = (z, b) => b.x > z.x && b.x < z.x + z.w && b.y > z.y && b.y < z.y + z.h;
+  DR.conduiteAdversaires = {
+    label: 'Conduite face à des adversaires', timeout: 120, usesDef: true, defLabel: 'Adversaires',
+    desc: 'Le joueur doit amener le ballon dans la zone jaune, de l’autre côté. Trois sortes d’adversaires simples : garde-barrière (aller-retour sur une ligne), gardien de zone (sort sur lui s’il entre dans son cercle), poursuivant (part en retard et court après le ballon). La conduite anticipe leurs mouvements et les contourne. Raté si un adversaire touche le ballon.',
+    build(rng) { const sits = []; for (let i = 0; i < NCA; i++) sits.push(layoutCA(rng)); return { cones: [], steps: [], sits, start: sits[0].ball, info: `${NCA} traversées` }; },
+    teams: (prof, o) => [[prof], [0, 1, 2].map((i) => { const q = Dr.defenderProfile(o.defLevel ?? 60); q.name = 'Adversaire ' + (i + 1); return q; })],
+    setup(d) {
+      const m = d.m;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 13.1 + i * 3.1)), rep: 0, results: [], phase: 'go', phaseT: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      DR.conduiteAdversaires.rep(d);
+    },
+    rep(d) {
+      const m = d.m, L = d.L.sits[d.rep], P = m.players;
+      place(P[0], L.start.x, L.start.y); place(m.ball, L.ball.x, L.ball.y);
+      L.ops.forEach((o, i) => place(P[1 + i], o.x, o.y));
+      d.st = L.ops.map((o) => ({ dir: o.dir || 1, chasing: false }));
+      resetHist(m);
+      for (const br of d.brs) { br.action = null; br.next = 0; br.mpcPlan = null; br.mpcLast = null; }
+      d.phase = 'go'; d.phaseT = 0; d.t0 = d.t; d.minD = 1e9;
+    },
+    think(d) {
+      const m = d.m, P = m.players, inp = [], L = d.L.sits[d.rep], b = m.ball;
+      if (!L) { for (const br of d.brs) { br.action = { type: 'support', spot: { x: br.p.x, y: br.p.y } }; inp[br.p.id] = play(d, br); } return inp; }
+      const z = L.zone, T = { x: z.x + z.w / 2, y: z.y + z.h / 2 };
+      d.brs[0].action = d.phase === 'go' ? { type: 'carry', T, r: 28, label: 'Vers la zone' } : { type: 'support', spot: { x: P[0].x, y: P[0].y }, label: '' };
+      inp[0] = play(d, d.brs[0]);
+      L.ops.forEach((o, i) => {
+        const br = d.brs[1 + i], q = P[1 + i], st = d.st[i];
+        if (o.type === 'off' || d.phase !== 'go') br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' };
+        else if (o.type === 'barriere') {
+          if ((st.dir > 0 && q.y > o.y2 - 5) || (st.dir < 0 && q.y < o.y1 + 5)) st.dir = -st.dir;
+          br.action = { type: 'support', spot: { x: o.x, y: q.y + st.dir * 60 }, label: 'Garde-barrière' };
+          br.speedCap = o.sp;
+        } else if (o.type === 'zone') {
+          const inC = hyp(b.x - o.c.x, b.y - o.c.y) < o.R + 20, far = hyp(b.x - o.c.x, b.y - o.c.y) > o.R + 90;
+          if (inC) st.chasing = true; else if (far) st.chasing = false;
+          br.action = st.chasing ? { type: 'chase', tackle: true, label: 'Sort sur le porteur' } : { type: 'support', spot: o.c, label: 'Garde sa zone' };
+        } else br.action = d.phaseT >= o.delay ? { type: 'chase', tackle: true, label: 'Poursuit' } : { type: 'support', spot: { x: q.x, y: q.y }, label: 'Attend' };
+        const out = play(d, br);
+        // garde-barrière : vitesse constante limitée (prévisible)
+        if (o.type === 'barriere' && d.phase === 'go') { const v = hyp(q.vx, q.vy); if (v > o.sp) { out.dx = 0; out.dy = 0; } }
+        inp[1 + i] = out;
+      });
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, P = m.players, b = m.ball, L = d.L.sits[d.rep]; if (!L) return;
+      d.phaseT++;
+      const end = (r) => { d.results.push({ ...r, minD: d.minD, info: L.info }); d.phase = 'after'; d.phaseT = 0; };
+      if (d.phase === 'after') { if (d.phaseT >= AFTER) { d.rep++; if (d.rep >= d.L.sits.length) { d.done = true; d.ok = d.results.every((r) => r.ok); } else DR.conduiteAdversaires.rep(d); } return; }
+      for (let i = 0; i < 3; i++) if (L.ops[i].type !== 'off') d.minD = Math.min(d.minD, hyp(P[1 + i].x - b.x, P[1 + i].y - b.y) - F.PR - F.BR);
+      const Lt = m.lastTouch;
+      if (Lt && Lt.lastTouchTick === m.tick && Lt.team === 1) return end({ ok: false, out: 'Ballon touché par un adversaire' });
+      if (Math.abs(b.x) > F.W - 2 || Math.abs(b.y) > F.H - 2) return end({ ok: false, out: 'Sortie' });
+      if (inZone(L.zone, b) && hyp(P[0].x - b.x, P[0].y - b.y) < 45) return end({ ok: true, out: 'Zone atteinte', t: (d.t - d.t0) / 60 });
+      if (d.phaseT > 720) end({ ok: false, out: 'Trop lent' });
+    },
+    score(d) {
+      const rs = d.results, n = d.L.sits.length, ok = rs.filter((r) => r.ok), tm = ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : 0;
+      const md = rs.length ? rs.reduce((s, r) => s + Math.max(0, Math.min(80, r.minD)), 0) / rs.length : 0;
+      return { time: d.t / 60, whip: 0, lost: rs.length - ok.length, touch: 0, miss: n - ok.length, stops: 0, ok: d.done && ok.length === n, prog: rs.length / n,
+        succ: ok.length, n, tm, md, total: tm + 8 * (n - ok.length),
+        res: `${ok.length}/${n} zones atteintes · ${tm.toFixed(1)} s en moyenne · distance mini aux adversaires ${md.toFixed(0)} px` };
+    },
+    hud(d) { const s = DR.conduiteAdversaires.score(d), last = d.results[d.results.length - 1], L = d.L.sits[d.rep];
+      return { clock: `Traversée ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.succ} réussie${s.succ > 1 ? 's' : ''}`, pen: (L ? L.info : '') + (last ? ` · dernière : ${last.out.toLowerCase()}` : '') }; },
+    endText: (d) => DR.conduiteAdversaires.score(d).res,
+    draw(ctx, d) {
+      const L = d.L.sits[d.rep]; if (!L) return;
+      const z = L.zone; ctx.fillStyle = 'rgba(255,224,102,.18)'; ctx.fillRect(z.x, z.y, z.w, z.h); ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2.5; ctx.strokeRect(z.x, z.y, z.w, z.h);
+      for (const o of L.ops) {
+        ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5;
+        if (o.type === 'barriere') { ctx.beginPath(); ctx.moveTo(o.x, o.y1); ctx.lineTo(o.x, o.y2); ctx.stroke(); }
+        if (o.type === 'zone') { ctx.beginPath(); ctx.arc(o.c.x, o.c.y, o.R, 0, 7); ctx.stroke(); }
+        ctx.setLineDash([]);
+      }
+      // Vecteurs de décision du porteur : 16 directions, couleur = chance de garder le ballon, longueur = note ;
+      // jaune = direction choisie ; pointillés = trajectoire prédite des adversaires qui passent
+      if (d.phase !== 'go') return;
+      for (const q of d.m.players) if (q.team === 1 && hyp(q.vx, q.vy) > 0.5) {   // trajectoire prédite des adversaires qui passent
+        ctx.strokeStyle = 'rgba(120,180,255,.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + q.vx * 45, q.y + q.vy * 45); ctx.stroke(); ctx.setLineDash([]);
+      }
+    },
+    // Tableau des directions évaluées (sous le terrain)
+    panel(d) {
+      const br = d.brs && d.brs[0], cs = br && br.avCands && d.m.tick - br.avT < 30 ? br.avCands : null;
+      if (!cs) return { title: 'Ce que voit le porteur', html: '<tbody><tr><td class="muted">Aucun adversaire à portée : il file droit vers la zone.</td></tr></tbody>' };
+      const nm = (dir) => { const a = Math.round(Math.atan2(dir.y, dir.x) * 180 / Math.PI); return a === 0 ? 'tout droit' : Math.abs(a) === 180 ? 'en arrière' : `${a > 0 ? 'à droite' : 'à gauche'} ${Math.abs(a)}°`; };
+      const rows = cs.slice().sort((x, y) => y.sc - x.sc).slice(0, 10).map((c) => {
+        const on = br.avDir && c.dir.x * br.avDir.x + c.dir.y * br.avDir.y > 0.99;
+        return `<tr style="${on ? 'background:#ffe0662a;font-weight:700' : ''}"><td style="color:${passColor(c.P)};font-weight:800">${Math.round(c.P * 100)} %</td><td>${nm(c.dir)}</td><td>${Math.round(c.prog * 100)} %</td><td>${c.margin >= 60 ? '—' : Math.round(c.margin) + ' im.'}</td><td>${c.clear >= 99 ? '—' : Math.round(c.clear) + ' px'}</td><td>${c.sc.toFixed(2)}</td><td>${on ? '◀ choisie' : ''}</td></tr>`;
+      }).join('');
+      return { title: 'Ce que voit le porteur (en direct)', note: 'Garde le ballon = chance que personne ne l’atteigne avant lui. Avance vers la zone = part de la direction qui mène à la cible. Avance sur les poursuivants = images d’avance sur les adversaires qui viennent au ballon (ou immobiles). Écart aux passants = distance minimale aux adversaires qui passent sans venir vers lui.',
+        html: '<thead><tr><th>Garde le ballon</th><th>Direction</th><th>Avance vers la zone</th><th>Avance sur les poursuivants</th><th>Écart aux passants</th><th>Note</th><th></th></tr></thead><tbody>' + rows + '</tbody>' };
+    }
+  };
+  Dr.CATEGORIES.possession.drills.push('conduiteAdversaires');
+
+  /* ======================= Passes en une touche ======================= */
+  // Exécution : 3 ou 4 joueurs en triangle / losange irrégulier ; le ballon tourne, chacun remet EN UNE TOUCHE au
+  // suivant (angles de remise variés). On mesure : passes jouées en une touche, reçues par le bon joueur, rythme.
+  const NOT = 12;
+  DR.uneTouche = {
+    label: 'Passes en une touche', timeout: 90,
+    desc: 'Trois ou quatre joueurs en triangle ou en losange irrégulier. Le ballon tourne : chacun remet au suivant en UNE touche, sans contrôler (se placer sur la trajectoire, derrière le ballon par rapport à la passe, doser la frappe avec la vitesse du ballon qui arrive). Mesure : passes en une touche, ballon reçu par le bon joueur, temps par passe.',
+    build(rng) {
+      const n = rng() < 0.5 ? 3 : 4, rot = rng() * 2 * Math.PI, R0 = 120 + rng() * 60, pts = [];
+      for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n + (rng() - 0.5) * 0.7, r = R0 * (0.8 + rng() * 0.4); pts.push({ x: Math.cos(a) * r * 1.3, y: Math.sin(a) * r }); }
+      const ang = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], u = norm(a.x - p.x, a.y - p.y), w = norm(b.x - p.x, b.y - p.y); return Math.round(Math.acos(Math.max(-1, Math.min(1, u.x * w.x + u.y * w.y))) * 180 / Math.PI); });   // 0° = renvoyer vers le passeur
+      return { cones: [], steps: [], pts, n, start: { x: pts[0].x + 20, y: pts[0].y }, info: `${n} joueurs · remises de ${Math.min(...ang)}° à ${Math.max(...ang)}°` };
+    },
+    teams: (prof, o) => [[prof].concat(Array.from({ length: 3 }, (_, i) => copyProf('Partenaire ' + (i + 1), prof)))],
+    setup(d) {
+      const m = d.m, L = d.L;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 15.7 + i * 2.1)), passes: [], holder: 0, to: null, t0: d.t, cnt: 0, miss: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      m.players.forEach((q, i) => { const P0 = L.pts[i] || { x: 0, y: F.H + 100 }; place(q, i < L.n ? P0.x : -F.W + 30 + i * 40, i < L.n ? P0.y : -F.H + 30); });
+      const d0 = norm(L.pts[1].x - L.pts[0].x, L.pts[1].y - L.pts[0].y); place(m.ball, L.pts[0].x + d0.x * 24, L.pts[0].y + d0.y * 24);
+      resetHist(m);
+    },
+    think(d) {
+      const m = d.m, P = m.players, L = d.L, inp = [], n = L.n, nx = (i) => (i + 1) % n;
+      for (let i = 0; i < P.length; i++) {
+        const br = d.brs[i], q = P[i];
+        if (i >= n || d.done) br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' };
+        else if (d.to === i) { const j = nx(i); if (!br.action || !br.action.oneTouch) br.action = { type: 'pass', mate: j, aim: { x: L.pts[j].x, y: L.pts[j].y }, oneTouch: true, fixed: true, noInstinct: true, err: core().gauss() * (1 - q.prof.attr.technique / 100) * 0.35, label: 'Remise en une touche' }; }
+        else if (d.to == null && d.holder === i) { const j = nx(i); if (!br.action || br.action.type !== 'pass') br.action = { type: 'pass', mate: j, aim: { x: L.pts[j].x, y: L.pts[j].y }, fixed: true, noInstinct: true, err: core().gauss() * (1 - q.prof.attr.technique / 100) * 0.35, label: 'Passe' }; }
+        else br.action = { type: 'support', spot: L.pts[i], label: '' };
+        inp[i] = play(d, br);
+      }
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, P = m.players, L = d.L, b = m.ball, n = L.n;
+      const kick = m.events.find((e) => e.type === 'kick');
+      if (d.to != null) {
+        const r = P[d.to];
+        if (kick && kick.p === r) {          // remise jouée
+          const one = d.cnt === 0, dt = (d.t - d.tArr) / 60;
+          d.passes.push({ one, ok: true, dt }); d.brs[d.to].action = null;
+          const j = (d.to + 1) % n; d.from = d.to; d.to = j; d.cnt = 0; d.tArr = null; d.brs[j].action = null;
+          if (d.passes.length >= NOT) { d.done = true; d.ok = d.passes.every((x) => x.one && x.ok); }
+          return;
+        }
+        if (r.lastTouchTick === m.tick) { if (d.tArr == null) d.tArr = d.t; d.cnt++; }                 // contrôle (touche sans frappe)
+        else if (m.lastTouch && m.lastTouch.lastTouchTick === m.tick && m.lastTouch !== r && m.lastTouch !== P[d.from]) { miss(d, 'Ballon touché par un autre joueur'); return; }
+        if (d.tArr == null && hyp(b.x - r.x, b.y - r.y) < F.PR + F.BR + 4) d.tArr = d.t;
+        const far = hyp(b.x - L.pts[d.to].x, b.y - L.pts[d.to].y);
+        if (Math.abs(b.x) > F.W - 2 || Math.abs(b.y) > F.H - 2 || (hyp(b.vx, b.vy) < 0.05 && far > 60) || (d.tArr != null && d.t - d.tArr > 180)) miss(d, 'Ballon perdu');
+        return;
+      }
+      if (kick && kick.p === P[d.holder]) { d.from = d.holder; d.to = (d.holder + 1) % n; d.cnt = 0; d.tArr = null; d.brs[d.to].action = null; }
+      function miss(d, why) {
+        d.passes.push({ one: false, ok: false, dt: 3, why }); d.miss++;
+        // on repart du joueur suivant, ballon au pied
+        const j = (d.to + 1) % n; d.holder = d.to; d.to = null; d.cnt = 0;
+        const q = P[d.holder], dir = norm(L.pts[j].x - q.x, L.pts[j].y - q.y); place(q, L.pts[d.holder].x, L.pts[d.holder].y); place(b, L.pts[d.holder].x + dir.x * 24, L.pts[d.holder].y + dir.y * 24);
+        for (const br of d.brs) br.action = null;
+        if (d.passes.length >= NOT) { d.done = true; d.ok = false; }
+      }
+    },
+    score(d) {
+      const ps = d.passes, n = NOT, one = ps.filter((x) => x.one).length, ok = ps.filter((x) => x.ok).length, two = ok - one;
+      const dts = ps.filter((x) => x.ok), dt = dts.length ? dts.reduce((s, x) => s + x.dt, 0) / dts.length : 0;
+      return { time: d.t / 60, whip: 0, lost: n - ok, touch: two, miss: n - one, stops: 0, ok: d.done && one === n, prog: ps.length / n,
+        one, two, okN: ok, dt, n, total: d.t / 60 + 3 * (n - ok) + 1.5 * two,
+        res: `${one}/${n} remises en une touche · ${two} avec contrôle · ${n - ok} ratées · ${(dt * 1000).toFixed(0)} ms au contact` };
+    },
+    hud(d) { const s = DR.uneTouche.score(d); return { clock: `Passe ${Math.min(d.passes.length + 1, s.n)} / ${s.n} · ${s.one} en une touche`, pen: d.L.info }; },
+    endText: (d) => DR.uneTouche.score(d).res,
+    draw(ctx, d) {
+      const L = d.L; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath();
+      L.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      for (const p of L.pts) { ctx.strokeStyle = 'rgba(255,224,102,.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, F.PR + 8, 0, 7); ctx.stroke(); }
+    }
+  };
+  Dr.CATEGORIES.passing.drills.push('uneTouche');
+
+  /* ======================= Une touche : remise et déviation ======================= */
+  // Geste. Un passeur envoie le ballon ; à la frappe, une porte s'allume, avec un partenaire juste derrière. Le joueur
+  // doit y envoyer le ballon en UNE touche. L'angle est mesuré par rapport à « renvoyer d'où vient le ballon » :
+  //   remise (10–30°) · déviation (45–90°) · déviation en profondeur (100–140°, on prolonge presque dans le sens du ballon).
+  // On note : dans la porte, en une seule touche, à une vitesse jouable — et le résultat par type d'angle.
+  const OT_TYPES = [{ k: 'remise', label: 'Remise', a0: 10, a1: 30 }, { k: 'deviation', label: 'Déviation', a0: 45, a1: 90 }, { k: 'profondeur', label: 'Déviation en profondeur', a0: 100, a1: 140 }];
+  const OT_N = 9, OT_GATE = 38, OT_VMIN = 1.2, OT_VMAX = 7.5;
+  DR.remiseDeviation = {
+    label: 'Une touche : remise et déviation', timeout: 120, geste: 'passe',
+    desc: 'Un passeur envoie le ballon au joueur ; au moment de la frappe, une porte s’allume avec un partenaire derrière. Il faut y envoyer le ballon en UNE touche, sans contrôle. Trois types, selon l’angle par rapport à la direction d’où vient le ballon : remise (10 à 30°), déviation (45 à 90°), déviation en profondeur (100 à 140°). 9 ballons, plus ou moins appuyés, parfois à aller chercher. Mesure : dans la porte, en une touche, à une vitesse jouable.',
+    build(rng) {
+      const order = [0, 0, 0, 1, 1, 1, 2, 2, 2]; for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const reps = order.map((ti) => {
+        const T = OT_TYPES[ti], phi = rng() * 2 * Math.PI, dF = 190 + rng() * 80, ang = (T.a0 + rng() * (T.a1 - T.a0)) * (rng() < 0.5 ? -1 : 1), th = phi + ang * Math.PI / 180;
+        const feed = { x: Math.cos(phi) * dF * 1.15, y: Math.sin(phi) * dF * 0.85 }, fd = norm(feed.x, feed.y), off = (rng() - 0.5) * 70, dG = 150 + rng() * 40;
+        const R = { x: -fd.y * off, y: fd.x * off };                                    // point où le ballon est adressé (parfois à côté du joueur : il doit y aller)
+        const gd = { x: Math.cos(th), y: Math.sin(th) }, G = { x: R.x + gd.x * dG, y: R.y + gd.y * dG };
+        return { type: T.k, label: T.label, ang: Math.round(Math.abs(ang)), feed, R, G, g1: { x: G.x - gd.y * OT_GATE, y: G.y + gd.x * OT_GATE }, g2: { x: G.x + gd.y * OT_GATE, y: G.y - gd.x * OT_GATE }, tgt: { x: G.x + gd.x * 70, y: G.y + gd.y * 70 }, soft: rng() < 0.5 };
+      });
+      return { cones: [], steps: [], balls: reps, start: { x: 0, y: 0 }, info: '9 ballons : 3 remises, 3 déviations, 3 en profondeur' };
+    },
+    teams: (prof) => [[prof, copyProf('Passeur', prof), copyProf('Partenaire', prof)]],
+    setup(d) {
+      const m = d.m;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 21.3 + i * 2.1)), rep: 0, results: [], phase: 'feed', phaseT: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      DR.remiseDeviation.rep(d);
+    },
+    rep(d) {
+      const m = d.m, L = d.L.balls[d.rep], P = m.players, fd = norm(L.R.x - L.feed.x, L.R.y - L.feed.y);
+      place(P[0], 0, 0); place(P[1], L.feed.x, L.feed.y); place(P[2], L.tgt.x, L.tgt.y); place(m.ball, L.feed.x + fd.x * 24, L.feed.y + fd.y * 24);
+      resetHist(m); for (const br of d.brs) { br.action = null; br.next = 0; br.prescan = null; }
+      m.ai.pass = null; d.phase = 'feed'; d.phaseT = 0; d.touches = 0; d.tArr = null; d.kickT = null; d.prev = null;
+    },
+    think(d) {
+      const m = d.m, P = m.players, L = d.L.balls[d.rep], inp = [], g = core().gauss, tech = P[0].prof.attr.technique / 100;
+      for (let i = 0; i < 3; i++) {
+        const br = d.brs[i], q = P[i];
+        if (!L || d.phase === 'after') br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' };
+        else if (i === 1) { if (d.phase === 'feed') { if (!br.action || br.action.type !== 'pass') br.action = { type: 'pass', mate: 0, aim: L.soft ? { x: L.R.x, y: L.R.y } : { x: L.R.x + (L.R.x - L.feed.x) * 0.25, y: L.R.y + (L.R.y - L.feed.y) * 0.25 }, fixed: true, noInstinct: true, err: 0, label: L.soft ? 'Passe douce' : 'Passe appuyée' }; } else br.action = { type: 'support', spot: L.feed, label: '' }; }
+        else if (i === 2) br.action = { type: 'support', spot: L.tgt, label: '' };
+        else if (d.phase === 'feed') br.action = { type: 'support', spot: { x: 0, y: 0 }, label: 'Attend le ballon' };
+        else if (d.phase === 'play' && (!br.action || !br.action.oneTouch)) br.action = { type: 'pass', mate: 2, aim: { x: L.tgt.x, y: L.tgt.y }, oneTouch: true, fixed: true, noInstinct: true, err: g() * (1 - tech) * 0.35, label: L.label + ' en une touche (' + L.ang + '°)' };
+        inp[i] = play(d, br);
+      }
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, P = m.players, L = d.L.balls[d.rep], b = m.ball; if (!L) return;
+      d.phaseT++;
+      const end = (r) => { d.results.push({ type: L.type, ang: L.ang, soft: L.soft, one: false, gate: false, v: 0, ...r }); d.phase = 'after'; d.phaseT = 0; };
+      if (d.phase === 'after') { if (d.phaseT >= 45) { d.rep++; if (d.rep >= d.L.balls.length) { d.done = true; d.ok = d.results.every((r) => r.gate && r.one && r.vok); } else DR.remiseDeviation.rep(d); } return; }
+      const kick = m.events.find((e) => e.type === 'kick');
+      if (d.phase === 'feed') { if (kick && kick.p === P[1]) { d.phase = 'play'; d.phaseT = 0; d.brs[0].action = null; } else if (d.phaseT > 200) end({ out: 'Pas de ballon' }); return; }
+      if (d.phase === 'play') {
+        if (kick && kick.p === P[0]) { d.tk = d.phaseT / 60; d.phase = 'fly'; d.phaseT = 0; d.one = d.touches === 0; d.dt = d.tArr != null ? (d.t - d.tArr) / 60 : 0; d.prev = { x: b.x - b.vx, y: b.y - b.vy };
+          // écart de direction à la sortie du pied (degrés) : − = pas assez dévié (le ballon repart trop vers d'où il vient), + = trop dévié
+          const e = norm(L.G.x - b.x, L.G.y - b.y), a = norm(b.vx, b.vy), fd = norm(L.R.x - L.feed.x, L.R.y - L.feed.y), cr = e.x * a.y - e.y * a.x, sg = Math.sign(e.x * fd.y - e.y * fd.x) || 1;
+          d.err = Math.round(Math.atan2(cr, e.x * a.x + e.y * a.y) * 180 / Math.PI * sg); d.v0 = hyp(b.vx, b.vy); }
+        else {
+          if (P[0].lastTouchTick === m.tick) { d.touches++; if (d.tArr == null) d.tArr = d.t; }
+          if (d.tArr == null && hyp(b.x - P[0].x, b.y - P[0].y) < F.PR + F.BR + 4) d.tArr = d.t;
+          if (d.phaseT > 260 || (d.phaseT > 40 && hyp(b.vx, b.vy) < 0.05 && hyp(b.x - P[0].x, b.y - P[0].y) > 60)) end({ out: 'Ballon manqué' });
+          return;
+        }
+      }
+      // le ballon est parti : passe-t-il dans la porte (segment g1–g2), dans le bon sens ?
+      const a = d.prev || b, c = { x: b.x, y: b.y }, x1 = L.g1, x2 = L.g2, den = (c.x - a.x) * (x2.y - x1.y) - (c.y - a.y) * (x2.x - x1.x);
+      if (Math.abs(den) > 1e-9) {
+        const t = ((x1.x - a.x) * (x2.y - x1.y) - (x1.y - a.y) * (x2.x - x1.x)) / den, u = ((x1.x - a.x) * (c.y - a.y) - (x1.y - a.y) * (c.x - a.x)) / den;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) { const v = hyp(b.vx, b.vy); return end({ one: d.one, gate: true, tk: d.tk, err: d.err, v0: d.v0, v, vok: v >= OT_VMIN && v <= OT_VMAX, dt: d.dt, out: !d.one ? 'Dans la porte, mais en deux touches' : v < OT_VMIN ? 'Dans la porte, trop mou' : v > OT_VMAX ? 'Dans la porte, trop fort' : 'Dans la porte, en une touche' }); }
+      }
+      d.prev = c;
+      const far = hyp(b.x - L.R.x, b.y - L.R.y);
+      if (far > hyp(L.G.x - L.R.x, L.G.y - L.R.y) + 60 || hyp(b.vx, b.vy) < 0.05 || d.phaseT > 200 || (m.lastTouch && m.lastTouch !== P[0] && m.lastTouch.lastTouchTick === m.tick)) end({ one: d.one, dt: d.dt, tk: d.tk, err: d.err, v0: d.v0, out: 'À côté de la porte' + (Math.abs(d.err) >= 3 ? (d.err < 0 ? ' : pas assez dévié de ' : ' : trop dévié de ') + Math.abs(d.err) + '°' : '') });
+    },
+    score(d) {
+      const rs = d.results, n = d.L.balls.length, good = (r) => r.gate && r.one && r.vok, okN = rs.filter(good).length, gate = rs.filter((r) => r.gate).length, one = rs.filter((r) => r.one).length;
+      const by = OT_TYPES.map((T) => { const x = rs.filter((r) => r.type === T.k); return { k: T.k, label: T.label, n: x.length, ok: x.filter(good).length, gate: x.filter((r) => r.gate).length }; });
+      // pénalité : 4 par ballon hors de la porte, 2 si deux touches, 1 si mal dosé ; plus 0,5 par seconde entre la passe et la frappe (jouer juste, mais vite)
+      const played = rs.filter((r) => r.tk != null), tk = played.length ? played.reduce((s, r) => s + r.tk, 0) / played.length : 0;
+      const pen = rs.reduce((s, r) => s + (good(r) ? 0 : r.gate ? (r.one ? 1 : 2) : 4) + (r.tk != null ? 0.5 * r.tk : 0), 0) + (n - rs.length) * 4;
+      return { time: d.t / 60, whip: 0, lost: n - gate, touch: rs.filter((r) => r.gate && !r.one).length, miss: n - okN, stops: 0, ok: d.done && okN === n, prog: rs.length / n,
+        okN, gate, one, n, by, tk, total: pen,
+        res: `${okN}/${n} réussies` + ' · ' + by.map((x) => `${x.label.toLowerCase()} ${x.ok}/${d.L.balls.filter((r) => r.type === x.k).length}`).join(' · ') + (played.length ? ` · frappe ${tk.toFixed(1).replace('.', ',')} s après la passe` : '') };
+    },
+    hud(d) {
+      const s = DR.remiseDeviation.score(d), L = d.L.balls[d.rep], last = d.results[d.results.length - 1];
+      return { clock: `Ballon ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.okN} réussie${s.okN > 1 ? 's' : ''}`, pen: (L ? `${L.label} à ${L.ang}° · passe ${L.soft ? 'douce' : 'appuyée'}` : '') + (last ? ` · dernière : ${last.out.toLowerCase()}` : '') };
+    },
+    endText: (d) => DR.remiseDeviation.score(d).res,
+    draw(ctx, d) {
+      const L = d.L.balls[d.rep]; if (!L) return;
+      const lit = d.phase !== 'feed', col = lit ? '#ffe066' : 'rgba(255,255,255,.35)';
+      ctx.strokeStyle = col; ctx.lineWidth = lit ? 3 : 1.5; ctx.setLineDash(lit ? [] : [5, 5]); ctx.beginPath(); ctx.moveTo(L.g1.x, L.g1.y); ctx.lineTo(L.g2.x, L.g2.y); ctx.stroke(); ctx.setLineDash([]);
+      for (const g of [L.g1, L.g2]) { ctx.fillStyle = lit ? '#ffb347' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(g.x, g.y, 7, 0, 7); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 11px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${L.label} · ${L.ang}°`, L.G.x, L.G.y - 46 * Math.sign(L.G.y - L.R.y || 1) + 4);
+    }
+  };
+
+  /* ======================= Se rendre disponible (démarquage) ======================= */
+  // Le porteur a le ballon, un adversaire le presse et ferme l'axe ; le partenaire part caché dans l'ombre de cet
+  // adversaire. Il doit se démarquer pour qu'une passe VERS L'AVANT devienne possible, puis le duo franchit la ligne.
+  // Variante : un 2e adversaire suit le partenaire.
+  const NDM = 8, DLINE = -F.W + 520;
+  function layoutDM(rng) {
+    const j = (k) => (rng() - 0.5) * k, A = { x: -F.W + 160, y: j(200) }, D = { x: A.x + 170 + rng() * 60, y: A.y + j(40) };
+    const u = norm(D.x - A.x, D.y - A.y), dB = hyp(D.x - A.x, D.y - A.y) + 70 + rng() * 50, B = { x: A.x + u.x * dB + j(20), y: A.y + u.y * dB + j(20) };
+    rng(); rng();   // (ancien 2e adversaire, retiré pour l'instant : un seul défenseur, le presseur)
+    return { A, B, D, ball: { x: A.x + 24, y: A.y }, info: 'un presseur' };
+  }
+  /* ======================= Exercices de décision : jeu libre jusqu'au but ======================= */
+  // Notre équipe est jouée par le cerveau du match, sans rien d'imposé ; l'exercice place les joueurs, fait jouer les
+  // adversaires de champ selon un scénario simple et ajoute un gardien adverse. Chaque situation dure jusqu'au but,
+  // à la perte du ballon ou au temps limite. Récompense (0 → 1,3) : but = 1 + bonus de vitesse ; sinon 0,6 × part du
+  // chemin parcouru ballon au pied (mesurée sur la carte de valeur du terrain) ; une perte coûte jusqu'à 0,3, d'autant
+  // plus qu'elle a lieu près de notre but.
+  const TMAX = 1080, net01 = (pt, s) => PF.aiUtil.net01(pt, s), clamp01 = (x) => Math.max(0, Math.min(1, x));
+  function panelCarrier(d) {
+    const br = d.brs && d.brs[d.carrier], live = d.phase === 'read' || d.phase === 'play';
+    const title = `Ce que voit le porteur (${br ? br.p.prof.name : ''})`;
+    const opts = br ? [...(br.passOpts || []), ...(br.carryOpts || [])] : [];
+    if (!opts.length || d.passTo != null) return { title, html: '<tbody><tr><td class="muted">' + (d.passTo != null ? 'Passe en cours…' : 'Pas encore d’options.') + '</td></tr></tbody>', note: decNote(d) };
+    const a = br.action;
+    const rows = opts.slice().sort((x, y) => (y.u ?? -9) - (x.u ?? -9)).slice(0, 10).map((o) => {
+      const on = a && ((a.type === 'pass' && o.kind !== 'conduite' && a.aim && hyp(a.aim.x - o.T.x, a.aim.y - o.T.y) < 1) || (a.type === 'dribble' && o.kind === 'conduite' && a.dir === o.dir));
+      const how = o.kind === 'conduite' ? 'conduite ' + o.name : (o.kind === 'pied' ? 'passe au pied' : o.kind === 'course' ? 'passe dans la course' : o.kind === 'libre' ? 'passe dans l’espace libre' : 'passe dans l’espace');
+      return `<tr style="${on ? 'background:#ffe0662a;font-weight:700' : ''}"><td style="color:${passColor(o.P)};font-weight:800">${Math.round(o.P * 100)} %</td><td>${how}</td><td>${Math.round(o.margin)} im.</td><td>${Math.round((o.free || 0) * 100)} %</td><td>${o.val.toFixed(2)}</td><td>${o.u != null ? o.u.toFixed(2) : '–'}</td><td>${on ? '◀ choisie' : ''}</td></tr>`;
+    }).join('');
+    return { title, note: decNote(d), html: '<thead><tr><th>Réussite</th><th>Option</th><th>Avance</th><th>Temps libre</th><th>Valeur</th><th>Note</th><th></th></tr></thead><tbody>' + rows + '</tbody>' };
+  }
+  function freePlay(key, cfg) {
+    const TM = cfg.tmax || TMAX;   // durée maximale d'une situation (18 s par défaut)
+    const SPD = cfg.speedK ?? 0.3;  // poids de la vitesse dans la récompense d'un but : 1 + SPD × part du temps gagnée
+    const D = {
+      label: cfg.label, timeout: 200, usesDef: true, defLabel: cfg.defLabel || 'Adversaires', decision: true, pitch: true, toGoal: true, desc: cfg.desc,
+      build(rng) { const sits = []; for (let i = 0; i < cfg.n; i++) { let L = null; while (!L) L = cfg.layout(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${cfg.n} situations` }; },
+      teams: (prof, o) => [[prof].concat(cfg.mates.map((n) => copyProf(n, prof))),
+        cfg.opps.concat(cfg.noKeeper ? [] : ['Gardien']).map((n) => { const q = Dr.defenderProfile(o.defLevel ?? 60); q.name = n; return q; })],
+      setup(d) {
+        const m = d.m, opp = m.players.filter((q) => q.team === 1);
+        Object.assign(d, { brs: m.players.map((q, i) => brain(q, cfg.seed + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0 });
+        m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+        d.keeper = cfg.noKeeper ? null : opp[opp.length - 1]; if (d.keeper) d.keeper.slot = 0; opp.filter((q) => q !== d.keeper).forEach((q, i) => { q.slot = 1 + i; });   // noKeeper : exercice sans gardien
+        D.rep(d);
+      },
+      rep(d) {
+        const m = d.m, L = d.L.sits[d.rep];
+        cfg.place(d, L); if (d.keeper) place(d.keeper, F.W - 35, 0);
+        roleUp(m, cfg.slots); resetHist(m); freshRep(d);
+        d.start = d.best = net01(m.ball, 1); d.bumps = 0; d.bumpT = -99; d.shots = 0; d.lastKick = null; d.tAvail = null;
+      },
+      think(d) {
+        const m = d.m, L = d.L.sits[d.rep], inp = teamThink(d), idle = !L || d.phase === 'after';
+        if (d.keeper) { const kb = d.brs[d.keeper.id]; kb.action = { type: 'keep', label: 'Garde son but' }; inp[d.keeper.id] = play(d, kb); }
+        if (cfg.frozen) { for (const q of m.players) if (q.team === 1 && q !== d.keeper) inp[q.id] = { dx: 0, dy: 0, k: false }; return inp; }   // adversaires immobiles : rien à calculer pour eux
+        if (!idle) cfg.opp(d, L);
+        for (const q of m.players) if (q.team === 1 && q !== d.keeper) { const br = d.brs[q.id]; if (idle) br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' }; inp[q.id] = play(d, br); }
+        return inp;
+      },
+      rules(d) {
+        const m = d.m, b = m.ball, L = d.L.sits[d.rep]; if (!L) return;
+        d.phaseT++;
+        if (d.phase === 'after') { if (d.phaseT >= AFTER) { d.rep++; if (d.rep >= d.L.sits.length) { d.done = true; d.ok = d.results.every((r) => r.goal); } else D.rep(d); } return; }
+        const end = (r) => {
+          const c = d.choice || {}, prog = clamp01((d.best - d.start) / Math.max(0.05, 1 - d.start));
+          const rew = (r.goal ? 1 + SPD * (1 - d.phaseT / TM) : 0.6 * prog - (r.lost ? 0.3 * net01(b, -1) : 0)) - (cfg.bumpK || 0) * d.bumps;
+          d.results.push({ ...c, open: !!c.open, noPass: !d.choice, recv: d.firstRecv != null && d.firstRecv === c.mate, passes: d.passes.length, nFwd: d.passes.filter((x) => x.fwd > 10).length,
+            decs: d.decs, shots: d.shots, bumps: d.bumps, prog, rew, t: d.phaseT / 60, tAvail: d.tAvail, info: L.info, style: L.style, goal: false, lost: false, ...r, ok: !!r.goal, adv: !!r.goal, kept: !!r.goal });
+          d.phase = 'after'; d.phaseT = 0;
+        };
+        for (const e of m.events) {
+          if (e.type === 'goal') return end(e.team === 0 ? { goal: true, out: 'But' } : { lost: true, out: 'But contre son camp' });
+          if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'shoot') d.shots++;
+        }
+        // contact du corps avec un adversaire (compté une fois par contact) : pénalisé si l'exercice le demande (bumpK)
+        if (cfg.bumpK) { const c = m.players[d.carrier]; let hit = false; for (const q of m.players) if (q.team === 1 && q !== d.keeper && hyp(q.x - c.x, q.y - c.y) < c.r + q.r + 1.5) { hit = true; break; } if (hit && d.phaseT - d.bumpT > 30) d.bumps++; if (hit) d.bumpT = d.phaseT; }
+        if (cfg.tick) cfg.tick(d, L);
+        const ev = trackPlay(d); judgeDecision(d);
+        if (hasBall(d)) d.best = Math.max(d.best, net01(b, 1));
+        if (ev && ev.lost) return end({ lost: true, out: m.lastTouch === d.keeper ? 'Tir arrêté par le gardien' : d.lastKick === 'shoot' ? 'Tir contré' : ev.why });
+        if (d.phaseT > TM) end({ out: 'Temps écoulé' });
+      },
+      score(d) {
+        const rs = d.results, n = d.L.sits.length, g = rs.filter((r) => r.goal), goals = g.length, lostN = rs.filter((r) => r.lost).length;
+        const rew = rs.reduce((s, r) => s + r.rew, 0), pm = rs.length ? rs.reduce((s, r) => s + (r.goal ? 1 : r.prog), 0) / rs.length : 0, tG = goals ? g.reduce((s, r) => s + r.t, 0) / goals : 0;
+        const decs = rs.flatMap((r) => r.decs || []), dOpen = decs.filter((x) => x.open).length, passes = rs.reduce((s, r) => s + r.passes, 0), shots = rs.reduce((s, r) => s + r.shots, 0);
+        return { time: d.t / 60, whip: 0, lost: lostN, touch: 0, miss: n - goals, stops: 0, ok: d.done && goals === n, prog: rs.length / n,
+          goals, succ: goals, n, lostN, progMoy: pm, tG, shots, decN: decs.length, decOpen: dOpen, passes,
+          open: rs.filter((r) => r.open).length, recv: rs.filter((r) => r.recv).length, adv: goals,
+          bumps: rs.reduce((s, r) => s + (r.bumps || 0), 0), total: 10 * ((1 + SPD) * n - rew) / n,
+          res: `${goals}/${n} buts` + (goals ? ` (en ${tG.toFixed(1)} s)` : '') + ` · ${shots} tirs · ${Math.round(pm * 100)} % du chemin vers le but · ${lostN} pertes` + (cfg.bumpK ? ` · ${rs.reduce((s, r) => s + (r.bumps || 0), 0)} contacts` : '') };
+      },
+      hud(d) {
+        const s = D.score(d), last = d.results[d.results.length - 1], L = d.L.sits[d.rep];
+        return { clock: `Situation ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.goals} but${s.goals > 1 ? 's' : ''}`,
+          pen: (L ? L.info : '') + (last ? ` · dernière : ${last.out.toLowerCase()} (${Math.round((last.goal ? 1 : last.prog) * 100)} % du chemin)` : '') + (d.phase === 'play' ? ` · ${(Math.max(0, TM - d.phaseT) / 60).toFixed(0)} s` : '') };
+      },
+      endText: (d) => D.score(d).res,
+      panel: panelCarrier,
+      draw(ctx, d) { if (cfg.draw) cfg.draw(ctx, d); }
+    };
+    return D;
+  }
+  const chaseOr = (d, br, press, spot, label) => { br.action = press ? { type: 'chase', tackle: true, label: 'Presse' } : { type: 'support', spot, label }; };
+
+  DR.relance = freePlay('relance', {
+    label: 'Relance du défenseur central', defLabel: 'Attaquants adverses', n: NREL, seed: 8.3, layout: layoutRelance, mates: NAMES.concat(['Attaquant']), opps: ['Attaquant 1', 'Attaquant 2', 'Défenseur'], slots: [1, 3, 2, 4, 5],
+    desc: 'Jeu libre, cerveau du match, jusqu’au but. Le défenseur central a le ballon devant son but, un milieu et deux latéraux devant lui, un attaquant en pointe marqué par un défenseur ; deux attaquants adverses marquent deux des trois joueurs proches (serré ou lâche), puis pressent. Rien n’est imposé à nos cinq joueurs. La situation dure jusqu’au but, à la perte du ballon ou 18 s. Plus on marque vite, mieux c’est ; sans but, on compte le chemin parcouru vers le but ; perdre le ballon près de son but coûte cher.',
+    place(d, L) { const P = d.m.players; place(P[0], L.P.x, L.P.y); place(d.m.ball, L.ball.x, L.ball.y); for (let i = 0; i < 3; i++) place(P[1 + i], L.mates[i].x, L.mates[i].y); for (let k = 0; k < 2; k++) place(P[5 + k], L.defs[k].start.x, L.defs[k].start.y);
+      const ay = ((d.rep * 37 + d.seed) % 5 - 2) * 55; place(P[4], 40, ay); place(P[7], 85, ay * 0.8); },   // l'attaquant en pointe et son défenseur (côté but)
+    opp(d, L) {
+      const m = d.m, P = m.players;
+      { const br = d.brs[7], at = P[4]; chaseOr(d, br, d.passTo === 4 || d.carrier === 4 || hyp(m.ball.x - br.p.x, m.ball.y - br.p.y) < 60, { x: at.x + 40, y: at.y * 0.85 }, 'Marque l’attaquant'); }
+      for (let k = 0; k < 2; k++) {   // chaque attaquant suit « son » joueur (même décalage qu'au départ) ; il presse quand le ballon arrive près de lui ou sur son joueur
+        const br = d.brs[5 + k], dk = L.defs[k], mk = P[1 + dk.mark], m0 = L.mates[dk.mark];
+        chaseOr(d, br, d.passTo === mk.id || (d.carrier === mk.id && d.passes.length) || hyp(m.ball.x - br.p.x, m.ball.y - br.p.y) < 60, { x: mk.x + dk.x - m0.x, y: mk.y + dk.y - m0.y }, dk.tight ? 'Marquage serré' : 'Marquage lâche');
+      }
+    }
+  });
+  DR.uneSolution = freePlay('uneSolution', {
+    label: 'Une seule solution, marquée', defLabel: 'Attaquant adverse', n: NREL, seed: 9.7, layout: layoutOne, mates: ['Receveur'], opps: ['Attaquant'], slots: [1, 3],
+    desc: 'Jeu libre, cerveau du match, jusqu’au but. Le défenseur central n’a qu’un partenaire, toujours marqué (serré ou lâche) ; le marqueur presse dès que le ballon part. Rien n’est imposé. La situation dure jusqu’au but, à la perte du ballon ou 18 s.',
+    place(d, L) { const P = d.m.players; place(P[0], L.P.x, L.P.y); place(d.m.ball, L.ball.x, L.ball.y); place(P[1], L.mates[0].x, L.mates[0].y); place(P[2], L.defs[0].start.x, L.defs[0].start.y); },
+    opp(d, L) { const m = d.m, q = m.players[1], dk = L.defs[0], m0 = L.mates[0], br = d.brs[2]; chaseOr(d, br, d.passes.length || hyp(m.ball.x - br.p.x, m.ball.y - br.p.y) < 60, { x: q.x + dk.x - m0.x, y: q.y + dk.y - m0.y }, L.tight ? 'Marquage serré' : 'Marquage lâche'); }
+  });
+  DR.deuxContreUn = freePlay('deuxContreUn', {
+    label: '2 contre 1 : passer ou conduire', defLabel: 'Attaquant adverse', n: NREL, seed: 11.3, layout: layout21, mates: ['Partenaire'], opps: ['Attaquant'], slots: [1, 2],
+    desc: 'Jeu libre, cerveau du match, jusqu’au but. Nos deux défenseurs ressortent le ballon face à un attaquant adverse (sur la ligne de passe, sur le porteur, ou entre les deux et qui recule). Rien n’est imposé. La situation dure jusqu’au but, à la perte du ballon ou 18 s. Chaque décision du porteur est aussi notée par le juge.',
+    place(d, L) { const P = d.m.players; place(P[0], L.A.x, L.A.y); place(P[1], L.B.x, L.B.y); place(P[2], L.D.x, L.D.y); place(d.m.ball, L.ball.x, L.ball.y); },
+    opp(d, L) {
+      const P = d.m.players, bd = d.brs[2], D0 = P[2], car = P[d.carrier], other = P[1 - d.carrier];
+      if (d.phaseT < 20) bd.action = { type: 'support', spot: { x: L.D.x, y: L.D.y }, label: 'Attend' };
+      else if (L.style === 'porteur' || hyp(car.x - D0.x, car.y - D0.y) < 90 || d.passTo != null) bd.action = { type: 'chase', tackle: true, label: 'Presse' };
+      else if (L.style === 'ligne') bd.action = { type: 'support', spot: { x: (car.x + other.x) / 2 + 40, y: (car.y + other.y) / 2 }, label: 'Coupe la ligne de passe' };
+      else bd.action = { type: 'support', spot: { x: car.x + 110, y: car.y * 0.5 + other.y * 0.5 }, label: 'Recule entre les deux' };
+    }
+  });
+  DR.seDemarquer = freePlay('seDemarquer', {
+    label: 'Se rendre disponible', defLabel: 'Presseur', n: NDM, seed: 17.3, layout: layoutDM, mates: ['Partenaire'], opps: ['Presseur'], slots: [3, 4],
+    desc: 'Jeu libre, cerveau du match, jusqu’au but. Le porteur a le ballon, un adversaire monte le presser et ferme l’axe ; le partenaire part caché derrière lui. Rien n’est imposé : le partenaire doit de lui-même se rendre disponible. La situation dure jusqu’au but, à la perte du ballon ou 18 s.',
+    place(d, L) { const P = d.m.players; place(P[0], L.A.x, L.A.y); place(P[1], L.B.x, L.B.y); place(P[2], L.D.x, L.D.y); place(d.m.ball, L.ball.x, L.ball.y); },
+    tick(d) {   // disponible = passe au pied ouverte (juge) vers le partenaire, et partenaire au-delà du presseur
+      const m = d.m, P = m.players, b = m.ball;
+      if (d.tAvail == null && d.passTo == null && d.carrier < 2) { const o = P[1 - d.carrier], jr = J().pass({ x: b.x, y: b.y }, { x: o.x, y: o.y }, o, P[d.carrier], P, P[d.carrier].kick); if (jr.open && o.x > P[2].x + 5) d.tAvail = (d.t - d.t0) / 60; }
+    },
+    opp(d, L) {
+      const m = d.m, P = m.players, b = m.ball, bd = d.brs[2], car = P[d.carrier], other = P[1 - d.carrier];
+      if (d.passTo != null || hyp(b.x - P[2].x, b.y - P[2].y) < 42) bd.action = { type: 'chase', tackle: true, label: 'Presse' };
+      else {   // il monte progressivement jusqu'à ~60 px du porteur, entre lui et le partenaire (côté de son but)
+        const tw = norm(other.x - car.x, other.y - car.y), fw = norm(tw.x + 1.2, tw.y), dc = hyp(P[2].x - car.x, P[2].y - car.y), r = Math.max(58, dc - 25);
+        bd.action = { type: 'support', spot: { x: car.x + fw.x * r, y: car.y + fw.y * r }, label: dc > 70 ? 'Monte, ferme la ligne' : 'Ferme la ligne' };
+      }
+    }
+  });
+
+  /* ======================= Slalom, version situation ======================= */
+  // Le même geste que le slalom entre les plots, mais en jeu libre : elle est seule, il faut marquer, et le chemin du but est
+  // barré par trois rangées d'adversaires immobiles, assez serrés pour que le ballon ne passe pas entre deux (moins de 46 px
+  // d'axe en axe : ni tir ni passe à travers). Chaque rangée part d'une ligne de touche et dépasse l'axe ; l'ouverture
+  // est tantôt en haut, tantôt en bas : le seul chemin est une chicane. Rien n'est imposé (cerveau du match).
+  const SJ_WALLS = 3, SJ_PER = 8, SJ_NAMES = Array.from({ length: SJ_WALLS * SJ_PER }, () => '\u00a0');   // pas d'étiquette sur les 24 adversaires
+  function layoutSlalomJeu(rng) {
+    // Parcours variés : écart des rangées (255 à 290 px), côté de chaque ouverture tiré au sort (pas toujours en alternance,
+    // mais jamais trois fois du même côté), ouvertures plus ou moins larges (la rangée s'arrête 20 px avant l'axe ou le
+    // dépasse jusqu'à 55 px). Départ à plus de 300 px de son but (pas de dégagement réflexe).
+    const px = -345 + rng() * 10, x0 = px + 195 + rng() * 15, dx = 255 + rng() * 35, opps = [], gaps = [], sides = [];
+    for (let k = 0; k < SJ_WALLS; k++) sides.push(rng() < 0.5 ? 1 : -1);
+    if (sides.every((x) => x === sides[0])) sides[1 + Math.floor(rng() * (SJ_WALLS - 1))] *= -1;
+    for (let k = 0; k < SJ_WALLS; k++) {
+      const side = sides[k], over = -20 + rng() * 75, step = (F.H - 20 + over) / (SJ_PER - 1), x = Math.min(F.W - 215, x0 + k * dx);   // side : côté fermé jusqu'à la touche
+      for (let i = 0; i < SJ_PER; i++) opps.push({ x: x + (rng() - 0.5) * 12, y: -side * over + side * step * i });
+      gaps.push({ x, y: -side * (over + (F.H - over) / 2), side: -side });
+    }
+    const P = { x: px, y: (rng() - 0.5) * 160 }, nm = (sd) => (sd > 0 ? 'haut' : 'bas');
+    return { P, ball: { x: P.x + 28, y: P.y }, opps, gaps, first: sides[0], style: nm(sides[0]), info: `Chicane de ${SJ_WALLS} rangées, côtés fermés : ${sides.map(nm).join(', ')}` };
+  }
+  DR.slalomJeu = freePlay('slalomJeu', {
+    label: 'Slalom entre des adversaires', defLabel: 'Adversaires immobiles', n: 6, seed: 21.7, layout: layoutSlalomJeu, mates: [], opps: SJ_NAMES, slots: [3], tmax: 1800, noKeeper: true, frozen: true, speedK: 1, bumpK: 0.15,
+    desc: 'Version « situation » du slalom. Jeu libre, cerveau du match, jusqu’au but : elle est seule avec le ballon, et le chemin du but est barré par trois rangées d’adversaires immobiles, trop serrés pour que le ballon passe entre deux. Chaque rangée part d’une ligne de touche ; l’ouverture est en haut ou en bas, plus ou moins large, et l’écart entre les rangées change d’un parcours à l’autre. Rien n’est imposé. Pas de gardien : ce n’est pas un exercice de tir. Plus le but vient vite, plus il rapporte ; un ballon qui touche un adversaire est perdu ; un contact du corps avec un adversaire est pénalisé. La situation dure jusqu’au but, à la perte du ballon ou 30 s.',
+    place(d, L) { const P = d.m.players; place(P[0], L.P.x, L.P.y); place(d.m.ball, L.ball.x, L.ball.y); L.opps.forEach((o, i) => place(P[1 + i], o.x, o.y)); },
+    opp(d, L) { L.opps.forEach((o, i) => { d.brs[1 + i].action = { type: 'support', spot: o, label: '' }; }); }
+  });
+  Dr.CATEGORIES.decision = { label: 'Décision', drills: ['relance', 'uneSolution', 'seDemarquer', 'deuxContreUn'] };
+
+  /* ======================= Organisation du labo ======================= */
+  // « Gestes » : un exercice par geste que le match utilise. L'exercice dit quoi faire, on vérifie que c'est bien fait
+  //   (ce sont des contrôles, pas des cibles d'entraînement).
+  // « Situations de jeu » : jeu libre du cerveau du match, noté sur le résultat.
+  // Les autres exercices restent dans le code (outils, garde-fous) mais ne sont plus proposés : Dr.MASQUES les liste,
+  // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
+  Dr.ANCIENNES = JSON.parse(JSON.stringify(Dr.CATEGORIES));
+  for (const k of Object.keys(Dr.CATEGORIES)) delete Dr.CATEGORIES[k];
+  Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'quatrePlots', 'remiseDeviation', 'tirConduite', 'faceAFace'] };
+  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['relance', 'uneSolution', 'deuxContreUn', 'seDemarquer'] };
+  // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
+  DR.slalom.situation = 'slalomJeu';
+  { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
+  // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
+  const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', tirConduite: 'tir', faceAFace: 'tir',
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', slalomJeu: 'conduite' };
+  for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
+  Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
+})();

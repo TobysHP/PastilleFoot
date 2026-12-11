@@ -1,0 +1,17 @@
+Exercices : lignesPasse · garde-fous : quatrePlots, rondo · 8 réglages · 16 parcours d'entraînement · population 14 · 2 cœurs · max 1 min · arrêt après 30 générations sans progrès
+Évaluation du point de départ…
+Départ (entraînement, niveau 100) : lignesPasse 12.0 (2/16 réussis)
+[0:29 / max 1 min] gén 1 | meilleur 0.702 × départ (−29.8 %, plus bas = mieux) | génération 0.953 | sigma 0.87 | dernier progrès (≥ 0,5 %) il y a 1/30 gén | 29.3 s/gén
+[0:54 / max 1 min] gén 2 | meilleur 0.702 × départ (−29.8 %, plus bas = mieux) | génération 0.970 | sigma 0.95 | dernier progrès (≥ 0,5 %) il y a 2/30 gén | 26.8 s/gén
+[1:19 / max 1 min] gén 3 | meilleur 0.418 × départ (−58.2 %, plus bas = mieux) | génération 0.881 | sigma 1.05 | dernier progrès (≥ 0,5 %) il y a 1/30 gén | 26.2 s/gén
+
+Recherche terminée en 1:25 (3 générations). Test final sur des parcours jamais vus…
+
+TEST sur 32 parcours jamais vus (niveau 100)
+lignesPasse départ 10.5 (1/32 réussis) → optimisé 7.1 (8/32 réussis)
+quatrePlots départ 3.2 (32/32 réussis) → optimisé 3.2 (32/32 réussis)
+rondo   départ 58.6 (0/32 réussis) → optimisé 53.7 (0/32 réussis)
+
+Par niveau (même test) — score départ → optimisé :
+niveau 20 : lignesPasse 34.7 → 31.5
+niveau 40 : lignesPasse 21.8 → 19.9
