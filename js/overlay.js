@@ -176,10 +176,33 @@
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Chemins du porteur (' + (team === 0 ? 'Rouges' : 'Bleus') + ')', -F.W + 8, -F.H + 16);
     ctx.restore();
   }
-  // mode : '' (rien) · 'fixe:1' / 'fixe:-1' · 'dyn:1' / 'dyn:-1' · 'ctl' · 'dm' · 'rt'
+  // « Prévision » : où l'équipe qui a le ballon pense que chacun sera dans T images (cercle pointillé relié au joueur).
+  // Pour juger à l'œil : la petite croix est la prévision faite il y a T images pour MAINTENANT — plus elle est près du
+  // joueur, plus la prévision était juste. L'erreur moyenne en direct est affichée en haut.
+  function drawForecast(ctx, m, T) {
+    const FC = PF.prevoir; if (!FC) return;
+    const lt = m.lastTouch, view = lt ? lt.team : 0, fc = FC.forecast(m, view, T), col = (t, a) => (t === 0 ? `rgba(255,120,110,${a})` : `rgba(130,170,255,${a})`);
+    const Q = (m._pv = m._pv && m._pv.T === T && m.tick >= m._pv.last ? m._pv : { T, q: [], e: 0, n: 0, last: 0 });
+    if (m.tick !== Q.last) { Q.q.push({ t: m.tick + T, f: fc.map((g) => ({ i: g.i, x: g.x, y: g.y, k: g.cls !== 'gardien' })) }); Q.last = m.tick; }
+    while (Q.q.length && Q.q[0].t < m.tick) Q.q.shift();
+    ctx.save(); ctx.lineWidth = 1.5;
+    if (Q.q.length && Q.q[0].t === m.tick) {   // la prévision d'il y a T images, comparée à maintenant
+      for (const g of Q.q[0].f) { const q = m.players[g.i]; if (!g.k) continue; const e = hyp(q.x - g.x, q.y - g.y); Q.e = Q.n ? Q.e * 0.995 + e * 0.005 : e; Q.n++;
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.moveTo(g.x - 4, g.y - 4); ctx.lineTo(g.x + 4, g.y + 4); ctx.moveTo(g.x - 4, g.y + 4); ctx.lineTo(g.x + 4, g.y - 4); ctx.stroke(); }
+    }
+    for (const g of fc) {
+      if (g.cls === 'gardien') continue;
+      ctx.strokeStyle = col(g.team, 0.45); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x, g.y); ctx.stroke();
+      ctx.strokeStyle = col(g.team, 0.95); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(g.x, g.y, F.PR, 0, 7); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Prévision à ${(T / 60).toFixed(T % 60 ? 1 : 0).replace('.', ',')} s, vue par les ${view === 0 ? 'Rouges' : 'Bleus'}` + (Q.n > 40 ? ` · erreur moyenne en direct : ${Math.round(Q.e)} px` : ''), -F.W + 8, -F.H + 16);
+    ctx.restore();
+  }
+  // mode : '' (rien) · 'fixe:1' / 'fixe:-1' · 'dyn:1' / 'dyn:-1' · 'ctl' · 'dm' · 'rt' · 'pv:30' / 'pv:60'
   function drawMaps(ctx, m, mode, brains, sel) {
     if (!mode) return; const [k, sg] = String(mode).split(':'), s = +sg || 1;
-    if (k === 'fixe') drawValue(ctx, s); else if (k === 'dm') drawDemarque(ctx, m, brains, sel); else if (k === 'rt') drawRoute(ctx, m); else drawControl(ctx, m, k, s);
+    if (k === 'fixe') drawValue(ctx, s); else if (k === 'dm') drawDemarque(ctx, m, brains, sel); else if (k === 'rt') drawRoute(ctx, m); else if (k === 'pv') drawForecast(ctx, m, +sg || 30); else drawControl(ctx, m, k, s);
   }
 
   PF.overlay = { draw, drawValue, drawControl, drawMaps, isCarrier, passColor: pc };

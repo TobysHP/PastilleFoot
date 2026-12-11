@@ -73,10 +73,10 @@ body[data-tab=ex] .matchonly,body[data-tab=match] .exonly{display:none!important
         <option value="">masquée</option>
         <option value="dyn:1">Valeur dynamique · Rouges</option><option value="dyn:-1">Valeur dynamique · Bleus</option>
         <option value="ctl">Maîtrise du terrain</option>
-        <option value="rt">Chemins du porteur</option><option value="dm">Où se démarquer (joueur sélectionné)</option>
+        <option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer (joueur sélectionné)</option>
         <option value="fixe:1">Valeur fixe · Rouges</option><option value="fixe:-1">Valeur fixe · Bleus</option></select></label>
       <span>Clique sur un joueur pour le régler. Pointillés : ce qu'il croit voir. Zone sombre : son angle mort.</span>
-      <span>Carte « valeur dynamique » : plus c'est rouge vif, plus la zone vaut cher ET l'équipe y arrive la première. « Maîtrise » : rouge = les Rouges y arrivent avant, bleu = les Bleus, sans couleur = disputé. « Chemins du porteur » : cases sombres = fermées par un adversaire ; plus c’est vert, plus l’endroit mène vite à une zone qui vaut cher en passant par l’espace ouvert ; pointillé blanc = le chemin que la carte propose.</span>
+      <span>Carte « valeur dynamique » : plus c'est rouge vif, plus la zone vaut cher ET l'équipe y arrive la première. « Maîtrise » : rouge = les Rouges y arrivent avant, bleu = les Bleus, sans couleur = disputé. « Chemins du porteur » : cases sombres = fermées par un adversaire ; plus c’est vert, plus l’endroit mène vite à une zone qui vaut cher en passant par l’espace ouvert ; pointillé blanc = le chemin que la carte propose. « Prévision » : cercle pointillé = où l’équipe qui a le ballon pense que chaque joueur sera ; petite croix = ce qu’elle avait prévu pour maintenant.</span>
     </div>
     <div id="feed"></div>
   </div>
@@ -191,7 +191,7 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
       <canvas id="exCv" aria-label="Terrain d'exercice"></canvas>
       <div class="exhud"><span id="exClock">0.0 s</span><span id="exPen"></span><span id="exInfo"></span></div>
       <div class="legend"><label><input type="checkbox" id="exAides" checked> Aides à la décision</label>
-        <label>Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
+        <label>Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
         <span>Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span></div>
     </div>
     <div class="card" id="exPanelCard" hidden><h2 id="exPanelTitle">Ce que voit le joueur</h2><div class="scroll"><table id="exPanel"></table></div><p class="muted" id="exPanelNote" style="margin:8px 0 0"></p></div>
@@ -224,6 +224,7 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
 <script src="js/coach.js"></script>
 <script src="js/valeur.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/prevoir.js"></script>
 <script src="js/gestes.js"></script>
 <script src="js/render.js"></script>
 <script src="js/overlay.js"></script>

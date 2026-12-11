@@ -33,7 +33,7 @@
     // Notion d'obstacle : contournement planifié et zone de répulsion autour des plots (et plus tard des adversaires)
     planClear: 37.7994, planDist: 22.3555, mpcClearR: 14.6926, mpcClear: 0.0179, mpcClearP: 17.8468,
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
-    precK: 0.3087, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 15.8077, orientBack: 0.6505, orientLead: 27.6017, orientQ: 0.9945, orientSpeed: 1.9506, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
+    precK: 0.3087, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 15.8077, orientBack: 0.6505, orientLead: 27.6017, orientQ: 0.9945, orientSpeed: 1.9506, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
     protOpp: 0.1107, protRange: 49.2515, protOut: 0.8281, protMargin: 59.9674, protTouch: 3.5711,
     protH: 46.4642, protSplit: 9.5388, protEvery: 2.228, protGap: 0.0101, protGapMax: 19.9998
   };
@@ -608,7 +608,7 @@
     const c = T ? Math.max(cl(bp), cl(T)) : cl(bp);
     return c >= 0 ? W.itStill * (1 - clamp01(c / W.itV)) : W.itStill + (W.itAway - W.itStill) * clamp01(-c / W.itV);
   }
-  function carryOptionsAI(m, br, A, v, p, bp, ax, hurry, W, lead = 0) {
+  function carryOptionsAI(m, br, A, v, p, bp, ax, hurry, W, lead = 0, mateP = 0) {   // mateP : chance de réussite de ma meilleure passe (0 = personne à qui donner)
     const Jg = PF.judge || (typeof require === 'function' ? (require('./decision.js'), PF.judge) : null); if (!Jg) return [];
     const me = { x: bp.x, y: bp.y, vx: 0, vy: 0, acc: p.acc, prof: p.prof, team: p.team, id: p.id };
     const opps = v.opps.filter((e) => e.seen).map((e) => ({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, acc: e.q.acc, prof: e.q.prof, team: e.q.team, id: e.id }));
@@ -646,9 +646,11 @@
           if (jr.why !== 'Sort du terrain') {
             const tTurn = W.turnT * hurry * (1 - (dir.x * ax.x + dir.y * ax.y)) / 2, margin = Math.max(-60, Math.min(60, jr.margin)) - tTurn - lead;
             const P = 1 / (1 + Math.exp(-(margin - W.pMargin) / W.pScale)), end = poly[poly.length - 1];
+            let near = 0; for (const e of v.mates) if (e.q.slot !== 0) near = Math.max(near, clamp01(1 - (hyp(e.x - bp.x, e.y - bp.y) - W.rtMateD) / 300));   // un partenaire de champ à portée (1 à moins de rtMateD px, 0 au-delà de +300)
             const val = posValue(jr.end, v) * 0.75 + W.progK * (jr.end.x - bp.x) * v.s / 150
               + (W.xtOn && W.xtGain && valueMap() ? W.xtGain * W.xtCarry * (fieldValue(jr.end, v.s, W) - fieldValue(bp, v.s, W)) : 0)
-              + W.rtBonus;   // petit avantage au tracé : il anticipe les virages, les directions fixes non
+              + W.rtBonus * (1 - clamp01(Math.max(W.rtMate * mateP, W.rtMateN * near)));   // petit avantage au tracé (il anticipe les virages) — qui fond quand j'ai un partenaire jouable :
+                                                                // seule, je suis le chemin ; à deux, le chemin m'éloigne du défenseur au lieu de le fixer
             out.push({ dir, name: 'par le chemin', kind: 'conduite', T: jr.end, P, margin, judge: jr.margin, val, tTurn, rk: lossFactor(bp, v, W), route: poly, routeT: end, rg: W.rtK ? rt.along(bp, jr.end) - rt0 : 0 });
           }
         }
@@ -674,7 +676,7 @@
     const lead = W.execRisk ? tArr : 0;
     const ax = norm(b.x - R.x, b.y - R.y);                      // à la réception, je fais face au ballon
     const range = Math.min(220 + A.vision * 320, p.kick * 95);
-    const opts = [...passOptionsAI(m, br, A, v, p, R, ax, 1, range, W, false, lead), ...carryOptionsAI(m, br, A, v, p, R, ax, 1, W, lead)];
+    const pso = passOptionsAI(m, br, A, v, p, R, ax, 1, range, W, false, lead), opts = [...pso, ...carryOptionsAI(m, br, A, v, p, R, ax, 1, W, lead, pso.reduce((a, o) => Math.max(a, o.P), 0))];
     let best = null; for (const o of opts) { o.u = OPT_U(o, W); if (!best || o.u > best.u) best = o; }
     br.prescan = best ? { t: m.tick, R, best, n: opts.length,
       dir: best.kind === 'conduite' ? best.dir : norm(best.T.x - R.x, best.T.y - R.y),
@@ -750,7 +752,7 @@
           c.push({ type: 'protect', C: { x: bp.x, y: bp.y }, R: 110, kind: 'garde', label: 'Protège, attend une solution', u: pk * W.holdU - W.holdRisk * W.pRisk * lossFactor(bp, v, W) * (1 - pk) + sp });
         }
         // CONDUITES : mêmes calculs que les passes — directions × chance de garder le ballon (course porteur / adversaire)
-        br.carryOpts = carryOptionsAI(m, br, A, v, p, bp, ax, hurry, W);
+        br.carryOpts = carryOptionsAI(m, br, A, v, p, bp, ax, hurry, W, 0, br.passOpts.reduce((a, o) => Math.max(a, o.P), 0));
         // En conduisant je garde mes solutions : même « coup d'avance » que pour une passe (où l'on compte ce que le
         // receveur a prévu ensuite). Ici : ma meilleure solution de passe du moment, que j'aurai encore après la conduite.
         let nextSelf = 0;
