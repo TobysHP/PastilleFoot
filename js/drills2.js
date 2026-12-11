@@ -379,7 +379,7 @@
   // Le pas d'après le taureau : deux défenseurs. L'un presse le ballon (et feinte parfois), l'autre COUVRE : il se tient entre les deux
   // meilleures solutions de la porteuse et saute sur la passe s'il peut l'intercepter. Mêmes principes pour les quatre joueuses :
   // passe seulement si elle a le temps de partir, contrôle posé si la receveuse a le temps (sinon une touche), placements par la valeur dynamique.
-  const KA = { hx: 320, hy: 250, T: 20, margin: 60, safe: 15, apart: 170, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3 };
+  const KA = { hx: 320, hy: 250, T: 20, margin: 60, safe: 15, apart: 170, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3, smart: 1, swap: 12, shadeD: 70, gap: 80, sep: 130 };
   // hx, hy : demi-côtés du rectangle · cover : où se tient le défenseur de couverture entre la porteuse (0) et le milieu de ses deux meilleures solutions (1) · jump : avance (images) qu'il lui faut pour sauter sur une passe
   const kaOpp = (D, look) => D.map((o) => ({ x: o.x + o.vx * look, y: o.y + o.vy * look, vx: o.vx, vy: o.vy, seen: true, q: o }));
   const kaLane = (ax, ay, bx, by, D, v0 = 4) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KA.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KA.look), v0) : 1);
@@ -458,31 +458,79 @@
         }
         inp[q.id] = play(d, br);
       }
-      // --- DÉFENSEURS : le plus près du ballon presse (et feinte parfois), l'autre couvre ---
+      // --- DÉFENSEURS ---
       const rng = d.rrng || Math.random, ti = D2.map((o) => U.intercept(o, b, o.acc, 120).t);
-      if (d.presser == null || ti[1 - d.presser] < ti[d.presser] - 10) d.presser = ti[0] <= ti[1] ? 0 : 1;
-      const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
-      let dm = d.dm;
-      if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
-        const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
-        dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
-          : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
-          : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
-        d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
-      }
-      const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
-      if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
-      else {
-        if (cut) { const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(KA.cutD, 0.45 * L);
-          d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + e.prof.name }; }
-        else d.brs[pr.id].action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
-        // couverture : entre les deux solutions que le presseur ne gêne pas ; il saute si la passe est interceptable ou si le ballon traîne près de lui
-        const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tr = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
-        if ((rec && tc < tr - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+      if (KA.smart > 0) {
+        // Une PAIRE : le presseur va sur la porteuse en FERMANT UN CÔTÉ (il arrive par la ligne de passe vers une solution extrême) ; l'autre se tient
+        // en retrait, de l'autre côté, entre les solutions restées ouvertes, et saute sur la passe. Quand le ballon change de joueuse, le plus proche
+        // d'elle devient presseur et l'ancien presseur redescend couvrir.
+        const tr = D2.map((o) => U.reachTime(o, holder.x, holder.y, o.acc));
+        if (d.presser == null || tr[1 - d.presser] < tr[d.presser] - KA.swap) { d.presser = tr[0] <= tr[1] ? 0 : 1; d.shade = null; }
+        const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
+        if (!d.shade || d.shade.h !== holder.id) {
+          // solutions rangées par angle autour de la porteuse ; il ferme une des deux extrêmes (celle du milieu reste à la couverture), la plus proche de sa course
+          const cx = opts.reduce((t, e) => t + e.x, 0) / opts.length - holder.x, cy = opts.reduce((t, e) => t + e.y, 0) / opts.length - holder.y;
+          const sa = (x, y) => Math.atan2(cx * y - cy * x, cx * x + cy * y), so = opts.map((e) => ({ e, a: sa(e.x - holder.x, e.y - holder.y) })).sort((x, y) => x.a - y.a);
+          const ap = sa(pr.x - holder.x, pr.y - holder.y), lo = so[0], hi = so[so.length - 1];
+          let pick = Math.abs(ap - lo.a) <= Math.abs(ap - hi.a) ? lo : hi; if (rng() < 0.3 * KA.feint) pick = pick === lo ? hi : lo;     // parfois il ferme l'autre côté
+          d.shade = { h: holder.id, e: pick.e.id, done: false };
+        }
+        let dm = d.dm;
+        if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+          const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
+          dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
+            : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
+            : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
+          d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
+        }
+        const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
+        const shut = m.players[cut ? dm.e : d.shade.e];                                // la solution que le presseur ferme en ce moment
+        if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
         else {
-          const rk = opts.map((e) => ({ e, s: PF.aiUtil.laneClear(holder.x, holder.y, e.x, e.y, kaOpp([pr], 0), 4) - hyp(e.x - holder.x, e.y - holder.y) / 2000 })).sort((x, y) => y.s - x.s);
-          const e1 = rk[0].e, e2 = (rk[1] || rk[0]).e, mx = (e1.x + e2.x) / 2, my = (e1.y + e2.y) / 2;
-          d.brs[cv.id].action = { type: 'support', spot: { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }, label: 'Couvre ' + e1.prof.name + ' et ' + e2.prof.name };
+          const u = norm(shut.x - holder.x, shut.y - holder.y), L = hyp(shut.x - holder.x, shut.y - holder.y);
+          if (cut) { const k = Math.min(KA.cutD, 0.45 * L); d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + shut.prof.name }; }
+          else {
+            const wp = { x: holder.x + u.x * KA.shadeD, y: holder.y + u.y * KA.shadeD };
+            if (hyp(pr.x - wp.x, pr.y - wp.y) < 28 || hyp(b.x - pr.x, b.y - pr.y) < KA.shadeD + 15) d.shade.done = true;
+            d.brs[pr.id].action = d.shade.done ? { type: 'chase', tackle: true, label: 'Presse en fermant ' + shut.prof.name } : { type: 'support', spot: wp, label: 'Vient fermer ' + shut.prof.name };
+          }
+          const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tq = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
+          if ((rec && tc < tq - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+          else {
+            const open = opts.filter((e) => e !== shut); let sp, lab;
+            const d0 = norm(open[0].x - holder.x, open[0].y - holder.y), d1 = open[1] ? norm(open[1].x - holder.x, open[1].y - holder.y) : d0, gap = Math.acos(Math.max(-1, Math.min(1, d0.x * d1.x + d0.y * d1.y))) * 180 / Math.PI;
+            if (open.length > 1 && gap <= KA.gap) { const mx = (open[0].x + open[1].x) / 2, my = (open[0].y + open[1].y) / 2; sp = { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }; lab = 'Couvre ' + open[0].prof.name + ' et ' + open[1].prof.name; }
+            else { const e = open.length > 1 && hyp(open[1].x - holder.x, open[1].y - holder.y) < hyp(open[0].x - holder.x, open[0].y - holder.y) ? open[1] : open[0]; sp = { x: holder.x + (e.x - holder.x) * KA.cover, y: holder.y + (e.y - holder.y) * KA.cover }; lab = 'Couvre ' + e.prof.name; }
+            const ds = hyp(sp.x - pr.x, sp.y - pr.y); if (ds < KA.sep) { const w = ds > 1 ? { x: (sp.x - pr.x) / ds, y: (sp.y - pr.y) / ds } : { x: -u.y, y: u.x }; sp = { x: pr.x + w.x * KA.sep, y: pr.y + w.y * KA.sep }; }   // jamais collé au presseur
+            sp.x = Math.max(-hx + 20, Math.min(hx - 20, sp.x)); sp.y = Math.max(-hy + 20, Math.min(hy - 20, sp.y));
+            d.brs[cv.id].action = { type: 'support', spot: sp, label: lab };
+          }
+        }
+      } else {
+        if (d.presser == null || ti[1 - d.presser] < ti[d.presser] - 10) d.presser = ti[0] <= ti[1] ? 0 : 1;
+        const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
+        let dm = d.dm;
+        if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+          const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
+          dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
+            : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
+            : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
+          d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
+        }
+        const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
+        if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
+        else {
+          if (cut) { const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(KA.cutD, 0.45 * L);
+            d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + e.prof.name }; }
+          else d.brs[pr.id].action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
+          // couverture : entre les deux solutions que le presseur ne gêne pas ; il saute si la passe est interceptable ou si le ballon traîne près de lui
+          const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tr = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
+          if ((rec && tc < tr - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+          else {
+            const rk = opts.map((e) => ({ e, s: PF.aiUtil.laneClear(holder.x, holder.y, e.x, e.y, kaOpp([pr], 0), 4) - hyp(e.x - holder.x, e.y - holder.y) / 2000 })).sort((x, y) => y.s - x.s);
+            const e1 = rk[0].e, e2 = (rk[1] || rk[0]).e, mx = (e1.x + e2.x) / 2, my = (e1.y + e2.y) / 2;
+            d.brs[cv.id].action = { type: 'support', spot: { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }, label: 'Couvre ' + e1.prof.name + ' et ' + e2.prof.name };
+          }
         }
       }
       for (const o of D2) inp[o.id] = play(d, d.brs[o.id]);
@@ -490,7 +538,7 @@
     },
     rules(d) {
       const m = d.m, b = m.ball, { hx, hy } = d.L;
-      if (d.reset > 0) { if (--d.reset === 0) { resetKA(d); d.streak0 = d.t; d.dm = null; d.presser = null; } return; }
+      if (d.reset > 0) { if (--d.reset === 0) { resetKA(d); d.streak0 = d.t; d.dm = null; d.presser = null; d.shade = null; } return; }
       for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; d.brs[e.p.id].planId = null; delete d.spots[e.p.id]; }
       const L = m.lastTouch;
       if (L && L.lastTouchTick === m.tick) {
