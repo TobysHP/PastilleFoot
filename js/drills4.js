@@ -986,22 +986,22 @@
   /* ======================= Supériorités numériques (échelle vers le match) ======================= */
   // Sur le vrai terrain, avec le vrai but et le gardien : n joueuses attaquent face à m défenseurs, de 3 contre 1 à 5 contre 4.
   // TOUT LE MONDE est joué par le cerveau du match (attaquantes ET défenseurs) : ce que le cerveau apprend ici, il l'a en match, et inversement.
-  // Le dernier barreau, 5 contre 5 avec gardiens, c'est le match. Huit situations par passage ; chacune dure jusqu'au but, à la perte du ballon ou 18 s.
-  const SUP = [[3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1];
+  // Le dernier barreau, 5 contre 5 avec gardiens, c'est le match. Huit situations par passage, qui partent du fond de la défense ; chacune dure jusqu'au but, à la perte du ballon ou 25 s.
+  const SUP = [[3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1], SUP_X0 = 190, SUP_T = 1500;   // départ à 190 px de sa ligne de but ; 25 s par situation
   const layoutSup = (n, md) => (rng) => {
     const j = (k) => (rng() - 0.5) * k, cy = (v) => Math.max(-F.H + 45, Math.min(F.H - 45, v)), sg = rng() < 0.5 ? 1 : -1;
-    const ax = -70 + j(120), ay = j(240);                                                       // la porteuse, vers le milieu du terrain
+    const ax = -F.W + SUP_X0 + j(100), ay = j(240);                                              // la porteuse part du fond de sa défense (avant : du milieu du terrain, x = -70)
     const relA = [[60, -200], [60, 200], [230, 20], [-130, -30]], relD = [[190, 0], [330, 130], [340, -130], [470, 0]];
-    const A = [{ x: ax, y: ay }]; for (let k = 0; k < n - 1; k++) A.push({ x: ax + relA[k][0] + j(60), y: cy(ay * 0.5 + sg * relA[k][1] + j(60)) });
+    const A = [{ x: ax, y: ay }]; for (let k = 0; k < n - 1; k++) A.push({ x: Math.max(-F.W + 60, ax + relA[k][0] + j(60)), y: cy(ay * 0.5 + sg * relA[k][1] + j(60)) });
     const D = []; for (let k = 0; k < md; k++) D.push({ x: Math.min(F.W - 150, ax + relD[k][0] + j(50)), y: cy(ay * 0.6 + sg * relD[k][1] + j(50)) });   // le premier défenseur face à elle, les autres en retrait
     return { A, D, ball: { x: ax + 24, y: ay }, info: `${n} contre ${md}` };
   };
   for (const [n, md] of SUP) {
     const key = `sup${n}${md}`;
     DR[key] = freePlay(key, {
-      label: `${n} contre ${md}`, defLabel: 'Défenseurs', n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      label: `${n} contre ${md}`, defLabel: 'Défenseurs', n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
       mates: Array.from({ length: n - 1 }, (_, i) => 'Partenaire ' + (i + 1)), opps: Array.from({ length: md }, (_, i) => 'Défenseur ' + (i + 1)),
-      desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 18 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
+      desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses partent du fond de leur défense et attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 25 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
       place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); L.D.forEach((a, i) => place(P[n + i], a.x, a.y)); place(d.m.ball, L.ball.x, L.ball.y); },
       opp() {}
     });
