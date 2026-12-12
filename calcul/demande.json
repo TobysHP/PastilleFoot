@@ -1,11 +1,12 @@
 {
  "type": "4c2",
- "nom": "4c2-nuit-1",
- "minutes": 235,
+ "nom": "4c2-forme-1",
+ "minutes": 115,
+ "fixe": { "shape": 1 },
+ "depart": { "dS": 280, "dF": 400, "shR": 60, "minD": 120 },
  "groupes": [
-  { "nom": "tout", "jobs": 4, "essais": 48, "candidats": 24 },
-  { "nom": "precis", "jobs": 2, "essais": 96, "candidats": 16 },
-  { "nom": "vingt", "jobs": 2, "essais": 64, "candidats": 20, "keys": "margin,safe,apart,stay,walk,ctl,go,goP,goH,pressT,holdT,carryT,carryD,carryP,ctlT,minD,val,vEnd,vOT" }
+  { "nom": "forme", "jobs": 6, "essais": 48, "candidats": 24 },
+  { "nom": "forme-precis", "jobs": 2, "essais": 96, "candidats": 16 }
  ],
  "bilan": { "essais": 400 }
 }

@@ -14,12 +14,13 @@ if (cmd === 'plan') {
   fs.writeFileSync(path.join(OUT, `job-${j.id}.meta.json`), JSON.stringify(j));
   const env = { ...process.env, OPT_OUT: path.join(OUT, `job-${j.id}.json`), OPT_LOG: path.join(OUT, `job-${j.id}.log`), OPT_CORES: String(os.cpus().length) };
   if (j.keys) env.OPT_KEYS = j.keys; else delete env.OPT_KEYS;
+  if (D.fixe) env.OPT_FIX = JSON.stringify(D.fixe); if (D.depart) env.OPT_START = JSON.stringify(D.depart);
   const r = cp.spawnSync(process.execPath, [path.join(__dirname, 'optimise-4c2.js'), String(D.minutes), String(j.essais), String(j.candidats)], { stdio: 'inherit', cwd: DIR, env });
   process.exit(r.status || 0);
 } else if (cmd === 'bilan') {
   const NS = (D.bilan && D.bilan.essais) || 300, NW = Math.max(1, os.cpus().length), workers = Array.from({ length: NW }, () => cp.fork(path.join(__dirname, 'optimise-4c2.js'), ['worker']));
   const cands = [{ nom: 'réglages de départ', params: {} }];
-  for (const j of jobs) { const f = path.join(OUT, `job-${j.id}.json`); if (!fs.existsSync(f)) continue; const st = JSON.parse(fs.readFileSync(f, 'utf8')); cands.push({ nom: `recherche ${j.id} (${j.groupe}, ${st.gen} générations)`, job: j.id, groupe: j.groupe, gen: st.gen, params: st.mean, hist: st.hist }); }
+  for (const j of jobs) { const f = path.join(OUT, `job-${j.id}.json`); if (!fs.existsSync(f)) continue; const st = JSON.parse(fs.readFileSync(f, 'utf8')); cands.push({ nom: `recherche ${j.id} (${j.groupe}, ${st.gen} générations)`, job: j.id, groupe: j.groupe, gen: st.gen, params: { ...(D.fixe || {}), ...st.mean }, hist: st.hist }); }
   const seeds = Array.from({ length: NS }, (_, i) => 500000 + i), chunk = Math.ceil(NS / 4), tasks = [];
   cands.forEach((c, ci) => { for (let k = 0; k < NS; k += chunk) tasks.push({ ci, params: c.params, seeds: seeds.slice(k, k + chunk) }); });
   let next = 0, done = 0; const acc = cands.map(() => ({ losses: 0, passes: 0, clean: 0, n: 0 }));

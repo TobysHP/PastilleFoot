@@ -8,10 +8,13 @@ const SPACE = {   // réglage : [min, max, écart de départ]
   margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7],
   go: [0.3, 0.85, 0.08], goP: [0.1, 0.6, 0.08], goH: [0.15, 0.7, 0.08], pressT: [20, 80, 9], holdT: [15, 90, 10], carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
   ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5],
-  rad: [120, 2000, 300], spotT: [4, 40, 5], dK: [0, 1, 0.15], leadT: [0, 25, 4], planAway: [0, 1, 0.15]   // réglages de fond ajoutés pour la seconde recherche
+  rad: [120, 2000, 300], spotT: [4, 40, 5], dK: [0, 1, 0.15], leadT: [0, 25, 4], planAway: [0, 1, 0.15],   // réglages de fond ajoutés pour la seconde recherche
+  aS: [50, 120, 10], dS: [150, 400, 35], dF: [200, 520, 45], shR: [30, 200, 25]   // organisation à plusieurs (à utiliser avec OPT_FIX={"shape":1})
 };
+// OPT_FIX : réglages imposés à tous les candidats (JSON, ex. {"shape":1}) · OPT_START : point de départ de la recherche (JSON), sinon les réglages du jeu
+const FIX = JSON.parse(process.env.OPT_FIX || '{}'), START = JSON.parse(process.env.OPT_START || '{}');
 // OPT_KEYS : liste des réglages à chercher (par défaut tous) · OPT_OUT / OPT_LOG : fichiers d'état et de journal · OPT_CORES : nombre de cœurs
-const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE);
+const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE).filter((k) => !['aS', 'dS', 'dF', 'shR'].includes(k) || FIX.shape > 0);
 if (process.argv[2] === 'worker') {
   global.window = global;
   for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4']) require(dir + '/js/' + f + '.js');
@@ -44,13 +47,13 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
   global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2']) require(dir + '/js/' + f + '.js');
   const BASE = {}; for (const k of KEYS) BASE[k] = PF.drills.KA[k];
   let st = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
-  if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: { ...BASE }, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
+  if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: clampP({ ...BASE, ...START }), fix: FIX, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
   const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);
   log(`Recherche 4 contre 2 : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
   while ((Date.now() - t0) / 60000 < MIN) {
     const g0 = Date.now(), seeds = Array.from({ length: NS }, (_, i) => 100000 + st.gen * 1000 + i);
     const cands = Array.from({ length: LAM }, () => { const z = {}, x = {}; for (const k of KEYS) { z[k] = gauss(); x[k] = st.mean[k] + st.sig[k] * z[k]; } return { x: clampP(x), z }; });
-    const res = await runAll([{ params: st.base, seeds }, { params: st.mean, seeds }, ...cands.map((c) => ({ params: c.x, seeds }))]);
+    const res = await runAll([{ params: st.base, seeds }, { params: { ...FIX, ...st.mean }, seeds }, ...cands.map((c) => ({ params: { ...FIX, ...c.x }, seeds }))]);   // les réglages de départ sont rejoués SANS les réglages imposés : c'est le jeu actuel
     const rb = res[0], rm = res[1]; cands.forEach((c, i) => { c.r = res[i + 2]; c.f = c.r.losses - 0.02 * c.r.passes; });   // moins de ballons perdus, et à égalité plus de passes
     cands.sort((a, b) => a.f - b.f);
     const nm = {}; for (const k of KEYS) { nm[k] = 0; let z2 = 0; for (let i = 0; i < MU; i++) { nm[k] += w[i] * cands[i].x[k]; z2 += w[i] * ((cands[i].x[k] - st.mean[k]) / (st.sig[k] || 1e-9)) ** 2; }

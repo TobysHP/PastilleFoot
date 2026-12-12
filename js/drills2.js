@@ -386,7 +386,7 @@
   // Avant la recherche : margin 60, safe 15, apart 170, stay 0.15, walk 250, vEnd 5, vOT 5, ctl 25, go 0.6, goP 0.35, goH 0.4, val 0, carryT 60, carryD 70, carryP 0.6, ctlT 0, minD 150, pressT 45, holdT 45.
   const KA = { hx: 320, hy: 250, T: 20, margin: 35, safe: 11.5, apart: 229, stay: 0.167, walk: 421, step: 25, vEnd: 5.33, vOT: 4.69, ctl: 16.2, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3, smart: 1, swap: 12, shadeD: 70, gap: 80, sep: 130, v0: 5, rand: 0, model: 1,
     go: 0.677, goP: 0.269, goH: 0.534, val: 0.143, otPhys: 1, carry: 1, carryT: 47.4, carryD: 76.9, carryP: 0.368, meet: 1, ctlT: 5.8, minD: 191, pressT: 36.7, holdT: 45.3,
-    rad: 2000, spotT: 10, dK: 0, leadT: 10, planAway: 0 };   // rad : rayon de recherche d'une place autour de soi · spotT : images entre deux choix de place · dK : poids de l'éloignement des défenseurs · leadT : avance donnée à la passe · planAway : part du contrôle orienté à l'opposé du défenseur
+    rad: 2000, spotT: 10, dK: 0, leadT: 10, planAway: 0, spK: 0, spH: 0, spA: 85, srcMeet: 0, resp: 0, cvT: 30, shape: 0, aS: 85, dS: 230, dF: 330, shR: 80 };   // rad : rayon de recherche d'une place autour de soi · spotT : images entre deux choix de place · dK : poids de l'éloignement des défenseurs · leadT : avance donnée à la passe · planAway : part du contrôle orienté à l'opposé du défenseur
   // hx, hy : demi-côtés du rectangle · cover : où se tient le défenseur de couverture entre la porteuse (0) et le milieu de ses deux meilleures solutions (1) · jump : avance (images) qu'il lui faut pour sauter sur une passe
   const kaOpp = (D, look) => D.map((o) => ({ x: o.x + o.vx * look, y: o.y + o.vy * look, vx: o.vx, vy: o.vy, seen: true, q: o }));
   const kaLane = (ax, ay, bx, by, D, v0 = KA.v0) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KA.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KA.look), v0) : 1);
@@ -430,6 +430,14 @@
     for (const O of nexts) { const u2 = norm(O.x - c.x, O.y - c.y), tex = PF.execT(u1.x * u2.x + u1.y * u2.y, 1.5); best = Math.max(best, (0.6 + 0.4 * kaWay(c.x, c.y, O.x, O.y, D, { x: O.x, y: O.y, vx: 0, vy: 0, acc: D[0].acc })) / (1 + Math.exp(-(M - W.txP * tex - W.txLat) / W.txScale))); }
     return kaWay(src.x, src.y, c.x, c.y, D, R0) * best;
   };
+  /* Écart d'angle entre les solutions d'une porteuse placée en o (degrés) : le plus petit écart entre deux solutions voisines.
+     Pourquoi ça compte : le presseur ferme une solution extrême, et le défenseur de couverture tient les deux autres À LA FOIS si elles sont
+     à moins de 80° l'une de l'autre. Au-delà, il doit en choisir une, et l'autre est libre. */
+  const kaGap = (o, pts) => {
+    const cx = pts.reduce((t, e) => t + e.x, 0) / pts.length - o.x, cy = pts.reduce((t, e) => t + e.y, 0) / pts.length - o.y;
+    const an = pts.map((e) => Math.atan2(cx * (e.y - o.y) - cy * (e.x - o.x), cx * (e.x - o.x) + cy * (e.y - o.y)) * 180 / Math.PI).sort((x, y) => x - y);
+    let g = 360; for (let k = 1; k < an.length; k++) g = Math.min(g, an[k] - an[k - 1]); return g;
+  };
   Dr.KA = KA; Dr.kaValue = kaValue; Dr.kaPass = kaPass;
   DR.quatreDeux = {
     label: 'Quatre contre deux', timeout: KA.T, usesDef: true, defLabel: 'Défenseurs', geste: 'jeu',
@@ -445,6 +453,18 @@
       const where = (e) => ({ x: e.x + e.vx * KA.leadT, y: e.y + e.vy * KA.leadT });
       const inside = (p, mg = 30) => Math.abs(p.x) < hx - mg && Math.abs(p.y) < hy - mg;
       const holder = d.passTo != null ? m.players[d.passTo] : near;
+      // ORGANISATION À PLUSIEURS (KA.shape) : autour de la porteuse, un soutien de chaque côté (à ±aS de la direction du centre, à dS) et une joueuse
+      // plus loin vers l'intérieur (dF). Les trois rôles sont répartis au plus court ; chacune cherche ensuite sa meilleure place PRÈS de son rôle.
+      let roleT = null;
+      if (KA.shape > 0) {
+        const cn = hyp(holder.x, holder.y), n0 = cn > 30 ? { x: -holder.x / cn, y: -holder.y / cn } : (d.shN || { x: 1, y: 0 }); d.shN = n0;
+        const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) }), aS = KA.aS * Math.PI / 180, mgn = KA.margin;
+        const cl = (p) => ({ x: Math.max(-hx + mgn, Math.min(hx - mgn, p.x)), y: Math.max(-hy + mgn, Math.min(hy - mgn, p.y)) });
+        const L1 = rot(n0, aS), R1 = rot(n0, -aS), T3 = [cl({ x: holder.x + L1.x * KA.dS, y: holder.y + L1.y * KA.dS }), cl({ x: holder.x + R1.x * KA.dS, y: holder.y + R1.y * KA.dS }), cl({ x: holder.x + n0.x * KA.dF, y: holder.y + n0.y * KA.dF })];
+        const off = A4.filter((x) => x !== holder), perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        let bestP = null, bestC = 1e9; for (const pm of perms) { let c = 0; for (let k = 0; k < 3; k++) c += hyp(off[k].x - T3[pm[k]].x, off[k].y - T3[pm[k]].y); if (d.shA && d.shA.h === holder.id && pm.every((v, k) => d.shA.ids[k] === off[k].id && d.shA.pm[k] === v)) c -= 60; if (c < bestC) { bestC = c; bestP = pm; } }
+        d.shA = { h: holder.id, ids: off.map((x) => x.id), pm: bestP }; roleT = {}; off.forEach((x, k) => { roleT[x.id] = T3[bestP[k]]; });
+      }
       for (const q of A4) {
         const br = d.brs[q.id], mates = A4.filter((x) => x !== q);
         if (d.passTo === q.id) {
@@ -510,15 +530,36 @@
           else br.action = { type: 'protect', noReflex: true, C: { x: 0, y: 0 }, R: Math.min(hx, hy) * 0.8, label: tp < 45 ? 'Protège le ballon' : 'Attend une solution' };
         } else {
           // --- SANS BALLON : la place qui vaut le plus (être trouvable, et avoir une bonne suite), sans marcher sur celle d'une partenaire ---
-          const srcP = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : near, src = d.passTo != null && d.passTo !== q.id ? srcP : b, old = d.spots[q.id];
+          const srcP = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : near, old = d.spots[q.id];
+          // d'où partira la passe suivante : le ballon s'il est au pied ; pendant qu'il vole, le point où la receveuse le REJOINDRA (KA.srcMeet), pas sa place actuelle
+          let src = b; if (d.passTo != null && d.passTo !== q.id) { src = srcP; if (KA.srcMeet > 0 && bv > 0.3) { const ip = U.intercept(srcP, b, srcP.acc, 120); src = { x: ip.x, y: ip.y }; } }
           const others = mates.filter((x) => x !== srcP).map((x) => d.spots[x.id] || x);
           const sT = Math.max(2, Math.round(KA.spotT));
           if (!old || m.tick % sT === q.id % sT) {
             let bsc = -1e9, bp = old || { x: q.x, y: q.y };
             for (let gx = -hx + KA.margin; gx <= hx - KA.margin; gx += KA.step) for (let gy = -hy + KA.margin; gy <= hy - KA.margin; gy += KA.step) {
               if (hyp(gx - src.x, gy - src.y) < KA.minD || hyp(gx - q.x, gy - q.y) > KA.rad) continue;
-              let sc = kaValue({ x: gx, y: gy }, src, others, D2) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk + (KA.dK > 0 ? KA.dK * Math.min(1, kaNear(D2, gx, gy) / 170) : 0);
+              if (roleT && roleT[q.id] && hyp(gx - roleT[q.id].x, gy - roleT[q.id].y) > KA.shR) continue;      // sa place : près de son rôle
+              // Réponse des défenseurs (KA.resp) : le défenseur de couverture ne restera pas où il est, il se replacera en fonction de MA place.
+              // Je juge donc la place avec lui là où il ira (sa règle : entre les deux solutions ouvertes si elles sont à moins de 80° l'une de l'autre, sinon sur la plus proche).
+              let Dv = D2;
+              if (KA.resp > 0 && d.presser != null) {
+                const prD = D2[d.presser], cvD = D2[1 - d.presser], me = { x: gx, y: gy, id: q.id }, opts2 = [me, ...mates.filter((x) => x !== srcP).map((x) => ({ x: (d.spots[x.id] || x).x, y: (d.spots[x.id] || x).y, id: x.id }))];
+                const shutId = d.shade && d.shade.h === srcP.id ? d.shade.e : null, open2 = opts2.filter((e) => e.id !== shutId), H0 = src;
+                if (open2.length) {
+                  const e0 = open2[0], e1 = open2[1] || open2[0], d0 = norm(e0.x - H0.x, e0.y - H0.y), d1 = norm(e1.x - H0.x, e1.y - H0.y), gp = Math.acos(Math.max(-1, Math.min(1, d0.x * d1.x + d0.y * d1.y))) * 180 / Math.PI;
+                  let tx2, ty2; if (open2.length > 1 && gp <= KA.gap) { tx2 = H0.x + ((e0.x + e1.x) / 2 - H0.x) * KA.cover; ty2 = H0.y + ((e0.y + e1.y) / 2 - H0.y) * KA.cover; }
+                  else { const e = open2.length > 1 && hyp(e1.x - H0.x, e1.y - H0.y) < hyp(e0.x - H0.x, e0.y - H0.y) ? e1 : e0; tx2 = H0.x + (e.x - H0.x) * KA.cover; ty2 = H0.y + (e.y - H0.y) * KA.cover; }
+                  const dd = hyp(tx2 - cvD.x, ty2 - cvD.y), k2 = dd > 1 ? Math.min(1, KA.cvT * 2.6 / dd) : 0;
+                  Dv = [prD, { x: cvD.x + (tx2 - cvD.x) * k2, y: cvD.y + (ty2 - cvD.y) * k2, vx: 0, vy: 0, acc: cvD.acc }];
+                }
+              }
+              let sc = kaValue({ x: gx, y: gy }, src, others, Dv) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk + (KA.dK > 0 ? KA.dK * Math.min(1, kaNear(D2, gx, gy) / 170) : 0);
               for (const O of others) if (hyp(gx - O.x, gy - O.y) < KA.apart) sc -= 0.6;
+              // angles de passe : (1) avec moi ici, les solutions de la porteuse sont-elles assez écartées pour que la couverture ne puisse pas en tenir deux ?
+              // (2) si je reçois ici, mes propres solutions le seront-elles (un coin n'offre que 90°) ?
+              if (KA.spK > 0) sc += KA.spK * Math.min(1, kaGap(src, [{ x: gx, y: gy }, ...others]) / KA.spA);
+              if (KA.spH > 0) sc += KA.spH * Math.min(1, kaGap({ x: gx, y: gy }, [srcP, ...others]) / KA.spA);
               if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
             }
             d.spots[q.id] = bp; (d.ctx || (d.ctx = {}))[q.id] = { src: { x: src.x, y: src.y }, others: others.map((O) => ({ x: O.x, y: O.y })) };
