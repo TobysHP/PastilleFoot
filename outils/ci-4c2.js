@@ -3,8 +3,9 @@
 //   node outils/ci.js plan | job <n> | bilan     (ci.js délègue ici quand la demande est de type 4c2)
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), DIR = path.resolve(__dirname, '..');
 const D = JSON.parse(fs.readFileSync(path.join(DIR, 'calcul', 'demande.json'), 'utf8')), OUT = path.join(DIR, 'calcul', 'out'), cmd = process.argv[2];
+if (D.type === 'echelle') { process.env.OPT_MODE = 'echelle'; if (D.barreaux) process.env.OPT_RUNGS = D.barreaux; }   // recherche des réglages du joueur en possession sur l'échelle des supériorités numériques
 if (D.exercice) process.env.OPT_DRILL = D.exercice;   // quatreDeux (par défaut) ou quatreDeuxOriente
-const ORIENTE = D.exercice === 'quatreDeuxOriente';
+const ORIENTE = D.exercice === 'quatreDeuxOriente', ECH = D.type === 'echelle';
 const jobs = []; for (const g of D.groupes) for (let i = 0; i < g.jobs; i++) jobs.push({ id: jobs.length, groupe: g.nom, keys: g.keys || '', essais: g.essais || 48, candidats: g.candidats || 20 });
 if (cmd === 'plan') {
   const line = 'matrix=' + JSON.stringify({ job: jobs.map((j) => j.id) });
@@ -29,8 +30,8 @@ if (cmd === 'plan') {
   const finish = () => {
     cands.forEach((c, i) => { const a = acc[i]; c.pertes = +(a.losses / a.n).toFixed(3); c.passes = +(a.passes / a.n).toFixed(1); c.propres = +(a.clean / a.n).toFixed(3); });
     const rank = cands.slice().sort((a, b) => a.pertes - b.pertes), dir = path.join(DIR, 'calcul', 'resultats', D.nom); fs.mkdirSync(dir, { recursive: true });
-    const md = [`# Bilan ${D.nom}` + (process.env.CALCUL_RUN ? ` (calcul n° ${process.env.CALCUL_RUN})` : ''), '', (ORIENTE ? `Quatre contre deux orienté (8 ballons à amener dans la zone), défenseurs en paire niveau 100. Chaque jeu de réglages est rejoué sur ${NS} passages jamais vus pendant les recherches. « Perdus » compte les ballons non amenés dans la zone sur 8, plus 0,05 par seconde mise en moyenne.` : `Quatre contre deux, défenseurs en paire niveau 100. Chaque jeu de réglages est rejoué sur ${NS} essais de 20 s jamais vus pendant les recherches.`), '',
-      (ORIENTE ? '| Réglages | Ballons perdus sur 8 | (sans objet) | Passages à 8 sur 8 |' : '| Réglages | Ballons perdus par 20 s | Passes | Essais sans perte |'), '|---|---|---|---|', ...rank.map((c) => `| ${c.nom} | ${c.pertes.toFixed(2)} | ${c.passes} | ${(100 * c.propres).toFixed(0)} % |`), '',
+    const md = [`# Bilan ${D.nom}` + (process.env.CALCUL_RUN ? ` (calcul n° ${process.env.CALCUL_RUN})` : ''), '', (ECH ? `Échelle des supériorités numériques (${process.env.OPT_RUNGS || 'sup21,sup31,sup32'}), tout le monde joué par le cerveau du match, joueur en possession allumé. Chaque jeu de réglages est rejoué sur ${NS} passages jamais vus. « Coût » : 0 si but, sinon 1 moins la moitié du chemin parcouru ; « Buts » : part de situations qui finissent par un but.` : ORIENTE ? `Quatre contre deux orienté (8 ballons à amener dans la zone), défenseurs en paire niveau 100. Chaque jeu de réglages est rejoué sur ${NS} passages jamais vus pendant les recherches. « Perdus » compte les ballons non amenés dans la zone sur 8, plus 0,05 par seconde mise en moyenne.` : `Quatre contre deux, défenseurs en paire niveau 100. Chaque jeu de réglages est rejoué sur ${NS} essais de 20 s jamais vus pendant les recherches.`), '',
+      (ECH ? '| Réglages | Coût | Buts (part) | Passages à 8 buts sur 8 |' : ORIENTE ? '| Réglages | Ballons perdus sur 8 | (sans objet) | Passages à 8 sur 8 |' : '| Réglages | Ballons perdus par 20 s | Passes | Essais sans perte |'), '|---|---|---|---|', ...rank.map((c) => `| ${c.nom} | ${c.pertes.toFixed(2)} | ${c.passes} | ${(100 * c.propres).toFixed(0)} % |`), '',
       '## Meilleurs réglages', '', '```', JSON.stringify(Object.fromEntries(Object.entries(rank[0].params).map(([k, v]) => [k, +(+v).toFixed(3)]))), '```', ''].join('\n');
     fs.writeFileSync(path.join(dir, 'bilan.md'), md); fs.writeFileSync(path.join(dir, 'bilan.json'), JSON.stringify({ nom: D.nom, essais: NS, classement: rank.map((c) => ({ nom: c.nom, job: c.job, groupe: c.groupe, gen: c.gen, pertes: c.pertes, passes: c.passes, propres: c.propres, params: c.params, hist: c.hist })) }, null, 1));
     console.log(md); for (const w of workers) w.kill(); process.exit(0);

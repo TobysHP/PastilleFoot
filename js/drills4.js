@@ -987,7 +987,7 @@
   // Sur le vrai terrain, avec le vrai but et le gardien : n joueuses attaquent face à m défenseurs, de 3 contre 1 à 5 contre 4.
   // TOUT LE MONDE est joué par le cerveau du match (attaquantes ET défenseurs) : ce que le cerveau apprend ici, il l'a en match, et inversement.
   // Le dernier barreau, 5 contre 5 avec gardiens, c'est le match. Huit situations par passage, qui partent du fond de la défense ; chacune dure jusqu'au but, à la perte du ballon ou 25 s.
-  const SUP = [[3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1], SUP_X0 = 190, SUP_T = 1500;   // départ à 190 px de sa ligne de but ; 25 s par situation
+  const SUP = [[2, 1], [3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1], SUP_X0 = 190, SUP_T = 1500;   // départ à 190 px de sa ligne de but ; 25 s par situation
   const layoutSup = (n, md) => (rng) => {
     const j = (k) => (rng() - 0.5) * k, cy = (v) => Math.max(-F.H + 45, Math.min(F.H - 45, v)), sg = rng() < 0.5 ? 1 : -1;
     const ax = -F.W + SUP_X0 + j(100), ay = j(240);                                              // la porteuse part du fond de sa défense (avant : du milieu du terrain, x = -70)

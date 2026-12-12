@@ -4,7 +4,22 @@
 // sont rejoués à chaque génération, pour suivre le vrai progrès. État écrit à chaque génération dans outils/optim-4c2.json (reprise possible).
 // Usage : node outils/optimise-4c2.js [minutes=360] [essais par candidat=48] [candidats=20]
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process'), dir = path.resolve(__dirname, '..');
-const SPACE = {   // réglage : [min, max, écart de départ]
+// MODE ÉCHELLE (OPT_MODE=echelle, ou le mot « echelle » en dernier argument) : on cherche les réglages du joueur du match en possession (js/possession.js, pz_<nom>),
+// jugés sur les barreaux de l'échelle des supériorités numériques (OPT_RUNGS, par défaut sup21,sup31,sup32), attaquantes ET défenseurs joués par le cerveau du match.
+// Coût d'une situation : 0 si but, sinon 1 − la moitié du chemin parcouru vers le but. « passes » = part de buts ; « clean » = part de passages à 8 buts sur 8.
+if (process.argv.includes('echelle')) process.env.OPT_MODE = 'echelle';
+const ECH = process.env.OPT_MODE === 'echelle', RUNGS = (process.env.OPT_RUNGS || 'sup21,sup31,sup32').split(',');
+const SPACE_PZ = {
+  safe: [5, 35, 5], vEnd: [3.5, 6, 0.4], vOT: [3, 6, 0.5], ctl: [3, 40, 6], ctlT: [0, 30, 5], minD: [70, 200, 20], pressT: [15, 80, 10], spotT: [3, 12, 1.5], dK: [0, 1, 0.15], leadT: [5, 35, 5], planAway: [0, 1, 0.15],
+  carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
+  aA: [0, 80, 10], dA: [100, 320, 35], aP: [0, 60, 10], dP: [200, 520, 50], aS: [100, 180, 15], dS: [100, 300, 30], aL: [40, 120, 15], dL: [120, 350, 35], goalK: [0, 1, 0.15],
+  margin: [35, 110, 12], edge: [20, 90, 12], apart: [80, 220, 25], shR: [30, 120, 15], gLine: [60, 200, 20],
+  shootQ: [0.15, 0.8, 0.08], shootQP: [0.05, 0.5, 0.06], shootD: [80, 260, 25], lead2: [30, 160, 20], lead3: [100, 300, 30], vSp: [2, 5, 0.4], spLead: [-5, 20, 4],
+  gainMin: [20, 150, 20], pNow: [0.5, 0.95, 0.06], vNow: [0.2, 0.9, 0.08], wProg: [0, 1.5, 0.2], wFree: [0, 1, 0.12], wShot: [0, 2, 0.25], wTex: [0, 1.2, 0.15], passMax: [1, 2.5, 0.2],
+  runM: [-10, 50, 8], runD: [40, 140, 15], runA: [0, 20, 3], run2D: [100, 350, 35], run2M: [-30, 40, 8], pMin: [0.3, 0.9, 0.08], runS: [0, 25, 4], cV: [1.4, 2.6, 0.15], sideK: [0, 0.5, 0.07],
+  goP: [0.1, 0.7, 0.08], engT: [30, 130, 14], stride: [0.6, 2.2, 0.2]
+};
+const SPACE_4C2 = {   // réglage : [min, max, écart de départ]
   margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7],
   go: [0.3, 0.85, 0.08], goP: [0.1, 0.6, 0.08], goH: [0.15, 0.7, 0.08], pressT: [20, 80, 9], holdT: [15, 90, 10], carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
   ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5],
@@ -13,16 +28,31 @@ const SPACE = {   // réglage : [min, max, écart de départ]
   dirW: [0, 1, 0.15], prog: [0, 1.5, 0.2], progS: [0, 1, 0.15], runM: [5, 60, 8], runD: [40, 160, 20]   // jeu orienté (exercice quatreDeuxOriente seulement)
 };
 // OPT_DRILL : exercice cherché, quatreDeux (par défaut) ou quatreDeuxOriente. Pour ce dernier, « ballons perdus » = ballons non amenés dans la zone, sur 8.
+const SPACE = ECH ? SPACE_PZ : SPACE_4C2;
 const DRILL = process.env.OPT_DRILL || 'quatreDeux', ORIENTE = DRILL === 'quatreDeuxOriente', DIRK = ['dirW', 'prog', 'progS', 'runM', 'runD'];
 // OPT_FIX : réglages imposés à tous les candidats (JSON, ex. {"shape":1}) · OPT_START : point de départ de la recherche (JSON), sinon les réglages du jeu
 const FIX = JSON.parse(process.env.OPT_FIX || '{}'), START = JSON.parse(process.env.OPT_START || '{}');
 // OPT_KEYS : liste des réglages à chercher (par défaut tous) · OPT_OUT / OPT_LOG : fichiers d'état et de journal · OPT_CORES : nombre de cœurs
-const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE).filter((k) => (!['aS', 'dS', 'dF', 'shR'].includes(k) || FIX.shape > 0) && (!DIRK.includes(k) || ORIENTE));
+const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : ECH ? Object.keys(SPACE) : Object.keys(SPACE).filter((k) => (!['aS', 'dS', 'dF', 'shR'].includes(k) || FIX.shape > 0) && (!DIRK.includes(k) || ORIENTE));
 if (process.argv[2] === 'worker') {
   global.window = global;
   for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4']) require(dir + '/js/' + f + '.js');
   const P = PF.profiles, KA = ORIENTE ? PF.drills.KZ : PF.drills.KA, DEF = { ...KA };
   const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  if (ECH) {
+    require(dir + '/js/possession.js');
+    process.on('message', (job) => {
+      const att = { ...PF.aiParams, possOn: 1 }; for (const k in (job.params || {})) att['pz_' + k] = job.params[k];
+      let cost = 0, goals = 0, n = 0, clean = 0, np = 0;
+      for (const s of job.seeds) for (const key of RUNGS) {
+        Math.random = mulberry(s + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
+        const d = PF.drills.create(key, pr, s * 7919, { defLevel: 100 }); d.m.wt = [att, { ...PF.aiParams }]; let it = 0; while (!d.done && it < 80000) { PF.drills.tick(d); it++; }
+        let g = 0; for (const r of d.results) { n++; if (r.goal) { goals++; g++; } else cost += 1 - 0.5 * (r.prog || 0); } np++; if (g === d.results.length) clean++;
+      }
+      process.send({ id: job.id, losses: cost / n, passes: goals / n, clean: clean / np });
+    });
+    return;
+  }
   process.on('message', (job) => {
     Object.assign(KA, DEF, job.params || {});
     let losses = 0, passes = 0, clean = 0;
@@ -36,7 +66,7 @@ if (process.argv[2] === 'worker') {
   });
   return;
 }
-const MIN = +process.argv[2] || 360, NS = +process.argv[3] || 48, LAM = +process.argv[4] || 20, OUT = process.env.OPT_OUT || path.join(__dirname, 'optim-4c2.json'), LOG = process.env.OPT_LOG || path.join(__dirname, 'optim-4c2.log');
+const MIN = +process.argv[2] || 360, NS = +process.argv[3] || 48, LAM = +process.argv[4] || 20, OUT = process.env.OPT_OUT || path.join(__dirname, ECH ? 'optim-echelle.json' : 'optim-4c2.json'), LOG = process.env.OPT_LOG || path.join(__dirname, ECH ? 'optim-echelle.log' : 'optim-4c2.log');
 const NW = Math.max(1, +process.env.OPT_CORES || os.cpus().length - 1), workers = Array.from({ length: NW }, () => cp.fork(__filename, ['worker']));
 const log = (s) => { const l = `[${new Date().toLocaleString('fr-BE')}] ${s}`; console.log(l); fs.appendFileSync(LOG, l + '\n'); };
 function runAll(jobs) {   // jobs : [{ params, seeds }] → résultats dans le même ordre
@@ -49,11 +79,12 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
 (async () => {
   // réglages de départ = ceux du jeu
   global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2']) require(dir + '/js/' + f + '.js');
-  const BASE = {}; for (const k of KEYS) BASE[k] = (ORIENTE ? PF.drills.KZ : PF.drills.KA)[k];
+  if (ECH) require(dir + '/js/possession.js');
+  const BASE = {}; for (const k of KEYS) BASE[k] = (ECH ? PF.poss.K : ORIENTE ? PF.drills.KZ : PF.drills.KA)[k];
   let st = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
   if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: clampP({ ...BASE, ...START }), fix: FIX, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
   const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);
-  log(`Recherche ${DRILL} : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
+  log(`Recherche ${ECH ? 'échelle (' + RUNGS.join(', ') + ')' : DRILL} : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
   while ((Date.now() - t0) / 60000 < MIN) {
     const g0 = Date.now(), seeds = Array.from({ length: NS }, (_, i) => 100000 + st.gen * 1000 + i);
     const cands = Array.from({ length: LAM }, () => { const z = {}, x = {}; for (const k of KEYS) { z[k] = gauss(); x[k] = st.mean[k] + st.sig[k] * z[k]; } return { x: clampP(x), z }; });

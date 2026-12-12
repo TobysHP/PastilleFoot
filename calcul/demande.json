@@ -1,12 +1,11 @@
 {
- "type": "4c2",
- "exercice": "quatreDeuxOriente",
- "nom": "oriente-1",
- "minutes": 110,
- "fixe": { "shape": 1 },
+ "type": "echelle",
+ "nom": "echelle-1",
+ "minutes": 150,
+ "barreaux": "sup21,sup31,sup32",
  "groupes": [
-  { "nom": "oriente", "jobs": 6, "essais": 32, "candidats": 24 },
-  { "nom": "oriente-precis", "jobs": 2, "essais": 64, "candidats": 16 }
+  { "nom": "tout", "jobs": 6, "essais": 6, "candidats": 32 },
+  { "nom": "precis", "jobs": 2, "essais": 12, "candidats": 24 }
  ],
- "bilan": { "essais": 300 }
+ "bilan": { "essais": 40 }
 }
