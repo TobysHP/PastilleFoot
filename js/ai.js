@@ -1537,7 +1537,7 @@
         }
         // Sous pression, au contact : frapper dans la direction naturelle si elle va vers l'avant et pas vers notre but
         const nat = { x: bx / bl, y: by / bl }, ownDir = norm(-v.s * F.W - v.ball.x, -v.ball.y);
-        if (bl - R < F.KDIST + 1 && v.pressure > 0.5 && nat.x * v.s > 0.25 && nat.x * ownDir.x + nat.y * ownDir.y < 0.3
+        if (!a.noReflex && bl - R < F.KDIST + 1 && v.pressure > 0.5 && nat.x * v.s > 0.25 && nat.x * ownDir.x + nat.y * ownDir.y < 0.3
             && Math.random() < (0.15 + 0.5 * A.decision) * W.reflexK) { k = true; p.intent = a.type === 'pass' ? 'clear' : a.type; }
         let fire = (bl - R < F.KDIST + 1 || (bl - R < F.KDIST + 8 && closing > 0.8)) && (bx * d.x + by * d.y) / bl > tol;
         if (fire && a.oneTouch && W.otWait && br.otFree) {
