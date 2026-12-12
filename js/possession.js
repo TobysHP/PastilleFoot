@@ -32,7 +32,8 @@
     wProg: 0.5, wFree: 0.25, wShot: 0.8, wTex: 0.1, passMax: 1.6,   // valeur d'une passe : terrain gagné · temps libre de la receveuse · chance de marquer de là où elle recevra · coût du temps qu'il faut pour se placer et la frapper (par seconde) · elle renonce si se placer prend passMax fois plus que prévu
     runM: 12, runD: 80, runA: 6,            // avance qu'il faut (images) pour avancer balle au pied · longueur du pas regardé · coût d'un écart d'angle
     run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15, sideD: 0.3, rNow: 0.5, dT1: 0, dT2: 0, turnA: 12, turnB: 0,
-    finOn: 1, finR: 560, finT: 10, finM: -25, finD: 188, finBk: -15, finB: 16, finD2: 300, finBE: 40, finAl: 350, finX: 80, finL: 90, finY: 60,   // finition seule face au gardien : dans finR px du but et sans défenseur de champ à moins de finT images, elle conduit vers un côté (à finX px de la ligne, finL px de l'axe) puis tire à finD px dans le coin opposé (finY), à contre-pied du gardien
+    finOn: 1, finR: 560, finT: 10, finM: -25, finD: 188, laneL: 170, laneW: 0, shReal: 0,   // laneW 0 et shReal 0 : éteints (essayés à la main, ils font baisser le 2 contre 1 de 41 à 21 et 33 buts ; à faire régler par la recherche)
+    finBk: -15, finB: 16, finD2: 300, finBE: 40, finAl: 350, finX: 80, finL: 90, finY: 60,   // finition seule face au gardien : dans finR px du but et sans défenseur de champ à moins de finT images, elle conduit vers un côté (à finX px de la ligne, finL px de l'axe) puis tire à finD px dans le coin opposé (finY), à contre-pied du gardien
      escF: 0.4,   // dT1, dT2 : passes visées là où la partenaire SERA dans dT images en courant vers sa place (le une-deux)
      escD: 160, escT: 40, fb: 0,   // fb : sans solution sûre, la porteuse rend la main au cerveau du match (ses dribbles, ses gestes)   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
     goP: 0.3, engT: 75,                     // pressée, elle donne si la passe vaut au moins ça · un défenseur « vient sur elle » quand il peut être sur le ballon en moins de engT images
@@ -79,6 +80,10 @@
     if (!nexts.length) best = sig((ps.M - KC.ctlT) / W.txScale);
     return ps.p * best;
   };
+  // le même temps, avec le coût mesuré d'un changement de direction (un gardien lancé d'un côté ne revient pas : c'est ce qui rend le tir à contre-pied possible)
+  const rtReal = (e, tx, ty, acc) => { const dx = tx - e.x, dy = ty - e.y, d = hyp(dx, dy), vmax = acc * 24; if (d < 1) return 0;
+    const sp = hyp(e.vx || 0, e.vy || 0), k = Math.min(1, sp / vmax), c = sp > 0.05 ? (e.vx * dx + e.vy * dy) / (d * sp) : 1;
+    return Math.max(0, d - R) / vmax + 12 * (1 - k) + k * (23.5 * (1 - c) + 7.5 * Math.sqrt(Math.max(0, 1 - c * c))); };
   /* Chance de marquer d'un point, face à un gardien qui lit les tirs (et aux défenseurs sur la trajectoire). Pour chaque point visé dans le but :
      la marge = le minimum, le long de la trajectoire, de (temps d'un adversaire pour y être − temps du ballon). On garde le point visé de plus grande marge.
      kAt : où sera le gardien (s'il doit se déplacer pendant une passe) ; tex : images qu'il faut à la tireuse pour frapper (les défenseurs de champ en profitent). */
@@ -88,7 +93,7 @@
     for (let i = 0; i <= 8; i++) {
       const ym = GY - F.BR - F.POST - 4, y = -ym + i * 2 * ym / 8, dx = gx - from.x, dy = y - from.y, L = hyp(dx, dy), ux = dx / L, uy = dy / L; let mg = 1e9;
       for (const o of D) { const O = o.slot === 0 && kAt ? kAt : o, late = o.slot === 0 ? 0 : 0.5 * (tex || 0);
-        for (let d = 20; d <= L; d += 12) { const g = u.reachTime(O, from.x + ux * d, from.y + uy * d, o.acc) - u.travelTime(d, kick) - late; if (g < mg) mg = g; } }
+        for (let d = 20; d <= L; d += 12) { const g = (KC.shReal > 0.5 ? rtReal : u.reachTime)(O, from.x + ux * d, from.y + uy * d, o.acc) - u.travelTime(d, kick) - late; if (g < mg) mg = g; } }
       if (mg > best.mg) best = { mg, aim: { x: gx + s * 15, y }, q: 0 };
     }
     best.q = KC.shMax * sig((best.mg - KC.shM) / KC.shS); return best;
@@ -137,6 +142,8 @@
       for (const pm of PM) { let c = 0; for (let k = 0; k < nO; k++) c += hyp(off[k].x - TT[pm[k]].x, off[k].y - TT[pm[k]].y); if (S.shA && S.shA.h === holder.id && pm.every((v, k) => S.shA.ids[k] === off[k].id && S.shA.pm[k] === v)) c -= 60; if (c < bestC) { bestC = c; bestP = pm; } }
       S.shA = { h: holder.id, ids: off.map((x) => x.id), pm: bestP }; off.forEach((x, k) => { roleT[x.id] = TT[bestP[k]]; }); }
     const toSpot = (e, T) => { const dst = S.spots[e.id] || roleT[e.id]; if (!dst) return null; const dx = dst.x - e.x, dy = dst.y - e.y, dd = hyp(dx, dy); if (dd < 50) return null; const r = Math.min(dd, Math.max(0, 2.6 * (T - 10))) / dd; return { x: e.x + dx * r, y: e.y + dy * r }; };
+    // une passe dont le couloir frôle un défenseur dans ses laneL premiers px est refusée : elle tape dedans (vu par Pierre au 2 contre 1)
+    const blocked = (fx, fy, L) => { const dx = L.x - fx, dy = L.y - fy, dl = hyp(dx, dy) || 1, ux = dx / dl, uy = dy / dl; for (const o of D) { const t = (o.x - fx) * ux + (o.y - fy) * uy; if (KC.laneW > 0 && t > 0 && t < Math.min(dl, KC.laneL) && Math.abs((o.x - fx) * uy - (o.y - fy) * ux) < KC.laneW + 0.12 * t) return true; } return false; };
     const errOf = (q) => (PF.aiCore ? PF.aiCore.gauss() : 0) * (1 - q.prof.attr.technique / 100) * 0.35;
     const kp = D.find((o) => o.slot === 0) || null, Wd = PF.aiCore ? PF.aiCore.W(m, 1 - t) : PF.aiParams;
     // chance de marquer en une touche d'un point où le ballon arrivera dans tr images (le gardien se sera déplacé)
@@ -178,7 +185,7 @@
           for (const e of mates) {
             const E2 = { x: e.x + e.vx * ip.t, y: e.y + e.vy * ip.t, vx: e.vx, vy: e.vy, acc: e.acc }, ef = fwdAt(E2), L0 = where(E2);
             const cs2 = [0, KC.lead2, KC.lead3].map((ld) => ({ x: L0.x + ef.x * ld, y: L0.y + ef.y * ld, ld })); for (const T of [KC.dT1, KC.dT2]) { const c = T > 0 ? toSpot(e, T + ip.t) : null; if (c) { c.ld = 1; cs2.push(c); } }
-            for (const L of cs2) { const ld = L.ld, dist = hyp(L.x - ip.x, L.y - ip.y); if (dist < 80 || !inside(L, 20)) continue;
+            for (const L of cs2) { const ld = L.ld, dist = hyp(L.x - ip.x, L.y - ip.y); if (dist < 80 || !inside(L, 20) || blocked(ip.x, ip.y, L)) continue;
               const v0 = ld > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (ld > 0 && rt(E2, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
               const pp = kaPass(ip.x, ip.y, L.x, L.y, D, E2, v0 || undefined), gain = (pp.x - ip.x) * s, val = pp.p * (0.35 + KC.wProg * cl(gain / 300, -0.6, 1) + KC.wFree * sig((pp.M - KC.ctlT) / Wp.txScale));
               if (gain >= KC.gainMin && pp.p >= KC.pNow - 0.1 && val > nv) { nv = val; nx = { e, L }; } } }
@@ -212,7 +219,7 @@
           for (const ld of [KC.lead2, KC.lead3]) if (ld > 0) cands.push(run >= 0.8 ? { x: L0.x + ef.x * ld, y: L0.y + ef.y * ld } : null);
           for (const T of [KC.dT1, KC.dT2]) cands.push(T > 0 ? toSpot(e, T) : null);
           for (let k = 0; k < cands.length; k++) {
-            const L = cands[k]; if (!L) continue; const dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80 || !inside(L, 20)) continue;
+            const L = cands[k]; if (!L) continue; const dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80 || !inside(L, 20) || blocked(b.x, b.y, L)) continue;
             // dans l'espace : passe dosée pour que le ballon arrive doucement au point visé, où la partenaire doit être AVANT lui (le ballon vient à elle, elle ne court pas derrière)
             const v0 = k > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (k > 0 && rt(e, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
             const pp = kaPass(b.x, b.y, L.x, L.y, D, e, v0 || undefined), gain = (pp.x - b.x) * s, dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = sig((tp - Wp.txP * tex - Wp.txLat) / Wp.txScale);

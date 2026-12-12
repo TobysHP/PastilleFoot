@@ -19,7 +19,7 @@ const SPACE_PZ = {
   runM: [-10, 50, 8], runD: [40, 140, 15], runA: [0, 20, 3], run2D: [100, 350, 35], run2M: [-30, 40, 8], pMin: [0.3, 0.9, 0.08], runS: [0, 25, 4], cV: [1.4, 2.6, 0.15], sideK: [0, 0.5, 0.07],
   goP: [0.1, 0.7, 0.08], engT: [30, 130, 14], stride: [-1, 2.2, 0.3],
   escF: [0, 1.5, 0.2], escD: [80, 260, 30], escT: [15, 80, 10], shoot1: [0.2, 0.8, 0.08], vOT1: [3, 5.5, 0.4], shTex: [8, 40, 5], rNow: [0.2, 0.9, 0.1], sideD: [0, 1, 0.15],
-  turnA: [10, 40, 4], turnB: [0, 20, 3], dT1: [0, 80, 10], dT2: [0, 120, 15], finM: [-45, 10, 6], finT: [0, 40, 5],
+  turnA: [10, 40, 4], turnB: [0, 20, 3], dT1: [0, 80, 10], dT2: [0, 120, 15], finM: [-45, 30, 6], finT: [0, 100, 8], laneW: [0, 45, 6], laneL: [80, 260, 30], shReal: [0, 1, 0.35],
   ai_carrySpeed: [0.6, 0.95, 0.05]   // ai_<nom> : un réglage du cerveau du match lui-même (ici la vitesse de conduite), donné aux seules attaquantes
 };
 const SPACE_4C2 = {   // réglage : [min, max, écart de départ]
