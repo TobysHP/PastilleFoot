@@ -827,6 +827,7 @@
         const m = d.m, opp = m.players.filter((q) => q.team === 1);
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, cfg.seed + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0 });
         m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+        if (cfg.smartKeeper && !m.wt) m.wt = [PF.aiParams, Object.assign(Object.create(PF.aiParams), { gkOn: 1 })];   // échelle : le gardien lit les tirs et ferme l'angle (gkOn), même si le match ne l'a pas encore
         d.keeper = cfg.noKeeper ? null : opp[opp.length - 1]; if (d.keeper) d.keeper.slot = 0; opp.filter((q) => q !== d.keeper).forEach((q, i) => { q.slot = 1 + i; });   // noKeeper : exercice sans gardien
         D.rep(d);
       },
@@ -999,7 +1000,7 @@
   for (const [n, md] of SUP) {
     const key = `sup${n}${md}`;
     DR[key] = freePlay(key, {
-      label: `${n} contre ${md}`, defLabel: 'Défenseurs', n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      label: `${n} contre ${md}`, defLabel: 'Défenseurs', smartKeeper: true, n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
       mates: Array.from({ length: n - 1 }, (_, i) => 'Partenaire ' + (i + 1)), opps: Array.from({ length: md }, (_, i) => 'Défenseur ' + (i + 1)),
       desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses partent du fond de leur défense et attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 25 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
       place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); L.D.forEach((a, i) => place(P[n + i], a.x, a.y)); place(d.m.ball, L.ball.x, L.ball.y); },

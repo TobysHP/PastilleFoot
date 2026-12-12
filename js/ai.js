@@ -33,7 +33,7 @@
     // Notion d'obstacle : contournement planifié et zone de répulsion autour des plots (et plus tard des adversaires)
     planClear: 37.7994, planDist: 22.3555, mpcClearR: 14.6926, mpcClear: 0.0179, mpcClearP: 17.8468,
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
-    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientStill: 0.3, orientSideK: 0.75, orientSideC: 0.2, kickSettle: 2, poseOn: 0, poseCtl: 25, passVEnd: 1.6, dvK: 0, dvNeed: 25, possOn: 0, rcvHold: 0, rcvPlan: 0, rcvPlanP: 0.6, rcvPlanFwd: 0, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
+    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientStill: 0.3, orientSideK: 0.75, orientSideC: 0.2, kickSettle: 2, poseOn: 0, poseCtl: 25, passVEnd: 1.6, dvK: 0, dvNeed: 25, possOn: 0, gkOn: 0, gkShotV: 2.2, gkLead: 2, gkWide: 30, gkOut: 70, gkIn: 22, gkNear: 160, gkFar: 420, rcvHold: 0, rcvPlan: 0, rcvPlanP: 0.6, rcvPlanFwd: 0, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
     rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2,
     vmAlt: 0, sxOn: 1, sxK: 1, sxMin: 0, sxV: 0, txOn: 1, txK: 0, txP: 0.549, txLat: -6.3, txScale: 14.4, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
@@ -320,7 +320,36 @@
     return clampField({ x: v.s * fx * F.W + v.ball.x * 0.5, y: fy * F.H + v.ball.y * 0.25 }, 40);
   }
   // Gardien : sur l'axe but → ballon (anticipé), juste devant sa ligne
-  function keeperSpot(v, A) {
+  /* Gardien (gkOn) : (1) il LIT LE TIR — si le ballon file vers son but, il va couper la trajectoire au premier point où il peut être avant le ballon
+     (sinon là où le ballon passera à sa hauteur), à pleine vitesse ; (2) sinon il se place sur la bissectrice de l'angle ballon → poteaux (il ferme
+     l'angle, premier poteau compris) et sort d'autant plus que le ballon est près (jusqu'à gkOut px de sa ligne). Avant : sur la droite centre du but →
+     ballon, à 40 px au plus, sans regarder où va le tir. */
+  function keeperSmart(v, A, p, W) {
+    const s = v.s, gx = -s * F.W, b = v.ball, bs = hyp(b.vx, b.vy), GY = F.GY;
+    // (1) le ballon va-t-il vers le but ? On suit sa trajectoire jusqu'à la ligne
+    if (bs > W.gkShotV && b.vx * -s > 0.5) {
+      let hit = null, first = null, level = null;
+      for (let t = 1; t <= 150; t += 1) {
+        const q = E.predictBall(b.x, b.y, b.vx, b.vy, t), ahead = (q.x - gx) * s;      // distance du ballon à la ligne de but
+        if (!level && ahead <= (v.me.x - gx) * s) level = { x: q.x, y: q.y, t };       // là où il passe à ma hauteur
+        if (!first && ahead > 8 && reachTime(v.me, q.x, q.y, p.acc) <= t - W.gkLead) first = { x: q.x, y: q.y, t };
+        if (ahead <= 0) { hit = { y: q.y, t }; break; }
+        if (hyp(q.x - b.x, q.y - b.y) < 0.5 * t * 0.2) break;                          // le ballon s'arrête avant
+      }
+      if (hit && Math.abs(hit.y) < GY + W.gkWide) {
+        const T = first || level || { x: gx + s * 12, y: hit.y };
+        return { x: gx + s * Math.max(10, (T.x - gx) * s), y: Math.max(-GY - 10, Math.min(GY + 10, T.y)), full: true };
+      }
+    }
+    // (2) placement : bissectrice de l'angle ballon → poteaux, sortie selon la distance
+    const bp = E.predictBall(b.x, b.y, b.vx, b.vy, 4 + 10 * A.anticipation), bx = Math.max(6, (bp.x - gx) * s), by = bp.y;      // ballon dans le repère du but (bx : distance à la ligne)
+    const d1 = hyp(bx, by - GY), d2 = hyp(bx, by + GY), fy = (GY * d2 - GY * d1) / (d1 + d2);    // pied de la bissectrice sur la ligne (théorème de la bissectrice)
+    const d = hyp(bx, by - fy), out = Math.min(W.gkOut, Math.max(W.gkIn, W.gkOut * (1 - (d - W.gkNear) / W.gkFar)), d * 0.5);
+    const ux = bx / d, uy = (by - fy) / d;
+    return { x: gx + s * Math.max(12, ux * out), y: Math.max(-GY + 4, Math.min(GY - 4, fy + uy * out)) };
+  }
+  function keeperSpot(v, A, p, W) {
+    if (W && W.gkOn > 0.5 && p) return keeperSmart(v, A, p, W);
     const own = { x: -v.s * F.W, y: 0 }, b = E.predictBall(v.ball.x, v.ball.y, v.ball.vx, v.ball.vy, 4 + 10 * A.anticipation);
     const n = norm(b.x - own.x, b.y), d = hyp(b.x - own.x, b.y), k = Math.min(40, 14 + d * 0.06);
     const pt = { x: own.x + n.x * k, y: n.y * k };
@@ -1720,7 +1749,7 @@
           if (db < p.r + F.BR + W.orientDist && closing > -0.2) br.orientNow = true;
         }
       }
-      else if (a.type === 'keep') { const s = keeperSpot(v, A); tx = s.x; ty = s.y; arrive = 0.15; }
+      else if (a.type === 'keep') { const s = keeperSpot(v, A, p, W); tx = s.x; ty = s.y; arrive = s.full ? 0 : 0.15; }
       else { const s = homeSpot(p, v); tx = s.x; ty = s.y; }
     }
     br.target = { x: tx, y: ty };

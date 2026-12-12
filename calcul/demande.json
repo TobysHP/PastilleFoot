@@ -1,7 +1,7 @@
 {
  "type": "echelle",
- "nom": "echelle-1",
- "minutes": 150,
+ "nom": "echelle-2",
+ "minutes": 170,
  "barreaux": "sup21,sup31,sup32",
  "groupes": [
   { "nom": "tout", "jobs": 6, "essais": 6, "candidats": 32 },

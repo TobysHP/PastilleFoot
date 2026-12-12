@@ -29,11 +29,13 @@
     shootQ: 0.45, shootQP: 0.2, shootD: 150,   // elle tire à partir de cette chance de marquer · la même si elle est pressée · ou à moins de shootD px du but
     lead2: 90, lead3: 180, vSp: 3, spLead: 3,   // passes « dans l'espace » : points visés plus loin devant la course de la partenaire · vitesse du ballon à l'arrivée · avance (images) que la partenaire doit avoir sur le ballon au point visé
     gainMin: 60, pNow: 0.8, vNow: 0.55,     // passe immédiate : elle fait gagner au moins gainMin px, arrive presque sûrement, et vaut au moins vNow
-    wProg: 0.5, wFree: 0.25, wShot: 0.8, wTex: 0.35, passMax: 1.4,   // valeur d'une passe : terrain gagné · temps libre de la receveuse · chance de marquer de là où elle recevra · coût du temps qu'il faut pour se placer et la frapper (par seconde) · elle renonce si se placer prend passMax fois plus que prévu
+    wProg: 0.5, wFree: 0.25, wShot: 0.8, wTex: 0.1, passMax: 1.6,   // valeur d'une passe : terrain gagné · temps libre de la receveuse · chance de marquer de là où elle recevra · coût du temps qu'il faut pour se placer et la frapper (par seconde) · elle renonce si se placer prend passMax fois plus que prévu
     runM: 12, runD: 80, runA: 6,            // avance qu'il faut (images) pour avancer balle au pied · longueur du pas regardé · coût d'un écart d'angle
-    run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15,   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
+    run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15, sideD: 0.3, rNow: 0.5, escF: 0.4, escD: 160, escT: 40, fb: 0,   // fb : sans solution sûre, la porteuse rend la main au cerveau du match (ses dribbles, ses gestes)   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
     goP: 0.3, engT: 75,                     // pressée, elle donne si la passe vaut au moins ça · un défenseur « vient sur elle » quand il peut être sur le ballon en moins de engT images
     own: 60, ownT: 4,                       // « on a le ballon » : il est à moins de own px d'une des nôtres, qui y est avant tout adversaire (ownT : tolérance une fois en possession)
+    shM: -3, shS: 2.5, shMax: 0.86, shOn: 1, shTex: 20, shoot1: 0.4, vOT1: 4.2,   // shTex : au-delà de ce temps pour se placer, le tir ne vaut plus grand-chose · shoot1 : chance de marquer à partir de laquelle la receveuse reprend en une touche · vOT1 : vitesse minimale de cette reprise
+    _u: 0,              // chance de marquer face au gardien qui lit les tirs : marge (images) à partir de laquelle le tir passe, et sa pente
     stride: 1.2,                            // vitesse vers l'avant à partir de laquelle la receveuse prend le ballon dans sa course
   };
   const KAP = { c0: -1.2731, m: 0.2008, t: 3.2521, v0: 5.9 };
@@ -65,6 +67,27 @@
     if (!nexts.length) best = sig((ps.M - KC.ctlT) / W.txScale);
     return ps.p * best;
   };
+  /* Chance de marquer d'un point, face à un gardien qui lit les tirs (et aux défenseurs sur la trajectoire). Pour chaque point visé dans le but :
+     la marge = le minimum, le long de la trajectoire, de (temps d'un adversaire pour y être − temps du ballon). On garde le point visé de plus grande marge.
+     kAt : où sera le gardien (s'il doit se déplacer pendant une passe) ; tex : images qu'il faut à la tireuse pour frapper (les défenseurs de champ en profitent). */
+  function shotQ(from, D, s, kick, tex, kAt) {
+    const u = U(), gx = s * F.W, GY = F.GY; let best = { q: 0, mg: -99, aim: { x: gx + s * 15, y: 0 } };
+    if (hyp(gx - from.x, from.y) > 460) return best;
+    for (let i = 0; i <= 8; i++) {
+      const ym = GY - F.BR - F.POST - 4, y = -ym + i * 2 * ym / 8, dx = gx - from.x, dy = y - from.y, L = hyp(dx, dy), ux = dx / L, uy = dy / L; let mg = 1e9;
+      for (const o of D) { const O = o.slot === 0 && kAt ? kAt : o, late = o.slot === 0 ? 0 : 0.5 * (tex || 0);
+        for (let d = 20; d <= L; d += 12) { const g = u.reachTime(O, from.x + ux * d, from.y + uy * d, o.acc) - u.travelTime(d, kick) - late; if (g < mg) mg = g; } }
+      if (mg > best.mg) best = { mg, aim: { x: gx + s * 15, y }, q: 0 };
+    }
+    best.q = KC.shMax * sig((best.mg - KC.shM) / KC.shS); return best;
+  }
+  // où sera le gardien dans t images si le ballon va en pt : il va vers sa place (bissectrice de l'angle ballon → poteaux, sortie selon la distance) à sa vitesse
+  function keeperAt(k, pt, s, t, W) {
+    const gx = s * F.W, GY = F.GY, bx = Math.max(6, (gx - pt.x) * s), by = pt.y, d1 = hyp(bx, by - GY), d2 = hyp(bx, by + GY), fy = (GY * d2 - GY * d1) / (d1 + d2), d = hyp(bx, by - fy);
+    const out = Math.min(W.gkOut, Math.max(W.gkIn, W.gkOut * (1 - (d - W.gkNear) / W.gkFar)), d * 0.5), T = { x: gx - s * Math.max(12, bx / d * out), y: cl(fy + (by - fy) / d * out, -GY + 4, GY - 4) };
+    const dd = hyp(T.x - k.x, T.y - k.y), mv = Math.min(dd, Math.max(0, t - 8) * 2.4), r = dd > 1 ? mv / dd : 0;
+    return { x: k.x + (T.x - k.x) * r, y: k.y + (T.y - k.y) * r, vx: 0, vy: 0, acc: k.acc, slot: 0 };
+  }
   const perms = (n) => { const out = [], a = Array.from({ length: n }, (_, i) => i); const rec = (k) => { if (k === n) { out.push(a.slice()); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; rec(0); return out; };
   const PERMS = {};
 
@@ -92,7 +115,7 @@
     const cf = (p) => ({ x: cl(p.x * s, -hx + KC.margin, hx - KC.gLine) * s, y: cl(p.y, -hy + KC.margin, hy - KC.margin) });
     const at = (ang, d) => { const v = rot(n0, ang * rad); return cf({ x: holder.x + v.x * d, y: holder.y + v.y * d }); };
     // côté ouvert : celui où l'appui devant est le mieux trouvable (pas dans l'ombre d'un défenseur) et a le plus de place ; on ne change pas de côté pour un rien
-    { const sc = (sd) => { const T = at(sd * s * KC.aA, KC.dA); return kaArr(holder.x, holder.y, T.x, T.y, D, { x: T.x, y: T.y, vx: 0, vy: 0, acc: holder.acc }) + 0.25 * Math.min(1, hyp(T.x - holder.x, T.y - holder.y) / KC.dA) + (S.side === sd && S.sideH === holder.id ? KC.sideK : 0); };
+    { const sc = (sd) => { const T = at(sd * s * KC.aA, KC.dA); return kaArr(holder.x, holder.y, T.x, T.y, D, { x: T.x, y: T.y, vx: 0, vy: 0, acc: holder.acc }) + 0.25 * Math.min(1, hyp(T.x - holder.x, T.y - holder.y) / KC.dA) + (S.side === sd && S.sideH === holder.id ? KC.sideK : 0) - KC.sideD * Math.min(...off.map((x) => hyp(x.x - T.x, x.y - T.y))) / 300; };
       if (S.sideH !== holder.id || m.tick % 6 === 0) { S.side = sc(1) >= sc(-1) ? 1 : -1; S.sideH = holder.id; } }
     const sg = S.side * s;
     const ROLES = [at(sg * KC.aA, KC.dA), at(-sg * KC.aP, KC.dP), at(sg * KC.aS, KC.dS), at(-sg * KC.aL, KC.dL)];
@@ -102,7 +125,10 @@
       for (const pm of PM) { let c = 0; for (let k = 0; k < nO; k++) c += hyp(off[k].x - TT[pm[k]].x, off[k].y - TT[pm[k]].y); if (S.shA && S.shA.h === holder.id && pm.every((v, k) => S.shA.ids[k] === off[k].id && S.shA.pm[k] === v)) c -= 60; if (c < bestC) { bestC = c; bestP = pm; } }
       S.shA = { h: holder.id, ids: off.map((x) => x.id), pm: bestP }; off.forEach((x, k) => { roleT[x.id] = TT[bestP[k]]; }); }
     const errOf = (q) => (PF.aiCore ? PF.aiCore.gauss() : 0) * (1 - q.prof.attr.technique / 100) * 0.35;
-    const shotAt = (pt, q, v, tex, tpx) => (v && u.shotPG && hyp(goal.x - pt.x, goal.y - pt.y) < 420 ? u.shotPG(pt, v, q, null, 0, W, tex, tpx).q : 0);
+    const kp = D.find((o) => o.slot === 0) || null, Wd = PF.aiCore ? PF.aiCore.W(m, 1 - t) : PF.aiParams;
+    // chance de marquer en une touche d'un point où le ballon arrivera dans tr images (le gardien se sera déplacé)
+    const shotAt = (pt, q, v, tex, tpx, tr) => (KC.shOn > 0 ? shotQ(pt, D, s, q.kick, 3, kp ? keeperAt(kp, pt, s, (tr || 0) + 3, Wd) : null).q
+      : v && u.shotPG && hyp(goal.x - pt.x, goal.y - pt.y) < 420 ? u.shotPG(pt, v, q, null, 0, W, tex, tpx).q : 0);
     for (const q of A) {
       const br = brs[q.id], mates = A.filter((x) => x !== q), cur = br.action && br.action.pz ? br.action : null, pz = br.pz || (br.pz = { hold: 0, cs: null });
       let act;
@@ -120,15 +146,31 @@
         }
         const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + KC.safe;
         const ip = u.intercept(q, b, q.acc, 120), M = kaReach(D, ip.x, ip.y) - ip.t, calm = M >= KC.ctl, f0 = fwdAt(ip);
-        if (best && bs >= 0.5 && safe && !calm) act = cur && cur.oneTouch && cur.mate === best.e.id ? cur : { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, noReflex: true, tw: 28, vEnd: KC.vOT, err: errOf(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name };
-        else if (cur && cur.oneTouch && hyp(b.x - q.x, b.y - q.y) <= 70) act = cur;
+        // reprise au but : le gardien n'a pas eu le temps de traverser, et la physique permet une frappe assez forte dans cette direction
+        let rep1 = null;
+        if (KC.shOn > 0 && hyp(goal.x - ip.x, goal.y - ip.y) < 330) { const s1 = shotQ(ip, D, s, q.kick, 3, kp ? keeperAt(kp, ip, s, ip.t, Wd) : null), ad = norm(s1.aim.x - ip.x, s1.aim.y - ip.y), vo = otSpeed(bv, back.x * ad.x + back.y * ad.y, q.kick);
+          if (vo >= KC.vOT1) { const s2 = shotQ(ip, D, s, Math.min(q.kick, vo), 3, kp ? keeperAt(kp, ip, s, ip.t, Wd) : null); if (s2.q >= KC.shoot1) rep1 = s2; } }
+        if (rep1) act = cur && cur.type === 'shoot' && cur.oneTouch ? Object.assign(cur, { aim: rep1.aim }) : { type: 'shoot', aim: rep1.aim, oneTouch: true, err: errOf(q), label: 'Reprise au but' };
+        else if (best && bs >= 0.5 && safe && !calm) act = cur && cur.oneTouch && cur.mate === best.e.id ? cur : { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, noReflex: true, tw: 28, vEnd: KC.vOT, err: errOf(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name };
+        else if (cur && cur.oneTouch && cur.type === 'pass' && hyp(b.x - q.x, b.y - q.y) <= 70) act = cur;
         else {
           let fd = null, fv = -1e9;
           for (const an of [0, 0.45, -0.45, 0.9, -0.9]) { const d0 = rot(f0, an), c = { x: ip.x + d0.x * KC.runD, y: ip.y + d0.y * KC.runD }; if (!inside(c, 20)) continue; const fr = kaReach(D, c.x, c.y) - ip.t - KC.runD / KC.cV, sc = fr - KC.runA * Math.abs(an) / 0.45; if (fr >= KC.runM && sc > fv) { fv = sc; fd = d0; } }
           const vf = q.vx * f0.x + q.vy * f0.y, dI = hyp(ip.x - q.x, ip.y - q.y);
+          // la suite prévue : une passe vers l'avant (au pied ou dans l'espace) à une partenaire lancée, jugée d'où elle recevra et à l'instant où elle recevra
+          let nx = null, nv = 0;
+          for (const e of mates) {
+            const E2 = { x: e.x + e.vx * ip.t, y: e.y + e.vy * ip.t, vx: e.vx, vy: e.vy, acc: e.acc }, ef = fwdAt(E2), L0 = where(E2);
+            for (const ld of [0, KC.lead2, KC.lead3]) { const L = { x: L0.x + ef.x * ld, y: L0.y + ef.y * ld }, dist = hyp(L.x - ip.x, L.y - ip.y); if (dist < 80 || !inside(L, 20)) continue;
+              const v0 = ld > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (ld > 0 && u.reachTime(E2, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
+              const pp = kaPass(ip.x, ip.y, L.x, L.y, D, E2, v0 || undefined), gain = (pp.x - ip.x) * s, val = pp.p * (0.35 + KC.wProg * cl(gain / 300, -0.6, 1) + KC.wFree * sig((pp.M - KC.ctlT) / Wp.txScale));
+              if (gain >= KC.gainMin && pp.p >= KC.pNow - 0.1 && val > nv) { nv = val; nx = { e, L }; } } }
           if (dI > 45 && ip.t > 18) {
             // le ballon passe loin d'elle (passe dans l'espace) : elle court à sa rencontre et le prend dans sa course
             const rd = norm(ip.x - q.x, ip.y - q.y); act = cur && cur.type === 'receive' && cur.runDir && cur.go ? Object.assign(cur, { planDir: fd || f0 }) : { type: 'receive', runDir: rd, go: true, planDir: fd || f0, planLabel: 'l’espace devant', noOT: true, label: 'Va chercher la passe dans sa course' };
+          } else if (nx && nv >= KC.rNow && M >= KC.ctlT) {
+            // contrôle posé tourné vers sa passe vers l'avant : elle la frappera dans l'axe, tout de suite
+            act = { type: 'receive', orient: true, pose: true, planDir: norm(nx.L.x - ip.x, nx.L.y - ip.y), planLabel: nx.e.prof.name, noOT: true, label: 'Contrôle posé → passe vers l’avant à ' + nx.e.prof.name };
           } else if (calm && fd) {
             // de l'espace devant : elle part avec le ballon. Lancée, elle le prend dans sa course ; à l'arrêt, contrôle orienté vers l'avant.
             if (vf >= KC.stride) act = cur && cur.type === 'receive' && cur.runDir ? Object.assign(cur, { planDir: fd }) : { type: 'receive', runDir: norm(q.vx, q.vy), planDir: fd, planLabel: 'l’espace devant', noOT: true, label: 'Contrôle dans la course' };
@@ -142,7 +184,9 @@
       } else if (q === near && !rcv) {
         // --- PORTEUSE ---
         const bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl }, v = br.view, dG = hyp(goal.x - b.x, goal.y - b.y), f0 = fwdAt(b);
-        const sh = v && u.shotPG ? u.shotPG(b, v, q, ax, bv, W) : null;
+        let sh = null;
+        if (KC.shOn > 0) { const s0 = shotQ(b, D, s, q.kick, 0, null), ad = norm(s0.aim.x - b.x, s0.aim.y - b.y), tx = PF.execT(ax.x * ad.x + ax.y * ad.y, bv); sh = shotQ(b, D, s, q.kick, tx, null); sh.q *= sig((KC.shTex - tx) / 6) / sig(KC.shTex / 6); }
+        else sh = v && u.shotPG ? u.shotPG(b, v, q, ax, bv, W) : null;
         // les passes : à chaque partenaire, au pied (là où elle sera) ou plus loin dans sa course ; chacune jugée là où elle REJOINDRA le ballon
         let best = null, bs = 0;
         for (const e of mates) {
@@ -153,19 +197,19 @@
             // dans l'espace : passe dosée pour que le ballon arrive doucement au point visé, où la partenaire doit être AVANT lui (le ballon vient à elle, elle ne court pas derrière)
             const v0 = k > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (k > 0 && u.reachTime(e, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
             const pp = kaPass(b.x, b.y, L.x, L.y, D, e, v0 || undefined), gain = (pp.x - b.x) * s, dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = sig((tp - Wp.txP * tex - Wp.txLat) / Wp.txScale);
-            const val = pp.p * (0.35 + KC.wProg * cl(gain / 300, -0.6, 1) + KC.wFree * sig((pp.M - KC.ctlT) / Wp.txScale) + KC.wShot * shotAt(pp, e, v, 12, Math.max(0, pp.M)) - KC.wTex * tex / 60) * (inside(pp, KC.edge) ? 1 : 0.5);
+            const val = pp.p * (0.35 + KC.wProg * cl(gain / 300, -0.6, 1) + KC.wFree * sig((pp.M - KC.ctlT) / Wp.txScale) + KC.wShot * shotAt(pp, e, v, 12, Math.max(0, pp.M), pp.tr) - KC.wTex * tex / 60) * (inside(pp, KC.edge) ? 1 : 0.5);
             const sc = part * val;
             if (sc > bs) { bs = sc; best = { e, L, pp, gain, val, part, k, tex }; }
           }
         }
         pz.hold++;
         // une passe qu'elle n'arrive pas à frapper (elle tourne autour du ballon bien plus longtemps que prévu) : elle y renonce un moment
-        if (cur && cur.type === 'pass' && !cur.oneTouch) { pz.pT = (pz.pT || 0) + 1; if (pz.pT > KC.passMax * (cur.tex0 || 30) + 12) { pz.noPass = m.tick + 45; pz.pT = 0; } } else pz.pT = 0;
+        if (cur && cur.type === 'pass' && !cur.oneTouch) { if (!pz.pT) pz.tex0 = cur.tex0 || 30; pz.pT = (pz.pT || 0) + 1; if (pz.pT > KC.passMax * Math.max(25, pz.tex0) + 20) { pz.noPass = m.tick + 45; pz.pT = 0; } } else pz.pT = 0;
         if (pz.noPass && m.tick < pz.noPass) { best = null; bs = 0; }
         if (PF.poss.trace) PF.poss.trace({ t: m.tick, q, best, bs, sh, tp, D });
         // 1. le tir
         if (sh && (sh.q >= KC.shootQ || (sh.q >= KC.shootQP && (tp < KC.pressT || dG < KC.shootD)))
-          && !(best && best.pp.p * shotAt(best.pp, best.e, v, 12, Math.max(0, best.pp.M)) * best.part > sh.q + 0.1)) act = cur && cur.type === 'shoot' ? cur : { type: 'shoot', aim: sh.aim, err: errOf(q), label: 'Tir' };
+          && !(best && best.pp.p * shotAt(best.pp, best.e, v, 12, Math.max(0, best.pp.M), best.pp.tr) * best.part > sh.q + 0.1)) act = cur && cur.type === 'shoot' ? cur : { type: 'shoot', aim: sh.aim, err: errOf(q), label: 'Tir' };
         else {
           const passAct = () => (cur && cur.type === 'pass' && !cur.oneTouch && cur.mate === best.e.id && hyp(cur.aim.x - best.L.x, cur.aim.y - best.L.y) < 60 ? cur : { type: 'pass', mate: best.e.id, aim: best.L, fixed: best.k > 0, tex0: best.tex, noInstinct: true, noReflex: true, tw: 28, vEnd: best.k > 0 ? KC.vSp : KC.vEnd, err: errOf(q), label: (best.k > 0 ? 'Passe dans l’espace → ' : best.gain > KC.gainMin ? 'Passe vers l’avant → ' : 'Passe → ') + best.e.prof.name });
           // 3. avancer balle au pied : la direction la plus libre autour du sens du jeu
@@ -179,14 +223,17 @@
           // 4. un défenseur vient sur elle : elle donne tout de suite la meilleure passe qui a le temps de partir (se placer pour la frapper prend 25 à 60 images)
           else if (best && bs >= KC.goP && best.pp.p >= KC.pMin) act = passAct();
           else if (run) { pz.hold = 0; pz.cs = null; pz.an = run.an; act = { type: 'carry', T: run, path: [{ x: b.x, y: b.y }, run], label: 'Avance balle au pied' }; }
+          else if (KC.fb > 0.5) act = null;
           else if (tp < KC.carryT) {
             // 5. pas de solution : elle conduit vers l'endroit qui lui donne le plus de temps et la meilleure passe
-            if (!pz.cs || m.tick >= pz.cs.until) {
-              let bv2 = -1e9, bp = null;
-              for (let k = 0; k < 12; k++) { const an = k * Math.PI / 6, c = { x: b.x + Math.cos(an) * KC.carryD, y: b.y + Math.sin(an) * KC.carryD }; if (!inside(c, 35)) continue;
-                let pv = 0; for (const e of mates) { const L = where(e); if (hyp(L.x - c.x, L.y - c.y) >= 80) pv = Math.max(pv, kaArr(c.x, c.y, L.x, L.y, D, e)); }
-                const val = Math.min(1, (kaReach(D, c.x, c.y) - KC.carryD / 2.4) / 60) + KC.carryP * pv + 0.1 * Math.cos(an) * s; if (val > bv2) { bv2 = val; bp = c; } }
-              pz.cs = bp ? { x: bp.x, y: bp.y, until: m.tick + 15 } : null;
+            // elle s'en va franchement, à l'opposé du défenseur le plus proche (un peu vers l'avant), et tient cette direction : chaque image gagnée
+            // laisse à ses partenaires le temps de se replacer. (Avant : elle rechoisissait sa direction toutes les 15 images et restait presque sur place.)
+            if (!pz.cs || m.tick >= pz.cs.until || !inside(pz.cs, 30)) {
+              let no = D[0]; for (const o of D) if (hyp(o.x - b.x, o.y - b.y) < hyp(no.x - b.x, no.y - b.y)) no = o;
+              const aw = norm(b.x - no.x, b.y - no.y); let bp = null, bv2 = -1e9;
+              for (const an of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) { const d0 = rot(norm(aw.x + KC.escF * f0.x, aw.y + KC.escF * f0.y), an), c = { x: b.x + d0.x * KC.escD, y: b.y + d0.y * KC.escD }; if (!inside(c, 40)) continue;
+                const val = kaReach(D, c.x, c.y) - KC.escD / KC.cV - 12 * Math.abs(an); if (val > bv2) { bv2 = val; bp = c; } }
+              pz.cs = bp ? { x: bp.x, y: bp.y, until: m.tick + KC.escT } : null;
             }
             act = pz.cs ? { type: 'carry', T: pz.cs, path: [{ x: b.x, y: b.y }, { x: pz.cs.x, y: pz.cs.y }], label: 'Conduit vers l’espace' } : { type: 'protect', noReflex: true, C: { x: b.x, y: b.y }, R: 110, label: 'Protège le ballon' };
           }
@@ -208,7 +255,7 @@
         }
         pz.hold = 0; pz.an = null; act = { type: 'support', spot: S.spots[q.id], label: 'Se place pour la suite' };
       }
-      act.pz = true; S.acts[q.id] = act;
+      if (act) { act.pz = true; S.acts[q.id] = act; }
     }
   }
   // Point d'entrée appelé par le cerveau du match : l'action de cette joueuse, ou null (le cerveau décide comme avant).
@@ -217,5 +264,5 @@
     if (S.tick !== m.tick) plan(m, t, S, W);
     return S.acts[br.p.id] || null;
   }
-  PF.poss = { act, K: K0, kaPass, kaValue };
+  PF.poss = { act, K: K0, kaPass, kaValue, shotQ: (from, D, s, kick, tex, kAt, K) => { const o = KC; KC = K || K0; const r = shotQ(from, D, s, kick, tex, kAt); KC = o; return r; }, keeperAt };
 })();

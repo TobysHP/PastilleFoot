@@ -17,7 +17,8 @@ const SPACE_PZ = {
   shootQ: [0.15, 0.8, 0.08], shootQP: [0.05, 0.5, 0.06], shootD: [80, 260, 25], lead2: [30, 160, 20], lead3: [100, 300, 30], vSp: [2, 5, 0.4], spLead: [-5, 20, 4],
   gainMin: [20, 150, 20], pNow: [0.5, 0.95, 0.06], vNow: [0.2, 0.9, 0.08], wProg: [0, 1.5, 0.2], wFree: [0, 1, 0.12], wShot: [0, 2, 0.25], wTex: [0, 1.2, 0.15], passMax: [1, 2.5, 0.2],
   runM: [-10, 50, 8], runD: [40, 140, 15], runA: [0, 20, 3], run2D: [100, 350, 35], run2M: [-30, 40, 8], pMin: [0.3, 0.9, 0.08], runS: [0, 25, 4], cV: [1.4, 2.6, 0.15], sideK: [0, 0.5, 0.07],
-  goP: [0.1, 0.7, 0.08], engT: [30, 130, 14], stride: [0.6, 2.2, 0.2]
+  goP: [0.1, 0.7, 0.08], engT: [30, 130, 14], stride: [-1, 2.2, 0.3],
+  escF: [0, 1.5, 0.2], escD: [80, 260, 30], escT: [15, 80, 10], shoot1: [0.2, 0.8, 0.08], vOT1: [3, 5.5, 0.4], shTex: [8, 40, 5], rNow: [0.2, 0.9, 0.1], sideD: [0, 1, 0.15]
 };
 const SPACE_4C2 = {   // réglage : [min, max, écart de départ]
   margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7],
@@ -46,7 +47,7 @@ if (process.argv[2] === 'worker') {
       let cost = 0, goals = 0, n = 0, clean = 0, np = 0;
       for (const s of job.seeds) for (const key of RUNGS) {
         Math.random = mulberry(s + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
-        const d = PF.drills.create(key, pr, s * 7919, { defLevel: 100 }); d.m.wt = [att, { ...PF.aiParams }]; let it = 0; while (!d.done && it < 80000) { PF.drills.tick(d); it++; }
+        const d = PF.drills.create(key, pr, s * 7919, { defLevel: 100 }); d.m.wt = [att, { ...PF.aiParams, gkOn: 1 }]; let it = 0; while (!d.done && it < 80000) { PF.drills.tick(d); it++; }
         let g = 0; for (const r of d.results) { n++; if (r.goal) { goals++; g++; } else cost += 1 - 0.5 * (r.prog || 0); } np++; if (g === d.results.length) clean++;
       }
       process.send({ id: job.id, losses: cost / n, passes: goals / n, clean: clean / np });
@@ -85,7 +86,7 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
   if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: clampP({ ...BASE, ...START }), fix: FIX, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
   const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);
   log(`Recherche ${ECH ? 'échelle (' + RUNGS.join(', ') + ')' : DRILL} : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
-  while ((Date.now() - t0) / 60000 < MIN) {
+  while ((Date.now() - t0) / 60000 < MIN && !fs.existsSync(OUT + '.stop')) {   // pour arrêter une recherche à distance : créer le fichier <état>.stop
     const g0 = Date.now(), seeds = Array.from({ length: NS }, (_, i) => 100000 + st.gen * 1000 + i);
     const cands = Array.from({ length: LAM }, () => { const z = {}, x = {}; for (const k of KEYS) { z[k] = gauss(); x[k] = st.mean[k] + st.sig[k] * z[k]; } return { x: clampP(x), z }; });
     const res = await runAll([{ params: st.base, seeds }, { params: { ...FIX, ...st.mean }, seeds }, ...cands.map((c) => ({ params: { ...FIX, ...c.x }, seeds }))]);   // les réglages de départ sont rejoués SANS les réglages imposés : c'est le jeu actuel
