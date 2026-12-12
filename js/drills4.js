@@ -25,9 +25,9 @@
       q.form = [(q.x - b.x * 0.5) / F.W, (q.y - b.y * 0.25) / F.H];
     }
   }
-  function teamThink(d) {
-    const m = d.m; m.aiTeams = [0]; m.phase = 'play';
-    for (const br of d.brs) if (br.p.team === 0) br.only = null;
+  function teamThink(d, both) {   // both : les adversaires aussi sont joués par le cerveau du match (échelle des supériorités numériques)
+    const m = d.m; m.aiTeams = both ? [0, 1] : [0]; m.phase = 'play';
+    for (const br of d.brs) if (br.p.team === 0 || both) br.only = null;
     return PF.ai.think(m);
   }
   // Suivi générique de la possession (passes jugées, porteur, réception) ; renvoie un événement ou null.
@@ -837,8 +837,9 @@
         d.start = d.best = net01(m.ball, 1); d.bumps = 0; d.bumpT = -99; d.shots = 0; d.lastKick = null; d.tAvail = null;
       },
       think(d) {
-        const m = d.m, L = d.L.sits[d.rep], inp = teamThink(d), idle = !L || d.phase === 'after';
+        const m = d.m, L = d.L.sits[d.rep], inp = teamThink(d, cfg.oppBrain), idle = !L || d.phase === 'after';
         if (d.keeper) { const kb = d.brs[d.keeper.id]; kb.action = { type: 'keep', label: 'Garde son but' }; inp[d.keeper.id] = play(d, kb); }
+        if (cfg.oppBrain) { if (idle) for (const q of m.players) if (q.team === 1 && q !== d.keeper) { const br = d.brs[q.id]; br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' }; inp[q.id] = play(d, br); } return inp; }   // adversaires = cerveau du match
         if (cfg.frozen) { for (const q of m.players) if (q.team === 1 && q !== d.keeper) inp[q.id] = { dx: 0, dy: 0, k: false }; return inp; }   // adversaires immobiles : rien à calculer pour eux
         if (!idle) cfg.opp(d, L);
         for (const q of m.players) if (q.team === 1 && q !== d.keeper) { const br = d.brs[q.id]; if (idle) br.action = { type: 'support', spot: { x: q.x, y: q.y }, label: '' }; inp[q.id] = play(d, br); }
@@ -982,6 +983,31 @@
   // « Gestes » : un exercice par geste que le match utilise. L'exercice dit quoi faire, on vérifie que c'est bien fait
   //   (ce sont des contrôles, pas des cibles d'entraînement).
   // « Situations de jeu » : jeu libre du cerveau du match, noté sur le résultat.
+  /* ======================= Supériorités numériques (échelle vers le match) ======================= */
+  // Sur le vrai terrain, avec le vrai but et le gardien : n joueuses attaquent face à m défenseurs, de 3 contre 1 à 5 contre 4.
+  // TOUT LE MONDE est joué par le cerveau du match (attaquantes ET défenseurs) : ce que le cerveau apprend ici, il l'a en match, et inversement.
+  // Le dernier barreau, 5 contre 5 avec gardiens, c'est le match. Huit situations par passage ; chacune dure jusqu'au but, à la perte du ballon ou 18 s.
+  const SUP = [[3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1];
+  const layoutSup = (n, md) => (rng) => {
+    const j = (k) => (rng() - 0.5) * k, cy = (v) => Math.max(-F.H + 45, Math.min(F.H - 45, v)), sg = rng() < 0.5 ? 1 : -1;
+    const ax = -70 + j(120), ay = j(240);                                                       // la porteuse, vers le milieu du terrain
+    const relA = [[60, -200], [60, 200], [230, 20], [-130, -30]], relD = [[190, 0], [330, 130], [340, -130], [470, 0]];
+    const A = [{ x: ax, y: ay }]; for (let k = 0; k < n - 1; k++) A.push({ x: ax + relA[k][0] + j(60), y: cy(ay * 0.5 + sg * relA[k][1] + j(60)) });
+    const D = []; for (let k = 0; k < md; k++) D.push({ x: Math.min(F.W - 150, ax + relD[k][0] + j(50)), y: cy(ay * 0.6 + sg * relD[k][1] + j(50)) });   // le premier défenseur face à elle, les autres en retrait
+    return { A, D, ball: { x: ax + 24, y: ay }, info: `${n} contre ${md}` };
+  };
+  for (const [n, md] of SUP) {
+    const key = `sup${n}${md}`;
+    DR[key] = freePlay(key, {
+      label: `${n} contre ${md}`, defLabel: 'Défenseurs', n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      mates: Array.from({ length: n - 1 }, (_, i) => 'Partenaire ' + (i + 1)), opps: Array.from({ length: md }, (_, i) => 'Défenseur ' + (i + 1)),
+      desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 18 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
+      place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); L.D.forEach((a, i) => place(P[n + i], a.x, a.y)); place(d.m.ball, L.ball.x, L.ball.y); },
+      opp() {}
+    });
+  }
+  Dr.SUP = SUP.map(([n, md]) => `sup${n}${md}`);
+
   // Les autres exercices restent dans le code (outils, garde-fous) mais ne sont plus proposés : Dr.MASQUES les liste,
   // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
   Dr.ANCIENNES = JSON.parse(JSON.stringify(Dr.CATEGORIES));
@@ -989,13 +1015,13 @@
   Dr.CATEGORIES.gestes = { label: 'Gestes', drills: ['slalom', 'protection', 'controleOriente', 'controleCourse', 'controleAppuye', 'quatrePlots', 'remiseDeviation', 'passeCourse', 'tirConduite', 'faceAFace'] };
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
-  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
+  Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();
