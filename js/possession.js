@@ -138,7 +138,10 @@
     // chance de marquer en une touche d'un point où le ballon arrivera dans tr images (le gardien se sera déplacé)
     const shotAt = (pt, q, v, tex, tpx, tr) => (KC.shOn > 0 ? shotQ(pt, D, s, q.kick, 3, kp ? keeperAt(kp, pt, s, (tr || 0) + 3, Wd) : null).q
       : v && u.shotPG && hyp(goal.x - pt.x, goal.y - pt.y) < 420 ? u.shotPG(pt, v, q, null, 0, W, tex, tpx).q : 0);
+    // finMatch sans possOn : on ne prend au nouveau joueur que sa finition (seule face au gardien, chemin libre) ; tout le reste est décidé par le cerveau du match
+    const only = !(W.possOn > 0.5);
     for (const q of A) {
+      if (only && !(q === near && !rcv)) continue;
       const br = brs[q.id], mates = A.filter((x) => x !== q), cur = br.action && br.action.pz ? br.action : null, pz = br.pz || (br.pz = { hold: 0, cs: null });
       let act;
       if (rcv === q) {
@@ -234,6 +237,7 @@
           if (dG <= KC.finD) act = cur && cur.type === 'shoot' ? cur : { type: 'shoot', aim: { x: goal.x + s * 15, y: pz.fs * KC.finY }, err: errOf(q), label: 'Tir à contre-pied du gardien' };
           else { const T = { x: goal.x - s * KC.finX, y: -pz.fs * KC.finL }; act = { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], label: 'Emmène le gardien d’un côté' }; }
         }
+        else if (only) act = null;
         // 1. le tir
         else if (sh && (sh.q >= KC.shootQ || (sh.q >= KC.shootQP && (tp < KC.pressT || dG < KC.shootD)))
           && !(best && best.pp.p * shotAt(best.pp, best.e, v, 12, Math.max(0, best.pp.M), best.pp.tr) * best.part > sh.q + 0.1)) act = cur && cur.type === 'shoot' ? cur : { type: 'shoot', aim: sh.aim, err: errOf(q), label: 'Tir' };
