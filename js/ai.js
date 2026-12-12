@@ -33,7 +33,7 @@
     // Notion d'obstacle : contournement planifié et zone de répulsion autour des plots (et plus tard des adversaires)
     planClear: 37.7994, planDist: 22.3555, mpcClearR: 14.6926, mpcClear: 0.0179, mpcClearP: 17.8468,
     // Protection : l'adversaire est un obstacle qui bouge (prédit dans la simulation mentale)
-    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientStill: 0.3, orientSideK: 0.75, orientSideC: 0.2, kickSettle: 2, poseOn: 0, poseCtl: 25, passVEnd: 1.6, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
+    precK: 0.6, kickCarry: 0.0523, orbitPrec: 0.708, orbitMax: 0.5959, orbitHyst: 0.4, strideSlack: 6, strideLat: 0.3, strideNear: 70, orientDist: 13.877, orientBack: 0.5492, orientLead: 18.533, orientQ: 0.9945, orientStill: 0.3, orientSideK: 0.75, orientSideC: 0.2, kickSettle: 2, poseOn: 0, poseCtl: 25, passVEnd: 1.6, dvK: 0, dvNeed: 25, orientSpeed: 2.9442, strideBrake: 0, strideAhead: 40, passOrbit: 1.1788, recvOff: 1.3812, recvArrive: 0.1855, passBehind: -4.4268, passThrough: 16.6119, kickComp: 1.0012, leadTrigger: 63.9506, leadAhead: 0.2011, zoneWait: 70, throughVEnd: 1.2, shotPrep: 159.333, tackleThrough: 25, tackleReach: 3, tackleAhead: 6, shotPrecK: 0.5871, shotTol: 0.9311, gkReact: 6, postSafe: 30, postK: 1.5, oneTouchBack: 0.8845, oneTouchLead: 0.8476, oneTouchTol: 0.7232, readBack: 27.4143, readSide: 12.4423, readWait: 65.558, crossVEnd: 1.9345, ffDist: 114.5247, ffKeeper: 138.0183, throughLead: 10, throughSide: 12, throughRelease: 40, throughMargin: 130, leadVEnd: 2.9956, stuckT: 276.8586, stuckS: 20.0001, ctrlMaxDev: 0.3, reflexK: 0.0001, laneMates: 0.0006, holdU: 0.15, xtOn: 1, xtNet: 1, xtK: 1.1142, xtPow: 1, xtRisk: 0.7762, xtGain: 6.236, xtCarry: 1.2841, cLook: 1.4452, dmVal: 0.2205, dmFree: 0.3, dmNear: 260, dmClose: 1, dmCrowd: 0.3, dmSpread: 130, dmGG: 1, dmTop: 10, dmRoles: 0, execRisk: 0, kickLat: 14, kickTurn: 46, recvLat: 8, holdRisk: 1, holdT: 25, spRun: 1, spCells: 1, spAdv: 12, dmFollow: 1, dmMarkR: 90, dmLag: 25, dmDrag: 0, dmMin: 150, dmOn: 1, dmT: 0.1, dmBase: 0.3, dmProg: 1, dmBeyond: 0.8, dmBack: 0.6, dmRun: 0.1, dmHyst: 0.05, otOn: 1, otPow: 0.9913, otMinP: 0.9, fwOn: 0, fwT: 30, fwTop: 4, fwK: 1, fwRel: 1, itOn: 1, itStill: 8, itAway: 15, itV: 1, rtOn: 1, rtK: 0, rtBlock: 45, rtSoft: 140, rtPen: 4, rtLambda: 0.0002, rtLead: 8, rtEvery: 10, rtPath: 1, rtAhead: 110, rtBonus: 0.3, rtMate: 0, rtMateN: 0, rtMateD: 300, rtHyst: 0, rtHystP: 0, rtEdge: 0, rtEdgePen: 2, rtLook: 0, rtExec: 0, rtGate: 28,
     orbitGap: 6, orbitLead: 16, orbitArrive: 0.25,
     rlOn: 0, rlK: 0.8, rlArr: 0.1, rlLead: 18, rlRun: 30, rlMax: 90, rlTurn: 0, rlSafe: 30, rlAhead: 60, rlPush: 0.4, rlLate: 12, rlNoBack: 1, psShot: 0, otShot: 0, otShotAng: 1.2,
     vmAlt: 0, sxOn: 1, sxK: 1, sxMin: 0, sxV: 0, txOn: 1, txK: 0, txP: 0.549, txLat: -6.3, txScale: 14.4, otFree: 1, otBack: 1.1133, otLead: 6.3546, otSafe: 10, otTime: 0.032, otArrive: 0.4274, otTol: 0.5584, otWait: 1, otAlign: 0.9995, otMaxAng: 1.6, otDist: 140, carryMpc: 1, mpcAimLat: 0.3, carryPath: 1, avOn: 1, avScan: 191.2113, avReact: 14.9466, avClear: 13.4236, avH: 20.0005, avProg: 2.9049, avRisk: 0.3549, avHyst: 0.1671, avEvery: 11.3212, avR: 58.2412, avP: 0.468, avK: 0.2803, avTouch: 134.9443, avChaseD: 35.6275, psOn: 1, psEvery: 10, psGate: 1, psRange: 520, psIdle: 10, psOrient: 1, psBonus: 0.12, look: 0.3293, tempOpt: 0.35, cBase: 0.3562, progK: 0.25, hystCarry: 0.15, carryV: 1.8, carryH: 54.1299, pBase: 0.3, pVal: 0.5, pRisk: 1.3567, pFree: 0.0178, freeT: 40, pMargin: 12, pScale: 6, turnT: 20, readNoise: 25, spaceK: 0.0765, spaceDist: 60, spaceAway: 2.5408, spaceRace: 55.3791,
@@ -112,6 +112,20 @@
       c = Math.min(c, clamp01((dp - R) / Math.max(1, reach - R)));
     }
     return c;
+  }
+  /* Passe de A vers B, telle que mesurée au quatre contre deux (14 000 passes imposées) : la chance qu'elle arrive (p), le point où la
+     receveuse rejoint le ballon (elle va à sa rencontre), l'instant (tr) et l'avance M qu'elle y aura sur l'adversaire le plus proche. */
+  const ARR = { c0: -1.2731, m: 0.2008, t: 3.2521 };
+  function arrPass(ax, ay, bx, by, opps, rec, v0) {
+    const dx = bx - ax, dy = by - ay, L = hyp(dx, dy); if (L < 1) return { p: 1, x: bx, y: by, tr: 0, M: 0 }; const ux = dx / L, uy = dy / L;
+    let sr = L;
+    if (rec) for (let s = 40; s <= L; s += 20) { const t = travelTime(s, v0); if (t === Infinity) break; if (reachTime(rec, ax + ux * s, ay + uy * s, rec.acc) <= t) { sr = s; break; } }
+    let mg = 1e9;
+    for (const o of opps) { if (o.seen === false) continue; for (let s = 0; s <= sr - 10; s += 20) { const t = travelTime(s, v0); if (t === Infinity) break; const g = reachTime(o, ax + ux * s, ay + uy * s, o.q ? o.q.acc : o.acc) - t; if (g < mg) mg = g; } }
+    let se = sr, tr = travelTime(se, v0); while (tr === Infinity && se > 20) { se -= 20; tr = travelTime(se, v0); }
+    const x = ax + ux * se, y = ay + uy * se;
+    let M = 1e9; for (const o of opps) { if (o.seen === false) continue; M = Math.min(M, reachTime(o, x, y, o.q ? o.q.acc : o.acc) - tr); }
+    return { p: 1 / (1 + Math.exp(-(ARR.c0 + ARR.m * Math.max(-20, Math.min(25, mg)) + ARR.t * Math.min(tr, 100) / 100))), x, y, tr, M };
   }
   // Un coéquipier VU posé sur la trajectoire bloque aussi le ballon : 1 = rien sur la ligne, 0 = coéquipier dessus
   function mateClear(ax, ay, bx, by, v, skip) {
@@ -366,7 +380,10 @@
     let inAxis = 0;
     const car = v.m && v.m.lastTouch && v.m.lastTouch.team === p.team && v.m.lastTouch !== p ? v.mates.find((e) => e.id === v.m.lastTouch.id) : null;
     if (car) { const ax = norm(b.x - car.x, b.y - car.y), d = norm(c.x - b.x, c.y - b.y); inAxis = clamp01((ax.x * d.x + ax.y * d.y - 0.1) / 0.7); }
-    return W.supAxis * inAxis + W.supLane * laneClear(b.x, b.y, c.x, c.y, v.opps) + 0.25 * clamp01(minOppDist(c, v) / 120)
+    // Valeur dynamique de la place (dvK, 0 = éteint) : la passe m'y arrive-t-elle, et aurai-je le temps d'y contrôler et de rejouer (dvNeed images) ?
+    let dv = 0;
+    if (W.dvK > 0) { const ps = arrPass(b.x, b.y, c.x, c.y, v.opps, { x: c.x, y: c.y, vx: 0, vy: 0, acc: p.acc }, passSpeed(dB, p.kick, W.passVEnd)); dv = W.dvK * ps.p / (1 + Math.exp(-(ps.M - W.dvNeed) / 14.4)); }
+    return dv + W.supAxis * inAxis + W.supLane * laneClear(b.x, b.y, c.x, c.y, v.opps) + 0.25 * clamp01(minOppDist(c, v) / 120)
       + 0.2 * clamp01(1 - Math.abs(dB - W.supDist) / 170) + prog * progress
       - 0.25 * hyp(c.x - anchor.x, c.y - anchor.y) / 220 - W.supCrowd * crowd
       - (Math.abs(c.x) > F.W - 40 ? 0.2 : 0);                    // pas collé à la ligne de fond
@@ -1793,7 +1810,7 @@
     return best;
   }
   const resetField = () => { for (const k in RT_BASE) delete RT_BASE[k]; };   // la taille du terrain a changé : les cartes en cache sont à refaire
-  PF.aiUtil = { resetField, intercept, laneClear, travelTime, reachTime, shotQuality, posValue, shotAim, fieldValue, rawValue, valueMap, net01, routeMap };
+  PF.aiUtil = { resetField, arrPass, intercept, laneClear, travelTime, reachTime, shotQuality, posValue, shotAim, fieldValue, rawValue, valueMap, net01, routeMap };
   // Briques utilisées par les exercices (mêmes gestes qu'en match)
   PF.aiCore = { perceive, execute, attrs, gauss, planAround, decide, demarqueSpot, W: (m, t) => W_(m, t) };
 })();

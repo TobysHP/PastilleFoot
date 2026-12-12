@@ -1,0 +1,64 @@
+// Recherche automatique des réglages des JOUEUSES du quatre contre deux (pas des défenseurs). Stratégie d'évolution simple, sur tous les cœurs.
+// Chaque génération : λ candidats tirés autour de la moyenne courante, tous jugés sur les MÊMES essais (graines communes, renouvelées à chaque
+// génération pour ne pas apprendre des graines par cœur) ; la moyenne se déplace vers les meilleurs. Les réglages de départ et la moyenne courante
+// sont rejoués à chaque génération, pour suivre le vrai progrès. État écrit à chaque génération dans outils/optim-4c2.json (reprise possible).
+// Usage : node outils/optimise-4c2.js [minutes=360] [essais par candidat=48] [candidats=20]
+const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process'), dir = path.resolve(__dirname, '..');
+const SPACE = {   // réglage : [min, max, écart de départ]
+  margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7], look: [0, 35, 6],
+  go: [0.3, 0.85, 0.08], goP: [0.1, 0.6, 0.08], goH: [0.15, 0.7, 0.08], pressT: [20, 80, 9], holdT: [15, 90, 10], carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
+  ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5]
+};
+const KEYS = Object.keys(SPACE);
+if (process.argv[2] === 'worker') {
+  global.window = global;
+  for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4']) require(dir + '/js/' + f + '.js');
+  const P = PF.profiles, KA = PF.drills.KA, DEF = { ...KA };
+  const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  process.on('message', (job) => {
+    Object.assign(KA, DEF, job.params || {});
+    let losses = 0, passes = 0, clean = 0;
+    for (const s of job.seeds) {
+      Math.random = mulberry(s + 3); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
+      const d = PF.drills.create('quatreDeux', pr, s * 7919, { defLevel: 100 }); let it = 0; while (!d.done && it < 3000) { PF.drills.tick(d); it++; }
+      losses += d.losses; passes += d.passes; if (!d.losses) clean++;
+    }
+    process.send({ id: job.id, losses: losses / job.seeds.length, passes: passes / job.seeds.length, clean: clean / job.seeds.length });
+  });
+  return;
+}
+const MIN = +process.argv[2] || 360, NS = +process.argv[3] || 48, LAM = +process.argv[4] || 20, OUT = path.join(__dirname, 'optim-4c2.json'), LOG = path.join(__dirname, 'optim-4c2.log');
+const NW = Math.max(1, +process.env.OPT_CORES || os.cpus().length - 1), workers = Array.from({ length: NW }, () => cp.fork(__filename, ['worker']));
+const log = (s) => { const l = `[${new Date().toLocaleString('fr-BE')}] ${s}`; console.log(l); fs.appendFileSync(LOG, l + '\n'); };
+function runAll(jobs) {   // jobs : [{ params, seeds }] → résultats dans le même ordre
+  return new Promise((res) => { const out = new Array(jobs.length); let next = 0, done = 0;
+    const feed = (w) => { if (next >= jobs.length) return; const id = next++; w.send({ id, ...jobs[id] }); };
+    for (const w of workers) { w.removeAllListeners('message'); w.on('message', (r) => { out[r.id] = r; done++; if (done === jobs.length) res(out); else feed(w); }); feed(w); } });
+}
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPACE[k][0], Math.min(SPACE[k][1], x[k])); return o; };
+(async () => {
+  // réglages de départ = ceux du jeu
+  global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2']) require(dir + '/js/' + f + '.js');
+  const BASE = {}; for (const k of KEYS) BASE[k] = PF.drills.KA[k];
+  let st = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
+  if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: { ...BASE }, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
+  const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);
+  log(`Recherche 4 contre 2 : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
+  while ((Date.now() - t0) / 60000 < MIN) {
+    const g0 = Date.now(), seeds = Array.from({ length: NS }, (_, i) => 100000 + st.gen * 1000 + i);
+    const cands = Array.from({ length: LAM }, () => { const z = {}, x = {}; for (const k of KEYS) { z[k] = gauss(); x[k] = st.mean[k] + st.sig[k] * z[k]; } return { x: clampP(x), z }; });
+    const res = await runAll([{ params: st.base, seeds }, { params: st.mean, seeds }, ...cands.map((c) => ({ params: c.x, seeds }))]);
+    const rb = res[0], rm = res[1]; cands.forEach((c, i) => { c.r = res[i + 2]; c.f = c.r.losses - 0.02 * c.r.passes; });   // moins de ballons perdus, et à égalité plus de passes
+    cands.sort((a, b) => a.f - b.f);
+    const nm = {}; for (const k of KEYS) { nm[k] = 0; let z2 = 0; for (let i = 0; i < MU; i++) { nm[k] += w[i] * cands[i].x[k]; z2 += w[i] * ((cands[i].x[k] - st.mean[k]) / (st.sig[k] || 1e-9)) ** 2; }
+      st.sig[k] = Math.max(SPACE[k][2] * 0.15, Math.min(SPACE[k][2] * 2.5, st.sig[k] * Math.exp(0.25 * (Math.sqrt(z2) - 1)))); }
+    st.mean = clampP(nm); st.gen++;
+    st.hist.push({ gen: st.gen, base: +rb.losses.toFixed(3), mean: +rm.losses.toFixed(3), best: +cands[0].r.losses.toFixed(3), meanPasses: +rm.passes.toFixed(1), meanClean: +rm.clean.toFixed(3) });
+    st.updated = new Date().toISOString();
+    fs.writeFileSync(OUT + '.tmp', JSON.stringify(st, null, 1)); fs.renameSync(OUT + '.tmp', OUT);
+    log(`génération ${st.gen} (${Math.round((Date.now() - g0) / 1000)} s) : réglages de départ ${rb.losses.toFixed(2)} ballons perdus · moyenne courante ${rm.losses.toFixed(2)} · meilleur candidat ${cands[0].r.losses.toFixed(2)}`);
+  }
+  log('Terminé. Réglages trouvés : ' + JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, +st.mean[k].toFixed(3)]))));
+  for (const wk of workers) wk.kill(); process.exit(0);
+})();
