@@ -41,6 +41,10 @@
     _u: 0,              // chance de marquer face au gardien qui lit les tirs : marge (images) à partir de laquelle le tir passe, et sa pente
     stride: 1.2,                            // vitesse vers l'avant à partir de laquelle la receveuse prend le ballon dans sa course
   };
+  // Réglages trouvés par la recherche GitHub « echelle-2 » (12 déc., 2 contre 1, 3 contre 1 et 3 contre 2 partis du fond, face au gardien qui lit les tirs),
+  // plus finT 80 et finM 10 réglés à la main pour que la finition seule ne gêne pas le jeu à plusieurs. Sur 96 situations neuves par barreau :
+  // 40 buts au 2 contre 1 et 39 au 3 contre 1 (cerveau actuel : 3 et 2), 3 au 3 contre 2. Les valeurs écrites plus haut sont celles d'avant.
+  Object.assign(K0, { safe: 7.859, vEnd: 5.843, vOT: 3.217, ctl: 12.387, ctlT: 6.165, minD: 96.698, pressT: 47.431, spotT: 3.569, dK: 0.591, leadT: 16.074, planAway: 0.604, carryT: 69.822, carryD: 53.863, carryP: 0.383, aA: 32.295, dA: 294.2, aP: 31.327, dP: 356.6, aS: 136.9, dS: 174.6, aL: 76.371, dL: 283.2, goalK: 0.548, margin: 51.046, edge: 48.393, apart: 176.7, shR: 48.89, gLine: 79.618, shootQ: 0.269, shootQP: 0.331, shootD: 243.6, lead2: 156.8, lead3: 212.0, vSp: 2.083, spLead: -4.61, gainMin: 73.842, pNow: 0.824, vNow: 0.71, wProg: 0.446, wFree: 0.658, wShot: 0.845, wTex: 0.144, passMax: 2.018, runM: -7.748, runD: 48.58, runA: 11.545, run2D: 313.0, run2M: -1.204, pMin: 0.667, runS: 5.414, cV: 1.575, sideK: 0.118, goP: 0.238, engT: 44.888, stride: 0.374, escF: 0.617, escD: 215.6, escT: 50.952, shoot1: 0.549, vOT1: 3.489, shTex: 33.114, rNow: 0.356, sideD: 0.703, finT: 80, finM: 10 });
   const KAP = { c0: -1.2731, m: 0.2008, t: 3.2521, v0: 5.9 };
   let KC = K0;
   const settings = (W) => { let o = null; for (const k in K0) { const v = W['pz_' + k]; if (v != null) (o = o || { ...K0 })[k] = v; } return o || K0; };

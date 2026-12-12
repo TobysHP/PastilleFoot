@@ -1,11 +1,11 @@
 {
  "type": "echelle",
- "nom": "deux-contre-un-1",
- "minutes": 150,
- "barreaux": "fin21,fin11,fin20,sup21",
+ "nom": "echelle-3",
+ "minutes": 170,
+ "barreaux": "sup21,sup31,sup32,fin11,fin21",
  "groupes": [
-  { "nom": "tout", "jobs": 6, "essais": 6, "candidats": 32 },
-  { "nom": "precis", "jobs": 2, "essais": 12, "candidats": 24 }
+  { "nom": "tout", "jobs": 6, "essais": 5, "candidats": 32 },
+  { "nom": "precis", "jobs": 2, "essais": 10, "candidats": 24 }
  ],
- "bilan": { "essais": 40 }
+ "bilan": { "essais": 30 }
 }
