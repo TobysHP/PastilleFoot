@@ -8,6 +8,7 @@ const path = require('path'), fs = require('fs'), os = require('os'), cp = requi
 // jugés sur les barreaux de l'échelle des supériorités numériques (OPT_RUNGS, par défaut sup21,sup31,sup32), attaquantes ET défenseurs joués par le cerveau du match.
 // Coût d'une situation : 0 si but, sinon 1 − la moitié du chemin parcouru vers le but. « passes » = part de buts ; « clean » = part de passages à 8 buts sur 8.
 if (process.argv.includes('echelle')) process.env.OPT_MODE = 'echelle';
+const PEN_INT = process.env.OPT_PEN_INT != null ? +process.env.OPT_PEN_INT : 0.4, PEN_LOST = process.env.OPT_PEN_LOST != null ? +process.env.OPT_PEN_LOST : 0.2;
 const ECH = process.env.OPT_MODE === 'echelle', RUNGS = (process.env.OPT_RUNGS || 'sup21,sup31,sup32').split(',');
 const SPACE_PZ = {
   safe: [5, 35, 5], vEnd: [3.5, 6, 0.4], vOT: [3, 6, 0.5], ctl: [3, 40, 6], ctlT: [0, 30, 5], minD: [70, 200, 20], pressT: [15, 80, 10], spotT: [3, 12, 1.5], dK: [0, 1, 0.15], leadT: [5, 35, 5], planAway: [0, 1, 0.15],
@@ -50,7 +51,9 @@ if (process.argv[2] === 'worker') {
       for (const s of job.seeds) for (const key of RUNGS) {
         Math.random = mulberry(s + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
         const d = PF.drills.create(key, pr, s * 7919, { defLevel: 100 }); d.m.wt = [att, { ...PF.aiParams, gkOn: 1 }]; let it = 0; while (!d.done && it < 80000) { PF.drills.tick(d); it++; }
-        let g = 0; for (const r of d.results) { n++; if (r.goal) { goals++; g++; } else cost += 1 - 0.5 * (r.prog || 0); } np++; if (g === d.results.length) clean++;
+        // Coût d'une situation ratée : 1 − la moitié du chemin parcouru, PLUS une pénalité quand le ballon est donné à l'adversaire (demande de Pierre : une passe
+        // jouée dans le défenseur ou un ballon perdu doit coûter plus cher qu'un tir arrêté). OPT_PEN_INT : passe interceptée ; OPT_PEN_LOST : ballon perdu balle au pied.
+        let g = 0; for (const r of d.results) { n++; if (r.goal) { goals++; g++; } else cost += 1 - 0.5 * (r.prog || 0) + (/ntercept/.test(r.out) ? PEN_INT : /perdu/.test(r.out) ? PEN_LOST : 0); } np++; if (g === d.results.length) clean++;
       }
       process.send({ id: job.id, losses: cost / n, passes: goals / n, clean: clean / np });
     });
