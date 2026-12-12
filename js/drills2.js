@@ -712,7 +712,11 @@
   // Le pas vers le match : le jeu a une direction. Même organisation et mêmes défenseurs que le quatre contre deux, mais il faut AMENER le ballon
   // dans une zone, à l'autre bout d'un rectangle de 900 × 500 px. Huit ballons par passage ; chacun est gagné quand une joueuse touche le ballon
   // dans la zone, perdu si un défenseur le touche, s'il sort, ou après 12 secondes.
-  const KZ = Object.assign({}, KA, { hx: 450, hy: 250, T: 12, reps: 8, zone: 100, dir: 1, dirW: 0.7, prog: 0.5, progS: 0.3, runM: 25, runD: 80 });
+  // Réglages trouvés par la recherche GitHub « oriente-1 » (12 déc.) : 90 % des ballons amenés dans la zone sur 480 ballons neufs, contre 37 % avec les
+  // réglages à la main (ceux du quatre contre deux, plus dirW 0.7, prog 0.5, progS 0.3, runM 25, runD 80).
+  const KZ = Object.assign({}, KA, { hx: 450, hy: 250, T: 12, reps: 8, zone: 100, dir: 1,
+    margin: 33.8, safe: 24.8, apart: 241, stay: 0.179, walk: 396, ctl: 10.3, go: 0.318, goP: 0.433, goH: 0.17, pressT: 22, holdT: 22.3, carryT: 107, carryD: 97.4, carryP: 0.382, ctlT: 22.5, minD: 121, val: 0.317,
+    vEnd: 4.48, vOT: 3.65, rad: 230, spotT: 4.8, dK: 0.042, leadT: 9.72, planAway: 0.467, aS: 51.4, dS: 344, dF: 366, shR: 39.1, dirW: 0.627, prog: 0.166, progS: 0.493, runM: 6.45, runD: 141 });
   // dir : jeu orienté · dirW : part de la direction « vers la zone » dans l'organisation (le reste : vers l'axe) · prog : bonus d'une passe qui fait avancer
   // progS : bonus d'une place plus haute pour les joueuses sans ballon · runM : avance (images) qu'il faut pour avancer balle au pied · runD : longueur d'une avancée (px)
   Dr.KZ = KZ;
