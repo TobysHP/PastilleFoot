@@ -584,6 +584,8 @@
         inp[q.id] = play(d, br);
       }
       // --- DÉFENSEURS ---
+      // KC.brainDef : les défenseurs sont joués par le cerveau du match (un qui presse, un qui couvre devant son but) au lieu de la paire de l'exercice
+      if (KC.brainDef > 0) { m.aiTeams = [1]; m.phase = 'play'; let k = 1; for (const q of m.players) { if (q.team === 1) q.slot = k++; else if (!q.slot) q.slot = 3; } const bi = PF.ai.think(m); for (const o of D2) inp[o.id] = bi[o.id]; return inp; }
       const rng = d.rrng || Math.random, ti = D2.map((o) => U.intercept(o, b, o.acc, 120).t);
       if (KC.smart > 0) {
         // Une PAIRE : le presseur va sur la porteuse en FERMANT UN CÔTÉ (il arrive par la ligne de passe vers une solution extrême) ; l'autre se tient
