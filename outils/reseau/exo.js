@@ -1,0 +1,12 @@
+// Le nouveau joueur dans les exercices du labo : les attaquantes jouent avec netOn (js/policy.js) et rien d'autre.
+// Usage : node exo.js poids.json fin10,fin11 [NS=12 passages de 8 situations] [S0=200]
+const fs = require('fs'), path = require('path'); global.window = global; const LAB = process.env.LAB || path.resolve(__dirname, '../..');
+for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'possession', 'policy']) require(LAB + '/js/' + f + '.js');
+PF.policy.load(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
+const P = PF.profiles, NS = +process.env.NS || 12, S0 = +process.env.S0 || 200, keys = (process.argv[3] || 'fin10').split(',');
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+for (const k of keys) { let g = 0, n = 0, T = 0; const c = {};
+  for (let s = 1 + S0; s <= NS + S0; s++) { Math.random = mulberry(s + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
+    const d = PF.drills.create(k, pr, s * 7919, { defLevel: 100 }); d.m.wt = [{ ...PF.aiParams, netOn: 1 }, { ...PF.aiParams, gkOn: 1 }]; let it = 0; while (!d.done && it < 80000) { PF.drills.tick(d); it++; }
+    for (const r of d.results) { n++; T += r.t || 0; if (r.goal) g++; const o = r.goal ? 'But' : r.out; c[o] = (c[o] || 0) + 1; } }
+  console.log(`${k} · nouveau joueur seul : ${g} buts sur ${n} · ${(T / n).toFixed(1)} s par situation · ` + Object.entries(c).filter(([o]) => o !== 'But').sort((a, b) => b[1] - a[1]).map(([o, x]) => `${o} ${x}`).join(' · ')); }
