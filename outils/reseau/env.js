@@ -19,10 +19,11 @@ function copie(o, seen) { if (!seen) seen = new Map(); if (o === null || typeof 
 const EXO = { 1: 'net1', 2: 'net2' };
 function episode(etape, graine) {
   Math.random = mulberry(graine + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
-  const d = PF.drills.create(process.env.EXO || EXO[etape], pr, graine * 7919, { defLevel: 100 }); return { d, etape, aid: d.m.players.find((q) => q.team === 0).id };
+  const d = PF.drills.create(process.env.EXO || EXO[etape], pr, graine * 7919, { defLevel: 100 }); if (process.env.GESTE === '1') d.m.wt[0].netCarry = 1;   // GESTE=1 : conduite par le geste appris
+  return { d, etape, aid: d.m.players.find((q) => q.team === 0).id };
 }
 const joueuse = (d, id) => d.m.players.find((p) => p.id === id);
-const impose = (d, q, a) => { d.brs[q.id].pn = { a, t: d.m.tick, v: 0, bx: d.m.ball.x, by: d.m.ball.y, act: PO.action(d.m, q, 1, a) }; };
+const impose = (d, q, a) => { d.brs[q.id].pn = { a, t: d.m.tick, v: 0, bx: d.m.ball.x, by: d.m.ball.y, act: PO.action(d.m, q, 1, a, d.m.wt[0]) }; };
 const issue = (d) => { const r = d.results[d.results.length - 1]; return { but: r.goal ? 1 : 0, out: r.goal ? 'but' : /gardien/.test(r.out) ? 'gardien' : /Temps/.test(r.out) ? 'temps' : /contr/.test(r.out) ? 'contre' : 'perdu' }; };
 function conduite(d, q, a) { impose(d, q, a); const n0 = d.results.length;
   for (let t = 0; t < PO.HOLD; t++) { PF.drills.tick(d); if (d.results.length > n0) { const r = issue(d); return { fin: true, but: r.but, out: r.out }; } }

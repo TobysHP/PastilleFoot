@@ -46,9 +46,10 @@
   function best(N, o) { const f = forward(N, o); let a = 0, v = -1; for (let i = 0; i < NS; i++) if (f.shot[i] > v) { v = f.shot[i]; a = i; } for (let k = 0; k < ND; k++) if (f.carry[k] > v) { v = f.carry[k]; a = NS + k; } return { a, v, f }; }
 
   // --- un numéro de geste devient une action que les gestes écrits savent exécuter ---
-  function action(m, q, s, a) {
+  function action(m, q, s, a, W) {
     const F = PF.F, b = m.ball;
     if (a < NS) return { type: 'shoot', aim: { x: s * (F.W + 15), y: aimY(a) }, err: 0, pn: a, label: 'Tir (réseau)' };
+    if (W && W.netCarry > 0.5) { const an = (a - NS) * Math.PI / 4; return { type: 'carryNet', th: Math.atan2(Math.sin(an), s * Math.cos(an)), pn: a, label: 'Conduite (geste appris)' }; }   // netCarry : la conduite est exécutée par le geste appris
     const an = (a - NS) * Math.PI / 4, T = { x: Math.max(-F.W + 30, Math.min(F.W - 30, b.x + s * Math.cos(an) * 150)), y: Math.max(-F.H + 30, Math.min(F.H - 30, b.y + Math.sin(an) * 150)) };
     return { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], pn: a, label: 'Conduite (réseau)' };
   }
@@ -62,9 +63,9 @@
     // l'engagement tombe si le ballon a été replacé (nouvelle situation d'exercice, engagement après un but) : il ne vaut que pour l'action en cours
     if (st) { if (H(b.x - st.bx, b.y - st.by) > 40) st = br.pn = null; else { st.bx = b.x; st.by = b.y; } }
     if (st && st.a < NS && m.tick - st.t < 240 && !(m.lastTouch && m.lastTouch !== q && m.lastTouch.lastTouchTick > st.t)) return st.act;   // un tir entrepris est mené au bout
-    if (st && st.a >= NS && m.tick < st.t + HOLD) { st.act.path = [{ x: b.x, y: b.y }, st.act.T]; return st.act; }
+    if (st && st.a >= NS && m.tick < st.t + HOLD) { if (st.act.type === 'carry') st.act.path = [{ x: b.x, y: b.y }, st.act.T]; return st.act; }
     if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } } if (!NET) return null;
-    const d = best(NET, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a) }; return br.pn.act;
+    const d = best(NET, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;
   }
 
   PF.policy = { obs, forward, best, action, act, aimY, NS, ND, HOLD, NSELF, NENT, load: (n) => { NET = n; } };

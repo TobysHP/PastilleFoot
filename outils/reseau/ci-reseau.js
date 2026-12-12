@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), cp = requi
 const DIR = path.resolve(__dirname, '../..'), D = JSON.parse(fs.readFileSync(path.join(DIR, 'calcul', 'reseau.json'), 'utf8')), OUT = path.join(DIR, 'calcul', 'out'), DATA = path.join(DIR, 'calcul', 'data');
 const cmd = process.argv[2], here = (f) => path.join(__dirname, f), min = () => (Date.now() - T0) / 60000, T0 = Date.now();
 const run = (bin, args, env) => cp.execFileSync(bin, args, { env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'] });
-const banc = (poids, n, s0) => { const o = run('node', [here('banc.js'), poids], { ETAPE: String(D.etape), N: String(n), S0: String(s0) }), m = /(\d+) buts sur (\d+)/.exec(o); return { buts: +m[1], n: +m[2], texte: o.trim() }; };
+const banc = (poids, n, s0, env) => { const o = run('node', [here('banc.js'), poids], { ...(env || {}), ETAPE: String(D.etape), N: String(n), S0: String(s0) }), m = /(\d+) buts sur (\d+)/.exec(o); return { buts: +m[1], n: +m[2], texte: o.trim() }; };
 
 if (cmd === 'plan') {
   const line = 'matrix=' + JSON.stringify({ job: D.variantes.map((_, i) => i) });
@@ -20,7 +20,7 @@ if (cmd === 'plan') {
   let dep = v.depart ? path.join(DIR, v.depart) : null, tour = 0, dernier = 0; const hist = [], tours = []; let best = { buts: -1 };
   const log = (s) => { console.log(s); fs.appendFileSync(path.join(J, 'journal.log'), s + '\n'); };
   log(`${D.nom} · variante ${v.nom} · ${cores} cœurs · départ ${v.depart || 'de zéro'} · ${JSON.stringify(v.env || {})}`);
-  if (dep) { const b = banc(dep, 40, 1000000); log(`départ : ${b.buts} buts sur ${b.n}`); hist.push({ tour: 0, buts: b.buts, n: b.n }); }
+  if (dep) { const b = banc(dep, 40, 1000000, env); log(`départ : ${b.buts} buts sur ${b.n}`); hist.push({ tour: 0, buts: b.buts, n: b.n }); }
   (async () => {
     while (min() + dernier * 1.3 + 2 < D.minutes) {
       const t1 = min(); tour++;
@@ -31,7 +31,7 @@ if (cmd === 'plan') {
       tours.push(files); const garde = tours.slice(-(D.fenetre || 8)).flat(); for (const old of tours.slice(0, -(D.fenetre || 8)).flat()) if (fs.existsSync(old)) fs.unlinkSync(old);
       const poids = path.join(J, `p-${tour}.json`), o = run('python3', [here('train.py'), poids, ...garde], { ...env, DEPART: dep || '', THREADS: String(cores) });
       const cal = (/Tirs mis de côté : .*/.exec(o) || [''])[0]; dep = poids;
-      const b = banc(poids, 40, 1000000); hist.push({ tour, buts: b.buts, n: b.n, min: Math.round(min()) });
+      const b = banc(poids, 40, 1000000, env); hist.push({ tour, buts: b.buts, n: b.n, min: Math.round(min()) });
       if (b.buts > best.buts) { best = { buts: b.buts, n: b.n, tour }; fs.copyFileSync(poids, path.join(J, 'meilleur.json')); }
       fs.copyFileSync(poids, path.join(J, 'dernier.json')); const prev = path.join(J, `p-${tour - 2}.json`); if (fs.existsSync(prev)) fs.unlinkSync(prev);
       dernier = min() - t1; log(`tour ${tour} (${dernier.toFixed(1)} min, ${garde.length} fichiers d'exemples) : ${b.buts} buts sur ${b.n} · ${cal} · ${b.texte.split('\n')[1].trim()}`);
@@ -44,8 +44,8 @@ if (cmd === 'plan') {
   const RES = path.join(DIR, 'calcul', 'resultats', D.nom); fs.mkdirSync(RES, { recursive: true }); const rows = [];
   for (const d of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) { const jf = path.join(OUT, d, 'job.json'); if (!fs.existsSync(jf)) continue; const j = JSON.parse(fs.readFileSync(jf, 'utf8'));
     for (const quoi of ['meilleur', 'dernier']) { const p = path.join(OUT, d, quoi + '.json'); if (!fs.existsSync(p)) continue;
-      const b = banc(p, +(D.bilan && D.bilan.passages) || 80, 5000000), dist = b.texte.split('\n')[1].trim(); let exo = '';
-      for (const k of (D.bilan && D.bilan.exercices) || []) { const [key, cache] = k.split(':'); exo += run('node', [here('exo.js'), p, key], cache ? { CACHE: '1' } : {}).trim().replace(/ · nouveau joueur seul : /, cache ? ' (défenseur caché) : ' : ' : ').split(' · ')[0] + ' ; '; }
+      const b = banc(p, +(D.bilan && D.bilan.passages) || 80, 5000000, Object.fromEntries(Object.entries(j.env || {}).map(([k, x]) => [k, String(x)]))), dist = b.texte.split('\n')[1].trim(); let exo = '';
+      for (const k of (D.bilan && D.bilan.exercices) || []) { const [key, cache] = k.split(':'); exo += run('node', [here('exo.js'), p, key], { ...Object.fromEntries(Object.entries(j.env || {}).map(([k, x]) => [k, String(x)])), ...(cache ? { CACHE: '1' } : {}) }).trim().replace(/ · nouveau joueur seul : /, cache ? ' (défenseur caché) : ' : ' : ').split(' · ')[0] + ' ; '; }
       rows.push({ variante: j.nom, quoi, tours: j.tours, buts: b.buts, n: b.n, dist, exo, env: j.env, depart: j.depart, hist: j.hist, fichier: `poids-${j.nom}-${quoi}.json` }); fs.copyFileSync(p, path.join(RES, `poids-${j.nom}-${quoi}.json`)); }
     fs.copyFileSync(path.join(OUT, d, 'journal.log'), path.join(RES, `journal-${j.nom}.log`)); }
   rows.sort((a, b) => b.buts / b.n - a.buts / a.n);
