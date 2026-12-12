@@ -1,0 +1,4061 @@
+{
+ "nom": "echelle-2",
+ "essais": 40,
+ "classement": [
+  {
+   "nom": "recherche 3 (tout, 55 générations)",
+   "job": 3,
+   "groupe": "tout",
+   "gen": 55,
+   "pertes": 0.571,
+   "passes": 0.3,
+   "propres": 0,
+   "params": {
+    "safe": 7.858725174625365,
+    "vEnd": 5.843403019410662,
+    "vOT": 3.217179479558738,
+    "ctl": 12.386745952576891,
+    "ctlT": 6.1652335837696555,
+    "minD": 96.69780458807448,
+    "pressT": 47.43049348376063,
+    "spotT": 3.5686552002743843,
+    "dK": 0.5912095540654787,
+    "leadT": 16.074262314171705,
+    "planAway": 0.6035318248425507,
+    "carryT": 69.8222492712719,
+    "carryD": 53.86339809357454,
+    "carryP": 0.3826117583569317,
+    "aA": 32.29539453910403,
+    "dA": 294.1884000780983,
+    "aP": 31.32671312621951,
+    "dP": 356.55109103576086,
+    "aS": 136.88770431795956,
+    "dS": 174.6220049660446,
+    "aL": 76.37074931660152,
+    "dL": 283.2268191444128,
+    "goalK": 0.5484897145267138,
+    "margin": 51.04595202181237,
+    "edge": 48.39289162787774,
+    "apart": 176.6986124538762,
+    "shR": 48.88957874972899,
+    "gLine": 79.6183164196399,
+    "shootQ": 0.26926104024735376,
+    "shootQP": 0.33106672929689407,
+    "shootD": 243.61748871523588,
+    "lead2": 156.84194159114784,
+    "lead3": 212.02462554930594,
+    "vSp": 2.0827396527968887,
+    "spLead": -4.610008870889048,
+    "gainMin": 73.84184489983703,
+    "pNow": 0.8239252453245139,
+    "vNow": 0.709727482952408,
+    "wProg": 0.44618789322363117,
+    "wFree": 0.6584500563344319,
+    "wShot": 0.844588368405545,
+    "wTex": 0.1439284073122121,
+    "passMax": 2.017551471701979,
+    "runM": -7.748197075787034,
+    "runD": 48.58042317130371,
+    "runA": 11.545341847183494,
+    "run2D": 313.04084091894094,
+    "run2M": -1.2040566470527223,
+    "pMin": 0.6670243042840461,
+    "runS": 5.413815169380278,
+    "cV": 1.5749478989675778,
+    "sideK": 0.11835293465041907,
+    "goP": 0.23780683104044445,
+    "engT": 44.887689270510286,
+    "stride": 0.37413674536688674,
+    "escF": 0.6167348014297549,
+    "escD": 215.55101972259686,
+    "escT": 50.95199125590881,
+    "shoot1": 0.5487623980828865,
+    "vOT1": 3.4888842769929007,
+    "shTex": 33.113465989586864,
+    "rNow": 0.35568139769708085,
+    "sideD": 0.7031425327009805
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.85,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.861,
+     "best": 0.806,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.83,
+     "best": 0.746,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.798,
+     "best": 0.755,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.778,
+     "best": 0.777,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.789,
+     "best": 0.767,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.787,
+     "best": 0.721,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.776,
+     "best": 0.763,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.755,
+     "best": 0.747,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.758,
+     "best": 0.741,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.748,
+     "best": 0.738,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.76,
+     "best": 0.716,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.75,
+     "best": 0.721,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.714,
+     "best": 0.722,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.759,
+     "best": 0.728,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.674,
+     "best": 0.693,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.717,
+     "best": 0.694,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.699,
+     "best": 0.699,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.71,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.653,
+     "best": 0.668,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.71,
+     "best": 0.684,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.674,
+     "best": 0.629,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.734,
+     "best": 0.642,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.689,
+     "best": 0.659,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.703,
+     "best": 0.639,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.655,
+     "best": 0.616,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.631,
+     "best": 0.642,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.636,
+     "best": 0.623,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.602,
+     "best": 0.587,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.689,
+     "best": 0.628,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.622,
+     "best": 0.601,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.637,
+     "best": 0.586,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.661,
+     "best": 0.596,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.618,
+     "best": 0.573,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.667,
+     "best": 0.571,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.626,
+     "best": 0.576,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.615,
+     "best": 0.603,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.613,
+     "best": 0.592,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.581,
+     "best": 0.554,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.577,
+     "best": 0.545,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.635,
+     "best": 0.558,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.592,
+     "best": 0.547,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.566,
+     "best": 0.558,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.583,
+     "best": 0.547,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.55,
+     "best": 0.515,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.582,
+     "best": 0.518,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.57,
+     "best": 0.539,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.533,
+     "best": 0.532,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.563,
+     "best": 0.538,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 50,
+     "base": 0.873,
+     "mean": 0.513,
+     "best": 0.504,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 51,
+     "base": 0.885,
+     "mean": 0.536,
+     "best": 0.541,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 52,
+     "base": 0.87,
+     "mean": 0.586,
+     "best": 0.495,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 53,
+     "base": 0.858,
+     "mean": 0.561,
+     "best": 0.502,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 54,
+     "base": 0.875,
+     "mean": 0.524,
+     "best": 0.545,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 55,
+     "base": 0.877,
+     "mean": 0.548,
+     "best": 0.533,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 0 (tout, 75 générations)",
+   "job": 0,
+   "groupe": "tout",
+   "gen": 75,
+   "pertes": 0.592,
+   "passes": 0.2,
+   "propres": 0,
+   "params": {
+    "safe": 12.551030305447208,
+    "vEnd": 5.021126198551815,
+    "vOT": 4.196992495936514,
+    "ctl": 19.303952384601157,
+    "ctlT": 9.004105162972396,
+    "minD": 111.98468110873769,
+    "pressT": 42.68382128815372,
+    "spotT": 4.627229270509249,
+    "dK": 0.03871811848044926,
+    "leadT": 11.43289325662033,
+    "planAway": 0.036809684519788125,
+    "carryT": 89.86635596535088,
+    "carryD": 89.6459252622214,
+    "carryP": 0.5923711646474562,
+    "aA": 40.65964557715214,
+    "dA": 278.98133727924323,
+    "aP": 43.89381563618243,
+    "dP": 464.4247993209683,
+    "aS": 167.6725388561514,
+    "dS": 218.8765362361861,
+    "aL": 68.51685503052524,
+    "dL": 274.42665513407945,
+    "goalK": 0.7140953255792498,
+    "margin": 59.264191878774966,
+    "edge": 42.0300832638613,
+    "apart": 152.71719051664687,
+    "shR": 48.143486719473366,
+    "gLine": 67.34958616750521,
+    "shootQ": 0.6295096830397907,
+    "shootQP": 0.1324362515423474,
+    "shootD": 241.19478132285562,
+    "lead2": 152.11601221262518,
+    "lead3": 215.46257568479908,
+    "vSp": 2.2674694509133184,
+    "spLead": -4.413236155570142,
+    "gainMin": 30.65599487109548,
+    "pNow": 0.6776822306026727,
+    "vNow": 0.5902001667778878,
+    "wProg": 0.3252456948230361,
+    "wFree": 0.14874798301909095,
+    "wShot": 1.6831733118371073,
+    "wTex": 0.4069170975119857,
+    "passMax": 1.7768736989539324,
+    "runM": 11.84718721141589,
+    "runD": 42.36789034416873,
+    "runA": 12.057659216947693,
+    "run2D": 232.13967549683417,
+    "run2M": 9.800418052096736,
+    "pMin": 0.5064292689261021,
+    "runS": 15.337973003590607,
+    "cV": 1.464056656878272,
+    "sideK": 0.11069837942353673,
+    "goP": 0.11507892265177254,
+    "engT": 55.228589283531186,
+    "stride": 0.9059308413651087,
+    "escF": 0.20944556751140367,
+    "escD": 203.89492774184612,
+    "escT": 28.672213009871793,
+    "shoot1": 0.5260040121591736,
+    "vOT1": 3.316116331110993,
+    "shTex": 30.692664197634834,
+    "rNow": 0.843054187850437,
+    "sideD": 0.45226104217615537
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.836,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.865,
+     "best": 0.85,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.855,
+     "best": 0.828,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.868,
+     "best": 0.8,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.833,
+     "best": 0.812,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.807,
+     "best": 0.783,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.79,
+     "best": 0.739,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.751,
+     "best": 0.764,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.793,
+     "best": 0.758,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.771,
+     "best": 0.751,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.778,
+     "best": 0.747,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.762,
+     "best": 0.757,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.755,
+     "best": 0.713,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.723,
+     "best": 0.699,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.755,
+     "best": 0.733,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.743,
+     "best": 0.701,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.762,
+     "best": 0.717,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.764,
+     "best": 0.72,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.739,
+     "best": 0.707,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.704,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.694,
+     "best": 0.71,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.732,
+     "best": 0.731,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.719,
+     "best": 0.694,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.703,
+     "best": 0.686,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.728,
+     "best": 0.695,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.705,
+     "best": 0.709,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.692,
+     "best": 0.676,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.72,
+     "best": 0.699,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.719,
+     "best": 0.69,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.746,
+     "best": 0.676,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.775,
+     "best": 0.685,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.682,
+     "best": 0.686,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.694,
+     "best": 0.665,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.685,
+     "best": 0.639,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.666,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.667,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.65,
+     "best": 0.677,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.669,
+     "best": 0.651,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.625,
+     "best": 0.615,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.652,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.66,
+     "best": 0.628,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.646,
+     "best": 0.641,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.655,
+     "best": 0.627,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.662,
+     "best": 0.622,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.618,
+     "best": 0.611,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.624,
+     "best": 0.617,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.636,
+     "best": 0.625,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.632,
+     "best": 0.595,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.62,
+     "best": 0.571,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 50,
+     "base": 0.873,
+     "mean": 0.623,
+     "best": 0.62,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 51,
+     "base": 0.885,
+     "mean": 0.605,
+     "best": 0.582,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 52,
+     "base": 0.87,
+     "mean": 0.64,
+     "best": 0.619,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 53,
+     "base": 0.858,
+     "mean": 0.6,
+     "best": 0.574,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 54,
+     "base": 0.875,
+     "mean": 0.63,
+     "best": 0.599,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 55,
+     "base": 0.877,
+     "mean": 0.608,
+     "best": 0.601,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 56,
+     "base": 0.872,
+     "mean": 0.58,
+     "best": 0.592,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 57,
+     "base": 0.866,
+     "mean": 0.577,
+     "best": 0.596,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 58,
+     "base": 0.869,
+     "mean": 0.606,
+     "best": 0.59,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 59,
+     "base": 0.867,
+     "mean": 0.592,
+     "best": 0.568,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 60,
+     "base": 0.866,
+     "mean": 0.615,
+     "best": 0.589,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 61,
+     "base": 0.881,
+     "mean": 0.604,
+     "best": 0.555,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 62,
+     "base": 0.871,
+     "mean": 0.606,
+     "best": 0.568,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 63,
+     "base": 0.876,
+     "mean": 0.568,
+     "best": 0.565,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 64,
+     "base": 0.872,
+     "mean": 0.569,
+     "best": 0.551,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 65,
+     "base": 0.873,
+     "mean": 0.606,
+     "best": 0.586,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 66,
+     "base": 0.881,
+     "mean": 0.59,
+     "best": 0.574,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 67,
+     "base": 0.876,
+     "mean": 0.616,
+     "best": 0.57,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 68,
+     "base": 0.878,
+     "mean": 0.616,
+     "best": 0.561,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 69,
+     "base": 0.871,
+     "mean": 0.56,
+     "best": 0.539,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 70,
+     "base": 0.888,
+     "mean": 0.622,
+     "best": 0.562,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 71,
+     "base": 0.867,
+     "mean": 0.601,
+     "best": 0.588,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 72,
+     "base": 0.881,
+     "mean": 0.567,
+     "best": 0.551,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 73,
+     "base": 0.88,
+     "mean": 0.605,
+     "best": 0.572,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 74,
+     "base": 0.876,
+     "mean": 0.559,
+     "best": 0.558,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 75,
+     "base": 0.884,
+     "mean": 0.579,
+     "best": 0.57,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 7 (precis, 32 générations)",
+   "job": 7,
+   "groupe": "precis",
+   "gen": 32,
+   "pertes": 0.607,
+   "passes": 0.2,
+   "propres": 0,
+   "params": {
+    "safe": 16.146453619109522,
+    "vEnd": 3.8793341647832116,
+    "vOT": 3.5668981938947453,
+    "ctl": 9.93044410637815,
+    "ctlT": 4.6252210208266895,
+    "minD": 132.91525779915062,
+    "pressT": 64.71094662321674,
+    "spotT": 3.871500745190404,
+    "dK": 0.11232622823881404,
+    "leadT": 17.403318281322473,
+    "planAway": 0.42088781753422344,
+    "carryT": 79.52982102045145,
+    "carryD": 58.6508016885495,
+    "carryP": 0.08463885908097721,
+    "aA": 29.50782653770722,
+    "dA": 307.68618915195947,
+    "aP": 27.54904317165455,
+    "dP": 474.89783564268106,
+    "aS": 176.8014796591548,
+    "dS": 181.70347923554212,
+    "aL": 102.4991849797176,
+    "dL": 262.1171113869184,
+    "goalK": 0.3837854452333636,
+    "margin": 60.3968665173397,
+    "edge": 50.001981505715186,
+    "apart": 162.7662350481905,
+    "shR": 43.92973701607235,
+    "gLine": 112.86156006527135,
+    "shootQ": 0.33682169104311027,
+    "shootQP": 0.2949008675107779,
+    "shootD": 221.67809279040355,
+    "lead2": 147.10727130427543,
+    "lead3": 206.80292553599193,
+    "vSp": 2.039420684012157,
+    "spLead": -4.446352644473124,
+    "gainMin": 78.3127729844662,
+    "pNow": 0.5309120088826897,
+    "vNow": 0.4723400004864951,
+    "wProg": 0.1482962611690953,
+    "wFree": 0.3838527666290474,
+    "wShot": 0.8021111701751256,
+    "wTex": 0.0854125442825135,
+    "passMax": 2.009200049721223,
+    "runM": -2.2445803235022908,
+    "runD": 41.733748135785575,
+    "runA": 15.335847268455424,
+    "run2D": 232.8619368652604,
+    "run2M": -2.251201437190693,
+    "pMin": 0.8213758286742202,
+    "runS": 7.944672610933901,
+    "cV": 1.503831154815932,
+    "sideK": 0.12871321249850778,
+    "goP": 0.21093977898736613,
+    "engT": 46.14632812643339,
+    "stride": 0.7918659169817736,
+    "escF": 0.14060201969472394,
+    "escD": 134.75014930648456,
+    "escT": 32.21628995657865,
+    "shoot1": 0.7712998338630512,
+    "vOT1": 4.353704936858092,
+    "shTex": 28.88285962500032,
+    "rNow": 0.3891869692128567,
+    "sideD": 0.6052774777708526
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.884,
+     "mean": 0.884,
+     "best": 0.837,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.874,
+     "mean": 0.872,
+     "best": 0.827,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.864,
+     "mean": 0.86,
+     "best": 0.783,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.824,
+     "best": 0.768,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.881,
+     "mean": 0.808,
+     "best": 0.775,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.868,
+     "mean": 0.776,
+     "best": 0.713,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.874,
+     "mean": 0.704,
+     "best": 0.643,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.887,
+     "mean": 0.702,
+     "best": 0.687,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.883,
+     "mean": 0.698,
+     "best": 0.667,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.872,
+     "mean": 0.696,
+     "best": 0.669,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.864,
+     "mean": 0.683,
+     "best": 0.662,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.874,
+     "mean": 0.717,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.863,
+     "mean": 0.671,
+     "best": 0.684,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.867,
+     "mean": 0.687,
+     "best": 0.675,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.868,
+     "mean": 0.66,
+     "best": 0.676,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.878,
+     "mean": 0.693,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.878,
+     "mean": 0.668,
+     "best": 0.672,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.88,
+     "mean": 0.668,
+     "best": 0.685,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.866,
+     "mean": 0.639,
+     "best": 0.629,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.876,
+     "mean": 0.673,
+     "best": 0.64,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.873,
+     "mean": 0.673,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.88,
+     "mean": 0.656,
+     "best": 0.642,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.861,
+     "mean": 0.62,
+     "best": 0.602,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.86,
+     "mean": 0.616,
+     "best": 0.638,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.859,
+     "mean": 0.617,
+     "best": 0.623,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.874,
+     "mean": 0.632,
+     "best": 0.608,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.861,
+     "mean": 0.644,
+     "best": 0.59,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.878,
+     "mean": 0.608,
+     "best": 0.605,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.586,
+     "best": 0.612,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.868,
+     "mean": 0.631,
+     "best": 0.597,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.861,
+     "mean": 0.572,
+     "best": 0.589,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.873,
+     "mean": 0.602,
+     "best": 0.598,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 1 (tout, 71 générations)",
+   "job": 1,
+   "groupe": "tout",
+   "gen": 71,
+   "pertes": 0.611,
+   "passes": 0.2,
+   "propres": 0,
+   "params": {
+    "safe": 7.483484569661177,
+    "vEnd": 5.939253559238937,
+    "vOT": 3.789751019549141,
+    "ctl": 7.958901597451611,
+    "ctlT": 10.312588949443644,
+    "minD": 155.02754367111834,
+    "pressT": 36.386729069001795,
+    "spotT": 10.702634239758893,
+    "dK": 0.43888497898765416,
+    "leadT": 13.972016983294592,
+    "planAway": 0.01561766648114676,
+    "carryT": 74.23550882943609,
+    "carryD": 59.63723443178484,
+    "carryP": 0.4177033343487769,
+    "aA": 39.30385091568848,
+    "dA": 307.57300699544874,
+    "aP": 30.09623592114978,
+    "dP": 385.24529572878555,
+    "aS": 150.45133933302174,
+    "dS": 152.18622050237846,
+    "aL": 111.21051173716207,
+    "dL": 190.09980803871787,
+    "goalK": 0.5091973405192018,
+    "margin": 46.92103065877272,
+    "edge": 43.68653922218466,
+    "apart": 156.1727524713417,
+    "shR": 38.337258542735185,
+    "gLine": 104.94871729714296,
+    "shootQ": 0.2659167115880451,
+    "shootQP": 0.20475941714005058,
+    "shootD": 88.49791211246246,
+    "lead2": 143.52139397759058,
+    "lead3": 216.46546244240767,
+    "vSp": 2.151368941669155,
+    "spLead": -4.635256617274795,
+    "gainMin": 117.09063699418742,
+    "pNow": 0.7458547041752448,
+    "vNow": 0.8447075305341041,
+    "wProg": 0.14901742163443626,
+    "wFree": 0.25818292172753027,
+    "wShot": 0.4804871406835029,
+    "wTex": 0.03731152027841505,
+    "passMax": 1.9905438390275396,
+    "runM": 16.154603026201986,
+    "runD": 132.22789538232615,
+    "runA": 14.065471815948687,
+    "run2D": 342.1221079684589,
+    "run2M": -22.868640192514377,
+    "pMin": 0.39767531897140507,
+    "runS": 19.193610898965336,
+    "cV": 1.8447355127669343,
+    "sideK": 0.05159549311896796,
+    "goP": 0.1700456566592196,
+    "engT": 109.34004517516284,
+    "stride": 1.738478534943969,
+    "escF": 0.7942782297111989,
+    "escD": 122.62326468264,
+    "escT": 23.541756648601876,
+    "shoot1": 0.4862589694389742,
+    "vOT1": 3.192525743726919,
+    "shTex": 28.111966277862983,
+    "rNow": 0.8403125051579298,
+    "sideD": 0.9821302114340117
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.847,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.872,
+     "best": 0.83,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.849,
+     "best": 0.822,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.803,
+     "best": 0.789,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.803,
+     "best": 0.795,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.79,
+     "best": 0.782,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.829,
+     "best": 0.744,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.826,
+     "best": 0.769,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.781,
+     "best": 0.773,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.777,
+     "best": 0.752,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.796,
+     "best": 0.747,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.799,
+     "best": 0.758,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.768,
+     "best": 0.718,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.738,
+     "best": 0.695,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.764,
+     "best": 0.725,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.732,
+     "best": 0.705,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.745,
+     "best": 0.698,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.737,
+     "best": 0.72,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.694,
+     "best": 0.691,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.728,
+     "best": 0.696,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.722,
+     "best": 0.7,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.709,
+     "best": 0.7,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.719,
+     "best": 0.692,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.718,
+     "best": 0.698,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.737,
+     "best": 0.697,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.72,
+     "best": 0.668,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.714,
+     "best": 0.682,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.711,
+     "best": 0.695,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.724,
+     "best": 0.663,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.722,
+     "best": 0.681,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.684,
+     "best": 0.684,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.687,
+     "best": 0.658,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.653,
+     "best": 0.665,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.697,
+     "best": 0.664,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.691,
+     "best": 0.644,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.701,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.689,
+     "best": 0.655,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.657,
+     "best": 0.643,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.674,
+     "best": 0.632,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.72,
+     "best": 0.657,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.656,
+     "best": 0.61,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.63,
+     "best": 0.617,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.672,
+     "best": 0.657,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.649,
+     "best": 0.643,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.592,
+     "best": 0.623,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.626,
+     "best": 0.636,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.622,
+     "best": 0.64,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.659,
+     "best": 0.626,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.635,
+     "best": 0.631,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 50,
+     "base": 0.873,
+     "mean": 0.633,
+     "best": 0.636,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 51,
+     "base": 0.885,
+     "mean": 0.662,
+     "best": 0.63,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 52,
+     "base": 0.87,
+     "mean": 0.617,
+     "best": 0.646,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 53,
+     "base": 0.858,
+     "mean": 0.561,
+     "best": 0.614,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 54,
+     "base": 0.875,
+     "mean": 0.643,
+     "best": 0.632,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 55,
+     "base": 0.877,
+     "mean": 0.637,
+     "best": 0.612,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 56,
+     "base": 0.872,
+     "mean": 0.609,
+     "best": 0.604,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 57,
+     "base": 0.866,
+     "mean": 0.614,
+     "best": 0.585,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 58,
+     "base": 0.869,
+     "mean": 0.661,
+     "best": 0.61,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 59,
+     "base": 0.867,
+     "mean": 0.601,
+     "best": 0.582,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 60,
+     "base": 0.866,
+     "mean": 0.644,
+     "best": 0.578,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 61,
+     "base": 0.881,
+     "mean": 0.601,
+     "best": 0.598,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 62,
+     "base": 0.871,
+     "mean": 0.599,
+     "best": 0.614,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 63,
+     "base": 0.876,
+     "mean": 0.665,
+     "best": 0.598,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 64,
+     "base": 0.872,
+     "mean": 0.618,
+     "best": 0.593,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 65,
+     "base": 0.873,
+     "mean": 0.621,
+     "best": 0.6,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 66,
+     "base": 0.881,
+     "mean": 0.571,
+     "best": 0.569,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 67,
+     "base": 0.876,
+     "mean": 0.591,
+     "best": 0.58,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 68,
+     "base": 0.878,
+     "mean": 0.553,
+     "best": 0.582,
+     "meanPasses": 0.3,
+     "meanClean": 0
+    },
+    {
+     "gen": 69,
+     "base": 0.871,
+     "mean": 0.611,
+     "best": 0.584,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 70,
+     "base": 0.888,
+     "mean": 0.623,
+     "best": 0.6,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 71,
+     "base": 0.867,
+     "mean": 0.582,
+     "best": 0.568,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 4 (tout, 54 générations)",
+   "job": 4,
+   "groupe": "tout",
+   "gen": 54,
+   "pertes": 0.653,
+   "passes": 0.1,
+   "propres": 0,
+   "params": {
+    "safe": 26.078376601353128,
+    "vEnd": 5.404353430109377,
+    "vOT": 3.206332769525946,
+    "ctl": 5.732855450635183,
+    "ctlT": 10.904522561087292,
+    "minD": 82.7992946874548,
+    "pressT": 28.01568872062219,
+    "spotT": 6.964502083230316,
+    "dK": 0.6064278615678113,
+    "leadT": 20.615884384423865,
+    "planAway": 0.15965445083945207,
+    "carryT": 47.512067730980576,
+    "carryD": 110.77519656487645,
+    "carryP": 0.4121764511153714,
+    "aA": 43.12762292816992,
+    "dA": 316.4096642714839,
+    "aP": 39.01208030745198,
+    "dP": 406.5292850886291,
+    "aS": 159.8175151949548,
+    "dS": 215.93320247163086,
+    "aL": 113.02874354958819,
+    "dL": 156.81767817065935,
+    "goalK": 0.6695726215246314,
+    "margin": 42.909235986977194,
+    "edge": 87.14305761430373,
+    "apart": 179.47328247590374,
+    "shR": 51.15006194222353,
+    "gLine": 93.6941383191917,
+    "shootQ": 0.3442098132563932,
+    "shootQP": 0.33115596527080216,
+    "shootD": 103.38576640940592,
+    "lead2": 152.97881165306305,
+    "lead3": 213.0297737688432,
+    "vSp": 2.040468953237444,
+    "spLead": -4.4918765800550124,
+    "gainMin": 30.915981727149116,
+    "pNow": 0.7878750687354994,
+    "vNow": 0.7848940159624881,
+    "wProg": 0.15282290045201785,
+    "wFree": 0.2739888629176156,
+    "wShot": 0.6987780481515528,
+    "wTex": 0.16363723355146095,
+    "passMax": 1.7809316267467488,
+    "runM": -7.153941921562601,
+    "runD": 53.9590319024437,
+    "runA": 14.732439064864362,
+    "run2D": 213.89746950838128,
+    "run2M": 16.377140683788628,
+    "pMin": 0.3378210389923732,
+    "runS": 10.234750243753881,
+    "cV": 1.722150237459484,
+    "sideK": 0.03246357562394738,
+    "goP": 0.2398252258598499,
+    "engT": 109.13933606921739,
+    "stride": 1.9502520460968014,
+    "escF": 0.03325138531025065,
+    "escD": 171.2896160436127,
+    "escT": 41.66446040138086,
+    "shoot1": 0.6579295644526195,
+    "vOT1": 3.595712422361274,
+    "shTex": 38.67555925345548,
+    "rNow": 0.81790188316386,
+    "sideD": 0.9739999539035373
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.841,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.847,
+     "best": 0.844,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.857,
+     "best": 0.788,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.837,
+     "best": 0.816,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.806,
+     "best": 0.785,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.824,
+     "best": 0.779,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.832,
+     "best": 0.75,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.809,
+     "best": 0.763,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.763,
+     "best": 0.738,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.784,
+     "best": 0.748,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.755,
+     "best": 0.71,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.774,
+     "best": 0.768,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.748,
+     "best": 0.723,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.755,
+     "best": 0.732,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.77,
+     "best": 0.739,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.732,
+     "best": 0.691,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.73,
+     "best": 0.662,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.713,
+     "best": 0.707,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.714,
+     "best": 0.715,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.752,
+     "best": 0.727,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.749,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.718,
+     "best": 0.671,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.741,
+     "best": 0.706,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.702,
+     "best": 0.707,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.717,
+     "best": 0.664,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.707,
+     "best": 0.673,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.733,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.705,
+     "best": 0.69,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.75,
+     "best": 0.694,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.696,
+     "best": 0.7,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.71,
+     "best": 0.672,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.711,
+     "best": 0.686,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.701,
+     "best": 0.682,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.738,
+     "best": 0.677,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.751,
+     "best": 0.675,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.719,
+     "best": 0.659,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.702,
+     "best": 0.672,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.687,
+     "best": 0.688,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.723,
+     "best": 0.67,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.722,
+     "best": 0.691,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.674,
+     "best": 0.628,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.693,
+     "best": 0.644,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.685,
+     "best": 0.653,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.691,
+     "best": 0.656,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.669,
+     "best": 0.628,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.667,
+     "best": 0.625,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.63,
+     "best": 0.621,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.69,
+     "best": 0.631,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.684,
+     "best": 0.615,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 50,
+     "base": 0.873,
+     "mean": 0.661,
+     "best": 0.633,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 51,
+     "base": 0.885,
+     "mean": 0.644,
+     "best": 0.608,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 52,
+     "base": 0.87,
+     "mean": 0.653,
+     "best": 0.617,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 53,
+     "base": 0.858,
+     "mean": 0.682,
+     "best": 0.641,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 54,
+     "base": 0.875,
+     "mean": 0.665,
+     "best": 0.63,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 6 (precis, 31 générations)",
+   "job": 6,
+   "groupe": "precis",
+   "gen": 31,
+   "pertes": 0.666,
+   "passes": 0.1,
+   "propres": 0,
+   "params": {
+    "safe": 13.085885165394746,
+    "vEnd": 5.063684807433482,
+    "vOT": 3.3494377206253647,
+    "ctl": 22.692705945990802,
+    "ctlT": 5.481751598768423,
+    "minD": 93.05242344060963,
+    "pressT": 50.09403307999573,
+    "spotT": 7.04470252446596,
+    "dK": 0.5679765471189703,
+    "leadT": 15.080007018306306,
+    "planAway": 0.009446778950133917,
+    "carryT": 71.6650202267019,
+    "carryD": 66.01897825267154,
+    "carryP": 0.3092921278653495,
+    "aA": 47.3934799863484,
+    "dA": 289.3062476254908,
+    "aP": 36.94214635389368,
+    "dP": 352.55942011494784,
+    "aS": 170.59007622903482,
+    "dS": 171.19346350974183,
+    "aL": 88.66304042269857,
+    "dL": 235.999336580246,
+    "goalK": 0.0986946688001364,
+    "margin": 80.58811591416126,
+    "edge": 34.33761025004137,
+    "apart": 107.90600380938189,
+    "shR": 52.96737589599528,
+    "gLine": 85.06040249046394,
+    "shootQ": 0.5301713227148678,
+    "shootQP": 0.10672125283554619,
+    "shootD": 164.85160324171005,
+    "lead2": 141.16986257125959,
+    "lead3": 238.17207872978094,
+    "vSp": 2.0723382150959826,
+    "spLead": -3.908688409179743,
+    "gainMin": 106.44600382781505,
+    "pNow": 0.833969615674073,
+    "vNow": 0.7347088767104688,
+    "wProg": 0.19801501788502246,
+    "wFree": 0.043345512732985286,
+    "wShot": 0.5185906823211357,
+    "wTex": 0.10498001971798038,
+    "passMax": 1.7463360712870029,
+    "runM": 22.7730253669076,
+    "runD": 117.8082324024942,
+    "runA": 8.736845877110266,
+    "run2D": 135.92097714418824,
+    "run2M": 8.073257103617092,
+    "pMin": 0.5645094064265614,
+    "runS": 17.273402234104058,
+    "cV": 1.6877080285661408,
+    "sideK": 0.06852884506930826,
+    "goP": 0.14355013581904766,
+    "engT": 66.05643765619556,
+    "stride": 0.9369608492044049,
+    "escF": 0.4532234514851358,
+    "escD": 216.97444793188836,
+    "escT": 18.2985983786015,
+    "shoot1": 0.755165505342009,
+    "vOT1": 4.427442783441585,
+    "shTex": 38.73120677468845,
+    "rNow": 0.7656499316983642,
+    "sideD": 0.818635992462591
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.884,
+     "mean": 0.884,
+     "best": 0.833,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.874,
+     "mean": 0.853,
+     "best": 0.823,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.864,
+     "mean": 0.859,
+     "best": 0.832,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.813,
+     "best": 0.813,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.881,
+     "mean": 0.792,
+     "best": 0.803,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.868,
+     "mean": 0.785,
+     "best": 0.754,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.874,
+     "mean": 0.789,
+     "best": 0.759,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.887,
+     "mean": 0.753,
+     "best": 0.773,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.883,
+     "mean": 0.794,
+     "best": 0.755,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.872,
+     "mean": 0.76,
+     "best": 0.753,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.864,
+     "mean": 0.762,
+     "best": 0.758,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.874,
+     "mean": 0.746,
+     "best": 0.76,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.863,
+     "mean": 0.756,
+     "best": 0.756,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.867,
+     "mean": 0.742,
+     "best": 0.731,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.868,
+     "mean": 0.755,
+     "best": 0.738,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.878,
+     "mean": 0.706,
+     "best": 0.721,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.878,
+     "mean": 0.734,
+     "best": 0.711,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.88,
+     "mean": 0.712,
+     "best": 0.707,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.866,
+     "mean": 0.723,
+     "best": 0.732,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.876,
+     "mean": 0.708,
+     "best": 0.678,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.873,
+     "mean": 0.717,
+     "best": 0.715,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.88,
+     "mean": 0.684,
+     "best": 0.692,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.861,
+     "mean": 0.741,
+     "best": 0.685,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.86,
+     "mean": 0.704,
+     "best": 0.689,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.859,
+     "mean": 0.696,
+     "best": 0.667,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.874,
+     "mean": 0.69,
+     "best": 0.674,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.861,
+     "mean": 0.699,
+     "best": 0.677,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.878,
+     "mean": 0.696,
+     "best": 0.675,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.686,
+     "best": 0.659,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.868,
+     "mean": 0.677,
+     "best": 0.674,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.861,
+     "mean": 0.68,
+     "best": 0.674,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 5 (tout, 63 générations)",
+   "job": 5,
+   "groupe": "tout",
+   "gen": 63,
+   "pertes": 0.669,
+   "passes": 0.2,
+   "propres": 0,
+   "params": {
+    "safe": 28.86274107804455,
+    "vEnd": 5.497608703417834,
+    "vOT": 3.6513236122149366,
+    "ctl": 11.713704195297176,
+    "ctlT": 2.8741489619239546,
+    "minD": 179.08168192687293,
+    "pressT": 19.4083012257872,
+    "spotT": 7.825398420105631,
+    "dK": 0.16640584616251897,
+    "leadT": 17.62617715528723,
+    "planAway": 0.12853358474014787,
+    "carryT": 91.93709711269037,
+    "carryD": 42.36382227410057,
+    "carryP": 0.039854375346694566,
+    "aA": 42.3133396487102,
+    "dA": 309.31197552583006,
+    "aP": 31.732381841550637,
+    "dP": 397.23321537195324,
+    "aS": 171.95338059252563,
+    "dS": 156.8524102937994,
+    "aL": 82.71110148800412,
+    "dL": 202.73785582361745,
+    "goalK": 0.3445719525629165,
+    "margin": 39.6176543334559,
+    "edge": 82.45485101172493,
+    "apart": 161.26310921893733,
+    "shR": 51.15226799000792,
+    "gLine": 85.83343575826757,
+    "shootQ": 0.18264597493741652,
+    "shootQP": 0.19772677146639123,
+    "shootD": 147.5287007240943,
+    "lead2": 125.38854016333383,
+    "lead3": 210.70536013205975,
+    "vSp": 2.2159897122801198,
+    "spLead": -4.2738081032735185,
+    "gainMin": 95.520346892611,
+    "pNow": 0.8484375719730994,
+    "vNow": 0.4989094575052337,
+    "wProg": 0.8905117423776395,
+    "wFree": 0.4723029182483173,
+    "wShot": 0.6163530215162887,
+    "wTex": 0.39701110667801726,
+    "passMax": 2.4534062956586977,
+    "runM": 27.865746434356545,
+    "runD": 94.95075231428301,
+    "runA": 5.9601414475923,
+    "run2D": 191.63916791250037,
+    "run2M": -15.723366805497976,
+    "pMin": 0.394642825783026,
+    "runS": 12.0928918741788,
+    "cV": 1.8529353226444418,
+    "sideK": 0.2081502994856077,
+    "goP": 0.27278160417423314,
+    "engT": 75.77828789879783,
+    "stride": 0.5131154610154736,
+    "escF": 0.3855874725157447,
+    "escD": 209.90065935184396,
+    "escT": 47.38106787436401,
+    "shoot1": 0.7860277633661906,
+    "vOT1": 3.6335372316734853,
+    "shTex": 39.17691161999849,
+    "rNow": 0.31023332631648026,
+    "sideD": 0.9647623515176269
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.858,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.872,
+     "best": 0.834,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.851,
+     "best": 0.827,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.868,
+     "best": 0.82,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.827,
+     "best": 0.789,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.798,
+     "best": 0.774,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.752,
+     "best": 0.741,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.776,
+     "best": 0.784,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.777,
+     "best": 0.788,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.753,
+     "best": 0.75,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.773,
+     "best": 0.733,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.78,
+     "best": 0.787,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.732,
+     "best": 0.733,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.758,
+     "best": 0.724,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.772,
+     "best": 0.732,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.736,
+     "best": 0.722,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.747,
+     "best": 0.707,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.759,
+     "best": 0.729,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.719,
+     "best": 0.693,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.756,
+     "best": 0.712,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.738,
+     "best": 0.731,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.737,
+     "best": 0.708,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.697,
+     "best": 0.69,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.739,
+     "best": 0.727,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.714,
+     "best": 0.704,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.737,
+     "best": 0.683,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.682,
+     "best": 0.692,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.681,
+     "best": 0.685,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.714,
+     "best": 0.671,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.737,
+     "best": 0.698,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.673,
+     "best": 0.687,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.705,
+     "best": 0.666,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.72,
+     "best": 0.664,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.679,
+     "best": 0.655,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.703,
+     "best": 0.654,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.684,
+     "best": 0.667,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.696,
+     "best": 0.675,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.692,
+     "best": 0.641,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.684,
+     "best": 0.672,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.704,
+     "best": 0.679,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.666,
+     "best": 0.647,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.676,
+     "best": 0.658,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.686,
+     "best": 0.672,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.697,
+     "best": 0.657,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.646,
+     "best": 0.635,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.652,
+     "best": 0.655,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.653,
+     "best": 0.647,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.687,
+     "best": 0.63,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.706,
+     "best": 0.673,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 50,
+     "base": 0.873,
+     "mean": 0.7,
+     "best": 0.66,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 51,
+     "base": 0.885,
+     "mean": 0.664,
+     "best": 0.649,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 52,
+     "base": 0.87,
+     "mean": 0.644,
+     "best": 0.633,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 53,
+     "base": 0.858,
+     "mean": 0.696,
+     "best": 0.629,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 54,
+     "base": 0.875,
+     "mean": 0.651,
+     "best": 0.651,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 55,
+     "base": 0.877,
+     "mean": 0.632,
+     "best": 0.637,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 56,
+     "base": 0.872,
+     "mean": 0.683,
+     "best": 0.651,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 57,
+     "base": 0.866,
+     "mean": 0.633,
+     "best": 0.644,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 58,
+     "base": 0.869,
+     "mean": 0.67,
+     "best": 0.634,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 59,
+     "base": 0.867,
+     "mean": 0.68,
+     "best": 0.646,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 60,
+     "base": 0.866,
+     "mean": 0.669,
+     "best": 0.618,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 61,
+     "base": 0.881,
+     "mean": 0.68,
+     "best": 0.646,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 62,
+     "base": 0.871,
+     "mean": 0.633,
+     "best": 0.631,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 63,
+     "base": 0.876,
+     "mean": 0.656,
+     "best": 0.637,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "recherche 2 (tout, 49 générations)",
+   "job": 2,
+   "groupe": "tout",
+   "gen": 49,
+   "pertes": 0.699,
+   "passes": 0.2,
+   "propres": 0,
+   "params": {
+    "safe": 28.890521168455876,
+    "vEnd": 5.389248632917747,
+    "vOT": 3.4797610968085597,
+    "ctl": 21.51228891924993,
+    "ctlT": 5.004808326572471,
+    "minD": 183.5061383601602,
+    "pressT": 21.56919070959773,
+    "spotT": 5.750565351193909,
+    "dK": 0.3295258635102726,
+    "leadT": 25.720588239905574,
+    "planAway": 0.10672886343998828,
+    "carryT": 57.60977977248075,
+    "carryD": 80.10295201882184,
+    "carryP": 1.4120211531453721,
+    "aA": 48.57783413442865,
+    "dA": 309.33904704182305,
+    "aP": 43.206811993482205,
+    "dP": 344.9377578746093,
+    "aS": 157.3851308732593,
+    "dS": 156.06093444890934,
+    "aL": 71.59710201484225,
+    "dL": 167.4467652225999,
+    "goalK": 0.4802834729509287,
+    "margin": 61.70251961497295,
+    "edge": 37.02112690730531,
+    "apart": 100.49528428454991,
+    "shR": 51.76519592291562,
+    "gLine": 106.98451630834302,
+    "shootQ": 0.4727068103340279,
+    "shootQP": 0.1826594978901602,
+    "shootD": 201.78372081516008,
+    "lead2": 113.80952699391078,
+    "lead3": 210.29036772192697,
+    "vSp": 2.294206996818259,
+    "spLead": -4.20363118676943,
+    "gainMin": 140.55019548691948,
+    "pNow": 0.8497509329275318,
+    "vNow": 0.4715479865711688,
+    "wProg": 0.8810633556976827,
+    "wFree": 0.24889658129105874,
+    "wShot": 0.936947064340744,
+    "wTex": 0.32487433965289314,
+    "passMax": 2.0755523468354875,
+    "runM": -8.198970411407366,
+    "runD": 52.55566518588779,
+    "runA": 10.693512094600434,
+    "run2D": 145.64719859147544,
+    "run2M": 19.260403762517313,
+    "pMin": 0.6891330112548272,
+    "runS": 20.24677522322727,
+    "cV": 1.7004053012420293,
+    "sideK": 0.11678173361814369,
+    "goP": 0.18500741532320122,
+    "engT": 81.69583099093165,
+    "stride": 0.21954372119083973,
+    "escF": 0.2157456476110243,
+    "escD": 157.38109232732185,
+    "escT": 56.31968782561929,
+    "shoot1": 0.29937110042942106,
+    "vOT1": 3.5254988036334636,
+    "shTex": 23.114106102178315,
+    "rNow": 0.5860503600303538,
+    "sideD": 0.6537763155195295
+   },
+   "hist": [
+    {
+     "gen": 1,
+     "base": 0.887,
+     "mean": 0.887,
+     "best": 0.836,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 2,
+     "base": 0.865,
+     "mean": 0.851,
+     "best": 0.844,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 3,
+     "base": 0.861,
+     "mean": 0.862,
+     "best": 0.835,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 4,
+     "base": 0.875,
+     "mean": 0.844,
+     "best": 0.811,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 5,
+     "base": 0.873,
+     "mean": 0.849,
+     "best": 0.809,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 6,
+     "base": 0.861,
+     "mean": 0.854,
+     "best": 0.794,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 7,
+     "base": 0.862,
+     "mean": 0.812,
+     "best": 0.795,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 8,
+     "base": 0.886,
+     "mean": 0.828,
+     "best": 0.78,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 9,
+     "base": 0.882,
+     "mean": 0.787,
+     "best": 0.781,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 10,
+     "base": 0.882,
+     "mean": 0.784,
+     "best": 0.753,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 11,
+     "base": 0.88,
+     "mean": 0.764,
+     "best": 0.738,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 12,
+     "base": 0.878,
+     "mean": 0.789,
+     "best": 0.766,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 13,
+     "base": 0.864,
+     "mean": 0.797,
+     "best": 0.748,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 14,
+     "base": 0.862,
+     "mean": 0.735,
+     "best": 0.734,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 15,
+     "base": 0.89,
+     "mean": 0.802,
+     "best": 0.755,
+     "meanPasses": 0,
+     "meanClean": 0
+    },
+    {
+     "gen": 16,
+     "base": 0.888,
+     "mean": 0.716,
+     "best": 0.724,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 17,
+     "base": 0.882,
+     "mean": 0.749,
+     "best": 0.731,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 18,
+     "base": 0.885,
+     "mean": 0.719,
+     "best": 0.759,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 19,
+     "base": 0.86,
+     "mean": 0.746,
+     "best": 0.723,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 20,
+     "base": 0.877,
+     "mean": 0.72,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 21,
+     "base": 0.869,
+     "mean": 0.76,
+     "best": 0.724,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 22,
+     "base": 0.875,
+     "mean": 0.746,
+     "best": 0.719,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 23,
+     "base": 0.841,
+     "mean": 0.709,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 24,
+     "base": 0.874,
+     "mean": 0.727,
+     "best": 0.685,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 25,
+     "base": 0.837,
+     "mean": 0.695,
+     "best": 0.687,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 26,
+     "base": 0.865,
+     "mean": 0.687,
+     "best": 0.679,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 27,
+     "base": 0.859,
+     "mean": 0.701,
+     "best": 0.699,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 28,
+     "base": 0.888,
+     "mean": 0.722,
+     "best": 0.705,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 29,
+     "base": 0.881,
+     "mean": 0.705,
+     "best": 0.706,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 30,
+     "base": 0.869,
+     "mean": 0.729,
+     "best": 0.693,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 31,
+     "base": 0.86,
+     "mean": 0.679,
+     "best": 0.678,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 32,
+     "base": 0.86,
+     "mean": 0.706,
+     "best": 0.683,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 33,
+     "base": 0.878,
+     "mean": 0.724,
+     "best": 0.703,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 34,
+     "base": 0.882,
+     "mean": 0.723,
+     "best": 0.705,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 35,
+     "base": 0.871,
+     "mean": 0.745,
+     "best": 0.664,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 36,
+     "base": 0.878,
+     "mean": 0.713,
+     "best": 0.689,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 37,
+     "base": 0.866,
+     "mean": 0.716,
+     "best": 0.668,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 38,
+     "base": 0.862,
+     "mean": 0.716,
+     "best": 0.666,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 39,
+     "base": 0.891,
+     "mean": 0.743,
+     "best": 0.695,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 40,
+     "base": 0.884,
+     "mean": 0.711,
+     "best": 0.708,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 41,
+     "base": 0.867,
+     "mean": 0.696,
+     "best": 0.673,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 42,
+     "base": 0.869,
+     "mean": 0.696,
+     "best": 0.665,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 43,
+     "base": 0.888,
+     "mean": 0.684,
+     "best": 0.651,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 44,
+     "base": 0.884,
+     "mean": 0.705,
+     "best": 0.681,
+     "meanPasses": 0.1,
+     "meanClean": 0
+    },
+    {
+     "gen": 45,
+     "base": 0.884,
+     "mean": 0.655,
+     "best": 0.658,
+     "meanPasses": 0.2,
+     "meanClean": 0.056
+    },
+    {
+     "gen": 46,
+     "base": 0.866,
+     "mean": 0.672,
+     "best": 0.627,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 47,
+     "base": 0.881,
+     "mean": 0.66,
+     "best": 0.635,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 48,
+     "base": 0.881,
+     "mean": 0.682,
+     "best": 0.646,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    },
+    {
+     "gen": 49,
+     "base": 0.88,
+     "mean": 0.686,
+     "best": 0.66,
+     "meanPasses": 0.2,
+     "meanClean": 0
+    }
+   ]
+  },
+  {
+   "nom": "réglages de départ",
+   "pertes": 0.881,
+   "passes": 0,
+   "propres": 0,
+   "params": {}
+  }
+ ]
+}
