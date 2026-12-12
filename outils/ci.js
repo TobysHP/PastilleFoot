@@ -6,6 +6,7 @@
 // Rien n'est appliqué automatiquement : le bilan propose des réglages, on décide ensuite.
 const fs = require('fs'), path = require('path'), DIR = path.resolve(__dirname, '..');
 const D = JSON.parse(fs.readFileSync(path.join(DIR, 'calcul', 'demande.json'), 'utf8'));
+if (D.type === '4c2') { require('./ci-4c2.js'); return; }   // recherche sur le quatre contre deux : voir outils/ci-4c2.js
 const OUT = path.join(DIR, 'calcul', 'out');
 const jobs = []; for (const g of D.groupes) for (let i = 0; i < g.jobs; i++) jobs.push({ id: jobs.length, groupe: g.nom, keys: g.keys });
 const cmd = process.argv[2];

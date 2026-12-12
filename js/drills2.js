@@ -382,7 +382,11 @@
   // Le pas d'après le taureau : deux défenseurs. L'un presse le ballon (et feinte parfois), l'autre COUVRE : il se tient entre les deux
   // meilleures solutions de la porteuse et saute sur la passe s'il peut l'intercepter. Mêmes principes pour les quatre joueuses :
   // passe seulement si elle a le temps de partir, contrôle posé si la receveuse a le temps (sinon une touche), placements par la valeur dynamique.
-  const KA = { hx: 320, hy: 250, T: 20, margin: 60, safe: 15, apart: 170, stay: 0.15, walk: 250, step: 25, vEnd: 5, vOT: 5, ctl: 25, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3, smart: 1, swap: 12, shadeD: 70, gap: 80, sep: 130, v0: 5, rand: 0, model: 1, go: 0.6, goP: 0.35, goH: 0.4, val: 0, otPhys: 1, carry: 1, carryT: 60, carryD: 70, carryP: 0.6, meet: 1, ctlT: 0, minD: 150, pressT: 45, holdT: 45 };   // v0 : vitesse de passe supposée pour juger un couloir (les passes appuyées partent à 6)
+  // Réglages des joueuses trouvés par la recherche automatique sur le PC (nuit du 12 décembre, génération 9 ; validés sur 200 essais neufs : 1,8 → 1,3 ballon perdu).
+  // Avant la recherche : margin 60, safe 15, apart 170, stay 0.15, walk 250, vEnd 5, vOT 5, ctl 25, go 0.6, goP 0.35, goH 0.4, val 0, carryT 60, carryD 70, carryP 0.6, ctlT 0, minD 150, pressT 45, holdT 45.
+  const KA = { hx: 320, hy: 250, T: 20, margin: 35, safe: 11.5, apart: 229, stay: 0.167, walk: 421, step: 25, vEnd: 5.33, vOT: 4.69, ctl: 16.2, look: 20, feint: 0.5, cutD: 110, cover: 0.5, jump: 3, smart: 1, swap: 12, shadeD: 70, gap: 80, sep: 130, v0: 5, rand: 0, model: 1,
+    go: 0.677, goP: 0.269, goH: 0.534, val: 0.143, otPhys: 1, carry: 1, carryT: 47.4, carryD: 76.9, carryP: 0.368, meet: 1, ctlT: 5.8, minD: 191, pressT: 36.7, holdT: 45.3,
+    rad: 2000, spotT: 10, dK: 0, leadT: 10, planAway: 0 };   // rad : rayon de recherche d'une place autour de soi · spotT : images entre deux choix de place · dK : poids de l'éloignement des défenseurs · leadT : avance donnée à la passe · planAway : part du contrôle orienté à l'opposé du défenseur
   // hx, hy : demi-côtés du rectangle · cover : où se tient le défenseur de couverture entre la porteuse (0) et le milieu de ses deux meilleures solutions (1) · jump : avance (images) qu'il lui faut pour sauter sur une passe
   const kaOpp = (D, look) => D.map((o) => ({ x: o.x + o.vx * look, y: o.y + o.vy * look, vx: o.vx, vy: o.vy, seen: true, q: o }));
   const kaLane = (ax, ay, bx, by, D, v0 = KA.v0) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KA.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KA.look), v0) : 1);
@@ -438,7 +442,7 @@
       if (d.reset > 0) { for (const br of d.brs) { br.action = { type: 'support', spot: { x: br.p.x, y: br.p.y }, label: 'Replacement' }; inp[br.p.id] = play(d, br); } return inp; }
       const bv = hyp(b.vx, b.vy); let tp = 1e9; for (const o of D2) tp = Math.min(tp, U.intercept(o, b, o.acc, 120).t);     // images avant qu'un défenseur rejoigne le ballon
       let near = null, nd = 1e9; for (const q of A4) { const dd = hyp(q.x - b.x, q.y - b.y); if (dd < nd) { nd = dd; near = q; } }
-      const where = (e) => ({ x: e.x + e.vx * 10, y: e.y + e.vy * 10 });
+      const where = (e) => ({ x: e.x + e.vx * KA.leadT, y: e.y + e.vy * KA.leadT });
       const inside = (p, mg = 30) => Math.abs(p.x) < hx - mg && Math.abs(p.y) < hy - mg;
       const holder = d.passTo != null ? m.players[d.passTo] : near;
       for (const q of A4) {
@@ -460,7 +464,11 @@
           const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + KA.safe;
           const M = kaReach(D2, q.x, q.y) - tBall, calm = KA.rand > 0 || (KA.ctl > 0 && M >= KA.ctl);      // assez de temps pour contrôler et bien rejouer ? (toujours contrôle en mode mesure)
           if (best && bs >= 0.5 && safe && !calm) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, noReflex: true, tw: 28, vEnd: KA.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
-          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) br.action = { type: 'receive', orient: true, pose: true, planDir: norm(where(plan).x - q.x, where(plan).y - q.y), planLabel: plan.prof.name, noOT: true, label: 'Contrôle posé → ' + plan.prof.name };
+          else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) {
+            let pd = norm(where(plan).x - q.x, where(plan).y - q.y);
+            if (KA.planAway > 0) { let no = D2[0]; for (const o of D2) if (hyp(o.x - q.x, o.y - q.y) < hyp(no.x - q.x, no.y - q.y)) no = o; const aw = norm(q.x - no.x, q.y - no.y); pd = norm((1 - KA.planAway) * pd.x + KA.planAway * aw.x, (1 - KA.planAway) * pd.y + KA.planAway * aw.y); }
+            br.action = { type: 'receive', orient: true, pose: true, planDir: pd, planLabel: plan.prof.name, noOT: true, label: 'Contrôle posé → ' + plan.prof.name };
+          }
         } else if (q === near && d.passTo == null) {
           // --- PORTEUSE ---
           const bl = hyp(b.x - q.x, b.y - q.y) || 1, ax = { x: (b.x - q.x) / bl, y: (b.y - q.y) / bl };
@@ -504,11 +512,12 @@
           // --- SANS BALLON : la place qui vaut le plus (être trouvable, et avoir une bonne suite), sans marcher sur celle d'une partenaire ---
           const srcP = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : near, src = d.passTo != null && d.passTo !== q.id ? srcP : b, old = d.spots[q.id];
           const others = mates.filter((x) => x !== srcP).map((x) => d.spots[x.id] || x);
-          if (!old || m.tick % 10 === q.id) {
+          const sT = Math.max(2, Math.round(KA.spotT));
+          if (!old || m.tick % sT === q.id % sT) {
             let bsc = -1e9, bp = old || { x: q.x, y: q.y };
             for (let gx = -hx + KA.margin; gx <= hx - KA.margin; gx += KA.step) for (let gy = -hy + KA.margin; gy <= hy - KA.margin; gy += KA.step) {
-              if (hyp(gx - src.x, gy - src.y) < KA.minD) continue;
-              let sc = kaValue({ x: gx, y: gy }, src, others, D2) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk;
+              if (hyp(gx - src.x, gy - src.y) < KA.minD || hyp(gx - q.x, gy - q.y) > KA.rad) continue;
+              let sc = kaValue({ x: gx, y: gy }, src, others, D2) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk + (KA.dK > 0 ? KA.dK * Math.min(1, kaNear(D2, gx, gy) / 170) : 0);
               for (const O of others) if (hyp(gx - O.x, gy - O.y) < KA.apart) sc -= 0.6;
               if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
             }

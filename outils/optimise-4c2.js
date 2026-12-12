@@ -5,11 +5,13 @@
 // Usage : node outils/optimise-4c2.js [minutes=360] [essais par candidat=48] [candidats=20]
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process'), dir = path.resolve(__dirname, '..');
 const SPACE = {   // réglage : [min, max, écart de départ]
-  margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7], look: [0, 35, 6],
+  margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7],
   go: [0.3, 0.85, 0.08], goP: [0.1, 0.6, 0.08], goH: [0.15, 0.7, 0.08], pressT: [20, 80, 9], holdT: [15, 90, 10], carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
-  ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5]
+  ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5],
+  rad: [120, 2000, 300], spotT: [4, 40, 5], dK: [0, 1, 0.15], leadT: [0, 25, 4], planAway: [0, 1, 0.15]   // réglages de fond ajoutés pour la seconde recherche
 };
-const KEYS = Object.keys(SPACE);
+// OPT_KEYS : liste des réglages à chercher (par défaut tous) · OPT_OUT / OPT_LOG : fichiers d'état et de journal · OPT_CORES : nombre de cœurs
+const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE);
 if (process.argv[2] === 'worker') {
   global.window = global;
   for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4']) require(dir + '/js/' + f + '.js');
@@ -27,7 +29,7 @@ if (process.argv[2] === 'worker') {
   });
   return;
 }
-const MIN = +process.argv[2] || 360, NS = +process.argv[3] || 48, LAM = +process.argv[4] || 20, OUT = path.join(__dirname, 'optim-4c2.json'), LOG = path.join(__dirname, 'optim-4c2.log');
+const MIN = +process.argv[2] || 360, NS = +process.argv[3] || 48, LAM = +process.argv[4] || 20, OUT = process.env.OPT_OUT || path.join(__dirname, 'optim-4c2.json'), LOG = process.env.OPT_LOG || path.join(__dirname, 'optim-4c2.log');
 const NW = Math.max(1, +process.env.OPT_CORES || os.cpus().length - 1), workers = Array.from({ length: NW }, () => cp.fork(__filename, ['worker']));
 const log = (s) => { const l = `[${new Date().toLocaleString('fr-BE')}] ${s}`; console.log(l); fs.appendFileSync(LOG, l + '\n'); };
 function runAll(jobs) {   // jobs : [{ params, seeds }] → résultats dans le même ordre
@@ -59,6 +61,7 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
     fs.writeFileSync(OUT + '.tmp', JSON.stringify(st, null, 1)); fs.renameSync(OUT + '.tmp', OUT);
     log(`génération ${st.gen} (${Math.round((Date.now() - g0) / 1000)} s) : réglages de départ ${rb.losses.toFixed(2)} ballons perdus · moyenne courante ${rm.losses.toFixed(2)} · meilleur candidat ${cands[0].r.losses.toFixed(2)}`);
   }
+  st.done = true; fs.writeFileSync(OUT, JSON.stringify(st, null, 1));
   log('Terminé. Réglages trouvés : ' + JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, +st.mean[k].toFixed(3)]))));
   for (const wk of workers) wk.kill(); process.exit(0);
 })();

@@ -1,36 +1,11 @@
 {
- "nom": "decision-temps-passe-2",
- "exercices": [
-  "seDemarquer",
-  "deuxContreUn",
-  "uneSolution",
-  "relance"
- ],
- "gardeFous": [],
- "fixe": { "txOn": 1 },
- "parcours": 10,
- "minutes": 30,
- "patience": 60,
+ "type": "4c2",
+ "nom": "4c2-nuit-1",
+ "minutes": 235,
  "groupes": [
-  {
-   "nom": "temps",
-   "jobs": 4,
-   "keys": "txK,txP,txLat,txScale,pMargin,pScale,pRisk,holdU,cBase,shootBase"
-  },
-  {
-   "nom": "decision",
-   "jobs": 6,
-   "keys": "txK,txP,txLat,txScale,holdU,pBase,pVal,pRisk,pFree,freeT,pMargin,pScale,readNoise,cBase,progK,hystCarry,tempOpt,psBonus,look,spaceDist,shootBase"
-  }
+  { "nom": "tout", "jobs": 4, "essais": 48, "candidats": 24 },
+  { "nom": "precis", "jobs": 2, "essais": 96, "candidats": 16 },
+  { "nom": "vingt", "jobs": 2, "essais": 64, "candidats": 20, "keys": "margin,safe,apart,stay,walk,ctl,go,goP,goH,pressT,holdT,carryT,carryD,carryP,ctlT,minD,val,vEnd,vOT" }
  ],
- "bilan": {
-  "parcours": 32,
-  "parcoursAutres": 8,
-  "finalistes": 4,
-  "matchs": 50,
-  "autres": [
-   "slalomJeu",
-   "passeCourse"
-  ]
- }
+ "bilan": { "essais": 400 }
 }
