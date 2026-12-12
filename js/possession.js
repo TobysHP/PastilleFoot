@@ -32,7 +32,7 @@
     wProg: 0.5, wFree: 0.25, wShot: 0.8, wTex: 0.1, passMax: 1.6,   // valeur d'une passe : terrain gagné · temps libre de la receveuse · chance de marquer de là où elle recevra · coût du temps qu'il faut pour se placer et la frapper (par seconde) · elle renonce si se placer prend passMax fois plus que prévu
     runM: 12, runD: 80, runA: 6,            // avance qu'il faut (images) pour avancer balle au pied · longueur du pas regardé · coût d'un écart d'angle
     run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15, sideD: 0.3, rNow: 0.5, dT1: 0, dT2: 0, turnA: 12, turnB: 0,
-    finOn: 1, finR: 450, finT: 10, finD: 188, finX: 80, finL: 90, finY: 60,   // finition seule face au gardien : dans finR px du but et sans défenseur de champ à moins de finT images, elle conduit vers un côté (à finX px de la ligne, finL px de l'axe) puis tire à finD px dans le coin opposé (finY), à contre-pied du gardien
+    finOn: 1, finR: 560, finT: 10, finM: -25, finD: 188, finX: 80, finL: 90, finY: 60,   // finition seule face au gardien : dans finR px du but et sans défenseur de champ à moins de finT images, elle conduit vers un côté (à finX px de la ligne, finL px de l'axe) puis tire à finD px dans le coin opposé (finY), à contre-pied du gardien
      escF: 0.4,   // dT1, dT2 : passes visées là où la partenaire SERA dans dT images en courant vers sa place (le une-deux)
      escD: 160, escT: 40, fb: 0,   // fb : sans solution sûre, la porteuse rend la main au cerveau du match (ses dribbles, ses gestes)   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
     goP: 0.3, engT: 75,                     // pressée, elle donne si la passe vaut au moins ça · un défenseur « vient sur elle » quand il peut être sur le ballon en moins de engT images
@@ -221,9 +221,15 @@
         if (PF.poss.trace) PF.poss.trace({ t: m.tick, q, best, bs, sh, tp, D });
         // 0. seule face au gardien : elle l'emmène d'un côté, puis tire dans le coin d'où elle vient (mesuré : 20 sur 20 de face comme à 40° de côté)
         let tpF = 1e9; for (const o of D) if (o.slot !== 0) tpF = Math.min(tpF, u.intercept(o, b, o.acc, 120).t);
-        const finGo = KC.finOn > 0 && dG < KC.finR && tpF > KC.finT && (pz.fin > m.tick - 30 || dG > KC.finD - 25);
+        let finGo = KC.finOn > 0 && dG < KC.finR && tpF > KC.finT && (pz.fin > m.tick - 30 || dG > KC.finD - 25);
+        if (finGo && !(pz.fin > m.tick - 30)) pz.fs = Math.abs(b.y) > 12 ? Math.sign(b.y) : (q.id % 2 ? 1 : -1);
+        if (finGo && dG > KC.finD) {
+          // le chemin jusqu'au point de tir est-il libre ? Aucun défenseur de champ ne doit pouvoir y être avant elle (à finM images près) : un poursuivant dans son dos ne compte pas, un défenseur devant elle si
+          const T = { x: goal.x - s * KC.finX, y: -pz.fs * KC.finL }, dT = hyp(T.x - b.x, T.y - b.y) || 1, ux = (T.x - b.x) / dT, uy = (T.y - b.y) / dT; let ds = 0;
+          while (ds < dT && hyp(goal.x - (b.x + ux * ds), goal.y - (b.y + uy * ds)) > KC.finD) ds += 10;
+          for (const fr of [0.5, 1]) { const px = b.x + ux * ds * fr, py = b.y + uy * ds * fr; for (const o of D) if (o.slot !== 0 && rt(o, px, py, o.acc) < ds * fr / KC.cV + KC.finM) finGo = false; }
+        }
         if (finGo) {
-          if (!(pz.fin > m.tick - 30)) pz.fs = Math.abs(b.y) > 12 ? Math.sign(b.y) : (q.id % 2 ? 1 : -1);
           pz.fin = m.tick;
           if (dG <= KC.finD) act = cur && cur.type === 'shoot' ? cur : { type: 'shoot', aim: { x: goal.x + s * 15, y: pz.fs * KC.finY }, err: errOf(q), label: 'Tir à contre-pied du gardien' };
           else { const T = { x: goal.x - s * KC.finX, y: -pz.fs * KC.finL }; act = { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], label: 'Emmène le gardien d’un côté' }; }

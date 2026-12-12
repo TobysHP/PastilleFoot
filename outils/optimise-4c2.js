@@ -18,7 +18,9 @@ const SPACE_PZ = {
   gainMin: [20, 150, 20], pNow: [0.5, 0.95, 0.06], vNow: [0.2, 0.9, 0.08], wProg: [0, 1.5, 0.2], wFree: [0, 1, 0.12], wShot: [0, 2, 0.25], wTex: [0, 1.2, 0.15], passMax: [1, 2.5, 0.2],
   runM: [-10, 50, 8], runD: [40, 140, 15], runA: [0, 20, 3], run2D: [100, 350, 35], run2M: [-30, 40, 8], pMin: [0.3, 0.9, 0.08], runS: [0, 25, 4], cV: [1.4, 2.6, 0.15], sideK: [0, 0.5, 0.07],
   goP: [0.1, 0.7, 0.08], engT: [30, 130, 14], stride: [-1, 2.2, 0.3],
-  escF: [0, 1.5, 0.2], escD: [80, 260, 30], escT: [15, 80, 10], shoot1: [0.2, 0.8, 0.08], vOT1: [3, 5.5, 0.4], shTex: [8, 40, 5], rNow: [0.2, 0.9, 0.1], sideD: [0, 1, 0.15]
+  escF: [0, 1.5, 0.2], escD: [80, 260, 30], escT: [15, 80, 10], shoot1: [0.2, 0.8, 0.08], vOT1: [3, 5.5, 0.4], shTex: [8, 40, 5], rNow: [0.2, 0.9, 0.1], sideD: [0, 1, 0.15],
+  turnA: [10, 40, 4], turnB: [0, 20, 3], dT1: [0, 80, 10], dT2: [0, 120, 15], finM: [-45, 10, 6], finT: [0, 40, 5],
+  ai_carrySpeed: [0.6, 0.95, 0.05]   // ai_<nom> : un réglage du cerveau du match lui-même (ici la vitesse de conduite), donné aux seules attaquantes
 };
 const SPACE_4C2 = {   // réglage : [min, max, écart de départ]
   margin: [30, 110, 14], safe: [5, 35, 5], apart: [90, 260, 30], stay: [0, 0.5, 0.08], walk: [120, 1500, 150], ctl: [5, 50, 7],
@@ -43,7 +45,7 @@ if (process.argv[2] === 'worker') {
   if (ECH) {
     require(dir + '/js/possession.js');
     process.on('message', (job) => {
-      const att = { ...PF.aiParams, possOn: 1 }; for (const k in (job.params || {})) att['pz_' + k] = job.params[k];
+      const att = { ...PF.aiParams, possOn: 1 }; for (const k in (job.params || {})) { if (k.startsWith('ai_')) att[k.slice(3)] = job.params[k]; else att['pz_' + k] = job.params[k]; }
       let cost = 0, goals = 0, n = 0, clean = 0, np = 0;
       for (const s of job.seeds) for (const key of RUNGS) {
         Math.random = mulberry(s + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
@@ -81,7 +83,7 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
   // réglages de départ = ceux du jeu
   global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2']) require(dir + '/js/' + f + '.js');
   if (ECH) require(dir + '/js/possession.js');
-  const BASE = {}; for (const k of KEYS) BASE[k] = (ECH ? PF.poss.K : ORIENTE ? PF.drills.KZ : PF.drills.KA)[k];
+  const BASE = {}; for (const k of KEYS) BASE[k] = ECH && k.startsWith('ai_') ? PF.aiParams[k.slice(3)] : (ECH ? PF.poss.K : ORIENTE ? PF.drills.KZ : PF.drills.KA)[k];
   let st = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
   if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: clampP({ ...BASE, ...START }), fix: FIX, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
   const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);

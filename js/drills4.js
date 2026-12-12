@@ -1010,24 +1010,28 @@
   Dr.SUP = SUP.map(([n, md]) => `sup${n}${md}`);
   /* Finition, jouée par le cerveau du match : seule face au gardien (fin10, le défenseur part de très loin), puis la même poursuivie par un défenseur
      qui part dans son dos (fin11). Départ à 360 à 440 px du but, de face ou jusqu'à 35° de côté. */
-  const layoutFin = (chased) => (rng) => {
-    const j = (k) => (rng() - 0.5) * k, an = j(70) * Math.PI / 180, dist = 400 + j(80), bx = F.W - Math.cos(an) * dist, by = Math.sin(an) * dist, u = { x: (F.W - bx) / dist, y: -by / dist };
-    const back = chased ? 130 + j(40) : 0, side = chased ? j(120) : 0;
-    const D = [chased ? { x: bx - u.x * back - u.y * side, y: by - u.y * back + u.x * side } : { x: -F.W + 90, y: j(200) }];
-    return { A: [{ x: bx - u.x * 24, y: by - u.y * 24 }], D, ball: { x: bx, y: by }, info: chased ? 'poursuivie' : 'seule' };
+  // mode : 'seule' (défenseur très loin) · 'poursuivie' (défenseur dans son dos) · 'deux' (deux attaquantes, défenseur très loin) · 'presse' (deux attaquantes, défenseur entre elles et le but)
+  const layoutFin = (mode) => (rng) => {
+    const two = mode === 'deux' || mode === 'presse', j = (k) => (rng() - 0.5) * k, an = j(two ? 50 : 70) * Math.PI / 180, dist = (two ? 480 : 400) + j(80), bx = F.W - Math.cos(an) * dist, by = Math.sin(an) * dist, u = { x: (F.W - bx) / dist, y: -by / dist };
+    const cy = (v) => Math.max(-F.H + 45, Math.min(F.H - 45, v)), sg = by > 0 ? -1 : 1, back = 130 + j(40), side = j(120);
+    const D = [mode === 'poursuivie' ? { x: bx - u.x * back - u.y * side, y: by - u.y * back + u.x * side } : mode === 'presse' ? { x: bx + u.x * (170 + j(40)), y: by + u.y * (170 + j(40)) + j(40) } : { x: -F.W + 90, y: j(200) }];
+    const A = [{ x: bx - u.x * 24, y: by - u.y * 24 }]; if (two) A.push({ x: bx + j(60), y: cy(by + sg * (200 + j(50))) });
+    return { A, D, ball: { x: bx, y: by }, info: mode };
   };
-  for (const chased of [0, 1]) {
-    const key = 'fin1' + chased;
+  const FIN = [['fin10', 'seule', '1 contre le gardien', 'Une joueuse seule face au gardien, de face ou un peu de côté ; le défenseur part de très loin. Le gardien lit les tirs : il faut le déplacer puis tirer à contre-pied.'],
+    ['fin11', 'poursuivie', '1 contre le gardien, poursuivie', 'Une joueuse part vers le but avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit battre le gardien avant son retour.'],
+    ['fin20', 'deux', '2 contre le gardien', 'Deux joueuses face au gardien seul ; le défenseur part de très loin. Il faut déplacer le gardien, par la conduite ou par une passe, puis marquer.'],
+    ['fin21', 'presse', '2 contre 1 près du but', 'Deux joueuses à 450 à 500 px du but, un défenseur entre elles et le but, qui vient presser, et le gardien. Il faut battre le presseur puis le gardien.']];
+  for (const [key, mode, label, txt] of FIN) {
+    const n = mode === 'deux' || mode === 'presse' ? 2 : 1;
     DR[key] = freePlay(key, {
-      label: chased ? '1 contre le gardien, poursuivie' : '1 contre le gardien', defLabel: 'Défenseur', smartKeeper: true, n: 8, seed: 41.7 + chased, layout: layoutFin(chased), tmax: 900, oppBrain: true, slots: [3],
-      mates: [], opps: ['Défenseur'],
-      desc: chased ? 'Une joueuse part vers le but avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit conduire vite et battre le gardien avant son retour. Tout le monde est joué par le cerveau du match. Huit situations.'
-        : 'Une joueuse seule face au gardien, de face ou un peu de côté ; le défenseur part de très loin. Le gardien lit les tirs : il faut le déplacer puis tirer à contre-pied. Tout le monde est joué par le cerveau du match. Huit situations.',
-      place(d, L) { const P = d.m.players; place(P[0], L.A[0].x, L.A[0].y); place(P[1], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); },
+      label, defLabel: 'Défenseur', smartKeeper: true, n: 8, seed: 41.7 + key.charCodeAt(3) * 3 + key.charCodeAt(4), layout: layoutFin(mode), tmax: n === 2 ? 1100 : 900, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      mates: n === 2 ? ['Partenaire 1'] : [], opps: ['Défenseur'], desc: txt + ' Tout le monde est joué par le cerveau du match. Huit situations.',
+      place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); place(P[n], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); },
       opp() {}
     });
   }
-  Dr.FIN = ['fin10', 'fin11'];
+  Dr.FIN = FIN.map((f) => f[0]);
 
   // Les autres exercices restent dans le code (outils, garde-fous) mais ne sont plus proposés : Dr.MASQUES les liste,
   // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
@@ -1042,7 +1046,7 @@
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', fin10: 'jeu', fin11: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();
