@@ -827,7 +827,8 @@
         const m = d.m, opp = m.players.filter((q) => q.team === 1);
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, cfg.seed + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0 });
         m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
-        if (cfg.smartKeeper && !m.wt) m.wt = [PF.aiParams, Object.assign(Object.create(PF.aiParams), { gkOn: 1 })];   // échelle : le gardien lit les tirs et ferme l'angle (gkOn), même si le match ne l'a pas encore
+        // newPlayer : les attaquantes jouent avec le joueur en possession allumé (possOn), pour qu'on VOIE dans le labo ce qui est mesuré
+        if ((cfg.smartKeeper || cfg.newPlayer) && !m.wt) m.wt = [cfg.newPlayer ? Object.assign(Object.create(PF.aiParams), { possOn: 1 }) : PF.aiParams, Object.assign(Object.create(PF.aiParams), { gkOn: 1 })];   // échelle : le gardien lit les tirs et ferme l'angle (gkOn), même si le match ne l'a pas encore
         d.keeper = cfg.noKeeper ? null : opp[opp.length - 1]; if (d.keeper) d.keeper.slot = 0; opp.filter((q) => q !== d.keeper).forEach((q, i) => { q.slot = 1 + i; });   // noKeeper : exercice sans gardien
         D.rep(d);
       },
@@ -1000,7 +1001,7 @@
   for (const [n, md] of SUP) {
     const key = `sup${n}${md}`;
     DR[key] = freePlay(key, {
-      label: `${n} contre ${md}`, defLabel: 'Défenseurs', smartKeeper: true, n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      label: `${n} contre ${md}`, defLabel: 'Défenseurs', smartKeeper: true, newPlayer: true, n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
       mates: Array.from({ length: n - 1 }, (_, i) => 'Partenaire ' + (i + 1)), opps: Array.from({ length: md }, (_, i) => 'Défenseur ' + (i + 1)),
       desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses partent du fond de leur défense et attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 25 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
       place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); L.D.forEach((a, i) => place(P[n + i], a.x, a.y)); place(d.m.ball, L.ball.x, L.ball.y); },
@@ -1012,20 +1013,20 @@
      qui part dans son dos (fin11). Départ à 360 à 440 px du but, de face ou jusqu'à 35° de côté. */
   // mode : 'seule' (défenseur très loin) · 'poursuivie' (défenseur dans son dos) · 'deux' (deux attaquantes, défenseur très loin) · 'presse' (deux attaquantes, défenseur entre elles et le but)
   const layoutFin = (mode) => (rng) => {
-    const two = mode === 'deux' || mode === 'presse', j = (k) => (rng() - 0.5) * k, an = j(two ? 50 : 70) * Math.PI / 180, dist = (two ? 480 : 400) + j(80), bx = F.W - Math.cos(an) * dist, by = Math.sin(an) * dist, u = { x: (F.W - bx) / dist, y: -by / dist };
+    const two = mode === 'deux' || mode === 'presse', j = (k) => (rng() - 0.5) * k, an = j(mode === 'poursuivie' ? 40 : two ? 50 : 70) * Math.PI / 180, dist = (mode === 'poursuivie' ? 680 : two ? 480 : 400) + j(80), bx = F.W - Math.cos(an) * dist, by = Math.sin(an) * dist, u = { x: (F.W - bx) / dist, y: -by / dist };
     const cy = (v) => Math.max(-F.H + 45, Math.min(F.H - 45, v)), sg = by > 0 ? -1 : 1, back = 130 + j(40), side = j(120);
     const D = [mode === 'poursuivie' ? { x: bx - u.x * back - u.y * side, y: by - u.y * back + u.x * side } : mode === 'presse' ? { x: bx + u.x * (170 + j(40)), y: by + u.y * (170 + j(40)) + j(40) } : { x: -F.W + 90, y: j(200) }];
     const A = [{ x: bx - u.x * 24, y: by - u.y * 24 }]; if (two) A.push({ x: bx + j(60), y: cy(by + sg * (200 + j(50))) });
     return { A, D, ball: { x: bx, y: by }, info: mode };
   };
   const FIN = [['fin10', 'seule', '1 contre le gardien', 'Une joueuse seule face au gardien, de face ou un peu de côté ; le défenseur part de très loin. Le gardien lit les tirs : il faut le déplacer puis tirer à contre-pied.'],
-    ['fin11', 'poursuivie', '1 contre le gardien, poursuivie', 'Une joueuse part vers le but avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit battre le gardien avant son retour.'],
+    ['fin11', 'poursuivie', '1 contre le gardien, poursuivie', 'Une joueuse part du milieu de terrain avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit conduire vite, puis battre le gardien avant son retour.'],
     ['fin20', 'deux', '2 contre le gardien', 'Deux joueuses face au gardien seul ; le défenseur part de très loin. Il faut déplacer le gardien, par la conduite ou par une passe, puis marquer.'],
     ['fin21', 'presse', '2 contre 1 près du but', 'Deux joueuses à 450 à 500 px du but, un défenseur entre elles et le but, qui vient presser, et le gardien. Il faut battre le presseur puis le gardien.']];
   for (const [key, mode, label, txt] of FIN) {
     const n = mode === 'deux' || mode === 'presse' ? 2 : 1;
     DR[key] = freePlay(key, {
-      label, defLabel: 'Défenseur', smartKeeper: true, n: 8, seed: 41.7 + key.charCodeAt(3) * 3 + key.charCodeAt(4), layout: layoutFin(mode), tmax: n === 2 ? 1100 : 900, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
+      label, defLabel: 'Défenseur', smartKeeper: true, newPlayer: true, n: 8, seed: 41.7 + key.charCodeAt(3) * 3 + key.charCodeAt(4), layout: layoutFin(mode), tmax: 1100, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
       mates: n === 2 ? ['Partenaire 1'] : [], opps: ['Défenseur'], desc: txt + ' Tout le monde est joué par le cerveau du match. Huit situations.',
       place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); place(P[n], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); },
       opp() {}
