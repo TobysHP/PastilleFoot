@@ -1,0 +1,18 @@
+{
+ "nom": "etape2-1",
+ "etape": 2,
+ "minutes": 240,
+ "episodes": 400,
+ "fenetre": 5,
+ "variantes": [
+  { "nom": "base", "depart": "outils/reseau/poids/etape2.json", "env": { "GAMMA": 0.98, "EPS": 0.3 } },
+  { "nom": "doux", "depart": "outils/reseau/poids/etape2.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003 } },
+  { "nom": "doux-peu-de-hasard", "depart": "outils/reseau/poids/etape2.json", "env": { "GAMMA": 0.98, "EPS": 0.15, "LR": 0.0003 } },
+  { "nom": "doux-presse", "depart": "outils/reseau/poids/etape2.json", "env": { "GAMMA": 0.97, "EPS": 0.3, "LR": 0.0003 } },
+  { "nom": "doux-plus-de-gestes", "depart": "outils/reseau/poids/etape2.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003, "NT": 4, "NC": 6 } },
+  { "nom": "zero", "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3 } },
+  { "nom": "zero-grand", "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3, "HE": 48, "HT": 160, "DEPTH": 4 } },
+  { "nom": "zero-profond", "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3, "HE": 48, "HT": 128, "DEPTH": 5, "LR": 0.0005 } }
+ ],
+ "bilan": { "passages": 80, "exercices": ["fin10:cache"] }
+}

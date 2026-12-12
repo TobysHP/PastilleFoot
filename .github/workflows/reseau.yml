@@ -1,0 +1,71 @@
+# Entraîne le nouveau joueur (js/policy.js) sur les machines de GitHub : une variante par machine, toutes en parallèle,
+# chacune enchaîne des tours (collecte dans l'exercice du labo → entraînement PyTorch → banc) pendant le temps demandé.
+# Le bilan rejoue les réseaux sur des situations jamais vues et range poids et tableau dans calcul/resultats/<nom>/.
+# Déclenchement : à la main (onglet Actions) ou à chaque modification de calcul/reseau.json.
+name: reseau
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/reseau.json']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: node -v && nproc && node outils/reseau/ci-reseau.js plan
+  entrainement:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: node outils/reseau/ci-reseau.js job ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: job-${{ matrix.job }}
+          path: calcul/out/
+          retention-days: 7
+  bilan:
+    needs: entrainement
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: calcul/out
+          pattern: job-*
+          merge-multiple: true
+      - run: node outils/reseau/ci-reseau.js bilan
+        env:
+          CALCUL_RUN: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilan
+          path: calcul/resultats/
+          retention-days: 30
+      - name: Enregistre le bilan dans le dépôt
+        run: |
+          mkdir -p /tmp/res && cp -r calcul/resultats/. /tmp/res/
+          git fetch origin main && git reset --hard origin/main
+          mkdir -p calcul/resultats && cp -r /tmp/res/. calcul/resultats/
+          git config user.name "calcul"
+          git config user.email "calcul@users.noreply.github.com"
+          git add calcul/resultats
+          git commit -m "Bilan de l'entraînement $(node -p "require('./calcul/reseau.json').nom") (n° ${{ github.run_number }})" || exit 0
+          git push
