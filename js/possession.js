@@ -31,7 +31,8 @@
     gainMin: 60, pNow: 0.8, vNow: 0.55,     // passe immédiate : elle fait gagner au moins gainMin px, arrive presque sûrement, et vaut au moins vNow
     wProg: 0.5, wFree: 0.25, wShot: 0.8, wTex: 0.1, passMax: 1.6,   // valeur d'une passe : terrain gagné · temps libre de la receveuse · chance de marquer de là où elle recevra · coût du temps qu'il faut pour se placer et la frapper (par seconde) · elle renonce si se placer prend passMax fois plus que prévu
     runM: 12, runD: 80, runA: 6,            // avance qu'il faut (images) pour avancer balle au pied · longueur du pas regardé · coût d'un écart d'angle
-    run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15, sideD: 0.3, rNow: 0.5, escF: 0.4, escD: 160, escT: 40, fb: 0,   // fb : sans solution sûre, la porteuse rend la main au cerveau du match (ses dribbles, ses gestes)   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
+    run2D: 200, run2M: 0, pMin: 0.6, runS: 10, cV: 1.8, sideK: 0.15, sideD: 0.3, rNow: 0.5, dT1: 0, dT2: 0, escF: 0.4,   // dT1, dT2 : passes visées là où la partenaire SERA dans dT images en courant vers sa place (le une-deux)
+     escD: 160, escT: 40, fb: 0,   // fb : sans solution sûre, la porteuse rend la main au cerveau du match (ses dribbles, ses gestes)   // cV : vitesse d'une conduite (px par image ; une joueuse sans ballon court à 2,75) · sideK : avantage au côté déjà choisi        // « elle est partie » : encore en avance sur tout défenseur run2D px plus loin · une passe sous pression doit arriver avec au moins cette chance
     goP: 0.3, engT: 75,                     // pressée, elle donne si la passe vaut au moins ça · un défenseur « vient sur elle » quand il peut être sur le ballon en moins de engT images
     own: 60, ownT: 4,                       // « on a le ballon » : il est à moins de own px d'une des nôtres, qui y est avant tout adversaire (ownT : tolérance une fois en possession)
     shM: -3, shS: 2.5, shMax: 0.86, shOn: 1, shTex: 20, shoot1: 0.4, vOT1: 4.2,   // shTex : au-delà de ce temps pour se placer, le tir ne vaut plus grand-chose · shoot1 : chance de marquer à partir de laquelle la receveuse reprend en une touche · vOT1 : vitesse minimale de cette reprise
@@ -124,6 +125,7 @@
     { const PM = PERMS[nO] || (PERMS[nO] = perms(nO)); let bestP = PM[0], bestC = 1e9;
       for (const pm of PM) { let c = 0; for (let k = 0; k < nO; k++) c += hyp(off[k].x - TT[pm[k]].x, off[k].y - TT[pm[k]].y); if (S.shA && S.shA.h === holder.id && pm.every((v, k) => S.shA.ids[k] === off[k].id && S.shA.pm[k] === v)) c -= 60; if (c < bestC) { bestC = c; bestP = pm; } }
       S.shA = { h: holder.id, ids: off.map((x) => x.id), pm: bestP }; off.forEach((x, k) => { roleT[x.id] = TT[bestP[k]]; }); }
+    const toSpot = (e, T) => { const dst = S.spots[e.id] || roleT[e.id]; if (!dst) return null; const dx = dst.x - e.x, dy = dst.y - e.y, dd = hyp(dx, dy); if (dd < 50) return null; const r = Math.min(dd, Math.max(0, 2.6 * (T - 10))) / dd; return { x: e.x + dx * r, y: e.y + dy * r }; };
     const errOf = (q) => (PF.aiCore ? PF.aiCore.gauss() : 0) * (1 - q.prof.attr.technique / 100) * 0.35;
     const kp = D.find((o) => o.slot === 0) || null, Wd = PF.aiCore ? PF.aiCore.W(m, 1 - t) : PF.aiParams;
     // chance de marquer en une touche d'un point où le ballon arrivera dans tr images (le gardien se sera déplacé)
@@ -161,10 +163,12 @@
           let nx = null, nv = 0;
           for (const e of mates) {
             const E2 = { x: e.x + e.vx * ip.t, y: e.y + e.vy * ip.t, vx: e.vx, vy: e.vy, acc: e.acc }, ef = fwdAt(E2), L0 = where(E2);
-            for (const ld of [0, KC.lead2, KC.lead3]) { const L = { x: L0.x + ef.x * ld, y: L0.y + ef.y * ld }, dist = hyp(L.x - ip.x, L.y - ip.y); if (dist < 80 || !inside(L, 20)) continue;
+            const cs2 = [0, KC.lead2, KC.lead3].map((ld) => ({ x: L0.x + ef.x * ld, y: L0.y + ef.y * ld, ld })); for (const T of [KC.dT1, KC.dT2]) { const c = T > 0 ? toSpot(e, T + ip.t) : null; if (c) { c.ld = 1; cs2.push(c); } }
+            for (const L of cs2) { const ld = L.ld, dist = hyp(L.x - ip.x, L.y - ip.y); if (dist < 80 || !inside(L, 20)) continue;
               const v0 = ld > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (ld > 0 && u.reachTime(E2, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
               const pp = kaPass(ip.x, ip.y, L.x, L.y, D, E2, v0 || undefined), gain = (pp.x - ip.x) * s, val = pp.p * (0.35 + KC.wProg * cl(gain / 300, -0.6, 1) + KC.wFree * sig((pp.M - KC.ctlT) / Wp.txScale));
               if (gain >= KC.gainMin && pp.p >= KC.pNow - 0.1 && val > nv) { nv = val; nx = { e, L }; } } }
+          if (PF.poss.traceR) PF.poss.traceR({ q, nx, nv, M, ip, fd, calm, mates, spots: S.spots, D });
           if (dI > 45 && ip.t > 18) {
             // le ballon passe loin d'elle (passe dans l'espace) : elle court à sa rencontre et le prend dans sa course
             const rd = norm(ip.x - q.x, ip.y - q.y); act = cur && cur.type === 'receive' && cur.runDir && cur.go ? Object.assign(cur, { planDir: fd || f0 }) : { type: 'receive', runDir: rd, go: true, planDir: fd || f0, planLabel: 'l’espace devant', noOT: true, label: 'Va chercher la passe dans sa course' };
@@ -191,9 +195,10 @@
         let best = null, bs = 0;
         for (const e of mates) {
           const ef = fwdAt(e), run = Math.max(0, e.vx * ef.x + e.vy * ef.y), L0 = where(e), cands = [L0];
-          for (const ld of [KC.lead2, KC.lead3]) if (ld > 0) cands.push({ x: L0.x + ef.x * ld, y: L0.y + ef.y * ld });
+          for (const ld of [KC.lead2, KC.lead3]) if (ld > 0) cands.push(run >= 0.8 ? { x: L0.x + ef.x * ld, y: L0.y + ef.y * ld } : null);
+          for (const T of [KC.dT1, KC.dT2]) cands.push(T > 0 ? toSpot(e, T) : null);
           for (let k = 0; k < cands.length; k++) {
-            const L = cands[k], dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80 || !inside(L, 20) || (k > 0 && run < 0.8)) continue;
+            const L = cands[k]; if (!L) continue; const dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80 || !inside(L, 20)) continue;
             // dans l'espace : passe dosée pour que le ballon arrive doucement au point visé, où la partenaire doit être AVANT lui (le ballon vient à elle, elle ne court pas derrière)
             const v0 = k > 0 ? Math.min(q.kick, KC.vSp + 0.01 * dist) : 0; if (k > 0 && u.reachTime(e, L.x, L.y, e.acc) > u.travelTime(dist, v0) - KC.spLead) continue;
             const pp = kaPass(b.x, b.y, L.x, L.y, D, e, v0 || undefined), gain = (pp.x - b.x) * s, dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = sig((tp - Wp.txP * tex - Wp.txLat) / Wp.txScale);
