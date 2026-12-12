@@ -9,24 +9,28 @@ const SPACE = {   // réglage : [min, max, écart de départ]
   go: [0.3, 0.85, 0.08], goP: [0.1, 0.6, 0.08], goH: [0.15, 0.7, 0.08], pressT: [20, 80, 9], holdT: [15, 90, 10], carryT: [20, 110, 14], carryD: [40, 130, 14], carryP: [0, 2, 0.3],
   ctlT: [0, 45, 7], minD: [90, 200, 18], val: [0, 1, 0.2], vEnd: [3, 6, 0.5], vOT: [3, 6, 0.5],
   rad: [120, 2000, 300], spotT: [4, 40, 5], dK: [0, 1, 0.15], leadT: [0, 25, 4], planAway: [0, 1, 0.15],   // réglages de fond ajoutés pour la seconde recherche
-  aS: [50, 120, 10], dS: [150, 400, 35], dF: [200, 520, 45], shR: [30, 200, 25]   // organisation à plusieurs (à utiliser avec OPT_FIX={"shape":1})
+  aS: [50, 120, 10], dS: [150, 400, 35], dF: [200, 520, 45], shR: [30, 200, 25],   // organisation à plusieurs (à utiliser avec OPT_FIX={"shape":1})
+  dirW: [0, 1, 0.15], prog: [0, 1.5, 0.2], progS: [0, 1, 0.15], runM: [5, 60, 8], runD: [40, 160, 20]   // jeu orienté (exercice quatreDeuxOriente seulement)
 };
+// OPT_DRILL : exercice cherché, quatreDeux (par défaut) ou quatreDeuxOriente. Pour ce dernier, « ballons perdus » = ballons non amenés dans la zone, sur 8.
+const DRILL = process.env.OPT_DRILL || 'quatreDeux', ORIENTE = DRILL === 'quatreDeuxOriente', DIRK = ['dirW', 'prog', 'progS', 'runM', 'runD'];
 // OPT_FIX : réglages imposés à tous les candidats (JSON, ex. {"shape":1}) · OPT_START : point de départ de la recherche (JSON), sinon les réglages du jeu
 const FIX = JSON.parse(process.env.OPT_FIX || '{}'), START = JSON.parse(process.env.OPT_START || '{}');
 // OPT_KEYS : liste des réglages à chercher (par défaut tous) · OPT_OUT / OPT_LOG : fichiers d'état et de journal · OPT_CORES : nombre de cœurs
-const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE).filter((k) => !['aS', 'dS', 'dF', 'shR'].includes(k) || FIX.shape > 0);
+const KEYS = process.env.OPT_KEYS ? process.env.OPT_KEYS.split(',').filter((k) => SPACE[k]) : Object.keys(SPACE).filter((k) => (!['aS', 'dS', 'dF', 'shR'].includes(k) || FIX.shape > 0) && (!DIRK.includes(k) || ORIENTE));
 if (process.argv[2] === 'worker') {
   global.window = global;
   for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4']) require(dir + '/js/' + f + '.js');
-  const P = PF.profiles, KA = PF.drills.KA, DEF = { ...KA };
+  const P = PF.profiles, KA = ORIENTE ? PF.drills.KZ : PF.drills.KA, DEF = { ...KA };
   const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   process.on('message', (job) => {
     Object.assign(KA, DEF, job.params || {});
     let losses = 0, passes = 0, clean = 0;
     for (const s of job.seeds) {
       Math.random = mulberry(s + 3); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
-      const d = PF.drills.create('quatreDeux', pr, s * 7919, { defLevel: 100 }); let it = 0; while (!d.done && it < 3000) { PF.drills.tick(d); it++; }
-      losses += d.losses; passes += d.passes; if (!d.losses) clean++;
+      const d = PF.drills.create(DRILL, pr, s * 7919, { defLevel: 100 }); let it = 0; while (!d.done && it < 12000) { PF.drills.tick(d); it++; }
+      if (ORIENTE) { const ok = d.results.filter((r) => r.ok); losses += d.results.length - ok.length + 0.05 * ok.reduce((t, r) => t + r.t, 0) / Math.max(1, ok.length); if (ok.length === d.results.length) clean++; }   // ballons non amenés dans la zone, et un peu le temps mis
+      else { losses += d.losses; passes += d.passes; if (!d.losses) clean++; }
     }
     process.send({ id: job.id, losses: losses / job.seeds.length, passes: passes / job.seeds.length, clean: clean / job.seeds.length });
   });
@@ -45,11 +49,11 @@ const clampP = (x) => { const o = {}; for (const k of KEYS) o[k] = Math.max(SPAC
 (async () => {
   // réglages de départ = ceux du jeu
   global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2']) require(dir + '/js/' + f + '.js');
-  const BASE = {}; for (const k of KEYS) BASE[k] = PF.drills.KA[k];
+  const BASE = {}; for (const k of KEYS) BASE[k] = (ORIENTE ? PF.drills.KZ : PF.drills.KA)[k];
   let st = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
   if (!st || !st.mean || KEYS.some((k) => st.mean[k] == null)) st = { gen: 0, mean: clampP({ ...BASE, ...START }), fix: FIX, sig: Object.fromEntries(KEYS.map((k) => [k, SPACE[k][2]])), base: { ...BASE }, hist: [] };
   const t0 = Date.now(), MU = Math.floor(LAM / 2), wraw = Array.from({ length: MU }, (_, i) => Math.log(MU + 0.5) - Math.log(i + 1)), ws = wraw.reduce((a, b) => a + b, 0), w = wraw.map((x) => x / ws);
-  log(`Recherche 4 contre 2 : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
+  log(`Recherche ${DRILL} : ${MIN} min, ${NS} essais par candidat, ${LAM} candidats par génération, ${NW} cœurs. Départ génération ${st.gen}.`);
   while ((Date.now() - t0) / 60000 < MIN) {
     const g0 = Date.now(), seeds = Array.from({ length: NS }, (_, i) => 100000 + st.gen * 1000 + i);
     const cands = Array.from({ length: LAM }, () => { const z = {}, x = {}; for (const k of KEYS) { z[k] = gauss(); x[k] = st.mean[k] + st.sig[k] * z[k]; } return { x: clampP(x), z }; });

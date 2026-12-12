@@ -391,11 +391,12 @@
     go: 0.417, goP: 0.285, goH: 0.285, val: 0.486, otPhys: 1, carry: 1, carryT: 88.3, carryD: 79.8, carryP: 0.179, meet: 1, ctlT: 5.3, minD: 116, pressT: 33.8, holdT: 17.8,
     rad: 1804, spotT: 4.57, dK: 0.125, leadT: 20.2, planAway: 0.416, spK: 0, spH: 0, spA: 85, srcMeet: 0, resp: 0, cvT: 30,
     shape: 1, aS: 52.7, dS: 305, dF: 461, shR: 31.4 };
+  let KC = KA;   // réglages de l'exercice de conservation en cours (KA pour le quatre contre deux, KZ pour sa version orientée)
   // rad : rayon de recherche d'une place autour de soi · spotT : images entre deux choix de place · dK : poids de l'éloignement des défenseurs · leadT : avance donnée à la passe · planAway : part du contrôle orienté à l'opposé du défenseur
   // shape : organisation à plusieurs (0 = chacune pour soi) · aS : angle des deux soutiens de côté par rapport à la direction du centre · dS : leur distance à la porteuse · dF : distance de la joueuse placée vers l'intérieur · shR : liberté autour de son rôle (px)
   // hx, hy : demi-côtés du rectangle · cover : où se tient le défenseur de couverture entre la porteuse (0) et le milieu de ses deux meilleures solutions (1) · jump : avance (images) qu'il lui faut pour sauter sur une passe
   const kaOpp = (D, look) => D.map((o) => ({ x: o.x + o.vx * look, y: o.y + o.vy * look, vx: o.vx, vy: o.vy, seen: true, q: o }));
-  const kaLane = (ax, ay, bx, by, D, v0 = KA.v0) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KA.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KA.look), v0) : 1);
+  const kaLane = (ax, ay, bx, by, D, v0 = KC.v0) => Math.min(PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, 0), v0), KC.look > 0 ? PF.aiUtil.laneClear(ax, ay, bx, by, kaOpp(D, KC.look), v0) : 1);
   /* Chance qu'une passe appuyée ARRIVE — modèle mesuré (outils/passe-interception.js : 14 000 passes imposées au hasard dans le quatre contre deux).
      Deux grandeurs : (1) la marge du défenseur le mieux placé = le minimum, sur la trajectoire AVANT le point où la receveuse rejoint le ballon,
      de (son temps pour y être − le temps du ballon pour y arriver) ; à +15 images la passe arrive toujours, à −40 jamais ; (2) la durée du trajet. */
@@ -413,8 +414,8 @@
     return { p: 1 / (1 + Math.exp(-(KAP.c0 + KAP.m * Math.max(-20, Math.min(25, mg)) + KAP.t * Math.min(tr, 100) / 100))), x, y, tr, M };
   };
   const kaArr = (ax, ay, bx, by, D, rec, vk) => kaPass(ax, ay, bx, by, D, rec, vk).p;
-  // couloir vu par les joueuses : le modèle mesuré (KA.model) ou l'ancienne règle approximative
-  const kaWay = (ax, ay, bx, by, D, rec, vk) => (KA.model > 0 ? kaArr(ax, ay, bx, by, D, rec, vk) : kaLane(ax, ay, bx, by, D));
+  // couloir vu par les joueuses : le modèle mesuré (KC.model) ou l'ancienne règle approximative
+  const kaWay = (ax, ay, bx, by, D, rec, vk) => (KC.model > 0 ? kaArr(ax, ay, bx, by, D, rec, vk) : kaLane(ax, ay, bx, by, D));
   /* Vitesse qu'une passe EN UNE TOUCHE peut avoir : la frappe (au plus `kick` px par image, dans l'axe joueur → ballon) s'AJOUTE à la vitesse du ballon qui arrive.
      Renvoyer vers l'arrière un ballon rapide donne donc une passe molle (6 − sa vitesse) ; le dévier sur le côté ou dans son sens garde de la vitesse.
      cosDev = cosinus de l'angle entre « d'où vient le ballon » et la passe voulue (1 = remise au passeur). */
@@ -424,14 +425,14 @@
   // valeur dynamique d'une place : couloir pour m'y trouver × la meilleure suite que j'y aurais (temps d'avance sur le défenseur le plus proche, comparé au temps de ma passe suivante, et couloir de cette passe)
   const kaValue = (c, src, nexts, D, rec) => {
     const U = PF.aiUtil, W = PF.aiParams, R0 = rec || { x: c.x, y: c.y, vx: 0, vy: 0, acc: D[0].acc };
-    if (KA.model > 0 && KA.meet > 0) {
+    if (KC.model > 0 && KC.meet > 0) {
       // avec le modèle mesuré : tout se juge au point où elle REJOINT le ballon (souvent bien avant sa place : elle va à sa rencontre, et les défenseurs aussi)
       const ps = kaPass(src.x, src.y, c.x, c.y, D, R0), u1 = norm(src.x - ps.x, src.y - ps.y); let best = 0;
       for (const O of nexts) { const u2 = norm(O.x - ps.x, O.y - ps.y), tex = PF.execT(u1.x * u2.x + u1.y * u2.y, 1.5);
-        best = Math.max(best, (0.6 + 0.4 * kaArr(ps.x, ps.y, O.x, O.y, D, { x: O.x, y: O.y, vx: 0, vy: 0, acc: D[0].acc })) / (1 + Math.exp(-(ps.M - W.txP * tex - W.txLat - KA.ctlT) / W.txScale))); }
+        best = Math.max(best, (0.6 + 0.4 * kaArr(ps.x, ps.y, O.x, O.y, D, { x: O.x, y: O.y, vx: 0, vy: 0, acc: D[0].acc })) / (1 + Math.exp(-(ps.M - W.txP * tex - W.txLat - KC.ctlT) / W.txScale))); }
       return ps.p * best;
     }
-    const dist = hyp(c.x - src.x, c.y - src.y), tB = U.travelTime(dist, Math.min(6, KA.vEnd + 0.01 * dist)); if (tB === Infinity) return 0;
+    const dist = hyp(c.x - src.x, c.y - src.y), tB = U.travelTime(dist, Math.min(6, KC.vEnd + 0.01 * dist)); if (tB === Infinity) return 0;
     const M = kaReach(D, c.x, c.y) - tB, u1 = norm(src.x - c.x, src.y - c.y); let best = 0;
     for (const O of nexts) { const u2 = norm(O.x - c.x, O.y - c.y), tex = PF.execT(u1.x * u2.x + u1.y * u2.y, 1.5); best = Math.max(best, (0.6 + 0.4 * kaWay(c.x, c.y, O.x, O.y, D, { x: O.x, y: O.y, vx: 0, vy: 0, acc: D[0].acc })) / (1 + Math.exp(-(M - W.txP * tex - W.txLat) / W.txScale))); }
     return kaWay(src.x, src.y, c.x, c.y, D, R0) * best;
@@ -444,29 +445,32 @@
     const an = pts.map((e) => Math.atan2(cx * (e.y - o.y) - cy * (e.x - o.x), cx * (e.x - o.x) + cy * (e.y - o.y)) * 180 / Math.PI).sort((x, y) => x - y);
     let g = 360; for (let k = 1; k < an.length; k++) g = Math.min(g, an[k] - an[k - 1]); return g;
   };
-  Dr.KA = KA; Dr.kaValue = kaValue; Dr.kaPass = kaPass;
+  Dr.KA = KA; Dr.kaValue = kaValue; Dr.kaPass = kaPass; Dr.kaUse = (K) => { KC = K || KA; };
   DR.quatreDeux = {
-    label: 'Quatre contre deux', timeout: KA.T, usesDef: true, defLabel: 'Défenseurs', geste: 'jeu',
+    label: 'Quatre contre deux', timeout: KC.T, usesDef: true, defLabel: 'Défenseurs', geste: 'jeu',
     desc: 'Quatre joueuses gardent le ballon dans un rectangle de 640 × 500 px face à deux défenseurs, pendant 20 secondes. Un défenseur presse le ballon (et feinte parfois), l’autre couvre : il se tient entre les deux meilleures solutions et saute sur la passe s’il peut l’intercepter. La porteuse ne passe que si sa passe a le temps de partir ; la receveuse contrôle et redonne quand elle en a le temps, sinon elle joue en une touche ; les trois autres s’organisent autour d’elle, un soutien de chaque côté et une joueuse plus loin vers l’intérieur, et chacune affine sa place selon la valeur dynamique (en vert). Ballon perdu si un défenseur le touche ou s’il sort. Mesure : ballons perdus, passes, plus longue série sans perte.',
     build() { const { hx, hy } = KA; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * hx, y: y * hy })), steps: [], hx, hy, start: { x: 0, y: 0 }, info: `rectangle de ${2 * hx} × ${2 * hy} px` }; },
     teams: (prof, o) => [[prof, copyProf('Partenaire 1', prof), copyProf('Partenaire 2', prof), copyProf('Partenaire 3', prof)], [0, 1].map((i) => { const q = Dr.defenderProfile(o.defLevel ?? 100); q.name = i ? 'Défenseur 2' : 'Défenseur 1'; return q; })],
     setup(d) { Object.assign(d, { brs: d.m.players.map((q, i) => brain(q, 2.7 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, streak0: 0, best: 0 }); resetKA(d); },
     think(d) {
+      KC = d.K || KA;
       const m = d.m, b = m.ball, { hx, hy } = d.L, A4 = m.players.filter((q) => q.team === 0), D2 = m.players.filter((q) => q.team === 1), inp = [], U = PF.aiUtil;
       if (d.reset > 0) { for (const br of d.brs) { br.action = { type: 'support', spot: { x: br.p.x, y: br.p.y }, label: 'Replacement' }; inp[br.p.id] = play(d, br); } return inp; }
       const bv = hyp(b.vx, b.vy); let tp = 1e9; for (const o of D2) tp = Math.min(tp, U.intercept(o, b, o.acc, 120).t);     // images avant qu'un défenseur rejoigne le ballon
       let near = null, nd = 1e9; for (const q of A4) { const dd = hyp(q.x - b.x, q.y - b.y); if (dd < nd) { nd = dd; near = q; } }
-      const where = (e) => ({ x: e.x + e.vx * KA.leadT, y: e.y + e.vy * KA.leadT });
+      const where = (e) => ({ x: e.x + e.vx * KC.leadT, y: e.y + e.vy * KC.leadT });
       const inside = (p, mg = 30) => Math.abs(p.x) < hx - mg && Math.abs(p.y) < hy - mg;
       const holder = d.passTo != null ? m.players[d.passTo] : near;
-      // ORGANISATION À PLUSIEURS (KA.shape) : autour de la porteuse, un soutien de chaque côté (à ±aS de la direction du centre, à dS) et une joueuse
+      // ORGANISATION À PLUSIEURS (KC.shape) : autour de la porteuse, un soutien de chaque côté (à ±aS de la direction du centre, à dS) et une joueuse
       // plus loin vers l'intérieur (dF). Les trois rôles sont répartis au plus court ; chacune cherche ensuite sa meilleure place PRÈS de son rôle.
       let roleT = null;
-      if (KA.shape > 0) {
-        const cn = hyp(holder.x, holder.y), n0 = cn > 30 ? { x: -holder.x / cn, y: -holder.y / cn } : (d.shN || { x: 1, y: 0 }); d.shN = n0;
-        const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) }), aS = KA.aS * Math.PI / 180, mgn = KA.margin;
+      if (KC.shape > 0) {
+        const cn = hyp(holder.x, holder.y), nc = cn > 30 ? { x: -holder.x / cn, y: -holder.y / cn } : (d.shN || { x: 1, y: 0 });
+        // jeu orienté (KC.dir) : l'organisation regarde vers la zone à atteindre (à droite), pas vers le centre
+        const n0 = KC.dir > 0 ? norm(KC.dirW + (1 - KC.dirW) * nc.x, (1 - KC.dirW) * nc.y) : nc; d.shN = n0;
+        const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) }), aS = KC.aS * Math.PI / 180, mgn = KC.margin;
         const cl = (p) => ({ x: Math.max(-hx + mgn, Math.min(hx - mgn, p.x)), y: Math.max(-hy + mgn, Math.min(hy - mgn, p.y)) });
-        const L1 = rot(n0, aS), R1 = rot(n0, -aS), T3 = [cl({ x: holder.x + L1.x * KA.dS, y: holder.y + L1.y * KA.dS }), cl({ x: holder.x + R1.x * KA.dS, y: holder.y + R1.y * KA.dS }), cl({ x: holder.x + n0.x * KA.dF, y: holder.y + n0.y * KA.dF })];
+        const L1 = rot(n0, aS), R1 = rot(n0, -aS), T3 = [cl({ x: holder.x + L1.x * KC.dS, y: holder.y + L1.y * KC.dS }), cl({ x: holder.x + R1.x * KC.dS, y: holder.y + R1.y * KC.dS }), cl({ x: holder.x + n0.x * KC.dF, y: holder.y + n0.y * KC.dF })];
         const off = A4.filter((x) => x !== holder), perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
         let bestP = null, bestC = 1e9; for (const pm of perms) { let c = 0; for (let k = 0; k < 3; k++) c += hyp(off[k].x - T3[pm[k]].x, off[k].y - T3[pm[k]].y); if (d.shA && d.shA.h === holder.id && pm.every((v, k) => d.shA.ids[k] === off[k].id && d.shA.pm[k] === v)) c -= 60; if (c < bestC) { bestC = c; bestP = pm; } }
         d.shA = { h: holder.id, ids: off.map((x) => x.id), pm: bestP }; roleT = {}; off.forEach((x, k) => { roleT[x.id] = T3[bestP[k]]; });
@@ -481,18 +485,18 @@
             const L = where(e), dir = norm(L.x - q.x, L.y - q.y), dev = Math.acos(Math.max(-1, Math.min(1, back.x * dir.x + back.y * dir.y))) * 180 / Math.PI;
             const lane = kaWay(q.x, q.y, L.x, L.y, D2, e), far = Math.min(1, kaNear(D2, L.x, L.y) / 170), ok = inside(L, 24) ? 1 : 0.3;
             // une touche : la passe ne peut pas partir plus vite que ce que la physique permet (ballon rapide renvoyé vers l'arrière = passe molle)
-            const vo = KA.otPhys > 0 ? Math.min(q.kick, otSpeed(bv, back.x * dir.x + back.y * dir.y, q.kick)) : q.kick, need = Math.min(q.kick, 2 + 0.01 * hyp(L.x - q.x, L.y - q.y));
-            const s1 = (KA.otPhys > 0 ? (vo < need ? 0 : kaWay(q.x, q.y, L.x, L.y, D2, e, vo)) : lane) * (0.45 + 0.55 * far) * ok * (dev < 35 ? 0.97 : dev < 95 ? 0.9 : dev < 135 ? 0.75 : 0);
+            const vo = KC.otPhys > 0 ? Math.min(q.kick, otSpeed(bv, back.x * dir.x + back.y * dir.y, q.kick)) : q.kick, need = Math.min(q.kick, 2 + 0.01 * hyp(L.x - q.x, L.y - q.y));
+            const s1 = (KC.otPhys > 0 ? (vo < need ? 0 : kaWay(q.x, q.y, L.x, L.y, D2, e, vo)) : lane) * (0.45 + 0.55 * far) * ok * (dev < 35 ? 0.97 : dev < 95 ? 0.9 : dev < 135 ? 0.75 : 0);
             if (s1 > bs) { bs = s1; best = { e, L, dev }; }
-            const s2 = KA.val > 0 ? kaValue(L, q, A4.filter((x) => x !== e).map(where), D2, e) * ok : lane * (0.45 + 0.55 * far) * ok; if (s2 > ps) { ps = s2; plan = e; }
+            const s2 = KC.val > 0 ? kaValue(L, q, A4.filter((x) => x !== e).map(where), D2, e) * ok : lane * (0.45 + 0.55 * far) * ok; if (s2 > ps) { ps = s2; plan = e; }
           }
           if (br.planId != null && br.planId !== plan.id) d.changes = (d.changes || 0) + 1; br.planId = plan.id;
-          const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + KA.safe;
-          const M = kaReach(D2, q.x, q.y) - tBall, calm = KA.rand > 0 || (KA.ctl > 0 && M >= KA.ctl);      // assez de temps pour contrôler et bien rejouer ? (toujours contrôle en mode mesure)
-          if (best && bs >= 0.5 && safe && !calm) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, noReflex: true, tw: 28, vEnd: KA.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
+          const tBall = bv > 0.3 ? Math.max(0, hyp(b.x - q.x, b.y - q.y) - R) / bv : 0, safe = tp > tBall + KC.safe;
+          const M = kaReach(D2, q.x, q.y) - tBall, calm = KC.rand > 0 || (KC.ctl > 0 && M >= KC.ctl);      // assez de temps pour contrôler et bien rejouer ? (toujours contrôle en mode mesure)
+          if (best && bs >= 0.5 && safe && !calm) { if (!br.action || !br.action.oneTouch || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, oneTouch: true, noInstinct: true, noReflex: true, tw: 28, vEnd: KC.vOT, err: err(q), label: (best.dev < 35 ? 'Remise' : 'Déviation') + ' en une touche → ' + best.e.prof.name }; }
           else if (!br.action || !br.action.oneTouch || hyp(b.x - q.x, b.y - q.y) > 70) {
             let pd = norm(where(plan).x - q.x, where(plan).y - q.y);
-            if (KA.planAway > 0) { let no = D2[0]; for (const o of D2) if (hyp(o.x - q.x, o.y - q.y) < hyp(no.x - q.x, no.y - q.y)) no = o; const aw = norm(q.x - no.x, q.y - no.y); pd = norm((1 - KA.planAway) * pd.x + KA.planAway * aw.x, (1 - KA.planAway) * pd.y + KA.planAway * aw.y); }
+            if (KC.planAway > 0) { let no = D2[0]; for (const o of D2) if (hyp(o.x - q.x, o.y - q.y) < hyp(no.x - q.x, no.y - q.y)) no = o; const aw = norm(q.x - no.x, q.y - no.y); pd = norm((1 - KC.planAway) * pd.x + KC.planAway * aw.x, (1 - KC.planAway) * pd.y + KC.planAway * aw.y); }
             br.action = { type: 'receive', orient: true, pose: true, planDir: pd, planLabel: plan.prof.name, noOT: true, label: 'Contrôle posé → ' + plan.prof.name };
           }
         } else if (q === near && d.passTo == null) {
@@ -502,33 +506,38 @@
           for (const e of mates) {
             const L = where(e), dist = hyp(L.x - b.x, L.y - b.y); if (dist < 80) continue;
             const dir = norm(L.x - b.x, L.y - b.y), tex = PF.execT(ax.x * dir.x + ax.y * dir.y, bv), part = 1 / (1 + Math.exp(-(tp - W().txP * tex - W().txLat) / W().txScale));
-            // la passe vaut ce que vaut la place où elle arrive (y arriver, puis avoir le temps d'y contrôler et de rejouer) : part KA.val, le reste à l'ancienne règle
-            const sOld = KA.val < 1 ? kaWay(b.x, b.y, L.x, L.y, D2, e) * (0.45 + 0.55 * Math.min(1, kaNear(D2, L.x, L.y) / 170)) : 0, sNew = KA.val > 0 ? kaValue(L, b, A4.filter((x) => x !== e).map(where), D2, e) : 0;
-            const sc = part * ((1 - KA.val) * sOld + KA.val * sNew) * (inside(L, 24) ? 1 : 0.3);
+            // la passe vaut ce que vaut la place où elle arrive (y arriver, puis avoir le temps d'y contrôler et de rejouer) : part KC.val, le reste à l'ancienne règle
+            const sOld = KC.val < 1 ? kaWay(b.x, b.y, L.x, L.y, D2, e) * (0.45 + 0.55 * Math.min(1, kaNear(D2, L.x, L.y) / 170)) : 0, sNew = KC.val > 0 ? kaValue(L, b, A4.filter((x) => x !== e).map(where), D2, e) : 0;
+            const sc = part * ((1 - KC.val) * sOld + KC.val * sNew) * (inside(L, 24) ? 1 : 0.3) * (KC.dir > 0 ? 1 + KC.prog * Math.max(-1, Math.min(1, (L.x - b.x) / 300)) : 1);   // jeu orienté : une passe qui fait avancer vaut plus
             if (sc > bs) { bs = sc; best = { e, L, tex }; }
           }
+          if (KC.dir > 0) {
+            // jeu orienté : s'il y a de l'espace devant, elle avance balle au pied (sauf si une bonne passe fait gagner plus de terrain)
+            const ahead = { x: Math.min(hx - 20, b.x + KC.runD), y: b.y }, free = kaReach(D2, ahead.x, ahead.y) - KC.runD / 2.3;
+            if (free >= KC.runM && !(best && bs >= KC.go && best.L.x - b.x > KC.runD)) { br.hold = 0; br.cs = null; br.action = { type: 'carry', T: ahead, path: [{ x: b.x, y: b.y }, ahead], label: 'Avance balle au pied' }; inp[q.id] = play(d, br); continue; }
+          }
           br.hold = (br.hold || 0) + 1;
-          if (KA.rand > 0) {
+          if (KC.rand > 0) {
             // MODE MESURE : après une attente tirée au hasard, passe imposée à une partenaire tirée au hasard, quel que soit le couloir
             // (sert à apprendre quand une passe est interceptée, sans le biais de « elle ne tente que celles qu'elle croit bonnes »)
             const rr = d.rrng || Math.random;
             if (br.randH == null) { br.randH = 3 + Math.floor(rr() * 30); br.randM = mates[Math.floor(rr() * mates.length)].id; }
             const e = m.players[br.randM];
-            if (br.hold >= br.randH && hyp(e.x - b.x, e.y - b.y) >= 80) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== e.id) br.action = { type: 'pass', mate: e.id, aim: where(e), noInstinct: true, noReflex: true, tw: 28, vEnd: KA.vEnd, err: err(q), label: 'Passe imposée → ' + e.prof.name }; }
+            if (br.hold >= br.randH && hyp(e.x - b.x, e.y - b.y) >= 80) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== e.id) br.action = { type: 'pass', mate: e.id, aim: where(e), noInstinct: true, noReflex: true, tw: 28, vEnd: KC.vEnd, err: err(q), label: 'Passe imposée → ' + e.prof.name }; }
             else br.action = { type: 'protect', noReflex: true, C: { x: 0, y: 0 }, R: Math.min(hx, hy) * 0.8, label: 'Attend (mesure)' };
             inp[q.id] = play(d, br); continue;
           }
-          const go = best && (bs >= KA.go || (tp < KA.pressT && bs >= KA.goP) || (br.hold > KA.holdT && bs >= KA.goH));
+          const go = best && (bs >= KC.go || (tp < KC.pressT && bs >= KC.goP) || (br.hold > KC.holdT && bs >= KC.goH));
           if (br.action && br.action.type === 'pass' && !br.action.oneTouch && (!go || br.action.mate !== best.e.id)) d.changes = (d.changes || 0) + 1;
-          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, noReflex: true, tw: 28, vEnd: KA.vEnd, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
-          else if (KA.carry > 0 && tp < KA.carryT) {
+          if (go) { if (!br.action || br.action.type !== 'pass' || br.action.mate !== best.e.id) br.action = { type: 'pass', mate: best.e.id, aim: best.L, noInstinct: true, noReflex: true, tw: 28, vEnd: KC.vEnd, err: err(q), label: 'Passe → ' + best.e.prof.name }; }
+          else if (KC.carry > 0 && tp < KC.carryT) {
             // Pas de solution et le presseur arrive : au lieu de protéger sur place, elle CONDUIT vers l'endroit qui lui donne le plus de temps
             // et la meilleure passe (les angles changent, les partenaires se replacent)
             if (!br.cs || d.t >= br.cs.until) {
               let bv2 = -1e9, bp = null;
-              for (let k = 0; k < 12; k++) { const an = k * Math.PI / 6, c = { x: b.x + Math.cos(an) * KA.carryD, y: b.y + Math.sin(an) * KA.carryD }; if (!inside(c, 35)) continue;
+              for (let k = 0; k < 12; k++) { const an = k * Math.PI / 6, c = { x: b.x + Math.cos(an) * KC.carryD, y: b.y + Math.sin(an) * KC.carryD }; if (!inside(c, 35)) continue;
                 let pv = 0; for (const e of mates) { const L = where(e); if (hyp(L.x - c.x, L.y - c.y) >= 80) pv = Math.max(pv, kaWay(c.x, c.y, L.x, L.y, D2, e)); }
-                const v = Math.min(1, (kaReach(D2, c.x, c.y) - KA.carryD / 2.4) / 60) + KA.carryP * pv; if (v > bv2) { bv2 = v; bp = c; } }
+                const v = Math.min(1, (kaReach(D2, c.x, c.y) - KC.carryD / 2.4) / 60) + KC.carryP * pv; if (v > bv2) { bv2 = v; bp = c; } }
               br.cs = bp ? { x: bp.x, y: bp.y, until: d.t + 15 } : null;
             }
             br.action = br.cs ? { type: 'carry', T: br.cs, path: [{ x: b.x, y: b.y }, { x: br.cs.x, y: br.cs.y }], label: 'Conduit vers l’espace' } : { type: 'protect', noReflex: true, C: { x: 0, y: 0 }, R: Math.min(hx, hy) * 0.8, label: 'Protège le ballon' };
@@ -537,35 +546,35 @@
         } else {
           // --- SANS BALLON : la place qui vaut le plus (être trouvable, et avoir une bonne suite), sans marcher sur celle d'une partenaire ---
           const srcP = d.passTo != null && d.passTo !== q.id ? m.players[d.passTo] : near, old = d.spots[q.id];
-          // d'où partira la passe suivante : le ballon s'il est au pied ; pendant qu'il vole, le point où la receveuse le REJOINDRA (KA.srcMeet), pas sa place actuelle
-          let src = b; if (d.passTo != null && d.passTo !== q.id) { src = srcP; if (KA.srcMeet > 0 && bv > 0.3) { const ip = U.intercept(srcP, b, srcP.acc, 120); src = { x: ip.x, y: ip.y }; } }
+          // d'où partira la passe suivante : le ballon s'il est au pied ; pendant qu'il vole, le point où la receveuse le REJOINDRA (KC.srcMeet), pas sa place actuelle
+          let src = b; if (d.passTo != null && d.passTo !== q.id) { src = srcP; if (KC.srcMeet > 0 && bv > 0.3) { const ip = U.intercept(srcP, b, srcP.acc, 120); src = { x: ip.x, y: ip.y }; } }
           const others = mates.filter((x) => x !== srcP).map((x) => d.spots[x.id] || x);
-          const sT = Math.max(2, Math.round(KA.spotT));
+          const sT = Math.max(2, Math.round(KC.spotT));
           if (!old || m.tick % sT === q.id % sT) {
             let bsc = -1e9, bp = old || { x: q.x, y: q.y };
-            for (let gx = -hx + KA.margin; gx <= hx - KA.margin; gx += KA.step) for (let gy = -hy + KA.margin; gy <= hy - KA.margin; gy += KA.step) {
-              if (hyp(gx - src.x, gy - src.y) < KA.minD || hyp(gx - q.x, gy - q.y) > KA.rad) continue;
-              if (roleT && roleT[q.id] && hyp(gx - roleT[q.id].x, gy - roleT[q.id].y) > KA.shR) continue;      // sa place : près de son rôle
-              // Réponse des défenseurs (KA.resp) : le défenseur de couverture ne restera pas où il est, il se replacera en fonction de MA place.
+            for (let gx = -hx + KC.margin; gx <= hx - KC.margin; gx += KC.step) for (let gy = -hy + KC.margin; gy <= hy - KC.margin; gy += KC.step) {
+              if (hyp(gx - src.x, gy - src.y) < KC.minD || hyp(gx - q.x, gy - q.y) > KC.rad) continue;
+              if (roleT && roleT[q.id] && hyp(gx - roleT[q.id].x, gy - roleT[q.id].y) > KC.shR) continue;      // sa place : près de son rôle
+              // Réponse des défenseurs (KC.resp) : le défenseur de couverture ne restera pas où il est, il se replacera en fonction de MA place.
               // Je juge donc la place avec lui là où il ira (sa règle : entre les deux solutions ouvertes si elles sont à moins de 80° l'une de l'autre, sinon sur la plus proche).
               let Dv = D2;
-              if (KA.resp > 0 && d.presser != null) {
+              if (KC.resp > 0 && d.presser != null) {
                 const prD = D2[d.presser], cvD = D2[1 - d.presser], me = { x: gx, y: gy, id: q.id }, opts2 = [me, ...mates.filter((x) => x !== srcP).map((x) => ({ x: (d.spots[x.id] || x).x, y: (d.spots[x.id] || x).y, id: x.id }))];
                 const shutId = d.shade && d.shade.h === srcP.id ? d.shade.e : null, open2 = opts2.filter((e) => e.id !== shutId), H0 = src;
                 if (open2.length) {
                   const e0 = open2[0], e1 = open2[1] || open2[0], d0 = norm(e0.x - H0.x, e0.y - H0.y), d1 = norm(e1.x - H0.x, e1.y - H0.y), gp = Math.acos(Math.max(-1, Math.min(1, d0.x * d1.x + d0.y * d1.y))) * 180 / Math.PI;
-                  let tx2, ty2; if (open2.length > 1 && gp <= KA.gap) { tx2 = H0.x + ((e0.x + e1.x) / 2 - H0.x) * KA.cover; ty2 = H0.y + ((e0.y + e1.y) / 2 - H0.y) * KA.cover; }
-                  else { const e = open2.length > 1 && hyp(e1.x - H0.x, e1.y - H0.y) < hyp(e0.x - H0.x, e0.y - H0.y) ? e1 : e0; tx2 = H0.x + (e.x - H0.x) * KA.cover; ty2 = H0.y + (e.y - H0.y) * KA.cover; }
-                  const dd = hyp(tx2 - cvD.x, ty2 - cvD.y), k2 = dd > 1 ? Math.min(1, KA.cvT * 2.6 / dd) : 0;
+                  let tx2, ty2; if (open2.length > 1 && gp <= KC.gap) { tx2 = H0.x + ((e0.x + e1.x) / 2 - H0.x) * KC.cover; ty2 = H0.y + ((e0.y + e1.y) / 2 - H0.y) * KC.cover; }
+                  else { const e = open2.length > 1 && hyp(e1.x - H0.x, e1.y - H0.y) < hyp(e0.x - H0.x, e0.y - H0.y) ? e1 : e0; tx2 = H0.x + (e.x - H0.x) * KC.cover; ty2 = H0.y + (e.y - H0.y) * KC.cover; }
+                  const dd = hyp(tx2 - cvD.x, ty2 - cvD.y), k2 = dd > 1 ? Math.min(1, KC.cvT * 2.6 / dd) : 0;
                   Dv = [prD, { x: cvD.x + (tx2 - cvD.x) * k2, y: cvD.y + (ty2 - cvD.y) * k2, vx: 0, vy: 0, acc: cvD.acc }];
                 }
               }
-              let sc = kaValue({ x: gx, y: gy }, src, others, Dv) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KA.stay : 0) - hyp(gx - q.x, gy - q.y) / KA.walk + (KA.dK > 0 ? KA.dK * Math.min(1, kaNear(D2, gx, gy) / 170) : 0);
-              for (const O of others) if (hyp(gx - O.x, gy - O.y) < KA.apart) sc -= 0.6;
+              let sc = kaValue({ x: gx, y: gy }, src, others, Dv) + (old && hyp(gx - old.x, gy - old.y) < 60 ? KC.stay : 0) - hyp(gx - q.x, gy - q.y) / KC.walk + (KC.dK > 0 ? KC.dK * Math.min(1, kaNear(D2, gx, gy) / 170) : 0) + (KC.dir > 0 ? KC.progS * (gx - src.x) / 400 : 0);
+              for (const O of others) if (hyp(gx - O.x, gy - O.y) < KC.apart) sc -= 0.6;
               // angles de passe : (1) avec moi ici, les solutions de la porteuse sont-elles assez écartées pour que la couverture ne puisse pas en tenir deux ?
               // (2) si je reçois ici, mes propres solutions le seront-elles (un coin n'offre que 90°) ?
-              if (KA.spK > 0) sc += KA.spK * Math.min(1, kaGap(src, [{ x: gx, y: gy }, ...others]) / KA.spA);
-              if (KA.spH > 0) sc += KA.spH * Math.min(1, kaGap({ x: gx, y: gy }, [srcP, ...others]) / KA.spA);
+              if (KC.spK > 0) sc += KC.spK * Math.min(1, kaGap(src, [{ x: gx, y: gy }, ...others]) / KC.spA);
+              if (KC.spH > 0) sc += KC.spH * Math.min(1, kaGap({ x: gx, y: gy }, [srcP, ...others]) / KC.spA);
               if (sc > bsc) { bsc = sc; bp = { x: gx, y: gy }; }
             }
             d.spots[q.id] = bp; (d.ctx || (d.ctx = {}))[q.id] = { src: { x: src.x, y: src.y }, others: others.map((O) => ({ x: O.x, y: O.y })) };
@@ -576,48 +585,48 @@
       }
       // --- DÉFENSEURS ---
       const rng = d.rrng || Math.random, ti = D2.map((o) => U.intercept(o, b, o.acc, 120).t);
-      if (KA.smart > 0) {
+      if (KC.smart > 0) {
         // Une PAIRE : le presseur va sur la porteuse en FERMANT UN CÔTÉ (il arrive par la ligne de passe vers une solution extrême) ; l'autre se tient
         // en retrait, de l'autre côté, entre les solutions restées ouvertes, et saute sur la passe. Quand le ballon change de joueuse, le plus proche
         // d'elle devient presseur et l'ancien presseur redescend couvrir.
         const tr = D2.map((o) => U.reachTime(o, holder.x, holder.y, o.acc));
-        if (d.presser == null || tr[1 - d.presser] < tr[d.presser] - KA.swap) { d.presser = tr[0] <= tr[1] ? 0 : 1; d.shade = null; }
+        if (d.presser == null || tr[1 - d.presser] < tr[d.presser] - KC.swap) { d.presser = tr[0] <= tr[1] ? 0 : 1; d.shade = null; }
         const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
         if (!d.shade || d.shade.h !== holder.id) {
           // solutions rangées par angle autour de la porteuse ; il ferme une des deux extrêmes (celle du milieu reste à la couverture), la plus proche de sa course
           const cx = opts.reduce((t, e) => t + e.x, 0) / opts.length - holder.x, cy = opts.reduce((t, e) => t + e.y, 0) / opts.length - holder.y;
           const sa = (x, y) => Math.atan2(cx * y - cy * x, cx * x + cy * y), so = opts.map((e) => ({ e, a: sa(e.x - holder.x, e.y - holder.y) })).sort((x, y) => x.a - y.a);
           const ap = sa(pr.x - holder.x, pr.y - holder.y), lo = so[0], hi = so[so.length - 1];
-          let pick = Math.abs(ap - lo.a) <= Math.abs(ap - hi.a) ? lo : hi; if (rng() < 0.3 * KA.feint) pick = pick === lo ? hi : lo;     // parfois il ferme l'autre côté
+          let pick = Math.abs(ap - lo.a) <= Math.abs(ap - hi.a) ? lo : hi; if (rng() < 0.3 * KC.feint) pick = pick === lo ? hi : lo;     // parfois il ferme l'autre côté
           d.shade = { h: holder.id, e: pick.e.id, done: false };
         }
         let dm = d.dm;
-        if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
-          const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
+        if (KC.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+          const r = rng(), f = KC.feint, e = opts[Math.floor(rng() * opts.length)];
           dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
             : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
             : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
           d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
         }
-        const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
+        const cut = dm && KC.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
         const shut = m.players[cut ? dm.e : d.shade.e];                                // la solution que le presseur ferme en ce moment
         if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
         else {
           const u = norm(shut.x - holder.x, shut.y - holder.y), L = hyp(shut.x - holder.x, shut.y - holder.y);
-          if (cut) { const k = Math.min(KA.cutD, 0.45 * L); d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + shut.prof.name }; }
+          if (cut) { const k = Math.min(KC.cutD, 0.45 * L); d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + shut.prof.name }; }
           else {
-            const wp = { x: holder.x + u.x * KA.shadeD, y: holder.y + u.y * KA.shadeD };
-            if (hyp(pr.x - wp.x, pr.y - wp.y) < 28 || hyp(b.x - pr.x, b.y - pr.y) < KA.shadeD + 15) d.shade.done = true;
+            const wp = { x: holder.x + u.x * KC.shadeD, y: holder.y + u.y * KC.shadeD };
+            if (hyp(pr.x - wp.x, pr.y - wp.y) < 28 || hyp(b.x - pr.x, b.y - pr.y) < KC.shadeD + 15) d.shade.done = true;
             d.brs[pr.id].action = d.shade.done ? { type: 'chase', tackle: true, label: 'Presse en fermant ' + shut.prof.name } : { type: 'support', spot: wp, label: 'Vient fermer ' + shut.prof.name };
           }
           const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tq = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
-          if ((rec && tc < tq - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+          if ((rec && tc < tq - KC.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
           else {
             const open = opts.filter((e) => e !== shut); let sp, lab;
             const d0 = norm(open[0].x - holder.x, open[0].y - holder.y), d1 = open[1] ? norm(open[1].x - holder.x, open[1].y - holder.y) : d0, gap = Math.acos(Math.max(-1, Math.min(1, d0.x * d1.x + d0.y * d1.y))) * 180 / Math.PI;
-            if (open.length > 1 && gap <= KA.gap) { const mx = (open[0].x + open[1].x) / 2, my = (open[0].y + open[1].y) / 2; sp = { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }; lab = 'Couvre ' + open[0].prof.name + ' et ' + open[1].prof.name; }
-            else { const e = open.length > 1 && hyp(open[1].x - holder.x, open[1].y - holder.y) < hyp(open[0].x - holder.x, open[0].y - holder.y) ? open[1] : open[0]; sp = { x: holder.x + (e.x - holder.x) * KA.cover, y: holder.y + (e.y - holder.y) * KA.cover }; lab = 'Couvre ' + e.prof.name; }
-            const ds = hyp(sp.x - pr.x, sp.y - pr.y); if (ds < KA.sep) { const w = ds > 1 ? { x: (sp.x - pr.x) / ds, y: (sp.y - pr.y) / ds } : { x: -u.y, y: u.x }; sp = { x: pr.x + w.x * KA.sep, y: pr.y + w.y * KA.sep }; }   // jamais collé au presseur
+            if (open.length > 1 && gap <= KC.gap) { const mx = (open[0].x + open[1].x) / 2, my = (open[0].y + open[1].y) / 2; sp = { x: holder.x + (mx - holder.x) * KC.cover, y: holder.y + (my - holder.y) * KC.cover }; lab = 'Couvre ' + open[0].prof.name + ' et ' + open[1].prof.name; }
+            else { const e = open.length > 1 && hyp(open[1].x - holder.x, open[1].y - holder.y) < hyp(open[0].x - holder.x, open[0].y - holder.y) ? open[1] : open[0]; sp = { x: holder.x + (e.x - holder.x) * KC.cover, y: holder.y + (e.y - holder.y) * KC.cover }; lab = 'Couvre ' + e.prof.name; }
+            const ds = hyp(sp.x - pr.x, sp.y - pr.y); if (ds < KC.sep) { const w = ds > 1 ? { x: (sp.x - pr.x) / ds, y: (sp.y - pr.y) / ds } : { x: -u.y, y: u.x }; sp = { x: pr.x + w.x * KC.sep, y: pr.y + w.y * KC.sep }; }   // jamais collé au presseur
             sp.x = Math.max(-hx + 20, Math.min(hx - 20, sp.x)); sp.y = Math.max(-hy + 20, Math.min(hy - 20, sp.y));
             d.brs[cv.id].action = { type: 'support', spot: sp, label: lab };
           }
@@ -626,26 +635,26 @@
         if (d.presser == null || ti[1 - d.presser] < ti[d.presser] - 10) d.presser = ti[0] <= ti[1] ? 0 : 1;
         const pr = D2[d.presser], cv = D2[1 - d.presser], opts = A4.filter((x) => x !== holder);
         let dm = d.dm;
-        if (KA.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
-          const r = rng(), f = KA.feint, e = opts[Math.floor(rng() * opts.length)];
+        if (KC.feint > 0 && d.defWait <= 0 && (!dm || d.t >= dm.until || dm.h !== holder.id)) {
+          const r = rng(), f = KC.feint, e = opts[Math.floor(rng() * opts.length)];
           dm = d.dm = r < 1 - f ? { mode: 'presse', h: holder.id, until: d.t + 40 + Math.floor(rng() * 50) }
             : r < 1 - f * 0.35 ? { mode: 'coupe', e: e.id, h: holder.id, until: d.t + 35 + Math.floor(rng() * 45) }
             : { mode: 'feinte', e: e.id, h: holder.id, t1: d.t + 12 + Math.floor(rng() * 18), until: d.t + 50 + Math.floor(rng() * 40) };
           d.feints = (d.feints || 0) + (dm.mode === 'presse' ? 0 : 1);
         }
-        const cut = dm && KA.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
+        const cut = dm && KC.feint > 0 && (dm.mode === 'coupe' || (dm.mode === 'feinte' && d.t >= dm.t1)) && hyp(b.x - pr.x, b.y - pr.y) > 55;
         if (d.defWait > 0) { for (const o of D2) d.brs[o.id].action = { type: 'support', spot: { x: o.x, y: o.y }, label: 'Attend' }; d.defWait--; }
         else {
-          if (cut) { const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(KA.cutD, 0.45 * L);
+          if (cut) { const e = m.players[dm.e], u = norm(e.x - holder.x, e.y - holder.y), L = hyp(e.x - holder.x, e.y - holder.y), k = Math.min(KC.cutD, 0.45 * L);
             d.brs[pr.id].action = { type: 'support', spot: { x: holder.x + u.x * k, y: holder.y + u.y * k }, label: (dm.mode === 'feinte' ? 'Feinte : coupe la ligne vers ' : 'Coupe la ligne vers ') + e.prof.name }; }
           else d.brs[pr.id].action = { type: 'chase', tackle: true, label: 'Presse et tacle' };
           // couverture : entre les deux solutions que le presseur ne gêne pas ; il saute si la passe est interceptable ou si le ballon traîne près de lui
           const rec = d.passTo != null ? m.players[d.passTo] : null, tc = ti[1 - d.presser], tr = rec ? U.intercept(rec, b, rec.acc, 120).t : 1e9;
-          if ((rec && tc < tr - KA.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
+          if ((rec && tc < tr - KC.jump) || hyp(b.x - cv.x, b.y - cv.y) < 60) d.brs[cv.id].action = { type: 'chase', tackle: true, label: 'Saute sur la passe' };
           else {
             const rk = opts.map((e) => ({ e, s: PF.aiUtil.laneClear(holder.x, holder.y, e.x, e.y, kaOpp([pr], 0), 4) - hyp(e.x - holder.x, e.y - holder.y) / 2000 })).sort((x, y) => y.s - x.s);
             const e1 = rk[0].e, e2 = (rk[1] || rk[0]).e, mx = (e1.x + e2.x) / 2, my = (e1.y + e2.y) / 2;
-            d.brs[cv.id].action = { type: 'support', spot: { x: holder.x + (mx - holder.x) * KA.cover, y: holder.y + (my - holder.y) * KA.cover }, label: 'Couvre ' + e1.prof.name + ' et ' + e2.prof.name };
+            d.brs[cv.id].action = { type: 'support', spot: { x: holder.x + (mx - holder.x) * KC.cover, y: holder.y + (my - holder.y) * KC.cover }, label: 'Couvre ' + e1.prof.name + ' et ' + e2.prof.name };
           }
         }
       }
@@ -653,6 +662,7 @@
       return inp;
     },
     rules(d) {
+      KC = d.K || KA;
       const m = d.m, b = m.ball, { hx, hy } = d.L;
       if (d.reset > 0) { if (--d.reset === 0) { resetKA(d); d.streak0 = d.t; d.dm = null; d.presser = null; d.shade = null; } return; }
       for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; d.brs[e.p.id].planId = null; d.brs[e.p.id].randH = null; delete d.spots[e.p.id]; }
@@ -666,11 +676,12 @@
       if (Math.abs(b.x) > hx || Math.abs(b.y) > hy) lose('sorti');
       d.best = Math.max(d.best, (d.t - d.streak0) / 60);
       function lose(w) { if (d.reset > 0) return; d.why = d.why || {}; d.why[w] = (d.why[w] || 0) + 1; d.losses++; if (d.first == null) d.first = d.t / 60; d.passFrom = null; d.passTo = null; d.reset = 40; place(b, b.x, b.y); }
-      if (d.t >= KA.T * 60) { d.done = true; d.ok = d.losses === 0; }
+      if (d.t >= KC.T * 60) { d.done = true; d.ok = d.losses === 0; }
     },
     score(d) { return { time: d.t / 60, whip: 0, lost: d.losses, touch: 0, miss: d.losses, stops: 0, ok: d.done && d.losses === 0, prog: Math.min(1, d.t / (KA.T * 60)), passes: d.passes, one: d.one, best: d.best,
       total: 6 * d.losses + Math.max(0, 20 - d.passes) * 0.5, res: `${d.losses} ballon(s) perdu(s) · ${d.passes} passes dont ${d.one} en une touche · plus longue série ${d.best.toFixed(1).replace('.', ',')} s` }; },
     draw(ctx, d) {
+      KC = d.K || KA;
       const { hx, hy } = d.L; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(-hx, -hy, 2 * hx, 2 * hy);
       if (d.ctx && !(d.reset > 0)) {
         const D2 = d.m.players.filter((q) => q.team === 1), cs = Object.keys(d.ctx).filter((id) => d.spots[id]).map((id) => d.ctx[id]), st = 50;
@@ -683,7 +694,7 @@
       }
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(-hx, -hy, 2 * hx, 2 * hy);
     },
-    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${KA.T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · changements de décision ${d.changes || 0} · feintes du presseur ${d.feints || 0}` }),
+    hud: (d) => ({ clock: `${(d.t / 60).toFixed(1)} / ${(d.K || KA).T} s · ${d.passes} passes`, pen: `Ballons perdus ${d.losses} · changements de décision ${d.changes || 0} · feintes du presseur ${d.feints || 0}` }),
     endText: (d) => DR.quatreDeux.score(d).res
   };
   function resetKA(d) {
@@ -695,6 +706,64 @@
     const c = P[Math.floor(rng() * 4)], dir = norm(-c.x, -c.y);
     place(d.m.ball, c.x + dir.x * 26, c.y + dir.y * 26); d.defWait = 30; d.passFrom = null; d.passTo = null; d.spots = {}; d.ctx = {};
     for (const br of d.brs) { br.action = null; br.hold = 0; br.planId = null; }
+  }
+
+  /* ======================= 3 quater. Quatre contre deux ORIENTÉ ======================= */
+  // Le pas vers le match : le jeu a une direction. Même organisation et mêmes défenseurs que le quatre contre deux, mais il faut AMENER le ballon
+  // dans une zone, à l'autre bout d'un rectangle de 900 × 500 px. Huit ballons par passage ; chacun est gagné quand une joueuse touche le ballon
+  // dans la zone, perdu si un défenseur le touche, s'il sort, ou après 12 secondes.
+  const KZ = Object.assign({}, KA, { hx: 450, hy: 250, T: 12, reps: 8, zone: 100, dir: 1, dirW: 0.7, prog: 0.5, progS: 0.3, runM: 25, runD: 80 });
+  // dir : jeu orienté · dirW : part de la direction « vers la zone » dans l'organisation (le reste : vers l'axe) · prog : bonus d'une passe qui fait avancer
+  // progS : bonus d'une place plus haute pour les joueuses sans ballon · runM : avance (images) qu'il faut pour avancer balle au pied · runD : longueur d'une avancée (px)
+  Dr.KZ = KZ;
+  DR.quatreDeuxOriente = {
+    label: 'Quatre contre deux orienté', timeout: KZ.reps * (KZ.T + 1.5), usesDef: true, defLabel: 'Défenseurs', geste: 'jeu',
+    desc: 'Le quatre contre deux avec une direction de jeu. Les quatre joueuses partent de la gauche d’un rectangle de 900 × 500 px et doivent amener le ballon dans la zone de droite (les 100 derniers px), face aux deux mêmes défenseurs : l’un presse en fermant un côté, l’autre couvre. Même organisation qu’au quatre contre deux, tournée vers la zone : un soutien de chaque côté de la porteuse et une joueuse plus haut ; la porteuse avance balle au pied quand elle a de l’espace. Huit ballons. Un ballon est gagné quand une joueuse le touche dans la zone ; il est perdu si un défenseur le touche, s’il sort, ou au bout de 12 secondes.',
+    build() { const { hx, hy } = KZ; return { cones: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: x * hx, y: y * hy })), steps: [], hx, hy, zoneX: hx - KZ.zone, start: { x: -hx + 70, y: 0 }, info: `rectangle de ${2 * hx} × ${2 * hy} px, zone à atteindre à droite` }; },
+    teams: (prof, o) => DR.quatreDeux.teams(prof, o),
+    setup(d) { Object.assign(d, { K: KZ, brs: d.m.players.map((q, i) => brain(q, 2.7 + i)), passes: 0, one: 0, losses: 0, passFrom: null, passTo: null, reset: 0, spots: {}, rep: 0, results: [], repT: 0, repP: 0 }); resetKZ(d); },
+    think(d) { return DR.quatreDeux.think(d); },
+    rules(d) {
+      KC = KZ;
+      const m = d.m, b = m.ball, { hx, hy, zoneX } = d.L;
+      if (d.reset > 0) { if (--d.reset === 0) { d.rep++; if (d.rep >= KZ.reps) { d.done = true; d.ok = d.results.every((r) => r.ok); } else { resetKZ(d); d.dm = null; d.presser = null; d.shade = null; } } return; }
+      d.repT++;
+      const end = (ok, out) => { if (d.reset > 0) return; d.results.push({ ok, out, t: d.repT / 60, passes: d.passes - d.repP, x: b.x }); if (!ok) { d.losses++; d.why = d.why || {}; d.why[out] = (d.why[out] || 0) + 1; } d.passFrom = null; d.passTo = null; d.reset = 45; place(b, b.x, b.y); };
+      for (const e of m.events) if (e.type === 'kick' && e.p.team === 0 && e.p.intent === 'pass') { const a = d.brs[e.p.id].action; if (d.passTo === e.p.id) { d.passes++; if (a && a.oneTouch) d.one++; } d.passFrom = e.p.id; d.passTo = a && a.mate; d.brs[e.p.id].action = null; d.brs[e.p.id].hold = 0; d.brs[e.p.id].planId = null; d.brs[e.p.id].randH = null; delete d.spots[e.p.id]; }
+      if (m.events.some((e) => e.type === 'kick' && e.p.team === 1)) return end(false, 'défenseur');
+      const L = m.lastTouch;
+      if (L && L.lastTouchTick === m.tick) {
+        if (L.team === 1) return end(false, 'défenseur');
+        if (b.x > zoneX && Math.abs(b.y) <= hy && b.x <= hx) return end(true, 'zone atteinte');
+        if (d.passFrom != null && L.id !== d.passFrom) { d.passes++; d.passFrom = null; if (d.passTo !== L.id) d.passTo = null; else if (!(d.brs[L.id].action && d.brs[L.id].action.oneTouch)) d.passTo = null; }
+      }
+      if (d.passTo != null && d.passFrom == null && !(d.brs[d.passTo].action && d.brs[d.passTo].action.oneTouch)) d.passTo = null;
+      if (Math.abs(b.x) > hx || Math.abs(b.y) > hy) return end(false, 'sorti');
+      if (d.repT >= KZ.T * 60) return end(false, 'temps dépassé');
+    },
+    score(d) {
+      const rs = d.results, n = KZ.reps, ok = rs.filter((r) => r.ok), tAv = ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : null, why = {}; for (const r of rs) if (!r.ok) why[r.out] = (why[r.out] || 0) + 1;
+      // pénalité : le temps mis pour atteindre la zone (s) ; 12 s + 4 pour un ballon perdu
+      const pen = rs.reduce((s, r) => s + (r.ok ? r.t : KZ.T + 4), 0) + (n - rs.length) * (KZ.T + 4);
+      return { time: d.t / 60, whip: 0, lost: rs.length - ok.length, touch: 0, miss: n - ok.length, stops: 0, ok: d.done && ok.length === n, prog: rs.length / n, okN: ok.length, n, tAv, total: pen,
+        res: `${ok.length}/${n} ballons amenés dans la zone` + (tAv != null ? ` en ${tAv.toFixed(1).replace('.', ',')} s en moyenne` : '') + (Object.keys(why).length ? ' · ' + Object.entries(why).map(([k, v]) => `${v} ${k}`).join(', ') : '') };
+    },
+    draw(ctx, d) {
+      const { hx, hy, zoneX } = d.L; ctx.fillStyle = 'rgba(255,224,102,.16)'; ctx.fillRect(zoneX, -hy, hx - zoneX, 2 * hy);
+      DR.quatreDeux.draw(ctx, d);
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(zoneX, -hy); ctx.lineTo(zoneX, hy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Zone à atteindre', (zoneX + hx) / 2, -hy + 18);
+    },
+    hud(d) { const s = DR.quatreDeuxOriente.score(d), last = d.results[d.results.length - 1]; return { clock: `Ballon ${Math.min(d.rep + 1, s.n)} / ${s.n} · ${s.okN} dans la zone`, pen: `${(d.repT / 60).toFixed(1)} / ${KZ.T} s` + (last ? ` · dernier : ${last.out}` + (last.ok ? ` en ${last.t.toFixed(1).replace('.', ',')} s` : '') : '') }; },
+    endText: (d) => DR.quatreDeuxOriente.score(d).res
+  };
+  function resetKZ(d) {
+    // les quatre joueuses à gauche (la porteuse au fond, un soutien de chaque côté, une plus haut), les deux défenseurs entre elles et la zone
+    const { hx, hy } = d.L, P = d.m.players, rng = d.rrng || (d.rrng = Dr.mulberry(d.seed + 17)), j = (a = 40) => (rng() - 0.5) * a, y0 = (rng() - 0.5) * 200, cy = (v) => Math.max(-hy + 45, Math.min(hy - 45, v));
+    place(P[0], -hx + 70 + j(), cy(y0 + j())); place(P[1], -hx + 120 + j(), cy(y0 - 190 + j())); place(P[2], -hx + 120 + j(), cy(y0 + 190 + j())); place(P[3], -hx + 330 + j(), cy(-y0 * 0.6 + j()));
+    place(P[4], -hx + 290 + j(), cy(y0 + 50 + j())); place(P[5], -hx + 450 + j(), cy(-y0 * 0.3 - 60 + j()));
+    place(d.m.ball, P[0].x + 26, P[0].y); d.defWait = 30; d.passFrom = null; d.passTo = null; d.spots = {}; d.ctx = {}; d.repT = 0; d.repP = d.passes;
+    for (const br of d.brs) { br.action = null; br.hold = 0; br.planId = null; br.cs = null; }
   }
 
   function resetRondo(d) {
