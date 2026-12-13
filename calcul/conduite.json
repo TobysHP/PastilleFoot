@@ -1,98 +1,95 @@
 {
- "nom": "palier4-8-passe-au-mur",
+ "nom": "palier4-9-passe-au-mur",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 15,
+ "minutes": 20,
  "variantes": [
   {
-   "nom": "large-pas03",
+   "nom": "r-pas015-s10",
    "env": {
     "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur-large.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "71",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "large-pas015",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur-large.json",
-    "COUCHES": "64,64",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-depuis-retournement.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "72",
+    "GRAINE": "81",
     "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   },
   {
-   "nom": "large-s05",
+   "nom": "r-pas03-s10",
    "env": {
     "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-depuis-retournement.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "82",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "r-pas015-s05",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-depuis-retournement.json",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "83",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "r-mur-x3",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-depuis-retournement.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "84",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
+   }
+  },
+  {
+   "nom": "m-pas015-s10",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-petit-mur-x3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "85",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "m-pas03-s10",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-petit-mur-x3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "86",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "p-pas015-s10",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-petit-pas015.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "87",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "l-pas015-s05",
+   "env": {
+    "MUR_OBLIGE": "2",
+    "DEPART": "calcul/resultats/palier4-8-passe-au-mur/poids-large-s05.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.015",
-    "GRAINE": "73",
+    "GRAINE": "88",
     "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "large-mur-x3",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur-large.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "74",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
-   }
-  },
-  {
-   "nom": "depuis-retournement",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "calcul/resultats/palier4-6-libre/poids-petit-pas008.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "75",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "petit-pas03",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "76",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "petit-pas015",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "77",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "petit-mur-x3",
-   "env": {
-    "MUR_OBLIGE": "2",
-    "DEPART": "outils/conduite/poids/imite-passe-mur.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "78",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
    }
   }
  ]
