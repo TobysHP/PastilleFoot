@@ -3,7 +3,7 @@
 
    GESTES OFFERTS AU RÉSEAU (menu, une sortie par geste) :
      - 19 tirs : « tirer vers tel point du but », un point tous les 8 px entre les poteaux (le placement derrière le ballon fait partie du geste) ;
-     - 8 conduites : « amener le ballon dans telle direction », tous les 45° (0 = droit vers le but attaqué).
+     - 8 conduites : « amener le ballon dans telle direction », tous les 45° (0 = droit vers le but attaqué) ; 16 si le réseau a été entraîné ainsi.
    Chaque sortie est la chance que la possession finisse en but si elle entreprend ce geste maintenant. Elle prend le geste le mieux noté ;
    la valeur de la situation est la note de ce geste.
 
@@ -17,9 +17,9 @@
    Les poids viennent de js/policy-poids.js (écrit par outils/reseau/train.py). */
 (function () {
   const PF = window.PF, H = Math.hypot;
-  const NS = 19, ND = 8, HOLD = 10, NSELF = 8, NENT = 9;
+  const NS = 19, HOLD = 10, NSELF = 8, NENT = 9; let ND = 8;   // ND : nombre de directions de conduite (8 par défaut ; un réseau entraîné avec 16 l'annonce par la taille de sa sortie)
   const aimY = (i) => -72 + 8 * i;
-  let NET = PF.policyNet || null;
+  let NET = PF.policyNet || null; if (NET) ND = NET.carry.b.length;
 
   // --- ce que voit la joueuse q (équipe qui attaque dans le sens s) ; m.horsJeu : joueuses rangées hors du jeu par un banc d'essai ---
   function obs(m, q, s) {
@@ -43,14 +43,14 @@
     return { shot: lin(N.shot, x).map(sig), carry: lin(N.carry, x).map(sig) };
   }
   // le meilleur geste : { a : numéro (0 à 18 tir, 19 à 26 conduite), v : sa note }
-  function best(N, o) { const f = forward(N, o); let a = 0, v = -1; for (let i = 0; i < NS; i++) if (f.shot[i] > v) { v = f.shot[i]; a = i; } for (let k = 0; k < ND; k++) if (f.carry[k] > v) { v = f.carry[k]; a = NS + k; } return { a, v, f }; }
+  function best(N, o) { const f = forward(N, o); let a = 0, v = -1; for (let i = 0; i < NS; i++) if (f.shot[i] > v) { v = f.shot[i]; a = i; } for (let k = 0; k < f.carry.length; k++) if (f.carry[k] > v) { v = f.carry[k]; a = NS + k; } return { a, v, f }; }
 
   // --- un numéro de geste devient une action que les gestes écrits savent exécuter ---
   function action(m, q, s, a, W) {
     const F = PF.F, b = m.ball;
     if (a < NS) return { type: 'shoot', aim: { x: s * (F.W + 15), y: aimY(a) }, err: 0, pn: a, label: 'Tir (réseau)' };
-    if (W && W.netCarry > 0.5) { const an = (a - NS) * Math.PI / 4; return { type: 'carryNet', th: Math.atan2(Math.sin(an), s * Math.cos(an)), pn: a, label: 'Conduite (geste appris)' }; }   // netCarry : la conduite est exécutée par le geste appris
-    const an = (a - NS) * Math.PI / 4, T = { x: Math.max(-F.W + 30, Math.min(F.W - 30, b.x + s * Math.cos(an) * 150)), y: Math.max(-F.H + 30, Math.min(F.H - 30, b.y + Math.sin(an) * 150)) };
+    if (W && W.netCarry > 0.5) { const an = (a - NS) * 2 * Math.PI / ND; return { type: 'carryNet', th: Math.atan2(Math.sin(an), s * Math.cos(an)), pn: a, label: 'Conduite (geste appris)' }; }   // netCarry : la conduite est exécutée par le geste appris
+    const an = (a - NS) * 2 * Math.PI / ND, T = { x: Math.max(-F.W + 30, Math.min(F.W - 30, b.x + s * Math.cos(an) * 150)), y: Math.max(-F.H + 30, Math.min(F.H - 30, b.y + Math.sin(an) * 150)) };
     return { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], pn: a, label: 'Conduite (réseau)' };
   }
 
@@ -64,9 +64,9 @@
     if (st) { if (H(b.x - st.bx, b.y - st.by) > 40) st = br.pn = null; else { st.bx = b.x; st.by = b.y; } }
     if (st && st.a < NS && m.tick - st.t < 240 && !(m.lastTouch && m.lastTouch !== q && m.lastTouch.lastTouchTick > st.t)) return st.act;   // un tir entrepris est mené au bout
     if (st && st.a >= NS && m.tick < st.t + HOLD) { if (st.act.type === 'carry') st.act.path = [{ x: b.x, y: b.y }, st.act.T]; return st.act; }
-    if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } } if (!NET) return null;
+    if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } if (NET) ND = NET.carry.b.length; } if (!NET) return null;
     const d = best(NET, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;
   }
 
-  PF.policy = { obs, forward, best, action, act, aimY, NS, ND, HOLD, NSELF, NENT, load: (n) => { NET = n; } };
+  PF.policy = { obs, forward, best, action, act, aimY, NS, get ND() { return ND; }, setND: (n) => { ND = n; }, HOLD, NSELF, NENT, load: (n) => { NET = n; if (n) ND = n.carry.b.length; } };
 })();

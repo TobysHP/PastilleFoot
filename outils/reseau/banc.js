@@ -12,7 +12,7 @@ for (let s = S0 + 1; s <= S0 + N; s++) {
     if (d.phase === 'play' && d.rep !== rep) { rep = d.rep; vs = []; tr = []; tirs = []; last = null; d0 = H(F.W - d.m.ball.x, d.m.ball.y); }
     const nr = d.results.length; PF.drills.tick(d); it++;
     if (br.pn && br.pn !== last && d.phase === 'play') { last = br.pn; vs.push(last.v); if (last.a < PO.NS) tirs.push(last.v); gest[last.a < PO.NS ? 'tir' : 'conduite']++;
-      if (V) tr.push(`${last.a < PO.NS ? 'tir vers ' + PO.aimY(last.a) : 'conduite ' + (last.a - PO.NS) * 45 + '°'} (${last.v.toFixed(2)}) · ballon à ${Math.round(F.W - d.m.ball.x)} px de la ligne, y ${Math.round(d.m.ball.y)}`); }
+      if (V) tr.push(`${last.a < PO.NS ? 'tir vers ' + PO.aimY(last.a) : 'conduite ' + Math.round((last.a - PO.NS) * 360 / PO.ND) + '°'} (${last.v.toFixed(2)}) · ballon à ${Math.round(F.W - d.m.ball.x)} px de la ligne, y ${Math.round(d.m.ball.y)}`); }
     if (d.results.length > nr) { const r = d.results[d.results.length - 1], ok = r.goal ? 1 : 0, f = r.goal ? 'But' : r.out; n++; buts += ok; T += r.t || 0; fins[f] = (fins[f] || 0) + 1;
       if (vs.length) { dep.push([vs[0], ok]); for (const v of vs) dec.push([v, ok]); } if (tirs.length) tdec.push([tirs[tirs.length - 1], ok]);
       const k = d0 < 250 ? 'moins de 250 px' : d0 < 500 ? '250 à 500 px' : 'plus de 500 px'; (parDist[k] = parDist[k] || [0, 0])[0] += ok; parDist[k][1]++;

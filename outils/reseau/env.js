@@ -16,7 +16,7 @@ function copie(o, seen) { if (!seen) seen = new Map(); if (o === null || typeof 
   if (o instanceof Map) { c = new Map(); seen.set(o, c); for (const [k, v] of o) c.set(copie(k, seen), copie(v, seen)); return c; }
   if (o instanceof Set) { c = new Set(); seen.set(o, c); for (const v of o) c.add(copie(v, seen)); return c; }
   c = Object.create(Object.getPrototypeOf(o)); seen.set(o, c); for (const k of Object.keys(o)) c[k] = copie(o[k], seen); return c; }
-const EXO = { 1: 'net1', 2: 'net2' };
+const EXO = { 1: 'net1', 2: 'net2', 3: 'net3' };
 function episode(etape, graine) {
   Math.random = mulberry(graine + 17); const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100);
   const d = PF.drills.create(process.env.EXO || EXO[etape], pr, graine * 7919, { defLevel: 100 }); if (process.env.GESTE === '1') d.m.wt[0].netCarry = 1;   // GESTE=1 : conduite par le geste appris

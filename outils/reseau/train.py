@@ -9,7 +9,7 @@ torch.manual_seed(1); np.random.seed(1); torch.set_num_threads(int(os.environ.ge
 out, files = sys.argv[1], sys.argv[2:]
 ITERS = int(os.environ.get('ITERS', '30')); HE = int(os.environ.get('HE', '32')); HT = int(os.environ.get('HT', '96')); DEPTH = int(os.environ.get('DEPTH', '3'))
 GAMMA = float(os.environ.get('GAMMA', '0.995')); PAS = int(os.environ.get('PAS', '300')); LOT = int(os.environ.get('LOT', '2048'))
-NS, ND, NSELF, NENT = 19, 8, 8, 9   # PAS pas d'apprentissage de LOT exemples entre deux recalculs de la valeur des conduites
+NS, ND, NSELF, NENT = 19, int(os.environ.get('ND', '8')), 8, 9   # PAS pas d'apprentissage de LOT exemples entre deux recalculs de la valeur des conduites
 
 rows = [json.loads(l) for f in files for l in open(f)]
 EMAX = max(1, max(max(len(r['o']['e']), len(r.get('o2', {'e': []})['e'])) for r in rows))

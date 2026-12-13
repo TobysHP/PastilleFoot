@@ -1038,21 +1038,26 @@
   /* Exercices du nouveau joueur (js/policy.js, interrupteur netOn) : un réseau choisit le geste, rien ne passe par js/possession.js.
      Ce sont aussi les situations d'entraînement du réseau (outils/reseau/), donc ce qu'on voit ici est ce qui est mesuré.
        net1 : seule, but vide. Départ entre 120 et 750 px du but, sous tous les angles, orientée n'importe comment, parfois déjà lancée.
+       net3 : comme net2, avec une défenseuse dans le dos jouée par le cerveau du match et vue par le réseau ; trois départs sur quatre de loin.
        net2 : seule face au gardien qui lit les tirs. Six départs sur dix près du but (80 à 320 px), les autres jusqu'à 750 px ; le gardien part
               du centre de son but, il est donc en mouvement au début.
      Une joueuse adverse immobile reste rangée dans un coin (le moteur en a besoin) ; le réseau ne la voit pas (m.horsJeu). */
   const layoutNet = (etape) => (rng) => {
-    const dist = etape >= 2 && rng() < 0.6 ? 80 + rng() * 240 : etape >= 2 ? 320 + rng() * 430 : 120 + rng() * 630, an = (rng() - 0.5) * 2.6;
+    const dist = etape >= 3 ? (rng() < 0.25 ? 80 + rng() * 240 : 320 + rng() * 430) : etape === 2 && rng() < 0.6 ? 80 + rng() * 240 : etape === 2 ? 320 + rng() * 430 : 120 + rng() * 630, an = (rng() - 0.5) * 2.6;   // étape 3 : trois départs sur quatre de loin, là où la poursuite compte
     const bx = Math.max(-F.W + 80, F.W - Math.cos(an) * dist), by = Math.max(-F.H + 40, Math.min(F.H - 40, Math.sin(an) * dist));
     const th = rng() < 0.5 ? Math.atan2(-by, F.W - bx) + (rng() - 0.5) : rng() * 6.2832, v0 = rng() < 0.5 ? 0 : rng() * 1.8;
-    return { A: [{ x: bx - Math.cos(th) * 25, y: by - Math.sin(th) * 25 }], v: { x: Math.cos(th) * v0, y: Math.sin(th) * v0 }, D: [{ x: -F.W + 60, y: F.H - 40 }], ball: { x: bx, y: by }, info: 'net' + etape };
+    // étape 3 : la défenseuse part derrière elle (du côté opposé au but), à 70–220 px sept fois sur dix, sinon loin (300 à 900 px, comme dans fin10)
+    let D = { x: -F.W + 60, y: F.H - 40 };
+    if (etape >= 3) { const dd = rng() < 0.7 ? 70 + rng() * 150 : 300 + rng() * 600, da = Math.atan2(-by, F.W - bx) + Math.PI + (rng() - 0.5) * 2; D = { x: Math.max(-F.W + 30, Math.min(F.W - 30, bx + Math.cos(da) * dd)), y: Math.max(-F.H + 30, Math.min(F.H - 30, by + Math.sin(da) * dd)) }; }
+    return { A: [{ x: bx - Math.cos(th) * 25, y: by - Math.sin(th) * 25 }], v: { x: Math.cos(th) * v0, y: Math.sin(th) * v0 }, D: [D], ball: { x: bx, y: by }, info: 'net' + etape };
   };
   const NETX = [['net1', 1, 'Nouveau joueur · seule, but vide', 'Étape 1 du nouveau joueur : une joueuse seule, pas de gardien. Le réseau choisit entre conduire dans une direction et tirer vers un point.'],
-    ['net2', 2, 'Nouveau joueur · seule face au gardien', 'Étape 2 du nouveau joueur : une joueuse seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.']];
+    ['net2', 2, 'Nouveau joueur · seule face au gardien', 'Étape 2 du nouveau joueur : une joueuse seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.'],
+    ['net3', 3, 'Nouveau joueur · poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec une défenseuse dans le dos jouée par le cerveau du match. Le réseau la voit.']];
   for (const [key, etape, label, txt] of NETX) {
     DR[key] = freePlay(key, {
-      label, defLabel: 'Adversaire rangée', smartKeeper: true, netPlayer: true, hors: true, frozen: true, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
-      mates: [], opps: ['Rangée'], desc: txt + ' Huit situations de 15 s au plus.',
+      label, defLabel: etape >= 3 ? 'Défenseuse' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
+      mates: [], opps: [etape >= 3 ? 'Défenseuse' : 'Rangée'], desc: txt + ' Huit situations de 15 s au plus.',
       place(d, L) { const P = d.m.players; place(P[0], L.A[0].x, L.A[0].y); place(P[1], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); P[0].vx = d.m.ball.vx = L.v.x; P[0].vy = d.m.ball.vy = L.v.y; },
       opp() {}
     });
@@ -1073,7 +1078,7 @@
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();
