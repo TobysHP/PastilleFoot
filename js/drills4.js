@@ -1145,8 +1145,10 @@
                             il ne peut pas être « perdu » ; ne jamais le toucher finit hors temps.
        palier 4, mur puis coin : le ballon est à 11–40 px d'un bord (6 fois sur 10) ou dans un coin (4 fois sur 10), elle est du côté du terrain et regarde
                             le bord, à l'arrêt ou lancée vers lui. B est à 150, 250 ou 400 px, vers l'intérieur du terrain : il faut repartir à l'opposé.
-     Arrivée : ballon à moins de 25 px de B et à moins de 45 px d'elle. Ballon à plus de 60 px d'elle : perdu. 600 images : hors temps. */
-  const CT = { ARR: 25, PRES: 45, LOST: 60, TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
+     Arrivée : ballon à moins de 25 px de B et à moins de 45 px d'elle. Ballon à plus de 60 px d'elle : perdu. 600 images : hors temps.
+     Au palier 4, le ballon n'est perdu qu'à plus de 250 px (CT.LOST4, décision de Pierre du 13 décembre, 18 h 48) : à 60 px, frapper le ballon contre le mur
+     pour le reprendre au rebond était compté comme une perte, donc interdit de fait. */
+  const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
     for (let essai = 0; palier === 4 && essai < 400; essai++) {
@@ -1183,7 +1185,7 @@
     const O = DR[key] = {
       label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier,
       desc: txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
-        + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de 60 px d\'elle : perdu.',
+        + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de ' + (palier === 4 ? '250 px d\'elle : perdu (elle a le droit de jouer avec le mur).' : '60 px d\'elle : perdu.'),
       build(rng) { const sits = [], lay = layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
       teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
       setup(d) {
@@ -1217,7 +1219,7 @@
         if (!d.touche && m.lastTouch === p) d.touche = true;
         const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, ref: L.ref, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
         if (d.touche) { if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++; }
-        if (d.touche && dpb > CT.LOST) return fin({ lost: true, out: 'Ballon perdu' });
+        if (d.touche && dpb > (palier === 4 ? CT.LOST4 : CT.LOST)) return fin({ lost: true, out: 'Ballon perdu' });
         if (hyp(b.x - d.B.x, b.y - d.B.y) <= CT.ARR && dpb <= CT.PRES) return fin({ ok: true, out: 'Arrivée' });
         if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
       },

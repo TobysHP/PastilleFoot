@@ -1,80 +1,81 @@
 {
- "nom": "palier4-3",
+ "nom": "palier4-4-mur",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 60,
+ "minutes": 30,
  "variantes": [
   {
-   "nom": "pas008-s05",
+   "nom": "suite",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "DEPART": "outils/conduite/poids/palier4-3.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "21"
+    "GRAINE": "31"
    }
   },
   {
-   "nom": "pas008-s05-2",
+   "nom": "sigma10",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "22"
-   }
-  },
-  {
-   "nom": "pas008-s10",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "DEPART": "outils/conduite/poids/palier4-3.json",
     "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "23"
+    "PAS": "0.03",
+    "GRAINE": "32"
    }
   },
   {
-   "nom": "pas004-s05",
+   "nom": "sigma20",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "24"
+    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "33"
    }
   },
   {
-   "nom": "pas015-s10",
+   "nom": "mur-x3",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "DEPART": "outils/conduite/poids/palier4-3.json",
     "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "25"
+    "PAS": "0.03",
+    "GRAINE": "34",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
    }
   },
   {
-   "nom": "pas008-s05-pop48",
+   "nom": "mur-seul",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "POP": "48",
-    "GRAINE": "26"
+    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "35",
+    "EXO": "cond4"
    }
   },
   {
-   "nom": "pas008-s03",
+   "nom": "mur-seul-sigma20",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
-    "SIGMA": "0.03",
-    "PAS": "0.008",
-    "GRAINE": "27"
+    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "36",
+    "EXO": "cond4"
    }
   },
   {
-   "nom": "pas008-s05-passages12",
+   "nom": "mur-seul-zero",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "PASSAGES": "12",
-    "GRAINE": "28"
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "37",
+    "EXO": "cond4"
+   }
+  },
+  {
+   "nom": "mur-seul-zero-2",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "38",
+    "EXO": "cond4"
    }
   }
  ]
