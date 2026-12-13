@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SHOWN = ['reaction', 'technique', 'vitesse', 'anticipation', 'vision'];   // attributs qui comptent en conduite seul
   const X = {
-    cat: 'gestesNJ', sub: 'conduite', key: 'cond1', qui: 'deux', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
+    cat: 'gestesNJ', sub: 'conduite', key: 'cond1', qui: 'reseau', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
     prof: P.makePlayer('Testeur', 3, 100, 0)
   };
   P.setOverall(X.prof, 100);                     // par défaut : joueur parfait (la référence)
@@ -89,7 +89,7 @@
   const TL = { n: 0, max: 0, cps: [], drag: false };
   const live = () => !!X.run && (!X.run.done || (X.run2 && !X.run2.done));
   function step() {                                                              // une image, sur les deux terrains s'il y en a deux
-    if (D.DRILLS[X.key].clavier && !X.run.done) {                                // exercice joué au clavier
+    if (D.DRILLS[X.key].clavier && !X.run.done && !X.run.reseau) {              // exercice joué au clavier
       const direct = TL.n >= TL.max, T = direct ? touchesClavier() : (X.journal[TL.n] || [0, 0, 0, 0, 0]);   // en direct : le clavier ; en revenant en arrière : ce qui a été joué
       if (direct && X.run.phase === 'play' && X.run.phaseT === 0 && !T.some((v) => v > 0)) return false;     // chaque trajet attend la première touche
       X.journal[TL.n] = T; X.run.clavier = T;
@@ -156,10 +156,11 @@
     X.run2 = null;
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
     // qui joue le geste : écrit, appris, ou les deux sur deux terrains (exercices qui le proposent, quand un geste appris est chargé)
-    { const G = PF.gesteVers, ok = !!(D.DRILLS[X.key].qui && G && G.pret()), Q = ok ? X.qui : null, deux = Q === 'deux';
+    // qui joue les exercices de conduite : le réseau de conduite (quand ses poids sont chargés) ou le clavier
+    { const C = PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());
       $('exQuiRow').hidden = !ok; document.querySelectorAll('#exQui [data-qui]').forEach((b) => b.classList.toggle('on', b.dataset.qui === X.qui));
-      X.run.appris = Q === 'appris'; if (deux) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); X.run2.appris = true; }
-      if (!X.cmp) { $('exPitch2').hidden = !deux; $('exTag1').hidden = !ok; $('exTag1').textContent = Q === 'appris' ? 'Geste appris' : 'Geste écrit'; $('exTag2').textContent = 'Geste appris'; document.body.classList.toggle('excmp', deux); setTimeout(() => resize(), 0); } }
+      X.run.reseau = ok && X.qui === 'reseau';
+      if (!X.cmp) { $('exPitch2').hidden = true; $('exTag1').hidden = !ok; $('exTag1').textContent = X.run.reseau ? 'Le réseau joue' : 'Tu joues, au clavier'; document.body.classList.remove('excmp'); setTimeout(() => resize(), 0); } }
     $('exDefCard').hidden = !(D.DRILLS[X.key].protect || D.DRILLS[X.key].usesDef);
     { const dl = D.DRILLS[X.key].defLabel; $('exDefTitle').textContent = dl ? dl : 'Défenseur'; $('exDefLab').textContent = 'Niveau du ' + (dl ? dl.toLowerCase() : 'défenseur'); }
     X.logged = false; TL.n = 0; TL.max = 0; TL.cps = [];

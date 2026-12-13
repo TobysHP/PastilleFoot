@@ -235,7 +235,7 @@ body.excmp .exgrid .pitch{max-width:880px}
       <div class="seg2 cattabs" id="exSub" role="tablist" aria-label="Geste" hidden></div>
       <div class="seg2" id="exList"></div>
       <label id="exSitRow" class="sitrow" hidden><input type="checkbox" id="exSit"> Version situation de jeu <span class="muted">(même geste, en jeu libre jusqu’au but)</span></label>
-      <div class="quirow" id="exQuiRow" hidden><span>Qui joue</span><div class="seg2" id="exQui" role="tablist" aria-label="Qui joue"><button data-qui="ecrit">Geste écrit</button><button data-qui="appris">Geste appris</button><button data-qui="deux">Les deux</button></div></div>
+      <div class="quirow" id="exQuiRow" hidden><span>Qui joue</span><div class="seg2" id="exQui" role="tablist" aria-label="Qui joue"><button data-qui="reseau">Le réseau</button><button data-qui="clavier">Toi, au clavier</button></div></div>
       <p id="exDesc"></p>
       <div class="exrow"><button class="btn go" id="exNew">Nouveau parcours</button><button class="btn" id="exAgain">Rejouer le même</button></div>
       <div class="exrow speed" id="exSpeed"><button class="btn" data-s="0">Pause</button><button class="btn" data-s="0.25">×¼</button><button class="btn" data-s="0.5">×½</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="99">Max</button></div>
@@ -261,6 +261,8 @@ body.excmp .exgrid .pitch{max-width:880px}
 <script src="js/geste-conduite.js"></script>
 <script src="js/geste-conduite-poids.js"></script>
 <script src="js/geste-vers.js"></script>
+<script src="js/conduite-reseau.js"></script>
+<script src="js/conduite-poids.js"></script>
 <!-- <script src="js/geste-vers-poids.js"></script>  13 décembre 2026 : le premier essai de geste appris utilisait le contact orienté, qui n'existe plus ; non chargé, fichier gardé -->
 <script src="js/policy.js"></script>
 <script src="js/policy-poids.js"></script>
