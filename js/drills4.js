@@ -1228,10 +1228,35 @@
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
     ['cond4b', 4.5, '4b · Le ballon revient du mur', 'Palier intermédiaire de la conduite apprise : face à un bord, l\'exercice frappe le ballon contre le mur à sa place, dès la première image, avec une force et un angle tirés au hasard. Ensuite c\'est elle qui joue : courir vers B et prendre le ballon dans sa course.'],
     ['cond4', 4, '4 · Mur, puis coin', 'Palier 4 de la conduite apprise : le ballon est contre un bord ou dans un coin, elle regarde le bord, et le point B est derrière elle, vers l\'intérieur du terrain. Il faut repartir à l\'opposé.']];
+  /* Les exemples de passe au mur montrés dans le labo (demande de Pierre, 13 décembre, 23 h 13) : ce sont ceux que le réseau a reçus à imiter (outils/conduite/imite.js).
+     Un pilote d'outil tourne autour du ballon jusqu'à l'axe voulu, frappe contre le mur, court vers B pendant quelques images, puis le réseau de conduite reprend.
+     L'axe, la force et la durée de la course sont choisis trajet par trajet : on essaie 108 combinaisons et on garde la plus rapide, si elle bat le réseau seul d'au moins 5 images. */
+  const exVers = (ux, uy, fr) => [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), fr || 0];
+  function exPilote(p, b, phi, k) {
+    const horiz = F.W - Math.abs(b.x) < F.H - Math.abs(b.y), nx = horiz ? Math.sign(b.x) : 0, ny = horiz ? 0 : Math.sign(b.y), tx = -ny, ty = nx;
+    const ux = Math.cos(phi) * nx + Math.sin(phi) * tx, uy = Math.cos(phi) * ny + Math.sin(phi) * ty, aT = Math.atan2(-uy, -ux), aC = Math.atan2(p.y - b.y, p.x - b.x);
+    let da = Math.atan2(Math.sin(aT - aC), Math.cos(aT - aC)); const L = hyp(p.x - b.x, p.y - b.y) || 1;
+    if (Math.abs(da) < 0.10) return exVers((b.x - p.x) / L, (b.y - p.y) / L, k);
+    da = Math.max(-0.45, Math.min(0.45, da)); const gx = b.x + 29.5 * Math.cos(aC + da), gy = b.y + 29.5 * Math.sin(aC + da), l = hyp(gx - p.x, gy - p.y) || 1; return exVers((gx - p.x) / l, (gy - p.y) / l, 0);
+  }
+  function exTouches(d, m, p) {
+    const ch = d.exChoix && d.exChoix[d.rep], b = m.ball; if (p.lock && !d.exF) { d.exF = true; d.exT = d.phaseT; }
+    if (ch && !d.exF && d.phaseT < 90) return exPilote(p, b, ch.phi * Math.PI / 180, ch.k);
+    if (ch && ch.tw && d.exF && d.phaseT - d.exT < ch.tw) { const l = hyp(d.B.x - p.x, d.B.y - p.y) || 1; return exVers((d.B.x - p.x) / l, (d.B.y - p.y) / l, 0); }
+    return PF.conduite.touches(m, p, d.B, null);
+  }
+  Dr.exemplesMur = (key, prof, seed, opts) => {
+    const joue = (choix) => { const d = Dr.create(key, prof, seed, opts || {}); d.reseau = !choix; d.exemple = !!choix; d.exChoix = choix; let g = 0; while (!d.done && g++ < 8 * 700) Dr.tick(d); return d; };
+    const d0 = joue(null), sits = d0.L.sits, base = d0.results.map((r) => (r.ok ? r.t : 9999)), best = sits.map((s, i) => ({ t: base[i], c: null }));
+    const cote = sits.map((s) => { const b = s.ball, horiz = F.W - Math.abs(b.x) < F.H - Math.abs(b.y), nx = horiz ? Math.sign(b.x) : 0, ny = horiz ? 0 : Math.sign(b.y); return ((s.B.x - b.x) * -ny + (s.B.y - b.y) * nx) < 0 ? -1 : 1; });
+    for (const ph of [0, 10, 15, 20, 30, 45]) for (const k of [0.6, 0.8, 1]) for (const tw of [0, 15, 30, 45, 60, 80]) { const ch = sits.map((s, i) => ({ phi: cote[i] * ph, k, tw })), r = joue(ch).results;
+      r.forEach((x, i) => { if (x.ok && x.t < best[i].t) best[i] = { t: x.t, c: ch[i] }; }); }
+    return { choix: best.map((b, i) => (b.c && b.t <= base[i] - 5 ? b.c : null)), base, temps: best.map((b) => b.t) };
+  };
   for (const [key, palier, label, txt] of PALIERS) {
     const passe = palier > 10, G = () => (passe ? PF.passe : PF.conduite);   // le geste joué : passe ou conduite
     const O = DR[key] = {
-      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: passe ? 'passe' : 'conduite',
+      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: passe ? 'passe' : 'conduite', exemples: palier === 4,
       desc: passe ? txt + ' Huit passes. « Qui joue » : le réseau de passe, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
         + 'Passe réussie : le ballon touche la partenaire. La frappe part toujours dans l\'axe elle → ballon : pour passer sur le côté ou derrière, il faut d\'abord se replacer.'
         : txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
@@ -1250,7 +1275,7 @@
         place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(d.adv, c.x, c.y); m.lastTouch = null;
         if (d.part) { place(d.part, L.B.x, L.B.y); d.part.vx = L.qv ? L.qv.x : 0; d.part.vy = L.qv ? L.qv.y : 0; d.part.lock = false; d.part.kicking = false; }
         resetHist(m); d.trail.length = 0; d.brs[p.id].action = { type: 'support', spot: L.B, label: '' };
-        Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO, touche: palier !== 3, kOK: false });   // touche : elle a déjà eu le ballon (au palier 3, pas avant son premier contact)
+        Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO, touche: palier !== 3, kOK: false, exF: false, exT: 0 });   // touche : elle a déjà eu le ballon (au palier 3, pas avant son premier contact)
       },
       // qui tient les touches : un outil (d.impose), le réseau de conduite (d.reseau), sinon le clavier du labo (d.clavier, que la page renseigne à chaque image)
       think(d) {
@@ -1258,6 +1283,7 @@
         let T = CT.ZERO;
         if (L && L.k && d.phase === 'play' && !d.kOK) { if (p.lock || d.phaseT > 6) d.kOK = true; }   // palier 4b : l'exercice frappe à sa place, puis lui rend la main
         if (L && L.k && d.phase === 'play' && !d.kOK) { const l = hyp(m.ball.x - p.x, m.ball.y - p.y) || 1, ux = (m.ball.x - p.x) / l, uy = (m.ball.y - p.y) / l; T = [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), L.k]; }
+        else if (d.exemple && L && d.phase === 'play' && PF.conduite && PF.conduite.pret()) T = exTouches(d, m, p);   // l'exemple montré dans le labo
         else if (d.impose) T = d.impose;
         else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
@@ -1273,7 +1299,7 @@
         const dpb = hyp(b.x - p.x, b.y - p.y);
         if (!d.touche && m.lastTouch === p) d.touche = true;
         if (passe) d.B = { x: d.part.x, y: d.part.y };   // la cible suit la partenaire
-        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
+        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, ex: d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}°, ${d.exChoix[d.rep].tw} images de course` : 'pas de mur') : null, tBase: d.exemple && d.exBase ? d.exBase[d.rep] : null, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
         if (passe) {   // passe réussie : le ballon touche la partenaire
           const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
           if (touchee) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
@@ -1292,17 +1318,17 @@
       },
       hud(d) {
         const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
-        return { clock: `${passe ? 'Passe' : 'Trajet'} ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
-          pen: (L ? `${passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (L.fam === 'retour' ? ` · frappe de l'exercice à ${Math.round(100 * L.k)} %, axe à ${L.phiK}°` : L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
+        return { clock: `${passe ? 'Passe' : 'Trajet'} ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau && !d.exemple ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
+          pen: (d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `Exemple : frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}° de la perpendiculaire, puis ${d.exChoix[d.rep].tw} images de course vers B` : 'Exemple : pas de mur ici, le réseau seul fait aussi bien') + (d.exBase && d.exBase[d.rep] < 9999 ? ` · le réseau seul : ${d.exBase[d.rep]} images · ` : ' · ') : '') + (L ? `${passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (L.fam === 'retour' ? ` · frappe de l'exercice à ${Math.round(100 * L.k)} %, axe à ${L.phiK}°` : L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
       },
       endText: (d) => O.score(d).res,
       panel(d) {
         const rows = d.results.map((r, i) => { const ref = Math.round((r.ref || r.D) / CT.VMAX), cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
-          return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.fam === 'retour' ? 'frappe de l\'exercice à ' + Math.round(100 * r.k) + ' %, axe à ' + r.phiK + '°' : r.fam === 'mur' || r.fam === 'coin' ? (r.fam === 'coin' ? 'dans un coin' : 'face à un bord') + (r.v0 ? ', lancée' : ', à l\'arrêt') : r.bal ? 'ballon de ' + r.bal.R + ' px, ' + r.bal.s.toFixed(1).replace('.', ',') + ' px/image' : r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td></tr>`; }).join('');
+          return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.fam === 'retour' ? 'frappe de l\'exercice à ' + Math.round(100 * r.k) + ' %, axe à ' + r.phiK + '°' : r.fam === 'mur' || r.fam === 'coin' ? (r.fam === 'coin' ? 'dans un coin' : 'face à un bord') + (r.v0 ? ', lancée' : ', à l\'arrêt') : r.bal ? 'ballon de ' + r.bal.R + ' px, ' + r.bal.s.toFixed(1).replace('.', ',') + ' px/image' : r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td>${r.ex ? `<td>${r.ex}</td><td>${r.tBase < 9999 ? r.tBase : '–'}</td>` : ''}</tr>`; }).join('');
         if (passe) return { title: 'Les passes', note: 'Images : entre le départ et le moment où le ballon touche la partenaire (60 images = 1 seconde). « Vol du ballon seul » : le temps que mettrait le ballon après une frappe à fond, à l\'arrêt et déjà dans l\'axe. C\'est un repère, pas une limite : en poussant d\'abord le ballon pour prendre de l\'élan, la frappe s\'ajoute à sa vitesse et la passe va plus vite (rapport sous 1). L\'angle est celui de la partenaire par rapport à la direction où la passeuse regarde au départ.',
           html: '<thead><tr><th></th><th>Partenaire à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Vol du ballon seul</th><th>Rapport</th><th>Vitesse à l\'arrivée</th></tr></thead><tbody>' + d.results.map((r, i) => `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche'}</td><td>${r.bal ? 'ballon qui arrive de ' + r.bal.R + ' px' : r.v0 ? 'lancée' : 'à l\'arrêt'}${r.vq ? ', partenaire à ' + r.vq.toFixed(1).replace('.', ',') + ' px/image' : ''}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${Math.round(r.vol)}</td><td>${r.ok ? '× ' + (r.t / r.vol).toFixed(1).replace('.', ',') : '–'}</td><td>${r.ok ? r.vArr.toFixed(1).replace('.', ',') + ' px/image' : '–'}</td></tr>`).join('') + '</tbody>' };
         return { title: 'Les trajets', note: 'Images : entre le départ et l\'arrivée (60 images = 1 seconde). « Course sans ballon » : le temps qu\'elle mettrait à courir tout droit jusqu\'à B à pleine vitesse, sans ballon (au palier 3 : jusqu\'au point de rencontre, puis jusqu\'à B) ; c\'est un repère, personne ne peut faire mieux. Ballon au contact : 25 px.',
-          html: '<thead><tr><th></th><th>B à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Course sans ballon</th><th>Rapport</th><th>Ballon au plus loin</th></tr></thead><tbody>' + rows + '</tbody>' };
+          html: '<thead><tr><th></th><th>B à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Course sans ballon</th><th>Rapport</th><th>Ballon au plus loin</th>' + (d.results.some((r) => r.ex) ? '<th>L\'exemple</th><th>Le réseau seul, en images</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody>' };
       },
       draw(ctx, d, { circle }) {
         const B = d.B, L = d.L.sits[d.rep];
