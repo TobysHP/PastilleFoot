@@ -1259,7 +1259,7 @@
       },
       hud(d) {
         const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
-        return { clock: `Trajet ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
+        return { clock: `${passe ? 'Passe' : 'Trajet'} ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
           pen: (L ? `${passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
       },
       endText: (d) => O.score(d).res,

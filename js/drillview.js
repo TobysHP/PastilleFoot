@@ -156,8 +156,8 @@
     X.run2 = null;
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
     // qui joue le geste : écrit, appris, ou les deux sur deux terrains (exercices qui le proposent, quand un geste appris est chargé)
-    // qui joue les exercices de conduite : le réseau de conduite (quand ses poids sont chargés) ou le clavier
-    { const C = PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());
+    // qui joue les exercices de conduite et de passe : le réseau du geste (quand ses poids sont chargés) ou le clavier
+    { const C = D.DRILLS[X.key].geste === 'passe' ? PF.passe : PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());   // le réseau du geste de l'exercice : conduite ou passe
       $('exQuiRow').hidden = !ok; document.querySelectorAll('#exQui [data-qui]').forEach((b) => b.classList.toggle('on', b.dataset.qui === X.qui));
       X.run.reseau = ok && X.qui === 'reseau';
       if (!X.cmp) { $('exPitch2').hidden = true; $('exTag1').hidden = !ok; $('exTag1').textContent = X.run.reseau ? 'Le réseau joue' : 'Tu joues, au clavier'; document.body.classList.remove('excmp'); setTimeout(() => resize(), 0); } }
