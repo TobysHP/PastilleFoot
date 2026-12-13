@@ -195,6 +195,7 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
 .cmprow select{min-height:40px;border-radius:10px;background:#0005;color:inherit;border:1px solid var(--line);padding:0 10px;font:inherit}
 body.excmp .exgrid .pitch{max-width:880px}
 #exDesc{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.masque{display:none!important} /* 13 décembre 2026 : réglages de l'IA, joueur testé, niveau du défenseur, série 0 à 100, cartes et aides de l'ancien joueur : masqués, rien n'est supprimé (retirer la classe pour les revoir) */
 .bars{display:grid;gap:6px;margin-bottom:10px}
 .bar-row{display:grid;grid-template-columns:80px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
 .bar-track{height:12px;background:#0005;border-radius:6px;overflow:hidden}.bar-fill{height:100%;background:var(--hi);border-radius:6px}
@@ -208,9 +209,10 @@ body.excmp .exgrid .pitch{max-width:880px}
       <div class="exhud"><span id="exClock">0.0 s</span><span id="exPen"></span><span id="exInfo"></span></div>
       <div class="exfluid" id="exFluid"></div>
       <div class="tl" role="group" aria-label="Revenir en arrière"><button class="btn" id="tlBack" title="Reculer d’une seconde (Maj + flèche gauche)">−1 s</button><button class="btn" id="tlPrev" title="Image précédente (flèche gauche)">◀ image</button><input type="range" id="tlBar" min="0" max="0" value="0" step="1" aria-label="Instant affiché"><button class="btn" id="tlNext" title="Image suivante (flèche droite)">image ▶</button><button class="btn" id="tlFwd" title="Avancer d’une seconde (Maj + flèche droite)">+1 s</button><span id="tlLab">0,00 s</span></div>
-      <div class="legend"><label><input type="checkbox" id="exAides" checked> Aides à la décision</label>
-        <label>Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
-        <span>Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span></div>
+      <div class="legend"><label><input type="checkbox" id="exAides" checked> Notes du réseau</label>
+        <label class="masque">Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
+        <span class="masque">Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span>
+        <span>Rayons autour du ballon : les 8 conduites · cases sur la ligne de but : les 19 tirs · du rouge au vert : la note du réseau (chance que l'action finisse en but, en %) · jaune : le geste choisi. Conduite de A à B : cercle jaune = zone d'arrivée, pointillé = ligne droite du ballon à B.</span></div>
     </div>
     <div class="pitch" id="exPitch2" hidden>
       <div class="cmptag" id="exTag2"></div>
@@ -220,7 +222,7 @@ body.excmp .exgrid .pitch{max-width:880px}
     </div>
     <div class="card" id="exPanelCard" hidden><h2 id="exPanelTitle">Ce que voit le joueur</h2><div class="scroll"><table id="exPanel"></table></div><p class="muted" id="exPanelNote" style="margin:8px 0 0"></p></div>
     <div class="card"><h2>Derniers essais</h2><div class="scroll"><table id="exHist"><tbody><tr><td class="muted">Les résultats des essais apparaîtront ici.</td></tr></tbody></table></div></div>
-    <div class="card"><h2>Série de 0 à 100</h2>
+    <div class="card masque"><h2>Série de 0 à 100</h2>
       <p class="muted" style="margin:0 0 10px">Fait passer l'exercice choisi à 6 niveaux de joueur, sur les mêmes 10 parcours, sans affichage. Les autres attributs du joueur testé sont conservés, décalés pour atteindre chaque niveau.</p>
       <button class="btn" id="exSerie">Lancer la série</button><div id="serie" style="margin-top:12px"></div></div>
   </section>
@@ -233,14 +235,14 @@ body.excmp .exgrid .pitch{max-width:880px}
       <div class="exrow"><button class="btn go" id="exNew">Nouveau parcours</button><button class="btn" id="exAgain">Rejouer le même</button></div>
       <div class="exrow speed" id="exSpeed"><button class="btn" data-s="0">Pause</button><button class="btn" data-s="0.25">×¼</button><button class="btn" data-s="0.5">×½</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="99">Max</button></div>
     </div>
-    <div class="card" id="exDefCard" hidden><h2 id="exDefTitle">Défenseur (protection)</h2>
+    <div class="card masque" id="exDefCard" hidden><h2 id="exDefTitle">Défenseur (protection)</h2>
       <div class="arow"><span id="exDefLab">Niveau du défenseur</span><input type="range" min="0" max="100" value="100" id="exDef" aria-label="Niveau du défenseur"><output id="exDefOut">100</output></div>
       <p class="muted" style="margin:8px 0 0">Le défenseur joue avec l'IA de match : il presse, lit l'orientation du porteur et tacle.</p></div>
-    <div class="card" id="exSetCard"><h2>Réglages de l’IA</h2><div class="seg2" id="exSet" role="tablist" aria-label="Réglages de l’IA"></div>
+    <div class="card masque" id="exSetCard"><h2>Réglages de l’IA</h2><div class="seg2" id="exSet" role="tablist" aria-label="Réglages de l’IA"></div>
       <p class="muted" id="exSetNote" style="margin:8px 0 0"></p>
       <label class="cmprow">Comparer sur le même parcours avec <select id="exCmp" aria-label="Second jeu de réglages à comparer"></select></label>
       <p class="muted" style="margin:6px 0 0">Deux terrains l’un sous l’autre, même parcours, même instant : en haut les réglages choisis ci-dessus, en bas ceux à comparer.</p></div>
-    <div class="card"><h2>Joueur testé (en direct)</h2><div id="exPlayer" class="r"></div>
+    <div class="card masque"><h2>Joueur testé (en direct)</h2><div id="exPlayer" class="r"></div>
       <p class="muted" style="margin:8px 0 0">Les attributs qui comptent le plus dans ces exercices. Possession : réglages de conduite optimisés sur les exercices (l'anticipation n'est pas encore utilisée en match). Passing : gestes de match actuels, pas encore optimisés.</p></div>
   </aside>
 </div>

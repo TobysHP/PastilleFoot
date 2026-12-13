@@ -67,7 +67,7 @@
     if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } }
     // tant qu'il n'y a pas un seul réseau pour toutes les étapes, un exercice peut demander le sien (W.netId, poids dans js/policy-poids-<n>.js)
     const N = (W.netId && PF.policyNets && PF.policyNets[W.netId]) || NET; if (!N) return null; ND = N.carry.b.length;
-    const d = best(N, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;
+    const d = best(N, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, f: d.f, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;   // f : toutes les notes de cette décision, pour l'affichage du labo
   }
 
   PF.policy = { obs, forward, best, action, act, aimY, NS, get ND() { return ND; }, setND: (n) => { ND = n; }, HOLD, NSELF, NENT, load: (n) => { NET = n; if (n) ND = n.carry.b.length; } };

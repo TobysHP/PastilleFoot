@@ -815,6 +815,42 @@
     }).join('');
     return { title, note: decNote(d), html: '<thead><tr><th>Réussite</th><th>Option</th><th>Avance</th><th>Temps libre</th><th>Valeur</th><th>Note</th><th></th></tr></thead><tbody>' + rows + '</tbody>' };
   }
+  /* ---------- Ce que le nouveau joueur voit et note (affichage du labo, 13 décembre 2026) ----------
+     Uniquement ce qui sert à sa décision : les notes du réseau à sa dernière décision (8 conduites, 19 tirs) et ses entrées. */
+  const netFleche = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+  const netEtat = (d) => { const q = d.m.players.find((p) => p.team === 0), br = q && d.brs && d.brs[q.id], st = br && br.pn; return st && st.f ? { q, st } : null; };
+  function drawNet(ctx, d, h) {
+    if ((h && h.aides === false) || d.phase !== 'play' || d.done) return; const e = netEtat(d); if (!e) return;
+    const { st } = e, b = d.m.ball, f = st.f, NS = f.shot.length, ND = f.carry.length, PO = PF.policy;
+    ctx.save(); ctx.lineCap = 'round'; ctx.font = '600 10px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let k = 0; k < ND; k++) {   // les conduites : un rayon par direction, coloré par sa note
+      const an = k * 2 * Math.PI / ND, c = Math.cos(an), s = Math.sin(an), on = st.a === NS + k;
+      if (on) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(b.x + c * 16, b.y + s * 16); ctx.lineTo(b.x + c * 62, b.y + s * 62); ctx.stroke(); }
+      ctx.strokeStyle = passColor(f.carry[k], 0.95); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(b.x + c * 16, b.y + s * 16); ctx.lineTo(b.x + c * 62, b.y + s * 62); ctx.stroke();
+      ctx.fillStyle = on ? '#ffe066' : '#fff'; ctx.fillText((f.carry[k] * 100).toFixed(1).replace('.', ','), b.x + c * 78, b.y + s * 78);
+    }
+    let bs = 0; for (let i = 1; i < NS; i++) if (f.shot[i] > f.shot[bs]) bs = i;
+    for (let i = 0; i < NS; i++) { ctx.fillStyle = passColor(f.shot[i], 1); ctx.fillRect(F.W + 3, PO.aimY(i) - 3.5, 9, 7); }   // les tirs : une case par point visé, sur la ligne de but
+    const cible = st.a < NS ? st.a : bs, cy = PO.aimY(cible);
+    if (st.a < NS) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(F.W + 7, cy); ctx.stroke(); }
+    ctx.strokeStyle = st.a < NS ? '#ffe066' : '#fff'; ctx.lineWidth = 2; ctx.strokeRect(F.W + 2, cy - 4.5, 11, 9);
+    ctx.textAlign = 'right'; ctx.fillStyle = st.a < NS ? '#ffe066' : '#fff'; ctx.fillText((st.a < NS ? 'tir ' : 'meilleur tir ') + (f.shot[cible] * 100).toFixed(1).replace('.', ',') + ' %', F.W - 8, cy + (cy > 0 ? 14 : -14));
+    ctx.restore();
+  }
+  function panelNet(d) {
+    const e = netEtat(d), title = 'Ce que le réseau voit et note';
+    if (!e || d.phase !== 'play') return { title, html: '<tbody><tr><td class="muted">Pas de décision en cours.</td></tr></tbody>', note: '' };
+    const { q, st } = e, f = st.f, NS = f.shot.length, ND = f.carry.length, PO = PF.policy, b = d.m.ball, pc = (x) => (x * 100).toFixed(1).replace('.', ',') + ' %', n1 = (x) => x.toFixed(1).replace('.', ','), n0 = (x) => Math.round(x);
+    const gestes = []; for (let k = 0; k < ND; k++) gestes.push({ a: NS + k, v: f.carry[k], nom: `Conduite ${netFleche[Math.round(k * 8 / ND) % 8]} ${Math.round(k * 360 / ND)}°` });
+    f.shot.map((v, i) => ({ a: i, v, nom: `Tir vers y = ${PO.aimY(i)}` })).sort((x, y) => y.v - x.v).slice(0, 3).forEach((g) => gestes.push(g));
+    if (st.a < NS && !gestes.some((g) => g.a === st.a)) gestes.push({ a: st.a, v: f.shot[st.a], nom: `Tir vers y = ${PO.aimY(st.a)}` });
+    gestes.sort((x, y) => y.v - x.v); const top = gestes[0].v;
+    const rows = gestes.map((g) => `<tr style="${g.a === st.a ? 'background:#ffe0662a;font-weight:700' : ''}"><td style="color:${passColor(g.v)};font-weight:800">${pc(g.v)}</td><td>${g.nom}</td><td>${g.v === top ? '' : '−' + pc(top - g.v)}</td><td>${g.a === st.a ? '◀ choisi' : ''}</td></tr>`).join('');
+    const hj = d.m.horsJeu || {}, autres = d.m.players.filter((p) => p !== q && !hj[p.id]).map((p) => `${p.team === q.team ? 'partenaire' : p.slot === 0 ? 'gardienne' : 'défenseuse'} à ${n0(p.x - q.x)} ; ${n0(p.y - q.y)} px d'elle, à ${n0(F.W - p.x)} px de la ligne de but, y = ${n0(p.y)}, vitesse ${n1(p.vx)} ; ${n1(p.vy)}`);
+    const note = `<b>Ce qu'elle voit</b> (les entrées du réseau, avant mise à l'échelle) : elle est à ${n0(F.W - q.x)} px de la ligne de but, y = ${n0(q.y)}, vitesse ${n1(q.vx)} ; ${n1(q.vy)} px par image · le ballon est à ${n0(b.x - q.x)} ; ${n0(b.y - q.y)} px d'elle, vitesse ${n1(b.vx)} ; ${n1(b.vy)}`
+      + (autres.length ? ' · ' + autres.join(' · ') : ' · aucune autre joueuse vue') + `.<br><b>Les notes</b> : chance que l'action finisse en but si elle entreprend ce geste, selon le réseau, à sa dernière décision (${d.m.tick - st.t} image${d.m.tick - st.t > 1 ? 's' : ''} plus tôt). Les 8 conduites sont toutes listées, et les 3 tirs les mieux notés sur 19. « Écart » : ce qui sépare ce geste du mieux noté.`;
+    return { title, note, html: '<thead><tr><th>Note</th><th>Geste</th><th>Écart</th><th></th></tr></thead><tbody>' + rows + '</tbody>' };
+  }
   function freePlay(key, cfg) {
     const TM = cfg.tmax || TMAX;   // durée maximale d'une situation (18 s par défaut)
     const SPD = cfg.speedK ?? 0.3;  // poids de la vitesse dans la récompense d'un but : 1 + SPD × part du temps gagnée
@@ -887,8 +923,8 @@
           pen: (L ? L.info : '') + (last ? ` · dernière : ${last.out.toLowerCase()} (${Math.round((last.goal ? 1 : last.prog) * 100)} % du chemin)` : '') + (d.phase === 'play' ? ` · ${(Math.max(0, TM - d.phaseT) / 60).toFixed(0)} s` : '') };
       },
       endText: (d) => D.score(d).res,
-      panel: panelCarrier,
-      draw(ctx, d) { if (cfg.draw) cfg.draw(ctx, d); }
+      panel: cfg.netPlayer ? panelNet : panelCarrier, sansAides: !!cfg.netPlayer,   // nouveau joueur : on n'affiche que ce que le réseau voit et note, pas les aides de l'ancien joueur
+      draw(ctx, d, h) { if (cfg.netPlayer) drawNet(ctx, d, h); if (cfg.draw) cfg.draw(ctx, d, h); }
     };
     return D;
   }
@@ -1063,6 +1099,119 @@
     });
   }
   Dr.NET = NETX.map((f) => f[0]);
+  /* ---------- Le geste de conduite, seul : « conduire de A à B » (13 décembre 2026) ----------
+     On impose un point B à la joueuse, seule sur le terrain, et on chronomètre. Le réseau de décision n'y joue pas : c'est l'exercice du geste
+     de conduite (le geste écrit aujourd'hui, un geste appris plus tard). outils/reseau/conduite-ab.js joue ce même exercice pour les mesures.
+       départ lancée (6 sur 10) : elle conduit d'abord tout droit pendant 40 à 100 images (l'élan), puis B apparaît ; l'angle se compte depuis le sens où roule le ballon
+       départ à l'arrêt (2 sur 10) : ballon devant elle ; l'angle se compte depuis l'axe joueuse → ballon
+       ballon libre (1 sur 10) : ballon n'importe où autour d'elle, elle et le ballon lancés ou non
+       près d'un bord (1 sur 10) : comme « lancée », avec B à moins de 45 px d'un bord
+     B est à 60, 150, 250 ou 400 px du ballon, à 0, 30, 60, 90, 120, 150 ou 180°, à gauche ou à droite.
+     La note : le nombre d'images entre l'apparition de B et l'arrivée (ballon à moins de 25 px de B et à moins de 45 px d'elle).
+     Les limites : ballon à plus de 60 px d'elle = perdu ; 600 images = hors temps. Le reste est affiché, pas noté. */
+  const AB = { ARR: 25, PRES: 45, LOST: 60, TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180],
+    DROIT: { 'lancée': [18, 59, 105, 170], 'mur': [18, 59, 105, 170], 'arrêt': [39, 86, 132, 198], 'libre': [36, 89, 137, 202] } };   // DROIT : images du geste écrit tout droit, par départ et par distance (mesure du 13 décembre dans cet exercice, 7 741 trajets)
+  const abCoin = () => ({ x: F.W - 20, y: F.H - 40 });   // l'adversaire rangée (le moteur en a besoin) ; aucun trajet ne passe à moins de 330 px
+  const abDedans = (p, mg) => Math.abs(p.x) <= F.W - mg && Math.abs(p.y) <= F.H - mg && hyp(p.x - abCoin().x, p.y - abCoin().y) > 330;
+  const abBord = (p) => Math.min(F.W - Math.abs(p.x), F.H - Math.abs(p.y));
+  function layoutAB(rng) {
+    const f = Math.floor(rng() * 10), fam = f < 6 ? 'lancée' : f < 8 ? 'arrêt' : f < 9 ? 'libre' : 'mur';
+    const D = AB.DIST[Math.floor(rng() * 4)], ang = AB.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
+    for (let essai = 0; essai < 300; essai++) {
+      let B; if (fam === 'mur') { const e = 14 + rng() * 30, c = rng(); B = c < 0.5 ? { x: (rng() * 2 - 1) * (F.W - 60), y: (c < 0.25 ? -1 : 1) * (F.H - e) } : { x: (c < 0.75 ? -1 : 1) * (F.W - e), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 190)) }; }
+      else B = { x: (rng() * 2 - 1) * (F.W - 60), y: (rng() * 2 - 1) * (F.H - 60) };
+      const h = rng() * 6.2832, wf = 40 + Math.floor(rng() * 60), S = { x: B.x - D * Math.cos(h + th), y: B.y - D * Math.sin(h + th) }, ch = Math.cos(h), sh = Math.sin(h);
+      if (!abDedans(B, 12) || !abDedans(S, 60)) continue;
+      const base = { fam, D, ang, sg, th, info: 'conduite A → B' };
+      if (fam === 'arrêt') return { ...base, B, P: { x: S.x - ch * 26, y: S.y - sh * 26 }, pv: { x: 0, y: 0 }, ball: S, bv: { x: 0, y: 0 }, wf: 0 };
+      if (fam === 'libre') { const sp = rng() < 0.25 ? 0 : rng() * 2.75, ba = rng() * 6.2832, bd = 25.5 + rng() * 10.5, va = sp > 0.3 ? h : ba, P = { x: S.x - Math.cos(ba) * bd, y: S.y - Math.sin(ba) * bd };   // l'angle se compte depuis sa course, ou depuis l'axe joueuse → ballon si elle est à l'arrêt
+        const B2 = { x: S.x + D * Math.cos(va + th), y: S.y + D * Math.sin(va + th) }; if (!abDedans(B2, 60) || !abDedans(P, 60)) continue;
+        return { ...base, B: B2, P, pv: { x: ch * sp, y: sh * sp }, ball: S, bv: { x: ch * sp + (rng() - 0.5), y: sh * sp + (rng() - 0.5) }, wf: 0 }; }
+      // lancée, mur : un élan tout droit de wf images dans le sens h ; B sera posé à la fin de l'élan, à l'angle voulu du sens où roule le ballon
+      const Lp = 2.1 * wf, W0 = { x: S.x - ch * Lp, y: S.y - sh * Lp }, far = { x: W0.x + ch * (Lp + 260), y: W0.y + sh * (Lp + 260) }, P = { x: W0.x - ch * 26, y: W0.y - sh * 26 };
+      if (!abDedans(W0, 60) || !abDedans(P, 45) || Math.abs(far.x) > F.W - 20 || Math.abs(far.y) > F.H - 20) continue;
+      return { ...base, B: null, P, pv: { x: 0, y: 0 }, ball: W0, bv: { x: 0, y: 0 }, wf, far };
+    }
+    return null;
+  }
+  DR.condAB = {
+    label: 'Conduite · de A à B', timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, n: 8, after: 45, mode: 'point', AB,
+    desc: 'Le geste de conduite, seul : on impose un point B à la joueuse et on chronomètre. B apparaît à 60, 150, 250 ou 400 px du ballon, devant, sur le côté ou derrière ; six fois sur dix elle est déjà lancée. '
+      + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Aujourd\'hui c\'est le geste écrit qui joue ; huit trajets.',
+    build(rng) { const sits = []; for (let i = 0; i < DR.condAB.n; i++) { let L = null; while (!L) L = layoutAB(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
+    teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
+    setup(d) {
+      const m = d.m;
+      Object.assign(d, { brs: m.players.map((q, i) => brain(q, 61.7 + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0, carrier: 0 });
+      m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
+      m.players[1].slot = 1; m.horsJeu = {}; m.horsJeu[m.players[1].id] = 1;
+      DR.condAB.rep(d);
+    },
+    rep(d) {
+      const m = d.m, L = d.L.sits[d.rep], p = m.players[0], b = m.ball, c = abCoin(), br = d.brs[p.id];
+      place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(m.players[1], c.x, c.y); m.lastTouch = null;
+      resetHist(m); br.action = null; br.next = 0; br.mpcPlan = null; br.anc = null; br.unstick = 0; d.trail.length = 0;
+      Object.assign(d, { phase: L.wf ? 'elan' : 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, act: null });
+    },
+    think(d) {
+      const m = d.m, p = m.players[0], b = m.ball, br = d.brs[p.id], L = d.L.sits[d.rep], inp = [], mode = DR.condAB.mode;
+      if (!L || d.phase === 'after') br.action = d.act || (d.act = { type: 'support', spot: { x: p.x, y: p.y }, label: '' });
+      else if (d.phase === 'elan') br.action = d.act || (d.act = { type: 'carry', T: L.far, path: [{ x: L.ball.x, y: L.ball.y }, L.far], label: 'Élan' });
+      else if (mode === 'dir10') {   // comme le réseau de décision d'aujourd'hui : toutes les 10 images, un nouveau point à 150 px du ballon dans la direction de B
+        if (!d.act || d.phaseT % 10 === 0) { const n = norm(d.B.x - b.x, d.B.y - b.y), T = { x: b.x + n.x * 150, y: b.y + n.y * 150 }; d.act = { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], label: 'Conduit vers B' }; }
+        br.action = d.act; }
+      else br.action = d.act || (d.act = mode === 'trace' ? { type: 'carry', T: d.B, path: [{ x: b.x, y: b.y }, d.B], label: 'Conduit vers B' } : { type: 'carry', T: d.B, label: 'Conduit vers B' });   // « point » : B donné une fois, le geste refait son tracé depuis le ballon ; « trace » : tracé fixé au départ
+      inp[p.id] = play(d, br); inp[m.players[1].id] = { dx: 0, dy: 0, k: false };
+      return inp;
+    },
+    rules(d) {
+      const m = d.m, b = m.ball, p = m.players[0], L = d.L.sits[d.rep], O = DR.condAB; if (!L) return;
+      d.phaseT++;
+      if (d.phase === 'after') { if (d.phaseT >= O.after) { d.rep++; if (d.rep >= d.L.sits.length) { d.done = true; d.ok = d.results.every((r) => r.ok || r.saute); } else O.rep(d); } return; }
+      const dpb = hyp(b.x - p.x, b.y - p.y);
+      const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, t: d.phaseT, ok: false, lost: false, saute: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; d.act = null; };
+      if (d.phase === 'elan') {
+        if (dpb > AB.LOST) return fin({ saute: true, out: 'Élan raté' });
+        if (d.phaseT >= L.wf) {
+          const v = hyp(b.vx, b.vy), dir = v > 0.3 ? Math.atan2(b.vy, b.vx) : Math.atan2(b.y - p.y, b.x - p.x), B = { x: b.x + L.D * Math.cos(dir + L.th), y: b.y + L.D * Math.sin(dir + L.th) };
+          if (!abDedans(B, 12)) return fin({ saute: true, out: 'Trajet sauté (B hors du terrain)' });
+          Object.assign(d, { B, fam: abBord(B) <= 45 ? 'mur' : 'lancée', S: { x: b.x, y: b.y }, phase: 'play', phaseT: 0, loin: 0, dmax: 0, act: null }); d.brs[p.id].mpcPlan = null; d.trail.length = 0;
+        }
+        return;
+      }
+      if (dpb > d.dmax) d.dmax = dpb; if (dpb > AB.PRES) d.loin++;
+      if (dpb > AB.LOST) return fin({ lost: true, out: 'Ballon perdu' });
+      if (hyp(b.x - d.B.x, b.y - d.B.y) <= AB.ARR && dpb <= AB.PRES) return fin({ ok: true, out: 'Arrivée' });
+      if (d.phaseT >= AB.TMAX) return fin({ out: 'Hors temps' });
+    },
+    score(d) {
+      const rs = d.results.filter((r) => !r.saute), n = d.L.sits.length, ok = rs.filter((r) => r.ok), lostN = rs.filter((r) => r.lost).length, tM = ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : 0;
+      return { time: d.t / 60, whip: 0, lost: lostN, touch: 0, miss: rs.length - ok.length, stops: 0, ok: d.done && ok.length === rs.length, prog: d.results.length / n, n, succ: ok.length, goals: ok.length, tM, total: tM / 60 + 10 * (rs.length - ok.length),
+        res: `${ok.length}/${rs.length} arrivées` + (ok.length ? ` · ${Math.round(tM)} images en moyenne (${(tM / 60).toFixed(1).replace('.', ',')} s)` : '') + ` · ${lostN} ballon${lostN > 1 ? 's' : ''} perdu${lostN > 1 ? 's' : ''}` };
+    },
+    hud(d) {
+      const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
+      return { clock: `Trajet ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? ` · ${d.phaseT} images` : d.phase === 'elan' ? ' · élan' : ''),
+        pen: (L ? `départ ${d.fam === 'mur' ? 'lancée, B près d\'un bord' : d.fam === 'libre' ? 'ballon libre' : d.fam === 'arrêt' ? 'à l\'arrêt' : 'lancée'} · B à ${L.D} px, ${L.ang}°${cote(L)}` : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
+    },
+    endText: (d) => DR.condAB.score(d).res,
+    panel(d) {
+      const nom = { 'lancée': 'Lancée', 'arrêt': 'À l\'arrêt', 'libre': 'Ballon libre', 'mur': 'Lancée, B près d\'un bord' };
+      const rows = d.results.map((r, i) => { const ref = AB.DROIT[r.fam][AB.DIST.indexOf(r.D)], cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
+        return `<tr><td>${i + 1}</td><td>${nom[r.fam]}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${r.ok ? (r.t / 60).toFixed(1).replace('.', ',') + ' s' : '–'}</td><td>${r.ok ? (r.t - ref > 0 ? '+' : '') + (r.t - ref) : '–'}</td><td>${r.saute ? '–' : Math.round(r.dmax) + ' px'}</td></tr>`; }).join('');
+      return { title: 'Les trajets', note: 'Images : entre l\'apparition de B et l\'arrivée (60 images = 1 seconde). « Par rapport à tout droit » : images de plus que le geste écrit pour aller tout droit à la même distance avec le même départ (mesure du 13 décembre) ; c\'est le coût du virage. Ballon au contact : 25 px.',
+        html: '<thead><tr><th></th><th>Départ</th><th>B à</th><th>Angle</th><th>Résultat</th><th>Images</th><th>Temps</th><th>Par rapport à tout droit</th><th>Ballon au plus loin</th></tr></thead><tbody>' + rows + '</tbody>' };
+    },
+    draw(ctx, d, { circle }) {
+      const B = d.B, L = d.L.sits[d.rep]; if (!L || d.done) return;
+      if (!B) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(L.ball.x, L.ball.y); ctx.lineTo(L.far.x, L.far.y); ctx.stroke(); ctx.setLineDash([]); return; }   // l'élan : la ligne droite qu'elle suit
+      const last = d.results[d.results.length - 1], fini = d.phase === 'after' && last, col = fini ? (last.ok ? '#7be08a' : '#e5584a') : '#ffe066';
+      ctx.strokeStyle = 'rgba(255,224,102,.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(d.S.x, d.S.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);   // la ligne droite du ballon à B au moment où B apparaît
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(d.S.x, d.S.y, 3); ctx.fill();
+      ctx.fillStyle = fini && last.ok ? 'rgba(123,224,138,.22)' : 'rgba(255,224,102,.18)'; circle(B.x, B.y, AB.ARR); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();   // la zone d'arrivée (25 px)
+      ctx.fillStyle = col; circle(B.x, B.y, 3); ctx.fill(); ctx.font = '700 13px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('B', B.x, B.y - AB.ARR - 7);
+    }
+  };
 
   // Les autres exercices restent dans le code (outils, garde-fous) mais ne sont plus proposés : Dr.MASQUES les liste,
   // et Dr.ANCIENNES garde l'ancien rangement (Possession, Passing, Tir, Décision).
@@ -1072,7 +1221,7 @@
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.FIN, ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
-  Dr.CATEGORIES.reseau = { label: 'Nouveau joueur', drills: [...Dr.NET] };   // les exercices joués par le réseau (js/policy.js), dans l'ordre des étapes
+  Dr.CATEGORIES.reseau = { label: 'Nouveau joueur', drills: [...Dr.NET, 'condAB'] };   // les exercices joués par le réseau (js/policy.js), dans l'ordre des étapes
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
@@ -1081,7 +1230,7 @@
   Dr.MASQUEES = { gestes: Dr.CATEGORIES.gestes, situations: Dr.CATEGORIES.situations }; delete Dr.CATEGORIES.gestes; delete Dr.CATEGORIES.situations;
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', condAB: 'conduite', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();

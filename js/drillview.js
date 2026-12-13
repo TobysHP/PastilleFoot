@@ -218,7 +218,7 @@
         ctx.fillStyle = 'rgba(255,255,255,.8)'; circle(c.x, c.y + c.side * 20, 3); ctx.fill();
       }
     });
-    if (D0.draw) D0.draw(ctx, d, { circle });
+    if (D0.draw) D0.draw(ctx, d, { circle, aides: X.aides });
     if (L.reps) {                                   // passing : quatre portes, la porte allumée en jaune
       const lit = d.rep < L.reps.length && d.phase !== 'wait' ? L.reps[d.rep].lit : -1;
       L.gates.forEach((g, i) => {
@@ -234,7 +234,7 @@
       ctx.fillStyle = '#fff'; ctx.font = '700 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i + 1, (g.a.x + g.b.x) / 2, (g.a.y + g.b.y) / 2 - 14);
     });
     // Aides à la décision : la même couche qu'en match, tirée du cerveau de chaque joueur
-    if (X.aides && PF.overlay && !d.done) PF.overlay.draw(ctx, d.m, d.brs || [d.br], { sel: d.p ? d.p.id : null });
+    if (X.aides && PF.overlay && !d.done && !D0.sansAides) PF.overlay.draw(ctx, d.m, d.brs || [d.br], { sel: d.p ? d.p.id : null });
     // cible actuelle
     if (s && s.x != null && !d.done) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); circle(s.x, s.y, 10); ctx.stroke(); ctx.setLineDash([]); }
     // joueurs + ballon
