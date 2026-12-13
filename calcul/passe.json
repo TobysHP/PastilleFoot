@@ -1,86 +1,80 @@
 {
- "nom": "passe1-4",
- "exo": "passe1",
- "minutes": 25,
+ "nom": "passe3-1",
+ "exo": "passe1,passe2,passe3",
+ "minutes": 20,
  "variantes": [
   {
-   "nom": "p8-pas008",
+   "nom": "s10-pas03",
    "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "PASSAGES": "8",
-    "GRAINE": "31"
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "41"
    }
   },
   {
-   "nom": "p8-pas004",
+   "nom": "s10-pas015",
    "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "PASSAGES": "8",
-    "GRAINE": "32"
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "42"
    }
   },
   {
-   "nom": "p16-pas008",
+   "nom": "s05-pas015",
    "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "PASSAGES": "16",
-    "GRAINE": "33"
-   }
-  },
-  {
-   "nom": "p8-s03",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
-    "SIGMA": "0.03",
-    "PAS": "0.008",
-    "PASSAGES": "8",
-    "GRAINE": "34"
-   }
-  },
-  {
-   "nom": "b-p8-pas004",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-pas004-s05.json",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "PASSAGES": "8",
-    "GRAINE": "35"
-   }
-  },
-  {
-   "nom": "c-p8-pas008",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-pas008-s05-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "PASSAGES": "8",
-    "GRAINE": "36"
-   }
-  },
-  {
-   "nom": "p8-pas008-2",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "PASSAGES": "8",
-    "GRAINE": "37"
-   }
-  },
-  {
-   "nom": "p8-pas015",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
+    "DEPART": "outils/conduite/poids/passe1-3.json",
     "SIGMA": "0.05",
     "PAS": "0.015",
-    "PASSAGES": "8",
-    "GRAINE": "38"
+    "GRAINE": "43"
+   }
+  },
+  {
+   "nom": "s10-pas03-2",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "44"
+   }
+  },
+  {
+   "nom": "s10-pas03-p12",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "PASSAGES": "12",
+    "GRAINE": "45"
+   }
+  },
+  {
+   "nom": "s20-pas03",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "46"
+   }
+  },
+  {
+   "nom": "s10-pas03-course",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "47",
+    "EXO": "passe1,passe2,passe3,passe3"
+   }
+  },
+  {
+   "nom": "s05-pas008",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe1-3.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "48"
    }
   }
  ]
