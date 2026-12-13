@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SHOWN = ['reaction', 'technique', 'vitesse', 'anticipation', 'vision'];   // attributs qui comptent en conduite seul
   const X = {
-    cat: 'gestes', key: 'slalom', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
+    cat: 'reseau', key: 'net1', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
     prof: P.makePlayer('Testeur', 3, 100, 0)
   };
   P.setOverall(X.prof, 100);                     // par défaut : joueur parfait (la référence)
@@ -14,7 +14,7 @@
   document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     document.body.dataset.tab = b.dataset.tab;
     document.querySelectorAll('.tabs [data-tab]').forEach((x) => x.classList.toggle('on', x === b));
-    if (PF.terrain) { if (b.dataset.tab === 'ex') PF.terrain.std(); else PF.terrain.match(); }   // les exercices se jouent sur le terrain de taille 1
+    if (PF.terrain) { if (b.dataset.tab === 'ex') PF.terrain.std(); else PF.terrain.match(); }   // les exercices se jouent sur le terrain standard
     if (b.dataset.tab === 'ex') { resize(); if (!X.run) newRun(); }
   }));
 
@@ -288,5 +288,7 @@
     if (X.run && X.run.def) { const pr = X.run.def.prof; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, X.defLevel); PF.engine.applyPhysicalAttrs(X.run.def); }
   });
   renderPicker(); renderPlayer();
+  // le labo s'ouvre sur les exercices du nouveau joueur (l'onglet Match est masqué depuis le 13 décembre 2026)
+  if (document.body.dataset.tab === 'ex') { if (PF.terrain) PF.terrain.std(); resize(); if (!X.run) newRun(); }
   requestAnimationFrame(loop);
 }

@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path'); global.window = global; const 
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'possession', 'policy']) require(LAB + '/js/' + f + '.js');
 const ANCIEN = process.env.ANCIEN === '1';   // ANCIEN=1 : l'ancien joueur (règles de js/possession.js) à la place du réseau, pour avoir le chiffre à battre sur les mêmes situations
 if (!ANCIEN) PF.policy.load(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
+PF.engine.setField(2);   // le terrain standard, 1 520 × 680 px
 const P = PF.profiles, NS = +process.env.NS || 12, S0 = +process.env.S0 || 200, keys = (process.argv[3] || 'fin10').split(',');
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 for (const k of keys) { let g = 0, n = 0, T = 0; const c = {};

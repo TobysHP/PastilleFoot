@@ -1076,6 +1076,9 @@
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }
+  // 13 décembre 2026, décision de Pierre : le labo ne montre plus que le nouveau joueur. Les catégories de l'ancien joueur restent dans le code
+  // (Dr.MASQUEES), rien n'est supprimé ; pour les revoir, les remettre dans Dr.CATEGORIES.
+  Dr.MASQUEES = { gestes: Dr.CATEGORIES.gestes, situations: Dr.CATEGORIES.situations }; delete Dr.CATEGORIES.gestes; delete Dr.CATEGORIES.situations;
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
     relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };

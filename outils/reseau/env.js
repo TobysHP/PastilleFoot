@@ -8,6 +8,7 @@
 const path = require('path'); global.window = global;
 const LAB = process.env.LAB || path.resolve(__dirname, '../..');
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'possession', 'policy']) require(LAB + '/js/' + f + '.js');
+PF.engine.setField(2);   // le terrain standard, 1 520 × 680 px
 const P = PF.profiles, H = Math.hypot, F = PF.F, PO = PF.policy;
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function copie(o, seen) { if (!seen) seen = new Map(); if (o === null || typeof o !== 'object') return o; const h = seen.get(o); if (h) return h; let c;

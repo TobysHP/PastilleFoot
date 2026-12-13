@@ -297,7 +297,7 @@
   // Taille du terrain (pour comparer à l'œil) : 1 = l'actuel, 2 = +17 % par côté, 3 = +31 %. Les exercices restent sur le terrain 1.
   const TERRAINS = { 1: [650, 290, 'Exercices'], 2: [760, 340, '+17 %'], 3: [850, 380, '+31 %'] };
   const setField = (k) => E.setField(k);
-  PF.terrain = { std: () => setField(1), match: () => { setField(S.terrain); resize(); } };
+  PF.terrain = { std: () => setField(2), match: () => { setField(S.terrain); resize(); } };   // 13 décembre 2026 : les exercices se jouent sur le terrain standard (2)
   function renderTerrain() { $('fmtT').innerHTML = [1, 2, 3].map((k) => `<button class="${k === S.terrain ? 'on' : ''}" data-ter="${k}">${k} · ${TERRAINS[k][2]}</button>`).join(''); $('fmtTInfo').textContent = `${2 * TERRAINS[S.terrain][0]} × ${2 * TERRAINS[S.terrain][1]} px`; }
   $('fmtT').addEventListener('click', (e) => { const b = e.target.closest('[data-ter]'); if (!b) return; S.terrain = +b.dataset.ter; setField(S.terrain); resize(); renderTerrain(); newMatch(); });
   function changeFormat() { applyFormat(); renderFormat(); renderTeams(); newMatch(); renderAttrs(true); }

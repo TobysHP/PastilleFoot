@@ -22,7 +22,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-tab="match">
+<body data-tab="ex">
 <style>
 .tabs{display:flex;gap:4px;background:#0005;border:1px solid var(--line);border-radius:11px;padding:3px}
 .tabs button{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:700;cursor:pointer}
@@ -45,7 +45,8 @@ body[data-tab=ex] .matchonly,body[data-tab=match] .exonly{display:none!important
 </style>
 <header class="top">
   <h1><b>Pastille</b> <i>Foot</i> · labo IA</h1>
-  <div class="tabs" role="tablist"><button class="on" data-tab="match">Match</button><button data-tab="ex">Exercices</button></div>
+  <!-- 13 décembre 2026 : l'onglet Match est masqué (attribut hidden), le labo ne montre que le nouveau joueur -->
+  <div class="tabs" role="tablist"><button data-tab="match" hidden>Match</button><button class="on" data-tab="ex">Nouveau joueur</button></div>
   <div class="score matchonly"><div class="sc" id="sr">0</div><div id="clock">0:00</div><div class="sc" id="sb">0</div></div>
   <div class="speed matchonly" id="speed" aria-label="Vitesse de simulation">
     <button class="btn" data-s="0">Pause</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="8">×8</button><button class="btn" data-s="99">Max</button>
@@ -181,6 +182,7 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
 .cattabs button{font-weight:800;font-size:15px}
 .sitrow{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0003;font-weight:600;font-size:14px;cursor:pointer;flex-wrap:wrap}
 .sitrow[hidden]{display:none}
+.tabs [hidden]{display:none!important}
 .sitrow .muted{font-weight:400;font-size:12.5px}
 .tl{display:flex;align-items:center;gap:8px;padding:8px 4px 0;flex-wrap:wrap}
 .tl input[type=range]{flex:1 1 260px;min-width:160px;accent-color:#ffe066}

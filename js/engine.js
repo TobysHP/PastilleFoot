@@ -6,7 +6,7 @@
   PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false };
 
   const F = {
-    W: 650, H: 290,          // demi-largeur / demi-hauteur du terrain (6 contre 6)
+    W: 760, H: 340,          // demi-largeur / demi-hauteur du terrain standard : 1 520 × 680 px (décision du 13 décembre 2026 : un seul terrain, l'ancien « +17 % » ; l'ancien terrain 650 × 290 reste dans SIZES[1], il ne sert plus)
     GY: 90, GD: 44,          // demi-ouverture du but, profondeur du filet
     CR: 90,                  // rayon du rond central
     PR: 15, BR: 10,          // rayons joueur / ballon
