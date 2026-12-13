@@ -1,0 +1,3112 @@
+{
+ "nom": "etape3-1",
+ "etape": 3,
+ "classement": [
+  {
+   "variante": "e2-16-directions",
+   "etape": 2,
+   "quoi": "meilleur",
+   "tours": 34,
+   "buts": 590,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 261/299 · 250 à 500 px 249/259 · plus de 500 px 80/82",
+   "exo": "fin10 : 0 buts sur 96 ; fin11 : 0 buts sur 96 ; fin10 (défenseur caché) : 95 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "ND": 16,
+    "NC": 6
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 65,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 130,
+     "n": 320,
+     "min": 18
+    },
+    {
+     "tour": 3,
+     "buts": 255,
+     "n": 320,
+     "min": 26
+    },
+    {
+     "tour": 4,
+     "buts": 270,
+     "n": 320,
+     "min": 34
+    },
+    {
+     "tour": 5,
+     "buts": 280,
+     "n": 320,
+     "min": 43
+    },
+    {
+     "tour": 6,
+     "buts": 277,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 293,
+     "n": 320,
+     "min": 57
+    },
+    {
+     "tour": 8,
+     "buts": 302,
+     "n": 320,
+     "min": 63
+    },
+    {
+     "tour": 9,
+     "buts": 293,
+     "n": 320,
+     "min": 70
+    },
+    {
+     "tour": 10,
+     "buts": 289,
+     "n": 320,
+     "min": 76
+    },
+    {
+     "tour": 11,
+     "buts": 306,
+     "n": 320,
+     "min": 83
+    },
+    {
+     "tour": 12,
+     "buts": 296,
+     "n": 320,
+     "min": 90
+    },
+    {
+     "tour": 13,
+     "buts": 283,
+     "n": 320,
+     "min": 96
+    },
+    {
+     "tour": 14,
+     "buts": 275,
+     "n": 320,
+     "min": 104
+    },
+    {
+     "tour": 15,
+     "buts": 278,
+     "n": 320,
+     "min": 110
+    },
+    {
+     "tour": 16,
+     "buts": 293,
+     "n": 320,
+     "min": 117
+    },
+    {
+     "tour": 17,
+     "buts": 297,
+     "n": 320,
+     "min": 123
+    },
+    {
+     "tour": 18,
+     "buts": 292,
+     "n": 320,
+     "min": 130
+    },
+    {
+     "tour": 19,
+     "buts": 288,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 20,
+     "buts": 299,
+     "n": 320,
+     "min": 143
+    },
+    {
+     "tour": 21,
+     "buts": 291,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 22,
+     "buts": 292,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 23,
+     "buts": 301,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 24,
+     "buts": 296,
+     "n": 320,
+     "min": 169
+    },
+    {
+     "tour": 25,
+     "buts": 304,
+     "n": 320,
+     "min": 176
+    },
+    {
+     "tour": 26,
+     "buts": 281,
+     "n": 320,
+     "min": 182
+    },
+    {
+     "tour": 27,
+     "buts": 307,
+     "n": 320,
+     "min": 189
+    },
+    {
+     "tour": 28,
+     "buts": 287,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 29,
+     "buts": 285,
+     "n": 320,
+     "min": 202
+    },
+    {
+     "tour": 30,
+     "buts": 293,
+     "n": 320,
+     "min": 208
+    },
+    {
+     "tour": 31,
+     "buts": 295,
+     "n": 320,
+     "min": 214
+    },
+    {
+     "tour": 32,
+     "buts": 295,
+     "n": 320,
+     "min": 221
+    },
+    {
+     "tour": 33,
+     "buts": 286,
+     "n": 320,
+     "min": 227
+    },
+    {
+     "tour": 34,
+     "buts": 289,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e2-16-directions-meilleur.json"
+  },
+  {
+   "variante": "e2-16-directions-profond",
+   "etape": 2,
+   "quoi": "meilleur",
+   "tours": 33,
+   "buts": 583,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 260/299 · 250 à 500 px 245/259 · plus de 500 px 78/82",
+   "exo": "fin10 : 0 buts sur 96 ; fin11 : 4 buts sur 96 ; fin10 (défenseur caché) : 96 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5,
+    "ND": 16,
+    "NC": 6
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 70,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 251,
+     "n": 320,
+     "min": 15
+    },
+    {
+     "tour": 3,
+     "buts": 275,
+     "n": 320,
+     "min": 23
+    },
+    {
+     "tour": 4,
+     "buts": 282,
+     "n": 320,
+     "min": 32
+    },
+    {
+     "tour": 5,
+     "buts": 290,
+     "n": 320,
+     "min": 41
+    },
+    {
+     "tour": 6,
+     "buts": 290,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 293,
+     "n": 320,
+     "min": 57
+    },
+    {
+     "tour": 8,
+     "buts": 301,
+     "n": 320,
+     "min": 65
+    },
+    {
+     "tour": 9,
+     "buts": 296,
+     "n": 320,
+     "min": 72
+    },
+    {
+     "tour": 10,
+     "buts": 301,
+     "n": 320,
+     "min": 79
+    },
+    {
+     "tour": 11,
+     "buts": 294,
+     "n": 320,
+     "min": 86
+    },
+    {
+     "tour": 12,
+     "buts": 304,
+     "n": 320,
+     "min": 93
+    },
+    {
+     "tour": 13,
+     "buts": 300,
+     "n": 320,
+     "min": 100
+    },
+    {
+     "tour": 14,
+     "buts": 302,
+     "n": 320,
+     "min": 107
+    },
+    {
+     "tour": 15,
+     "buts": 299,
+     "n": 320,
+     "min": 113
+    },
+    {
+     "tour": 16,
+     "buts": 299,
+     "n": 320,
+     "min": 120
+    },
+    {
+     "tour": 17,
+     "buts": 298,
+     "n": 320,
+     "min": 127
+    },
+    {
+     "tour": 18,
+     "buts": 294,
+     "n": 320,
+     "min": 134
+    },
+    {
+     "tour": 19,
+     "buts": 296,
+     "n": 320,
+     "min": 140
+    },
+    {
+     "tour": 20,
+     "buts": 298,
+     "n": 320,
+     "min": 147
+    },
+    {
+     "tour": 21,
+     "buts": 296,
+     "n": 320,
+     "min": 153
+    },
+    {
+     "tour": 22,
+     "buts": 299,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 23,
+     "buts": 283,
+     "n": 320,
+     "min": 166
+    },
+    {
+     "tour": 24,
+     "buts": 291,
+     "n": 320,
+     "min": 173
+    },
+    {
+     "tour": 25,
+     "buts": 294,
+     "n": 320,
+     "min": 179
+    },
+    {
+     "tour": 26,
+     "buts": 287,
+     "n": 320,
+     "min": 186
+    },
+    {
+     "tour": 27,
+     "buts": 300,
+     "n": 320,
+     "min": 192
+    },
+    {
+     "tour": 28,
+     "buts": 296,
+     "n": 320,
+     "min": 199
+    },
+    {
+     "tour": 29,
+     "buts": 291,
+     "n": 320,
+     "min": 205
+    },
+    {
+     "tour": 30,
+     "buts": 297,
+     "n": 320,
+     "min": 211
+    },
+    {
+     "tour": 31,
+     "buts": 287,
+     "n": 320,
+     "min": 218
+    },
+    {
+     "tour": 32,
+     "buts": 287,
+     "n": 320,
+     "min": 224
+    },
+    {
+     "tour": 33,
+     "buts": 298,
+     "n": 320,
+     "min": 231
+    }
+   ],
+   "fichier": "poids-e2-16-directions-profond-meilleur.json"
+  },
+  {
+   "variante": "e2-16-directions-profond",
+   "etape": 2,
+   "quoi": "dernier",
+   "tours": 33,
+   "buts": 579,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 260/299 · 250 à 500 px 242/259 · plus de 500 px 77/82",
+   "exo": "fin10 : 0 buts sur 96 ; fin11 : 1 buts sur 96 ; fin10 (défenseur caché) : 94 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5,
+    "ND": 16,
+    "NC": 6
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 70,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 251,
+     "n": 320,
+     "min": 15
+    },
+    {
+     "tour": 3,
+     "buts": 275,
+     "n": 320,
+     "min": 23
+    },
+    {
+     "tour": 4,
+     "buts": 282,
+     "n": 320,
+     "min": 32
+    },
+    {
+     "tour": 5,
+     "buts": 290,
+     "n": 320,
+     "min": 41
+    },
+    {
+     "tour": 6,
+     "buts": 290,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 293,
+     "n": 320,
+     "min": 57
+    },
+    {
+     "tour": 8,
+     "buts": 301,
+     "n": 320,
+     "min": 65
+    },
+    {
+     "tour": 9,
+     "buts": 296,
+     "n": 320,
+     "min": 72
+    },
+    {
+     "tour": 10,
+     "buts": 301,
+     "n": 320,
+     "min": 79
+    },
+    {
+     "tour": 11,
+     "buts": 294,
+     "n": 320,
+     "min": 86
+    },
+    {
+     "tour": 12,
+     "buts": 304,
+     "n": 320,
+     "min": 93
+    },
+    {
+     "tour": 13,
+     "buts": 300,
+     "n": 320,
+     "min": 100
+    },
+    {
+     "tour": 14,
+     "buts": 302,
+     "n": 320,
+     "min": 107
+    },
+    {
+     "tour": 15,
+     "buts": 299,
+     "n": 320,
+     "min": 113
+    },
+    {
+     "tour": 16,
+     "buts": 299,
+     "n": 320,
+     "min": 120
+    },
+    {
+     "tour": 17,
+     "buts": 298,
+     "n": 320,
+     "min": 127
+    },
+    {
+     "tour": 18,
+     "buts": 294,
+     "n": 320,
+     "min": 134
+    },
+    {
+     "tour": 19,
+     "buts": 296,
+     "n": 320,
+     "min": 140
+    },
+    {
+     "tour": 20,
+     "buts": 298,
+     "n": 320,
+     "min": 147
+    },
+    {
+     "tour": 21,
+     "buts": 296,
+     "n": 320,
+     "min": 153
+    },
+    {
+     "tour": 22,
+     "buts": 299,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 23,
+     "buts": 283,
+     "n": 320,
+     "min": 166
+    },
+    {
+     "tour": 24,
+     "buts": 291,
+     "n": 320,
+     "min": 173
+    },
+    {
+     "tour": 25,
+     "buts": 294,
+     "n": 320,
+     "min": 179
+    },
+    {
+     "tour": 26,
+     "buts": 287,
+     "n": 320,
+     "min": 186
+    },
+    {
+     "tour": 27,
+     "buts": 300,
+     "n": 320,
+     "min": 192
+    },
+    {
+     "tour": 28,
+     "buts": 296,
+     "n": 320,
+     "min": 199
+    },
+    {
+     "tour": 29,
+     "buts": 291,
+     "n": 320,
+     "min": 205
+    },
+    {
+     "tour": 30,
+     "buts": 297,
+     "n": 320,
+     "min": 211
+    },
+    {
+     "tour": 31,
+     "buts": 287,
+     "n": 320,
+     "min": 218
+    },
+    {
+     "tour": 32,
+     "buts": 287,
+     "n": 320,
+     "min": 224
+    },
+    {
+     "tour": 33,
+     "buts": 298,
+     "n": 320,
+     "min": 231
+    }
+   ],
+   "fichier": "poids-e2-16-directions-profond-dernier.json"
+  },
+  {
+   "variante": "e2-16-directions",
+   "etape": 2,
+   "quoi": "dernier",
+   "tours": 34,
+   "buts": 558,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 253/299 · 250 à 500 px 228/259 · plus de 500 px 77/82",
+   "exo": "fin10 : 0 buts sur 96 ; fin11 : 0 buts sur 96 ; fin10 (défenseur caché) : 93 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "ND": 16,
+    "NC": 6
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 65,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 130,
+     "n": 320,
+     "min": 18
+    },
+    {
+     "tour": 3,
+     "buts": 255,
+     "n": 320,
+     "min": 26
+    },
+    {
+     "tour": 4,
+     "buts": 270,
+     "n": 320,
+     "min": 34
+    },
+    {
+     "tour": 5,
+     "buts": 280,
+     "n": 320,
+     "min": 43
+    },
+    {
+     "tour": 6,
+     "buts": 277,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 293,
+     "n": 320,
+     "min": 57
+    },
+    {
+     "tour": 8,
+     "buts": 302,
+     "n": 320,
+     "min": 63
+    },
+    {
+     "tour": 9,
+     "buts": 293,
+     "n": 320,
+     "min": 70
+    },
+    {
+     "tour": 10,
+     "buts": 289,
+     "n": 320,
+     "min": 76
+    },
+    {
+     "tour": 11,
+     "buts": 306,
+     "n": 320,
+     "min": 83
+    },
+    {
+     "tour": 12,
+     "buts": 296,
+     "n": 320,
+     "min": 90
+    },
+    {
+     "tour": 13,
+     "buts": 283,
+     "n": 320,
+     "min": 96
+    },
+    {
+     "tour": 14,
+     "buts": 275,
+     "n": 320,
+     "min": 104
+    },
+    {
+     "tour": 15,
+     "buts": 278,
+     "n": 320,
+     "min": 110
+    },
+    {
+     "tour": 16,
+     "buts": 293,
+     "n": 320,
+     "min": 117
+    },
+    {
+     "tour": 17,
+     "buts": 297,
+     "n": 320,
+     "min": 123
+    },
+    {
+     "tour": 18,
+     "buts": 292,
+     "n": 320,
+     "min": 130
+    },
+    {
+     "tour": 19,
+     "buts": 288,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 20,
+     "buts": 299,
+     "n": 320,
+     "min": 143
+    },
+    {
+     "tour": 21,
+     "buts": 291,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 22,
+     "buts": 292,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 23,
+     "buts": 301,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 24,
+     "buts": 296,
+     "n": 320,
+     "min": 169
+    },
+    {
+     "tour": 25,
+     "buts": 304,
+     "n": 320,
+     "min": 176
+    },
+    {
+     "tour": 26,
+     "buts": 281,
+     "n": 320,
+     "min": 182
+    },
+    {
+     "tour": 27,
+     "buts": 307,
+     "n": 320,
+     "min": 189
+    },
+    {
+     "tour": 28,
+     "buts": 287,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 29,
+     "buts": 285,
+     "n": 320,
+     "min": 202
+    },
+    {
+     "tour": 30,
+     "buts": 293,
+     "n": 320,
+     "min": 208
+    },
+    {
+     "tour": 31,
+     "buts": 295,
+     "n": 320,
+     "min": 214
+    },
+    {
+     "tour": 32,
+     "buts": 295,
+     "n": 320,
+     "min": 221
+    },
+    {
+     "tour": 33,
+     "buts": 286,
+     "n": 320,
+     "min": 227
+    },
+    {
+     "tour": 34,
+     "buts": 289,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e2-16-directions-dernier.json"
+  },
+  {
+   "variante": "e3-zero-profond",
+   "etape": 3,
+   "quoi": "meilleur",
+   "tours": 30,
+   "buts": 390,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 75/118 · plus de 500 px 111/163 · 250 à 500 px 204/359",
+   "exo": "fin10 : 88 buts sur 96 ; fin11 : 87 buts sur 96 ; fin10 (défenseur caché) : 20 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 119,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 162,
+     "n": 320,
+     "min": 14
+    },
+    {
+     "tour": 3,
+     "buts": 167,
+     "n": 320,
+     "min": 21
+    },
+    {
+     "tour": 4,
+     "buts": 155,
+     "n": 320,
+     "min": 30
+    },
+    {
+     "tour": 5,
+     "buts": 202,
+     "n": 320,
+     "min": 39
+    },
+    {
+     "tour": 6,
+     "buts": 191,
+     "n": 320,
+     "min": 47
+    },
+    {
+     "tour": 7,
+     "buts": 207,
+     "n": 320,
+     "min": 55
+    },
+    {
+     "tour": 8,
+     "buts": 210,
+     "n": 320,
+     "min": 63
+    },
+    {
+     "tour": 9,
+     "buts": 202,
+     "n": 320,
+     "min": 71
+    },
+    {
+     "tour": 10,
+     "buts": 201,
+     "n": 320,
+     "min": 79
+    },
+    {
+     "tour": 11,
+     "buts": 213,
+     "n": 320,
+     "min": 87
+    },
+    {
+     "tour": 12,
+     "buts": 203,
+     "n": 320,
+     "min": 96
+    },
+    {
+     "tour": 13,
+     "buts": 212,
+     "n": 320,
+     "min": 104
+    },
+    {
+     "tour": 14,
+     "buts": 214,
+     "n": 320,
+     "min": 112
+    },
+    {
+     "tour": 15,
+     "buts": 201,
+     "n": 320,
+     "min": 120
+    },
+    {
+     "tour": 16,
+     "buts": 199,
+     "n": 320,
+     "min": 128
+    },
+    {
+     "tour": 17,
+     "buts": 207,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 18,
+     "buts": 221,
+     "n": 320,
+     "min": 143
+    },
+    {
+     "tour": 19,
+     "buts": 216,
+     "n": 320,
+     "min": 151
+    },
+    {
+     "tour": 20,
+     "buts": 217,
+     "n": 320,
+     "min": 158
+    },
+    {
+     "tour": 21,
+     "buts": 215,
+     "n": 320,
+     "min": 166
+    },
+    {
+     "tour": 22,
+     "buts": 211,
+     "n": 320,
+     "min": 173
+    },
+    {
+     "tour": 23,
+     "buts": 215,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 24,
+     "buts": 213,
+     "n": 320,
+     "min": 188
+    },
+    {
+     "tour": 25,
+     "buts": 209,
+     "n": 320,
+     "min": 196
+    },
+    {
+     "tour": 26,
+     "buts": 202,
+     "n": 320,
+     "min": 203
+    },
+    {
+     "tour": 27,
+     "buts": 214,
+     "n": 320,
+     "min": 211
+    },
+    {
+     "tour": 28,
+     "buts": 210,
+     "n": 320,
+     "min": 218
+    },
+    {
+     "tour": 29,
+     "buts": 207,
+     "n": 320,
+     "min": 226
+    },
+    {
+     "tour": 30,
+     "buts": 203,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e3-zero-profond-meilleur.json"
+  },
+  {
+   "variante": "e3-zero-profond",
+   "etape": 3,
+   "quoi": "dernier",
+   "tours": 30,
+   "buts": 382,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 74/118 · plus de 500 px 109/163 · 250 à 500 px 199/359",
+   "exo": "fin10 : 93 buts sur 96 ; fin11 : 80 buts sur 96 ; fin10 (défenseur caché) : 18 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": null,
+   "hist": [
+    {
+     "tour": 1,
+     "buts": 119,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 162,
+     "n": 320,
+     "min": 14
+    },
+    {
+     "tour": 3,
+     "buts": 167,
+     "n": 320,
+     "min": 21
+    },
+    {
+     "tour": 4,
+     "buts": 155,
+     "n": 320,
+     "min": 30
+    },
+    {
+     "tour": 5,
+     "buts": 202,
+     "n": 320,
+     "min": 39
+    },
+    {
+     "tour": 6,
+     "buts": 191,
+     "n": 320,
+     "min": 47
+    },
+    {
+     "tour": 7,
+     "buts": 207,
+     "n": 320,
+     "min": 55
+    },
+    {
+     "tour": 8,
+     "buts": 210,
+     "n": 320,
+     "min": 63
+    },
+    {
+     "tour": 9,
+     "buts": 202,
+     "n": 320,
+     "min": 71
+    },
+    {
+     "tour": 10,
+     "buts": 201,
+     "n": 320,
+     "min": 79
+    },
+    {
+     "tour": 11,
+     "buts": 213,
+     "n": 320,
+     "min": 87
+    },
+    {
+     "tour": 12,
+     "buts": 203,
+     "n": 320,
+     "min": 96
+    },
+    {
+     "tour": 13,
+     "buts": 212,
+     "n": 320,
+     "min": 104
+    },
+    {
+     "tour": 14,
+     "buts": 214,
+     "n": 320,
+     "min": 112
+    },
+    {
+     "tour": 15,
+     "buts": 201,
+     "n": 320,
+     "min": 120
+    },
+    {
+     "tour": 16,
+     "buts": 199,
+     "n": 320,
+     "min": 128
+    },
+    {
+     "tour": 17,
+     "buts": 207,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 18,
+     "buts": 221,
+     "n": 320,
+     "min": 143
+    },
+    {
+     "tour": 19,
+     "buts": 216,
+     "n": 320,
+     "min": 151
+    },
+    {
+     "tour": 20,
+     "buts": 217,
+     "n": 320,
+     "min": 158
+    },
+    {
+     "tour": 21,
+     "buts": 215,
+     "n": 320,
+     "min": 166
+    },
+    {
+     "tour": 22,
+     "buts": 211,
+     "n": 320,
+     "min": 173
+    },
+    {
+     "tour": 23,
+     "buts": 215,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 24,
+     "buts": 213,
+     "n": 320,
+     "min": 188
+    },
+    {
+     "tour": 25,
+     "buts": 209,
+     "n": 320,
+     "min": 196
+    },
+    {
+     "tour": 26,
+     "buts": 202,
+     "n": 320,
+     "min": 203
+    },
+    {
+     "tour": 27,
+     "buts": 214,
+     "n": 320,
+     "min": 211
+    },
+    {
+     "tour": 28,
+     "buts": 210,
+     "n": 320,
+     "min": 218
+    },
+    {
+     "tour": 29,
+     "buts": 207,
+     "n": 320,
+     "min": 226
+    },
+    {
+     "tour": 30,
+     "buts": 203,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e3-zero-profond-dernier.json"
+  },
+  {
+   "variante": "e3-profond",
+   "etape": 3,
+   "quoi": "dernier",
+   "tours": 29,
+   "buts": 380,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 65/118 · plus de 500 px 106/163 · 250 à 500 px 209/359",
+   "exo": "fin10 : 90 buts sur 96 ; fin11 : 76 buts sur 96 ; fin10 (défenseur caché) : 0 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 123,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 133,
+     "n": 320,
+     "min": 15
+    },
+    {
+     "tour": 3,
+     "buts": 147,
+     "n": 320,
+     "min": 23
+    },
+    {
+     "tour": 4,
+     "buts": 183,
+     "n": 320,
+     "min": 32
+    },
+    {
+     "tour": 5,
+     "buts": 176,
+     "n": 320,
+     "min": 42
+    },
+    {
+     "tour": 6,
+     "buts": 175,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 190,
+     "n": 320,
+     "min": 58
+    },
+    {
+     "tour": 8,
+     "buts": 204,
+     "n": 320,
+     "min": 66
+    },
+    {
+     "tour": 9,
+     "buts": 190,
+     "n": 320,
+     "min": 75
+    },
+    {
+     "tour": 10,
+     "buts": 199,
+     "n": 320,
+     "min": 83
+    },
+    {
+     "tour": 11,
+     "buts": 192,
+     "n": 320,
+     "min": 91
+    },
+    {
+     "tour": 12,
+     "buts": 193,
+     "n": 320,
+     "min": 99
+    },
+    {
+     "tour": 13,
+     "buts": 197,
+     "n": 320,
+     "min": 107
+    },
+    {
+     "tour": 14,
+     "buts": 186,
+     "n": 320,
+     "min": 116
+    },
+    {
+     "tour": 15,
+     "buts": 196,
+     "n": 320,
+     "min": 124
+    },
+    {
+     "tour": 16,
+     "buts": 200,
+     "n": 320,
+     "min": 132
+    },
+    {
+     "tour": 17,
+     "buts": 186,
+     "n": 320,
+     "min": 140
+    },
+    {
+     "tour": 18,
+     "buts": 191,
+     "n": 320,
+     "min": 148
+    },
+    {
+     "tour": 19,
+     "buts": 195,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 20,
+     "buts": 201,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 21,
+     "buts": 201,
+     "n": 320,
+     "min": 171
+    },
+    {
+     "tour": 22,
+     "buts": 192,
+     "n": 320,
+     "min": 178
+    },
+    {
+     "tour": 23,
+     "buts": 197,
+     "n": 320,
+     "min": 186
+    },
+    {
+     "tour": 24,
+     "buts": 206,
+     "n": 320,
+     "min": 194
+    },
+    {
+     "tour": 25,
+     "buts": 202,
+     "n": 320,
+     "min": 201
+    },
+    {
+     "tour": 26,
+     "buts": 196,
+     "n": 320,
+     "min": 209
+    },
+    {
+     "tour": 27,
+     "buts": 200,
+     "n": 320,
+     "min": 217
+    },
+    {
+     "tour": 28,
+     "buts": 194,
+     "n": 320,
+     "min": 225
+    },
+    {
+     "tour": 29,
+     "buts": 187,
+     "n": 320,
+     "min": 233
+    }
+   ],
+   "fichier": "poids-e3-profond-dernier.json"
+  },
+  {
+   "variante": "e3-profond",
+   "etape": 3,
+   "quoi": "meilleur",
+   "tours": 29,
+   "buts": 379,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 68/118 · plus de 500 px 106/163 · 250 à 500 px 205/359",
+   "exo": "fin10 : 85 buts sur 96 ; fin11 : 90 buts sur 96 ; fin10 (défenseur caché) : 6 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 123,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 133,
+     "n": 320,
+     "min": 15
+    },
+    {
+     "tour": 3,
+     "buts": 147,
+     "n": 320,
+     "min": 23
+    },
+    {
+     "tour": 4,
+     "buts": 183,
+     "n": 320,
+     "min": 32
+    },
+    {
+     "tour": 5,
+     "buts": 176,
+     "n": 320,
+     "min": 42
+    },
+    {
+     "tour": 6,
+     "buts": 175,
+     "n": 320,
+     "min": 50
+    },
+    {
+     "tour": 7,
+     "buts": 190,
+     "n": 320,
+     "min": 58
+    },
+    {
+     "tour": 8,
+     "buts": 204,
+     "n": 320,
+     "min": 66
+    },
+    {
+     "tour": 9,
+     "buts": 190,
+     "n": 320,
+     "min": 75
+    },
+    {
+     "tour": 10,
+     "buts": 199,
+     "n": 320,
+     "min": 83
+    },
+    {
+     "tour": 11,
+     "buts": 192,
+     "n": 320,
+     "min": 91
+    },
+    {
+     "tour": 12,
+     "buts": 193,
+     "n": 320,
+     "min": 99
+    },
+    {
+     "tour": 13,
+     "buts": 197,
+     "n": 320,
+     "min": 107
+    },
+    {
+     "tour": 14,
+     "buts": 186,
+     "n": 320,
+     "min": 116
+    },
+    {
+     "tour": 15,
+     "buts": 196,
+     "n": 320,
+     "min": 124
+    },
+    {
+     "tour": 16,
+     "buts": 200,
+     "n": 320,
+     "min": 132
+    },
+    {
+     "tour": 17,
+     "buts": 186,
+     "n": 320,
+     "min": 140
+    },
+    {
+     "tour": 18,
+     "buts": 191,
+     "n": 320,
+     "min": 148
+    },
+    {
+     "tour": 19,
+     "buts": 195,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 20,
+     "buts": 201,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 21,
+     "buts": 201,
+     "n": 320,
+     "min": 171
+    },
+    {
+     "tour": 22,
+     "buts": 192,
+     "n": 320,
+     "min": 178
+    },
+    {
+     "tour": 23,
+     "buts": 197,
+     "n": 320,
+     "min": 186
+    },
+    {
+     "tour": 24,
+     "buts": 206,
+     "n": 320,
+     "min": 194
+    },
+    {
+     "tour": 25,
+     "buts": 202,
+     "n": 320,
+     "min": 201
+    },
+    {
+     "tour": 26,
+     "buts": 196,
+     "n": 320,
+     "min": 209
+    },
+    {
+     "tour": 27,
+     "buts": 200,
+     "n": 320,
+     "min": 217
+    },
+    {
+     "tour": 28,
+     "buts": 194,
+     "n": 320,
+     "min": 225
+    },
+    {
+     "tour": 29,
+     "buts": 187,
+     "n": 320,
+     "min": 233
+    }
+   ],
+   "fichier": "poids-e3-profond-meilleur.json"
+  },
+  {
+   "variante": "e3-profond-plus-de-gestes",
+   "etape": 3,
+   "quoi": "meilleur",
+   "tours": 22,
+   "buts": 377,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 66/118 · plus de 500 px 105/163 · 250 à 500 px 206/359",
+   "exo": "fin10 : 89 buts sur 96 ; fin11 : 88 buts sur 96 ; fin10 (défenseur caché) : 3 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5,
+    "NT": 4,
+    "NC": 6
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 103,
+     "n": 320,
+     "min": 11
+    },
+    {
+     "tour": 2,
+     "buts": 147,
+     "n": 320,
+     "min": 20
+    },
+    {
+     "tour": 3,
+     "buts": 162,
+     "n": 320,
+     "min": 31
+    },
+    {
+     "tour": 4,
+     "buts": 174,
+     "n": 320,
+     "min": 42
+    },
+    {
+     "tour": 5,
+     "buts": 185,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 6,
+     "buts": 188,
+     "n": 320,
+     "min": 65
+    },
+    {
+     "tour": 7,
+     "buts": 195,
+     "n": 320,
+     "min": 76
+    },
+    {
+     "tour": 8,
+     "buts": 195,
+     "n": 320,
+     "min": 87
+    },
+    {
+     "tour": 9,
+     "buts": 185,
+     "n": 320,
+     "min": 98
+    },
+    {
+     "tour": 10,
+     "buts": 206,
+     "n": 320,
+     "min": 108
+    },
+    {
+     "tour": 11,
+     "buts": 196,
+     "n": 320,
+     "min": 118
+    },
+    {
+     "tour": 12,
+     "buts": 186,
+     "n": 320,
+     "min": 129
+    },
+    {
+     "tour": 13,
+     "buts": 208,
+     "n": 320,
+     "min": 139
+    },
+    {
+     "tour": 14,
+     "buts": 205,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 15,
+     "buts": 192,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 16,
+     "buts": 207,
+     "n": 320,
+     "min": 170
+    },
+    {
+     "tour": 17,
+     "buts": 205,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 18,
+     "buts": 192,
+     "n": 320,
+     "min": 190
+    },
+    {
+     "tour": 19,
+     "buts": 190,
+     "n": 320,
+     "min": 200
+    },
+    {
+     "tour": 20,
+     "buts": 209,
+     "n": 320,
+     "min": 210
+    },
+    {
+     "tour": 21,
+     "buts": 197,
+     "n": 320,
+     "min": 220
+    },
+    {
+     "tour": 22,
+     "buts": 211,
+     "n": 320,
+     "min": 230
+    }
+   ],
+   "fichier": "poids-e3-profond-plus-de-gestes-meilleur.json"
+  },
+  {
+   "variante": "e3-profond-plus-de-gestes",
+   "etape": 3,
+   "quoi": "dernier",
+   "tours": 22,
+   "buts": 377,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 66/118 · plus de 500 px 105/163 · 250 à 500 px 206/359",
+   "exo": "fin10 : 89 buts sur 96 ; fin11 : 88 buts sur 96 ; fin10 (défenseur caché) : 3 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0005,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5,
+    "NT": 4,
+    "NC": 6
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 103,
+     "n": 320,
+     "min": 11
+    },
+    {
+     "tour": 2,
+     "buts": 147,
+     "n": 320,
+     "min": 20
+    },
+    {
+     "tour": 3,
+     "buts": 162,
+     "n": 320,
+     "min": 31
+    },
+    {
+     "tour": 4,
+     "buts": 174,
+     "n": 320,
+     "min": 42
+    },
+    {
+     "tour": 5,
+     "buts": 185,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 6,
+     "buts": 188,
+     "n": 320,
+     "min": 65
+    },
+    {
+     "tour": 7,
+     "buts": 195,
+     "n": 320,
+     "min": 76
+    },
+    {
+     "tour": 8,
+     "buts": 195,
+     "n": 320,
+     "min": 87
+    },
+    {
+     "tour": 9,
+     "buts": 185,
+     "n": 320,
+     "min": 98
+    },
+    {
+     "tour": 10,
+     "buts": 206,
+     "n": 320,
+     "min": 108
+    },
+    {
+     "tour": 11,
+     "buts": 196,
+     "n": 320,
+     "min": 118
+    },
+    {
+     "tour": 12,
+     "buts": 186,
+     "n": 320,
+     "min": 129
+    },
+    {
+     "tour": 13,
+     "buts": 208,
+     "n": 320,
+     "min": 139
+    },
+    {
+     "tour": 14,
+     "buts": 205,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 15,
+     "buts": 192,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 16,
+     "buts": 207,
+     "n": 320,
+     "min": 170
+    },
+    {
+     "tour": 17,
+     "buts": 205,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 18,
+     "buts": 192,
+     "n": 320,
+     "min": 190
+    },
+    {
+     "tour": 19,
+     "buts": 190,
+     "n": 320,
+     "min": 200
+    },
+    {
+     "tour": 20,
+     "buts": 209,
+     "n": 320,
+     "min": 210
+    },
+    {
+     "tour": 21,
+     "buts": 197,
+     "n": 320,
+     "min": 220
+    },
+    {
+     "tour": 22,
+     "buts": 211,
+     "n": 320,
+     "min": 230
+    }
+   ],
+   "fichier": "poids-e3-profond-plus-de-gestes-dernier.json"
+  },
+  {
+   "variante": "e3-profond-doux",
+   "etape": 3,
+   "quoi": "meilleur",
+   "tours": 36,
+   "buts": 376,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 61/118 · plus de 500 px 108/163 · 250 à 500 px 207/359",
+   "exo": "fin10 : 88 buts sur 96 ; fin11 : 92 buts sur 96 ; fin10 (défenseur caché) : 0 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0003,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 125,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 143,
+     "n": 320,
+     "min": 14
+    },
+    {
+     "tour": 3,
+     "buts": 166,
+     "n": 320,
+     "min": 21
+    },
+    {
+     "tour": 4,
+     "buts": 191,
+     "n": 320,
+     "min": 27
+    },
+    {
+     "tour": 5,
+     "buts": 182,
+     "n": 320,
+     "min": 34
+    },
+    {
+     "tour": 6,
+     "buts": 191,
+     "n": 320,
+     "min": 41
+    },
+    {
+     "tour": 7,
+     "buts": 186,
+     "n": 320,
+     "min": 48
+    },
+    {
+     "tour": 8,
+     "buts": 190,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 9,
+     "buts": 201,
+     "n": 320,
+     "min": 61
+    },
+    {
+     "tour": 10,
+     "buts": 196,
+     "n": 320,
+     "min": 67
+    },
+    {
+     "tour": 11,
+     "buts": 187,
+     "n": 320,
+     "min": 74
+    },
+    {
+     "tour": 12,
+     "buts": 192,
+     "n": 320,
+     "min": 80
+    },
+    {
+     "tour": 13,
+     "buts": 192,
+     "n": 320,
+     "min": 86
+    },
+    {
+     "tour": 14,
+     "buts": 187,
+     "n": 320,
+     "min": 93
+    },
+    {
+     "tour": 15,
+     "buts": 195,
+     "n": 320,
+     "min": 99
+    },
+    {
+     "tour": 16,
+     "buts": 202,
+     "n": 320,
+     "min": 105
+    },
+    {
+     "tour": 17,
+     "buts": 205,
+     "n": 320,
+     "min": 112
+    },
+    {
+     "tour": 18,
+     "buts": 211,
+     "n": 320,
+     "min": 118
+    },
+    {
+     "tour": 19,
+     "buts": 203,
+     "n": 320,
+     "min": 124
+    },
+    {
+     "tour": 20,
+     "buts": 199,
+     "n": 320,
+     "min": 131
+    },
+    {
+     "tour": 21,
+     "buts": 209,
+     "n": 320,
+     "min": 137
+    },
+    {
+     "tour": 22,
+     "buts": 212,
+     "n": 320,
+     "min": 144
+    },
+    {
+     "tour": 23,
+     "buts": 208,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 24,
+     "buts": 208,
+     "n": 320,
+     "min": 157
+    },
+    {
+     "tour": 25,
+     "buts": 205,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 26,
+     "buts": 195,
+     "n": 320,
+     "min": 169
+    },
+    {
+     "tour": 27,
+     "buts": 207,
+     "n": 320,
+     "min": 175
+    },
+    {
+     "tour": 28,
+     "buts": 200,
+     "n": 320,
+     "min": 182
+    },
+    {
+     "tour": 29,
+     "buts": 206,
+     "n": 320,
+     "min": 188
+    },
+    {
+     "tour": 30,
+     "buts": 205,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 31,
+     "buts": 200,
+     "n": 320,
+     "min": 201
+    },
+    {
+     "tour": 32,
+     "buts": 210,
+     "n": 320,
+     "min": 207
+    },
+    {
+     "tour": 33,
+     "buts": 196,
+     "n": 320,
+     "min": 213
+    },
+    {
+     "tour": 34,
+     "buts": 203,
+     "n": 320,
+     "min": 219
+    },
+    {
+     "tour": 35,
+     "buts": 212,
+     "n": 320,
+     "min": 226
+    },
+    {
+     "tour": 36,
+     "buts": 208,
+     "n": 320,
+     "min": 232
+    }
+   ],
+   "fichier": "poids-e3-profond-doux-meilleur.json"
+  },
+  {
+   "variante": "e3-doux",
+   "etape": 3,
+   "quoi": "dernier",
+   "tours": 46,
+   "buts": 375,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 68/118 · plus de 500 px 106/163 · 250 à 500 px 201/359",
+   "exo": "fin10 : 91 buts sur 96 ; fin11 : 71 buts sur 96 ; fin10 (défenseur caché) : 1 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0003
+   },
+   "depart": "calcul/resultats/etape2-1/poids-doux-dernier.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 3,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 114,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 148,
+     "n": 320,
+     "min": 12
+    },
+    {
+     "tour": 3,
+     "buts": 160,
+     "n": 320,
+     "min": 17
+    },
+    {
+     "tour": 4,
+     "buts": 176,
+     "n": 320,
+     "min": 22
+    },
+    {
+     "tour": 5,
+     "buts": 176,
+     "n": 320,
+     "min": 27
+    },
+    {
+     "tour": 6,
+     "buts": 180,
+     "n": 320,
+     "min": 33
+    },
+    {
+     "tour": 7,
+     "buts": 191,
+     "n": 320,
+     "min": 38
+    },
+    {
+     "tour": 8,
+     "buts": 195,
+     "n": 320,
+     "min": 44
+    },
+    {
+     "tour": 9,
+     "buts": 185,
+     "n": 320,
+     "min": 49
+    },
+    {
+     "tour": 10,
+     "buts": 187,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 11,
+     "buts": 184,
+     "n": 320,
+     "min": 59
+    },
+    {
+     "tour": 12,
+     "buts": 197,
+     "n": 320,
+     "min": 64
+    },
+    {
+     "tour": 13,
+     "buts": 199,
+     "n": 320,
+     "min": 69
+    },
+    {
+     "tour": 14,
+     "buts": 187,
+     "n": 320,
+     "min": 74
+    },
+    {
+     "tour": 15,
+     "buts": 195,
+     "n": 320,
+     "min": 80
+    },
+    {
+     "tour": 16,
+     "buts": 187,
+     "n": 320,
+     "min": 85
+    },
+    {
+     "tour": 17,
+     "buts": 190,
+     "n": 320,
+     "min": 90
+    },
+    {
+     "tour": 18,
+     "buts": 190,
+     "n": 320,
+     "min": 95
+    },
+    {
+     "tour": 19,
+     "buts": 199,
+     "n": 320,
+     "min": 100
+    },
+    {
+     "tour": 20,
+     "buts": 202,
+     "n": 320,
+     "min": 105
+    },
+    {
+     "tour": 21,
+     "buts": 194,
+     "n": 320,
+     "min": 111
+    },
+    {
+     "tour": 22,
+     "buts": 190,
+     "n": 320,
+     "min": 116
+    },
+    {
+     "tour": 23,
+     "buts": 184,
+     "n": 320,
+     "min": 121
+    },
+    {
+     "tour": 24,
+     "buts": 191,
+     "n": 320,
+     "min": 126
+    },
+    {
+     "tour": 25,
+     "buts": 204,
+     "n": 320,
+     "min": 131
+    },
+    {
+     "tour": 26,
+     "buts": 206,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 27,
+     "buts": 207,
+     "n": 320,
+     "min": 141
+    },
+    {
+     "tour": 28,
+     "buts": 199,
+     "n": 320,
+     "min": 146
+    },
+    {
+     "tour": 29,
+     "buts": 187,
+     "n": 320,
+     "min": 151
+    },
+    {
+     "tour": 30,
+     "buts": 185,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 31,
+     "buts": 199,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 32,
+     "buts": 205,
+     "n": 320,
+     "min": 165
+    },
+    {
+     "tour": 33,
+     "buts": 194,
+     "n": 320,
+     "min": 170
+    },
+    {
+     "tour": 34,
+     "buts": 204,
+     "n": 320,
+     "min": 175
+    },
+    {
+     "tour": 35,
+     "buts": 211,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 36,
+     "buts": 210,
+     "n": 320,
+     "min": 185
+    },
+    {
+     "tour": 37,
+     "buts": 199,
+     "n": 320,
+     "min": 190
+    },
+    {
+     "tour": 38,
+     "buts": 206,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 39,
+     "buts": 197,
+     "n": 320,
+     "min": 200
+    },
+    {
+     "tour": 40,
+     "buts": 195,
+     "n": 320,
+     "min": 205
+    },
+    {
+     "tour": 41,
+     "buts": 203,
+     "n": 320,
+     "min": 210
+    },
+    {
+     "tour": 42,
+     "buts": 198,
+     "n": 320,
+     "min": 215
+    },
+    {
+     "tour": 43,
+     "buts": 205,
+     "n": 320,
+     "min": 220
+    },
+    {
+     "tour": 44,
+     "buts": 208,
+     "n": 320,
+     "min": 224
+    },
+    {
+     "tour": 45,
+     "buts": 207,
+     "n": 320,
+     "min": 229
+    },
+    {
+     "tour": 46,
+     "buts": 194,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e3-doux-dernier.json"
+  },
+  {
+   "variante": "e3-profond-doux",
+   "etape": 3,
+   "quoi": "dernier",
+   "tours": 36,
+   "buts": 374,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 69/118 · plus de 500 px 107/163 · 250 à 500 px 198/359",
+   "exo": "fin10 : 87 buts sur 96 ; fin11 : 93 buts sur 96 ; fin10 (défenseur caché) : 0 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0003,
+    "HE": 48,
+    "HT": 128,
+    "DEPTH": 5
+   },
+   "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 1,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 125,
+     "n": 320,
+     "min": 8
+    },
+    {
+     "tour": 2,
+     "buts": 143,
+     "n": 320,
+     "min": 14
+    },
+    {
+     "tour": 3,
+     "buts": 166,
+     "n": 320,
+     "min": 21
+    },
+    {
+     "tour": 4,
+     "buts": 191,
+     "n": 320,
+     "min": 27
+    },
+    {
+     "tour": 5,
+     "buts": 182,
+     "n": 320,
+     "min": 34
+    },
+    {
+     "tour": 6,
+     "buts": 191,
+     "n": 320,
+     "min": 41
+    },
+    {
+     "tour": 7,
+     "buts": 186,
+     "n": 320,
+     "min": 48
+    },
+    {
+     "tour": 8,
+     "buts": 190,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 9,
+     "buts": 201,
+     "n": 320,
+     "min": 61
+    },
+    {
+     "tour": 10,
+     "buts": 196,
+     "n": 320,
+     "min": 67
+    },
+    {
+     "tour": 11,
+     "buts": 187,
+     "n": 320,
+     "min": 74
+    },
+    {
+     "tour": 12,
+     "buts": 192,
+     "n": 320,
+     "min": 80
+    },
+    {
+     "tour": 13,
+     "buts": 192,
+     "n": 320,
+     "min": 86
+    },
+    {
+     "tour": 14,
+     "buts": 187,
+     "n": 320,
+     "min": 93
+    },
+    {
+     "tour": 15,
+     "buts": 195,
+     "n": 320,
+     "min": 99
+    },
+    {
+     "tour": 16,
+     "buts": 202,
+     "n": 320,
+     "min": 105
+    },
+    {
+     "tour": 17,
+     "buts": 205,
+     "n": 320,
+     "min": 112
+    },
+    {
+     "tour": 18,
+     "buts": 211,
+     "n": 320,
+     "min": 118
+    },
+    {
+     "tour": 19,
+     "buts": 203,
+     "n": 320,
+     "min": 124
+    },
+    {
+     "tour": 20,
+     "buts": 199,
+     "n": 320,
+     "min": 131
+    },
+    {
+     "tour": 21,
+     "buts": 209,
+     "n": 320,
+     "min": 137
+    },
+    {
+     "tour": 22,
+     "buts": 212,
+     "n": 320,
+     "min": 144
+    },
+    {
+     "tour": 23,
+     "buts": 208,
+     "n": 320,
+     "min": 150
+    },
+    {
+     "tour": 24,
+     "buts": 208,
+     "n": 320,
+     "min": 157
+    },
+    {
+     "tour": 25,
+     "buts": 205,
+     "n": 320,
+     "min": 163
+    },
+    {
+     "tour": 26,
+     "buts": 195,
+     "n": 320,
+     "min": 169
+    },
+    {
+     "tour": 27,
+     "buts": 207,
+     "n": 320,
+     "min": 175
+    },
+    {
+     "tour": 28,
+     "buts": 200,
+     "n": 320,
+     "min": 182
+    },
+    {
+     "tour": 29,
+     "buts": 206,
+     "n": 320,
+     "min": 188
+    },
+    {
+     "tour": 30,
+     "buts": 205,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 31,
+     "buts": 200,
+     "n": 320,
+     "min": 201
+    },
+    {
+     "tour": 32,
+     "buts": 210,
+     "n": 320,
+     "min": 207
+    },
+    {
+     "tour": 33,
+     "buts": 196,
+     "n": 320,
+     "min": 213
+    },
+    {
+     "tour": 34,
+     "buts": 203,
+     "n": 320,
+     "min": 219
+    },
+    {
+     "tour": 35,
+     "buts": 212,
+     "n": 320,
+     "min": 226
+    },
+    {
+     "tour": 36,
+     "buts": 208,
+     "n": 320,
+     "min": 232
+    }
+   ],
+   "fichier": "poids-e3-profond-doux-dernier.json"
+  },
+  {
+   "variante": "e3-doux",
+   "etape": 3,
+   "quoi": "meilleur",
+   "tours": 46,
+   "buts": 373,
+   "n": 640,
+   "dist": "selon la distance de départ : moins de 250 px 67/118 · plus de 500 px 107/163 · 250 à 500 px 199/359",
+   "exo": "fin10 : 94 buts sur 96 ; fin11 : 81 buts sur 96 ; fin10 (défenseur caché) : 11 buts sur 96 ; ",
+   "env": {
+    "GAMMA": 0.98,
+    "EPS": 0.3,
+    "LR": 0.0003
+   },
+   "depart": "calcul/resultats/etape2-1/poids-doux-dernier.json",
+   "hist": [
+    {
+     "tour": 0,
+     "buts": 3,
+     "n": 320
+    },
+    {
+     "tour": 1,
+     "buts": 114,
+     "n": 320,
+     "min": 7
+    },
+    {
+     "tour": 2,
+     "buts": 148,
+     "n": 320,
+     "min": 12
+    },
+    {
+     "tour": 3,
+     "buts": 160,
+     "n": 320,
+     "min": 17
+    },
+    {
+     "tour": 4,
+     "buts": 176,
+     "n": 320,
+     "min": 22
+    },
+    {
+     "tour": 5,
+     "buts": 176,
+     "n": 320,
+     "min": 27
+    },
+    {
+     "tour": 6,
+     "buts": 180,
+     "n": 320,
+     "min": 33
+    },
+    {
+     "tour": 7,
+     "buts": 191,
+     "n": 320,
+     "min": 38
+    },
+    {
+     "tour": 8,
+     "buts": 195,
+     "n": 320,
+     "min": 44
+    },
+    {
+     "tour": 9,
+     "buts": 185,
+     "n": 320,
+     "min": 49
+    },
+    {
+     "tour": 10,
+     "buts": 187,
+     "n": 320,
+     "min": 54
+    },
+    {
+     "tour": 11,
+     "buts": 184,
+     "n": 320,
+     "min": 59
+    },
+    {
+     "tour": 12,
+     "buts": 197,
+     "n": 320,
+     "min": 64
+    },
+    {
+     "tour": 13,
+     "buts": 199,
+     "n": 320,
+     "min": 69
+    },
+    {
+     "tour": 14,
+     "buts": 187,
+     "n": 320,
+     "min": 74
+    },
+    {
+     "tour": 15,
+     "buts": 195,
+     "n": 320,
+     "min": 80
+    },
+    {
+     "tour": 16,
+     "buts": 187,
+     "n": 320,
+     "min": 85
+    },
+    {
+     "tour": 17,
+     "buts": 190,
+     "n": 320,
+     "min": 90
+    },
+    {
+     "tour": 18,
+     "buts": 190,
+     "n": 320,
+     "min": 95
+    },
+    {
+     "tour": 19,
+     "buts": 199,
+     "n": 320,
+     "min": 100
+    },
+    {
+     "tour": 20,
+     "buts": 202,
+     "n": 320,
+     "min": 105
+    },
+    {
+     "tour": 21,
+     "buts": 194,
+     "n": 320,
+     "min": 111
+    },
+    {
+     "tour": 22,
+     "buts": 190,
+     "n": 320,
+     "min": 116
+    },
+    {
+     "tour": 23,
+     "buts": 184,
+     "n": 320,
+     "min": 121
+    },
+    {
+     "tour": 24,
+     "buts": 191,
+     "n": 320,
+     "min": 126
+    },
+    {
+     "tour": 25,
+     "buts": 204,
+     "n": 320,
+     "min": 131
+    },
+    {
+     "tour": 26,
+     "buts": 206,
+     "n": 320,
+     "min": 136
+    },
+    {
+     "tour": 27,
+     "buts": 207,
+     "n": 320,
+     "min": 141
+    },
+    {
+     "tour": 28,
+     "buts": 199,
+     "n": 320,
+     "min": 146
+    },
+    {
+     "tour": 29,
+     "buts": 187,
+     "n": 320,
+     "min": 151
+    },
+    {
+     "tour": 30,
+     "buts": 185,
+     "n": 320,
+     "min": 156
+    },
+    {
+     "tour": 31,
+     "buts": 199,
+     "n": 320,
+     "min": 160
+    },
+    {
+     "tour": 32,
+     "buts": 205,
+     "n": 320,
+     "min": 165
+    },
+    {
+     "tour": 33,
+     "buts": 194,
+     "n": 320,
+     "min": 170
+    },
+    {
+     "tour": 34,
+     "buts": 204,
+     "n": 320,
+     "min": 175
+    },
+    {
+     "tour": 35,
+     "buts": 211,
+     "n": 320,
+     "min": 180
+    },
+    {
+     "tour": 36,
+     "buts": 210,
+     "n": 320,
+     "min": 185
+    },
+    {
+     "tour": 37,
+     "buts": 199,
+     "n": 320,
+     "min": 190
+    },
+    {
+     "tour": 38,
+     "buts": 206,
+     "n": 320,
+     "min": 195
+    },
+    {
+     "tour": 39,
+     "buts": 197,
+     "n": 320,
+     "min": 200
+    },
+    {
+     "tour": 40,
+     "buts": 195,
+     "n": 320,
+     "min": 205
+    },
+    {
+     "tour": 41,
+     "buts": 203,
+     "n": 320,
+     "min": 210
+    },
+    {
+     "tour": 42,
+     "buts": 198,
+     "n": 320,
+     "min": 215
+    },
+    {
+     "tour": 43,
+     "buts": 205,
+     "n": 320,
+     "min": 220
+    },
+    {
+     "tour": 44,
+     "buts": 208,
+     "n": 320,
+     "min": 224
+    },
+    {
+     "tour": 45,
+     "buts": 207,
+     "n": 320,
+     "min": 229
+    },
+    {
+     "tour": 46,
+     "buts": 194,
+     "n": 320,
+     "min": 234
+    }
+   ],
+   "fichier": "poids-e3-doux-meilleur.json"
+  }
+ ]
+}

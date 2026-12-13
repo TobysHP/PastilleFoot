@@ -1,0 +1,25 @@
+etape3-1 · variante e3-profond-plus-de-gestes · étape 3 · 4 cœurs · départ calcul/resultats/etape2-1/poids-zero-profond-meilleur.json · {"GAMMA":0.98,"EPS":0.3,"LR":0.0005,"HE":48,"HT":128,"DEPTH":5,"NT":4,"NC":6}
+départ : 1 buts sur 320
+tour 1 (10.6 min, 4 fichiers d'exemples) : 103 buts sur 320 · Tirs mis de côté : 28349, réel 0.7 %, annoncé 0.7 % · selon la distance de départ : moins de 250 px 18/55 · 250 à 500 px 61/196 · plus de 500 px 24/69
+tour 2 (9.4 min, 8 fichiers d'exemples) : 147 buts sur 320 · Tirs mis de côté : 46298, réel 0.9 %, annoncé 0.8 % · selon la distance de départ : moins de 250 px 20/55 · 250 à 500 px 87/196 · plus de 500 px 40/69
+tour 3 (10.6 min, 12 fichiers d'exemples) : 162 buts sur 320 · Tirs mis de côté : 60690, réel 1.0 %, annoncé 1.0 % · selon la distance de départ : moins de 250 px 25/55 · 250 à 500 px 97/196 · plus de 500 px 40/69
+tour 4 (11.4 min, 16 fichiers d'exemples) : 174 buts sur 320 · Tirs mis de côté : 75878, réel 1.2 %, annoncé 1.1 % · selon la distance de départ : moins de 250 px 29/55 · 250 à 500 px 98/196 · plus de 500 px 47/69
+tour 5 (12.3 min, 20 fichiers d'exemples) : 185 buts sur 320 · Tirs mis de côté : 92137, réel 1.2 %, annoncé 1.3 % · selon la distance de départ : moins de 250 px 29/55 · 250 à 500 px 104/196 · plus de 500 px 52/69
+tour 6 (10.7 min, 20 fichiers d'exemples) : 188 buts sur 320 · Tirs mis de côté : 77374, réel 1.6 %, annoncé 1.4 % · selon la distance de départ : moins de 250 px 30/55 · 250 à 500 px 111/196 · plus de 500 px 47/69
+tour 7 (11.1 min, 20 fichiers d'exemples) : 195 buts sur 320 · Tirs mis de côté : 72851, réel 1.8 %, annoncé 1.8 % · selon la distance de départ : moins de 250 px 32/55 · 250 à 500 px 111/196 · plus de 500 px 52/69
+tour 8 (10.6 min, 20 fichiers d'exemples) : 195 buts sur 320 · Tirs mis de côté : 73240, réel 1.9 %, annoncé 2.0 % · selon la distance de départ : moins de 250 px 32/55 · 250 à 500 px 113/196 · plus de 500 px 50/69
+tour 9 (10.6 min, 20 fichiers d'exemples) : 185 buts sur 320 · Tirs mis de côté : 73364, réel 1.9 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 32/55 · 250 à 500 px 108/196 · plus de 500 px 45/69
+tour 10 (10.4 min, 20 fichiers d'exemples) : 206 buts sur 320 · Tirs mis de côté : 72744, réel 1.9 %, annoncé 1.9 % · selon la distance de départ : moins de 250 px 33/55 · 250 à 500 px 121/196 · plus de 500 px 52/69
+tour 11 (10.4 min, 20 fichiers d'exemples) : 196 buts sur 320 · Tirs mis de côté : 73863, réel 1.9 %, annoncé 1.9 % · selon la distance de départ : moins de 250 px 32/55 · 250 à 500 px 114/196 · plus de 500 px 50/69
+tour 12 (10.4 min, 20 fichiers d'exemples) : 186 buts sur 320 · Tirs mis de côté : 74310, réel 1.8 %, annoncé 1.8 % · selon la distance de départ : moins de 250 px 28/55 · 250 à 500 px 117/196 · plus de 500 px 41/69
+tour 13 (10.7 min, 20 fichiers d'exemples) : 208 buts sur 320 · Tirs mis de côté : 75828, réel 1.7 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 35/55 · 250 à 500 px 118/196 · plus de 500 px 55/69
+tour 14 (10.4 min, 20 fichiers d'exemples) : 205 buts sur 320 · Tirs mis de côté : 74923, réel 1.7 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 35/55 · 250 à 500 px 116/196 · plus de 500 px 54/69
+tour 15 (10.4 min, 20 fichiers d'exemples) : 192 buts sur 320 · Tirs mis de côté : 73772, réel 1.6 %, annoncé 1.6 % · selon la distance de départ : moins de 250 px 34/55 · 250 à 500 px 111/196 · plus de 500 px 47/69
+tour 16 (9.9 min, 20 fichiers d'exemples) : 207 buts sur 320 · Tirs mis de côté : 74015, réel 1.6 %, annoncé 1.6 % · selon la distance de départ : moins de 250 px 34/55 · 250 à 500 px 121/196 · plus de 500 px 52/69
+tour 17 (10.0 min, 20 fichiers d'exemples) : 205 buts sur 320 · Tirs mis de côté : 77125, réel 1.6 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 34/55 · 250 à 500 px 119/196 · plus de 500 px 52/69
+tour 18 (10.2 min, 20 fichiers d'exemples) : 192 buts sur 320 · Tirs mis de côté : 73287, réel 1.7 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 32/55 · 250 à 500 px 112/196 · plus de 500 px 48/69
+tour 19 (9.8 min, 20 fichiers d'exemples) : 190 buts sur 320 · Tirs mis de côté : 73444, réel 1.7 %, annoncé 1.7 % · selon la distance de départ : moins de 250 px 33/55 · 250 à 500 px 109/196 · plus de 500 px 48/69
+tour 20 (10.0 min, 20 fichiers d'exemples) : 209 buts sur 320 · Tirs mis de côté : 75546, réel 1.6 %, annoncé 1.6 % · selon la distance de départ : moins de 250 px 34/55 · 250 à 500 px 121/196 · plus de 500 px 54/69
+tour 21 (9.8 min, 20 fichiers d'exemples) : 197 buts sur 320 · Tirs mis de côté : 73373, réel 1.6 %, annoncé 1.6 % · selon la distance de départ : moins de 250 px 34/55 · 250 à 500 px 114/196 · plus de 500 px 49/69
+tour 22 (9.8 min, 20 fichiers d'exemples) : 211 buts sur 320 · Tirs mis de côté : 72006, réel 1.6 %, annoncé 1.6 % · selon la distance de départ : moins de 250 px 36/55 · 250 à 500 px 122/196 · plus de 500 px 53/69
+fini : 22 tours, meilleur 211 sur 320 au tour 22
