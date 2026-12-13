@@ -1,5 +1,7 @@
 /* Geste appris : « amener le ballon vers un point B » (13 décembre 2026). Un petit réseau choisit, toutes les 3 images, les commandes du moteur :
    une course (8 directions ou rien) et une façon de toucher le ballon (contact simple, contact amorti, frappe dosée à 35 ou 60 %) : 36 touches.
+   Depuis le rebond fixe (PF.config.rebond, 13 décembre), « contact simple » et « contact amorti » font la même chose : ce menu est à refaire
+   avec les cinq touches dosées (haut, bas, gauche, droite, frappe).
    Le ballon part toujours dans l'axe du contact ou de la frappe. Le « contact orienté » (pousser le ballon vers une direction choisie) n'existe
    pas dans le jeu (décision de Pierre, 13 décembre 2026, PF.config.orient) : il a été retiré du menu, qui comptait 54 touches au premier essai.
    Il voit, dans le repère dont l'axe va du ballon vers B : sa vitesse, le ballon par rapport à elle, la vitesse du ballon, si sa frappe est

@@ -3,7 +3,10 @@
 (function () {
   const PF = (window.PF = window.PF || {});
   // Modules mis de côté pour l'instant (le code reste, on les réactivera plus tard)
-  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false, orient: false };   // orient : le « contact orienté » (pousser le ballon vers une direction choisie). Décision de Pierre, 13 décembre 2026 : cette mécanique n'existe pas dans le jeu. Le ballon part dans l'axe du contact ou de la frappe ; seuls le corps, le déplacement et l'amorti l'orientent. Le code reste, éteint.
+  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false, orient: false, rebond: { e: 0.05, lat: 0 } };
+  // rebond : le rebond d'un contact joueuse-ballon, fixe et bas pour tout le monde (décision de Pierre, 13 décembre 2026), comme sur les terrains de foot
+  // réaliste de Haxball qui baissent le coefficient de rebond des joueurs. Il remplace l'amorti commandé par les gestes (ctrl), que le moteur n'écoute plus ;
+  // lat : part du glissement sur le côté absorbée (0 : rien, comme dans Haxball). null rétablit l'ancien amorti commandé.   // orient : le « contact orienté » (pousser le ballon vers une direction choisie). Décision de Pierre, 13 décembre 2026 : cette mécanique n'existe pas dans le jeu. Le ballon part dans l'axe du contact ou de la frappe ; seuls le corps, le déplacement et l'amorti l'orientent. Le code reste, éteint.
 
   const F = {
     W: 760, H: 340,          // demi-largeur / demi-hauteur du terrain standard : 1 520 × 680 px (décision du 13 décembre 2026 : un seul terrain, l'ancien « +17 % » ; l'ancien terrain 650 × 290 reste dans SIZES[1], il ne sert plus)
@@ -127,7 +130,11 @@
       // (petits contacts de conduite comme ballons rapides à amortir)
       let bounce = F.BOUNCE;
       const pl = a.ctrl != null ? a : b.ctrl != null ? b : null, ball = pl === a ? b : a;
-      if (pl && ball.r === F.BR && pl.ctrl > 0) {
+      const RB = PF.config.rebond;                        // rebond fixe joueuse-ballon (voir PF.config.rebond) : il remplace l'amorti commandé
+      if (RB && pl && ball.r === F.BR) {
+        bounce = RB.e;
+        if (RB.lat && vn < -1.2) { const tx = -ny, ty = nx, vt = (ball.vx - pl.vx) * tx + (ball.vy - pl.vy) * ty; ball.vx -= tx * vt * RB.lat; ball.vy -= ty * vt * RB.lat; }
+      } else if (pl && ball.r === F.BR && pl.ctrl > 0) {
         bounce = F.BOUNCE * (1 - 0.9 * pl.ctrl);
         if (vn < -1.2) {                                  // amorti : absorbe aussi une partie du glissement latéral
           const tx = -ny, ty = nx, vt = (ball.vx - pl.vx) * tx + (ball.vy - pl.vy) * ty;

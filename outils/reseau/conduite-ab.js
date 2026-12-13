@@ -15,6 +15,7 @@ const path = require('path'), fs = require('fs'); global.window = global;
 const LAB = process.env.LAB || path.resolve(__dirname, '../..');
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'possession', 'policy', 'geste-vers']) require(LAB + '/js/' + f + '.js');
 PF.engine.setField(2);                                         // le terrain standard, 1 520 × 680 px
+if (process.env.REBOND) { const [e, lat] = process.env.REBOND.split(',').map(Number); PF.config.rebond = { e, lat: lat || 0 }; }   // REBOND=e[,lat] : essayer un rebond fixe joueuse-ballon (mesure du 13 décembre)
 const P = PF.profiles, EXO = PF.drills.DRILLS.condAB, AB = EXO.AB, S0 = +process.env.S0 || 7000000;
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // un passage : l'exercice du labo créé avec cette graine, joué jusqu'au bout ; renvoie ses 8 trajets
