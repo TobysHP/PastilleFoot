@@ -1,0 +1,1049 @@
+{
+ "sauvegarde": "tableau blanc « Pastille Foot · du jeu à la décision », état du 13 décembre 2026 à 13 h 50, avant nettoyage",
+ "elements": {
+  "e1": {
+   "h": 320,
+   "text": "L'entraînement (30 tours ou plus, sur GitHub)",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 0
+  },
+  "e10": {
+   "color": "orange",
+   "h": 84,
+   "kind": "database",
+   "size": "body",
+   "text": "Poids du réseau",
+   "type": "shape",
+   "w": 200,
+   "x": 956,
+   "y": 362
+  },
+  "e11": {
+   "color": "green",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**A. État du jeu**\nLe moteur donne la position et la vitesse de chaque joueuse et du ballon.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 24,
+   "y": 535
+  },
+  "e12": {
+   "color": "green",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**B. Ce qu'elle voit**\nElle et le ballon : 8 nombres. Chaque autre joueuse : 9 nombres. Aucun calcul fait à la main.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 328,
+   "y": 535
+  },
+  "e13": {
+   "color": "green",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**C. Réseau**\nLa même partie lit chaque joueuse, on met en commun, puis il note 27 gestes : 19 tirs et 8 conduites.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 632,
+   "y": 535
+  },
+  "e14": {
+   "color": "green",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**D. Choix**\nElle joue le geste le mieux noté. Une conduite est tenue 10 images, un tir est mené au bout.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 936,
+   "y": 535
+  },
+  "e15": {
+   "color": "green",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**E. Gestes écrits**\nTirer vers un point, amener le ballon dans une direction. Ils envoient les commandes au moteur.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 1240,
+   "y": 535
+  },
+  "e16": {
+   "from": "e5",
+   "fromSide": "right",
+   "to": "e6",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e17": {
+   "from": "e6",
+   "fromSide": "right",
+   "to": "e7",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e18": {
+   "from": "e7",
+   "fromSide": "right",
+   "to": "e8",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e19": {
+   "from": "e8",
+   "fromSide": "right",
+   "to": "e9",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e2": {
+   "h": 320,
+   "text": "En jeu · une décision toutes les 10 images",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 500
+  },
+  "e20": {
+   "bends": [
+    "v",
+    -150
+   ],
+   "from": "e9",
+   "label": "tour suivant : le réseau rejoue et on le corrige",
+   "to": "e6",
+   "type": "arrow"
+  },
+  "e21": {
+   "from": "e8",
+   "fromSide": "bottom",
+   "to": "e10",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "e22": {
+   "from": "e10",
+   "fromSide": "left",
+   "label": "installés avec l'accord de Pierre",
+   "to": "e13",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "e23": {
+   "from": "e11",
+   "fromSide": "right",
+   "to": "e12",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e24": {
+   "from": "e12",
+   "fromSide": "right",
+   "to": "e13",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e25": {
+   "from": "e13",
+   "fromSide": "right",
+   "to": "e14",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e26": {
+   "from": "e14",
+   "fromSide": "right",
+   "to": "e15",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e27": {
+   "bends": [
+    "v",
+    140
+   ],
+   "from": "e15",
+   "label": "le moteur avance d'une image, on recommence",
+   "to": "e11",
+   "type": "arrow"
+  },
+  "e28": {
+   "size": "large",
+   "text": "Les données de l'entraînement",
+   "type": "text",
+   "x": 0,
+   "y": 880
+  },
+  "e29": {
+   "cols": {
+    "c1": {
+     "at": 1,
+     "w": 300
+    },
+    "c2": {
+     "at": 2,
+     "w": 900
+    },
+    "c3": {
+     "at": 3,
+     "w": 240
+    }
+   },
+   "fills": {
+    "r6": {
+     "c1": "blue"
+    },
+    "r7": {
+     "c1": "blue"
+    },
+    "r8": {
+     "c1": "orange"
+    },
+    "r9": {
+     "c1": "blue"
+    }
+   },
+   "rows": {
+    "r1": {
+     "at": 1,
+     "c1": "Donnée",
+     "c2": "Ce qu'elle contient",
+     "c3": "Taille"
+    },
+    "r6": {
+     "at": 6,
+     "c1": "Un tour de collecte (2)",
+     "c2": "400 situations par cœur sur 4 cœurs. À chaque décision : 4 conduites et 2 à 4 tirs au hasard, plus le tir préféré du réseau",
+     "c3": "environ 250 000 exemples"
+    },
+    "r7": {
+     "at": 7,
+     "c1": "Un exemple (3)",
+     "c2": "Ce qu'elle voyait, le geste essayé, but ou non, action finie ou non, la situation d'arrivée, et deux aides : images avant la frappe, gardien qui touche le ballon",
+     "c3": "1 ligne par geste essayé"
+    },
+    "r8": {
+     "at": 8,
+     "c1": "Poids du réseau",
+     "c2": "2 couches de 48 pour lire chaque joueuse, mise en commun (somme et maximum), 5 couches de 128, 27 sorties",
+     "c3": "0,7 Mo"
+    },
+    "r9": {
+     "at": 9,
+     "c1": "Banc (5)",
+     "c2": "640 situations jamais vues : buts, durée, « annoncé contre réel », et le réseau précédent sur les mêmes situations",
+     "c3": "1 tableau"
+    }
+   },
+   "size": "body",
+   "type": "table",
+   "x": 0,
+   "y": 940
+  },
+  "e3": {
+   "size": "title",
+   "text": "Pastille Foot · du jeu à la décision",
+   "type": "text",
+   "x": 0,
+   "y": -230
+  },
+  "e30": {
+   "h": 850,
+   "text": "B · Tout ce qu'elle voit (les entrées du réseau)",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 1300
+  },
+  "e31": {
+   "cols": {
+    "c1": {
+     "at": 1,
+     "w": 60
+    },
+    "c2": {
+     "at": 2,
+     "w": 230
+    },
+    "c3": {
+     "at": 3,
+     "w": 470
+    },
+    "c4": {
+     "at": 4,
+     "w": 150
+    },
+    "c5": {
+     "at": 5,
+     "w": 250
+    }
+   },
+   "rows": {
+    "r1": {
+     "at": 1,
+     "c1": "N°",
+     "c2": "Sur qui",
+     "c3": "Donnée",
+     "c4": "Type",
+     "c5": "Unité"
+    },
+    "r10": {
+     "at": 10,
+     "c1": "9",
+     "c2": "Chaque autre joueuse",
+     "c3": "Où elle est par rapport à elle, vers le but",
+     "c4": "nombre",
+     "c5": "px, divisé par 150"
+    },
+    "r11": {
+     "at": 11,
+     "c1": "10",
+     "c2": "Chaque autre joueuse",
+     "c3": "Où elle est par rapport à elle, en travers",
+     "c4": "nombre",
+     "c5": "px, divisé par 150"
+    },
+    "r12": {
+     "at": 12,
+     "c1": "11",
+     "c2": "Chaque autre joueuse",
+     "c3": "Sa distance à la ligne de but",
+     "c4": "nombre",
+     "c5": "px, divisé par 100"
+    },
+    "r13": {
+     "at": 13,
+     "c1": "12",
+     "c2": "Chaque autre joueuse",
+     "c3": "Sa hauteur sur le terrain",
+     "c4": "nombre",
+     "c5": "px, divisé par 100"
+    },
+    "r14": {
+     "at": 14,
+     "c1": "13",
+     "c2": "Chaque autre joueuse",
+     "c3": "Sa vitesse vers le but",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    },
+    "r15": {
+     "at": 15,
+     "c1": "14",
+     "c2": "Chaque autre joueuse",
+     "c3": "Sa vitesse en travers",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    },
+    "r16": {
+     "at": 16,
+     "c1": "15",
+     "c2": "Chaque autre joueuse",
+     "c3": "C'est la gardienne adverse",
+     "c4": "oui ou non",
+     "c5": "1 ou 0"
+    },
+    "r17": {
+     "at": 17,
+     "c1": "16",
+     "c2": "Chaque autre joueuse",
+     "c3": "C'est une défenseuse",
+     "c4": "oui ou non",
+     "c5": "1 ou 0"
+    },
+    "r18": {
+     "at": 18,
+     "c1": "17",
+     "c2": "Chaque autre joueuse",
+     "c3": "C'est une partenaire",
+     "c4": "oui ou non",
+     "c5": "1 ou 0"
+    },
+    "r2": {
+     "at": 2,
+     "c1": "1",
+     "c2": "Elle",
+     "c3": "Sa distance à la ligne de but adverse",
+     "c4": "nombre",
+     "c5": "px, divisé par 300"
+    },
+    "r3": {
+     "at": 3,
+     "c1": "2",
+     "c2": "Elle",
+     "c3": "Sa hauteur sur le terrain (0 = l'axe du but)",
+     "c4": "nombre",
+     "c5": "px, divisé par 150"
+    },
+    "r4": {
+     "at": 4,
+     "c1": "3",
+     "c2": "Elle",
+     "c3": "Sa vitesse vers le but",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    },
+    "r5": {
+     "at": 5,
+     "c1": "4",
+     "c2": "Elle",
+     "c3": "Sa vitesse en travers",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    },
+    "r6": {
+     "at": 6,
+     "c1": "5",
+     "c2": "Le ballon",
+     "c3": "Où il est par rapport à elle, vers le but",
+     "c4": "nombre",
+     "c5": "px, divisé par 30"
+    },
+    "r7": {
+     "at": 7,
+     "c1": "6",
+     "c2": "Le ballon",
+     "c3": "Où il est par rapport à elle, en travers",
+     "c4": "nombre",
+     "c5": "px, divisé par 30"
+    },
+    "r8": {
+     "at": 8,
+     "c1": "7",
+     "c2": "Le ballon",
+     "c3": "Sa vitesse vers le but",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    },
+    "r9": {
+     "at": 9,
+     "c1": "8",
+     "c2": "Le ballon",
+     "c3": "Sa vitesse en travers",
+     "c4": "nombre",
+     "c5": "px par image, divisé par 3"
+    }
+   },
+   "size": "body",
+   "type": "table",
+   "x": 24,
+   "y": 1340
+  },
+  "e32": {
+   "size": "body",
+   "text": "Les lignes 9 à 17 sont répétées pour chaque autre joueuse : avec une seule, le réseau lit 8 + 9 = 17 nombres.\n\nTout est tourné pour qu'elle attaque vers la droite. L'origine est le centre du but attaqué.\n\nLes divisions (par 300, 150, 30, 3) ne sont qu'un changement d'unité, pour que les nombres tournent autour de 1. Elles ne dépendent pas de la taille du terrain.\n\nAucun calcul fait à la main.",
+   "type": "text",
+   "wrap": 250,
+   "x": 1220,
+   "y": 1340
+  },
+  "e33": {
+   "h": 460,
+   "text": "C · La structure du réseau",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 2200
+  },
+  "e34": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Chaque autre joueuse**\n9 nombres",
+   "type": "shape",
+   "w": 190,
+   "x": 24,
+   "y": 2344
+  },
+  "e35": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Lecture d'une joueuse**\n2 couches de 48, les mêmes pour toutes",
+   "type": "shape",
+   "w": 190,
+   "x": 278,
+   "y": 2344
+  },
+  "e36": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Mise en commun**\nsomme et maximum : 96 nombres",
+   "type": "shape",
+   "w": 190,
+   "x": 532,
+   "y": 2344
+  },
+  "e37": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Assemblage**\n8 + 96 = 104 nombres",
+   "type": "shape",
+   "w": 190,
+   "x": 786,
+   "y": 2344
+  },
+  "e38": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Tronc**\n5 couches de 128",
+   "type": "shape",
+   "w": 190,
+   "x": 1040,
+   "y": 2344
+  },
+  "e39": {
+   "color": "green",
+   "h": 110,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Elle et le ballon**\n8 nombres",
+   "type": "shape",
+   "w": 190,
+   "x": 24,
+   "y": 2510
+  },
+  "e4": {
+   "size": "body",
+   "text": "Le nouveau joueur, et rien d'autre. Deux circuits. En haut, l'entraînement : on fait jouer des situations, on en tire des exemples, on en fait un réseau, et on recommence. En bas, le jeu : toutes les 10 images la joueuse regarde, le réseau note chaque geste, elle joue le mieux noté. Le seul lien entre les deux est le fichier de poids. Plus bas, le détail de chaque brique du jeu : tout ce qu'elle voit (B), la structure du réseau (C), les 27 choix (D), les gestes écrits et les commandes du moteur (E). Un seul terrain : 1 520 × 680 px. État au 13 décembre 2026 : étapes 1 et 2 passées, étape 3 au plafond ; les réseaux ont appris sur l'ancien terrain et sont à réentraîner.",
+   "type": "text",
+   "wrap": 1500,
+   "x": 0,
+   "y": -160
+  },
+  "e40": {
+   "color": "green",
+   "h": 90,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**19 notes de tir**\nde 0 à 1",
+   "type": "shape",
+   "w": 190,
+   "x": 1294,
+   "y": 2240
+  },
+  "e41": {
+   "color": "green",
+   "h": 90,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**8 notes de conduite**\nde 0 à 1",
+   "type": "shape",
+   "w": 190,
+   "x": 1294,
+   "y": 2354
+  },
+  "e42": {
+   "color": "blue",
+   "h": 150,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Aides**\nà l'entraînement seulement : images avant la frappe, le gardien touche",
+   "type": "shape",
+   "w": 190,
+   "x": 1294,
+   "y": 2468
+  },
+  "e43": {
+   "from": "e34",
+   "fromSide": "right",
+   "to": "e35",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e44": {
+   "from": "e35",
+   "fromSide": "right",
+   "to": "e36",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e45": {
+   "from": "e36",
+   "fromSide": "right",
+   "to": "e37",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e46": {
+   "from": "e39",
+   "fromSide": "right",
+   "to": "e37",
+   "toSide": "bottom",
+   "type": "arrow"
+  },
+  "e47": {
+   "from": "e37",
+   "fromSide": "right",
+   "to": "e38",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e48": {
+   "from": "e38",
+   "fromSide": "right",
+   "to": "e40",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e49": {
+   "from": "e38",
+   "fromSide": "right",
+   "to": "e41",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e5": {
+   "color": "blue",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**1. Situations**\nLes exercices du labo. Le départ est tiré au sort : où elle est, où est le ballon, sa vitesse.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 24,
+   "y": 100
+  },
+  "e50": {
+   "dash": true,
+   "from": "e38",
+   "fromSide": "right",
+   "to": "e42",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e51": {
+   "size": "body",
+   "text": "Environ 86 000 poids. La lecture d'une joueuse est la même pour toutes : le réseau marche avec 1 autre joueuse comme avec 11.",
+   "type": "text",
+   "wrap": 700,
+   "x": 278,
+   "y": 2250
+  },
+  "e52": {
+   "h": 330,
+   "text": "D · Les 27 choix possibles",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 2730
+  },
+  "e53": {
+   "cols": {
+    "c1": {
+     "at": 1,
+     "w": 330
+    },
+    "c2": {
+     "at": 2,
+     "w": 110
+    },
+    "c3": {
+     "at": 3,
+     "w": 450
+    },
+    "c4": {
+     "at": 4,
+     "w": 560
+    }
+   },
+   "fills": {
+    "r4": {
+     "c1": "gray",
+     "c2": "gray",
+     "c3": "gray",
+     "c4": "gray"
+    }
+   },
+   "rows": {
+    "r1": {
+     "at": 1,
+     "c1": "Geste",
+     "c2": "Combien",
+     "c3": "Ce qu'on règle",
+     "c4": "Valeurs possibles"
+    },
+    "r2": {
+     "at": 2,
+     "c1": "Tirer vers un point du but",
+     "c2": "19",
+     "c3": "La hauteur du point visé sur la ligne de but (0 = le centre du but)",
+     "c4": "De −72 à +72 px, un point tous les 8 px. Le but va de −90 à +90."
+    },
+    "r3": {
+     "at": 3,
+     "c1": "Amener le ballon dans une direction",
+     "c2": "8",
+     "c3": "La direction (0° = droit vers le but)",
+     "c4": "0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°"
+    },
+    "r4": {
+     "at": 4,
+     "c1": "Pas encore au menu",
+     "c2": "",
+     "c3": "Passer, contrôler, temporiser, protéger le ballon",
+     "c4": "Prévu avec l'étape 4 (une partenaire)"
+    }
+   },
+   "size": "body",
+   "type": "table",
+   "x": 24,
+   "y": 2760
+  },
+  "e54": {
+   "h": 780,
+   "text": "E · La structure des gestes écrits",
+   "type": "container",
+   "w": 1504,
+   "x": 0,
+   "y": 3130
+  },
+  "e55": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Tirer vers un point**\nReçoit le point visé, 15 px derrière la ligne de but.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 24,
+   "y": 3190
+  },
+  "e56": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Se place**\nElle contourne le ballon pour se mettre dans l'axe ballon → point visé : 1 à 39 images, plus si le ballon roule.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 388,
+   "y": 3190
+  },
+  "e57": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Frappe**\nDès qu'elle est alignée, à pleine force : 6 px par image ajoutés au ballon, dans l'axe joueuse → ballon.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 752,
+   "y": 3190
+  },
+  "e58": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Commandes envoyées**\nDirection de course · frappe : oui · force : 100 %",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 1116,
+   "y": 3190
+  },
+  "e59": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Amener le ballon dans une direction**\nReçoit la direction, changée en un point à 150 px du ballon.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 24,
+   "y": 3360
+  },
+  "e6": {
+   "color": "blue",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**2. Collecte**\nLe réseau du moment joue, avec 30 % de hasard. À chaque décision, on copie le jeu et on essaie 5 à 9 gestes.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 328,
+   "y": 100
+  },
+  "e60": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Anticipe**\nElle simule une vingtaine d'images d'avance pour choisir sa course. Pour tourner, elle fait le tour du ballon.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 388,
+   "y": 3360
+  },
+  "e61": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Pousse du corps**\nPas de frappe : le ballon avance par contact. 2,16 px par image en ligne droite, bien moins dès qu'elle tourne.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 752,
+   "y": 3360
+  },
+  "e62": {
+   "color": "green",
+   "h": 140,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**Commandes envoyées**\nDirection de course · frappe : non · amorti : 1",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 300,
+   "x": 1116,
+   "y": 3360
+  },
+  "e63": {
+   "from": "e55",
+   "fromSide": "right",
+   "to": "e56",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e64": {
+   "from": "e56",
+   "fromSide": "right",
+   "to": "e57",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e65": {
+   "from": "e57",
+   "fromSide": "right",
+   "to": "e58",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e66": {
+   "from": "e59",
+   "fromSide": "right",
+   "to": "e60",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e67": {
+   "from": "e60",
+   "fromSide": "right",
+   "to": "e61",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e68": {
+   "from": "e61",
+   "fromSide": "right",
+   "to": "e62",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "e69": {
+   "size": "large",
+   "text": "Les commandes que le moteur accepte, à chaque image",
+   "type": "text",
+   "x": 24,
+   "y": 3550
+  },
+  "e7": {
+   "color": "blue",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**3. Exemples**\nCe qu'elle voyait, le geste essayé, ce qui s'est passé. Tir : but ou non. Conduite : la situation 10 images après.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 632,
+   "y": 100
+  },
+  "e70": {
+   "cols": {
+    "c1": {
+     "at": 1,
+     "w": 260
+    },
+    "c2": {
+     "at": 2,
+     "w": 230
+    },
+    "c3": {
+     "at": 3,
+     "w": 560
+    },
+    "c4": {
+     "at": 4,
+     "w": 400
+    }
+   },
+   "rows": {
+    "r1": {
+     "at": 1,
+     "c1": "Commande",
+     "c2": "Type",
+     "c3": "Valeurs",
+     "c4": "Qui s'en sert"
+    },
+    "r2": {
+     "at": 2,
+     "c1": "Direction de course",
+     "c2": "direction (2 nombres)",
+     "c3": "Une direction, ou rien pour ne pas accélérer",
+     "c4": "Tous les gestes"
+    },
+    "r3": {
+     "at": 3,
+     "c1": "Frappe",
+     "c2": "oui ou non",
+     "c3": "Elle ne part que si le ballon est à moins de 4 px du contact",
+     "c4": "Tir (et passe, plus tard)"
+    },
+    "r4": {
+     "at": 4,
+     "c1": "Force de la frappe",
+     "c2": "nombre",
+     "c3": "De 35 % à 100 %, soit 2,1 à 6 px par image ajoutés au ballon",
+     "c4": "Tir : 100 %"
+    },
+    "r5": {
+     "at": 5,
+     "c1": "Amorti (n'est plus une commande)",
+     "c2": "règle du jeu",
+     "c3": "Depuis le 13 décembre : rebond fixe et bas (0,05) pour tout contact joueuse-ballon, le même pour tout le monde",
+     "c4": "Personne ne le choisit"
+    },
+    "r6": {
+     "at": 6,
+     "c1": "Contact orienté (éteint)",
+     "c2": "direction + 2 nombres",
+     "c3": "N'existe plus dans le jeu depuis le 13 décembre : le ballon part toujours dans l'axe du contact ou de la frappe",
+     "c4": "Personne"
+    }
+   },
+   "size": "body",
+   "type": "table",
+   "x": 24,
+   "y": 3610
+  },
+  "e71": {
+   "size": "body",
+   "text": "Chaque note est la chance, de 0 à 1, que l'action finisse en but si elle entreprend ce geste maintenant.",
+   "type": "text",
+   "wrap": 1450,
+   "x": 24,
+   "y": 2990
+  },
+  "e72": {
+   "size": "body",
+   "text": "**À ajouter : les murs**",
+   "type": "text",
+   "wrap": 250,
+   "x": 1220,
+   "y": 1700
+  },
+  "e73": {
+   "cols": {
+    "c1": {
+     "at": 1,
+     "w": 250
+    }
+   },
+   "fills": {
+    "r2": {
+     "c1": "yellow"
+    },
+    "r3": {
+     "c1": "yellow"
+    },
+    "r4": {
+     "c1": "yellow"
+    }
+   },
+   "rows": {
+    "r1": {
+     "at": 1,
+     "c1": "Prévu, pas encore dans le réseau"
+    },
+    "r2": {
+     "at": 2,
+     "c1": "Sa distance au mur du haut (nombre, px)"
+    },
+    "r3": {
+     "at": 3,
+     "c1": "Sa distance au mur du bas (nombre, px)"
+    },
+    "r4": {
+     "at": 4,
+     "c1": "Sa distance au mur derrière elle (nombre, px)"
+    }
+   },
+   "size": "body",
+   "type": "table",
+   "x": 1220,
+   "y": 1740
+  },
+  "e74": {
+   "size": "small",
+   "text": "Décidé le 13 décembre. Il faudra réentraîner de zéro.",
+   "type": "text",
+   "wrap": 250,
+   "x": 1220,
+   "y": 2010
+  },
+  "e8": {
+   "color": "blue",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**4. Entraînement**\nUn tir vaut son résultat. Une conduite vaut 98 % de la meilleure note dans la situation d'arrivée.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 936,
+   "y": 100
+  },
+  "e9": {
+   "color": "blue",
+   "h": 190,
+   "kind": "rounded",
+   "size": "body",
+   "text": "**5. Banc**\nLe nouveau réseau joue seul des situations jamais vues. On compte les buts et on compare au réseau précédent.",
+   "textAlign": "left",
+   "type": "shape",
+   "w": 240,
+   "x": 1240,
+   "y": 100
+  }
+ }
+}

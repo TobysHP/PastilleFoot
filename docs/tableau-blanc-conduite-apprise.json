@@ -1,0 +1,441 @@
+{
+ "e75": {
+  "type": "text",
+  "x": 0,
+  "y": 0,
+  "text": "Pastille Foot · la conduite apprise",
+  "size": "title"
+ },
+ "e76": {
+  "type": "text",
+  "x": 0,
+  "y": 76,
+  "wrap": 1480,
+  "text": "Un réseau de neurones apprend à conduire le ballon d'un point A à un point B avec les cinq touches du jeu, et rien d'autre. Il apprend par paliers, du plus simple au plus dur. Chaque palier est entraîné sur GitHub et n'est gardé que s'il fait mieux que le geste écrit sans rien perdre des paliers précédents. Au 13 décembre : les règles sont fixées, aucun palier n'est commencé, le prochain pas est le palier 0."
+ },
+ "e77": {
+  "type": "container",
+  "x": 0,
+  "y": 200,
+  "w": 430,
+  "h": 290,
+  "text": "Les règles du jeu"
+ },
+ "e78": {
+  "type": "text",
+  "x": 24,
+  "y": 224,
+  "wrap": 382,
+  "text": "- **Cinq touches**, rien d'autre : haut, bas, gauche, droite, frappe\n- Chaque touche est **dosée de 0 à 1** (pas encore dans le moteur)\n- La frappe part **dans l'axe** joueuse → ballon\n- Rebond joueuse-ballon **fixe et bas**, le même pour tout le monde\n- Pas de contact orienté, pas d'amorti commandé"
+ },
+ "e79": {
+  "type": "container",
+  "x": 470,
+  "y": 200,
+  "w": 1030,
+  "h": 290,
+  "text": "Le circuit, à chaque image"
+ },
+ "e80": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 494,
+  "y": 232,
+  "w": 200,
+  "h": 88,
+  "hollow": true,
+  "stroke": "ink",
+  "size": "body",
+  "text": "Décision (plus tard) : choisit le geste et le point B"
+ },
+ "e81": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 760,
+  "y": 232,
+  "w": 200,
+  "h": 88,
+  "color": "blue",
+  "size": "body",
+  "text": "**Réseau de conduite**\nà entraîner, palier par palier"
+ },
+ "e82": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 1026,
+  "y": 232,
+  "w": 210,
+  "h": 88,
+  "color": "gray",
+  "size": "body",
+  "text": "Cinq touches, de 0 à 1 : haut, bas, gauche, droite, frappe"
+ },
+ "e83": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 1302,
+  "y": 232,
+  "w": 174,
+  "h": 88,
+  "color": "gray",
+  "size": "body",
+  "text": "Moteur du jeu"
+ },
+ "e84": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 760,
+  "y": 384,
+  "w": 476,
+  "h": 82,
+  "color": "gray",
+  "size": "body",
+  "text": "Ce qu'elle voit : sa vitesse, le ballon, le point B, les murs, la défenseuse"
+ },
+ "e85": {
+  "type": "arrow",
+  "from": "e80",
+  "to": "e81",
+  "fromSide": "right",
+  "toSide": "left",
+  "dash": true
+ },
+ "e86": {
+  "type": "arrow",
+  "from": "e81",
+  "to": "e82",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e87": {
+  "type": "arrow",
+  "from": "e82",
+  "to": "e83",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e88": {
+  "type": "arrow",
+  "from": "e84",
+  "to": "e81",
+  "fromSide": "top",
+  "toSide": "bottom"
+ },
+ "e89": {
+  "type": "arrow",
+  "from": "e83",
+  "to": "e84",
+  "fromSide": "bottom",
+  "toSide": "right"
+ },
+ "e90": {
+  "type": "container",
+  "x": 0,
+  "y": 570,
+  "w": 1500,
+  "h": 1000,
+  "text": "Le plan : six paliers, du plus simple au plus dur"
+ },
+ "e91": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 24,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "orange",
+  "size": "body",
+  "text": "**0 · Préalable**\nprochain pas"
+ },
+ "e92": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 276,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "gray",
+  "size": "body",
+  "text": "**1 · À l'arrêt**\nballon au pied"
+ },
+ "e93": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 528,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "gray",
+  "size": "body",
+  "text": "**2 · Lancée**\nchanger de cap"
+ },
+ "e94": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 780,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "gray",
+  "size": "body",
+  "text": "**3 · Ballon qui arrive**\ncontrôle en mouvement"
+ },
+ "e95": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 1032,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "gray",
+  "size": "body",
+  "text": "**4 · Mur, puis coin**\njouer avec le mur"
+ },
+ "e96": {
+  "type": "shape",
+  "kind": "rounded",
+  "x": 1284,
+  "y": 594,
+  "w": 188,
+  "h": 96,
+  "color": "gray",
+  "size": "body",
+  "text": "**5 · Sous pression**\nune défenseuse la suit"
+ },
+ "e97": {
+  "type": "arrow",
+  "from": "e91",
+  "to": "e92",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e98": {
+  "type": "arrow",
+  "from": "e92",
+  "to": "e93",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e99": {
+  "type": "arrow",
+  "from": "e93",
+  "to": "e94",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e100": {
+  "type": "arrow",
+  "from": "e94",
+  "to": "e95",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e101": {
+  "type": "arrow",
+  "from": "e95",
+  "to": "e96",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e102": {
+  "type": "table",
+  "x": 24,
+  "y": 730,
+  "size": "body",
+  "cols": {
+   "c1": {
+    "at": 1,
+    "w": 170
+   },
+   "c2": {
+    "at": 2,
+    "w": 350
+   },
+   "c3": {
+    "at": 3,
+    "w": 350
+   },
+   "c4": {
+    "at": 4,
+    "w": 350
+   },
+   "c5": {
+    "at": 5,
+    "w": 232
+   }
+  },
+  "rows": {
+   "r1": {
+    "at": 1,
+    "c1": "Palier",
+    "c2": "La situation",
+    "c3": "Ce qu'elle doit apprendre",
+    "c4": "Chiffre à battre",
+    "c5": "État"
+   },
+   "r2": {
+    "at": 2,
+    "c1": "0 · Préalable",
+    "c2": "Les cinq touches dosées dans le moteur ; l'exercice de chaque palier visible dans le labo",
+    "c3": "Rien : on prépare le terrain",
+    "c4": "Les résultats d'aujourd'hui tiennent avec les nouvelles règles",
+    "c5": "À faire, prochain pas"
+   },
+   "r3": {
+    "at": 3,
+    "c1": "1 · À l'arrêt",
+    "c2": "Ballon au contact, un point B dans n'importe quelle direction",
+    "c3": "Partir vite et passer derrière le ballon",
+    "c4": "Le geste écrit sur les mêmes trajets",
+    "c5": "À faire"
+   },
+   "r4": {
+    "at": 4,
+    "c1": "2 · Lancée",
+    "c2": "Elle a de l'élan ; B devant, sur le côté ou derrière",
+    "c3": "Changer de cap sans s'arrêter",
+    "c4": "Le geste écrit : 27 images perdues à 30°, 109 à 90°, 164 au demi-tour",
+    "c5": "À faire"
+   },
+   "r5": {
+    "at": 5,
+    "c1": "3 · Ballon qui arrive",
+    "c2": "Le ballon roule vers elle, elle sait déjà où aller",
+    "c3": "Le contrôle en mouvement : la première touche emmène vers B",
+    "c4": "À mesurer avec les gestes écrits",
+    "c5": "À faire"
+   },
+   "r6": {
+    "at": 6,
+    "c1": "4 · Mur, puis coin",
+    "c2": "Face à un mur ou dans un coin, B à l'opposé",
+    "c3": "Pousser le ballon contre le mur, s'écarter, repartir",
+    "c4": "Le geste écrit, qui ne se sert pas des murs",
+    "c5": "À faire"
+   },
+   "r7": {
+    "at": 7,
+    "c1": "5 · Sous pression",
+    "c2": "Une défenseuse la suit et la pousse, sans barrer le chemin",
+    "c3": "Protéger le ballon et s'adapter : dribbler",
+    "c4": "À mesurer avec le geste écrit",
+    "c5": "À faire"
+   }
+  },
+  "fills": {
+   "r2": {
+    "c5": "orange"
+   }
+  }
+ },
+ "e103": {
+  "type": "text",
+  "x": 24,
+  "y": 1170,
+  "text": "Chaque palier, dans cet ordre",
+  "size": "large"
+ },
+ "e104": {
+  "type": "shape",
+  "kind": "pill",
+  "x": 24,
+  "y": 1226,
+  "w": 300,
+  "h": 64,
+  "color": "gray",
+  "size": "body",
+  "text": "1 · Fiche validée par Pierre"
+ },
+ "e105": {
+  "type": "shape",
+  "kind": "pill",
+  "x": 388,
+  "y": 1226,
+  "w": 300,
+  "h": 64,
+  "color": "gray",
+  "size": "body",
+  "text": "2 · Entraînement sur GitHub"
+ },
+ "e106": {
+  "type": "shape",
+  "kind": "pill",
+  "x": 752,
+  "y": 1226,
+  "w": 300,
+  "h": 64,
+  "color": "gray",
+  "size": "body",
+  "text": "3 · Mesure sur des trajets jamais vus"
+ },
+ "e107": {
+  "type": "shape",
+  "kind": "pill",
+  "x": 1116,
+  "y": 1226,
+  "w": 300,
+  "h": 64,
+  "color": "gray",
+  "size": "body",
+  "text": "4 · Visible dans le labo, à côté du geste écrit"
+ },
+ "e108": {
+  "type": "arrow",
+  "from": "e104",
+  "to": "e105",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e109": {
+  "type": "arrow",
+  "from": "e105",
+  "to": "e106",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e110": {
+  "type": "arrow",
+  "from": "e106",
+  "to": "e107",
+  "fromSide": "right",
+  "toSide": "left"
+ },
+ "e111": {
+  "type": "text",
+  "x": 24,
+  "y": 1314,
+  "wrap": 1440,
+  "text": "Chaque palier garde à l'entraînement les situations des paliers précédents : un réseau ne sait jouer que ce qu'il a vu. Le réseau voit les mêmes choses du palier 1 au palier 5, murs et défenseuse compris (à vide quand il n'y en a pas)."
+ },
+ "e112": {
+  "type": "text",
+  "x": 24,
+  "y": 1392,
+  "text": "Question ouverte",
+  "size": "large",
+  "groups": [
+   "e115"
+  ]
+ },
+ "e113": {
+  "type": "text",
+  "x": 24,
+  "y": 1444,
+  "wrap": 900,
+  "text": "Un palier est passé quand elle arrive au moins aussi souvent que le geste écrit, plus vite que lui, et sans reculer sur les paliers précédents. D'accord ?",
+  "groups": [
+   "e115"
+  ]
+ },
+ "e114": {
+  "type": "text",
+  "x": 24,
+  "y": 1500,
+  "wrap": 900,
+  "text": "",
+  "placeholder": "Oui, ou la règle que tu préfères",
+  "groups": [
+   "e115"
+  ]
+ }
+}
