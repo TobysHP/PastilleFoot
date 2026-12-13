@@ -1137,7 +1137,7 @@
   DR.condAB = {
     label: 'De A à B', timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, qui: true, n: 8, after: 45, mode: 'point', AB,
     desc: 'Le geste de conduite, seul : on impose un point B à la joueuse et on chronomètre. B apparaît à 60, 150, 250 ou 400 px du ballon, devant, sur le côté ou derrière ; six fois sur dix elle est déjà lancée. '
-      + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Huit trajets. « Qui joue » : le geste écrit (du code, rien d\'appris), le geste appris (un réseau de neurones, premier essai du 13 décembre, pas encore au niveau), ou les deux sur les mêmes trajets.',
+      + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Huit trajets. C\'est le geste écrit qui joue (du code, rien d\'appris). Quand un geste appris sera chargé, une ligne « Qui joue » permettra de le voir à côté.',
     build(rng) { const sits = []; for (let i = 0; i < DR.condAB.n; i++) { let L = null; while (!L) L = layoutAB(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
     teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
     setup(d) {

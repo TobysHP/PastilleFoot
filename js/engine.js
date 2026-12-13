@@ -3,7 +3,7 @@
 (function () {
   const PF = (window.PF = window.PF || {});
   // Modules mis de côté pour l'instant (le code reste, on les réactivera plus tard)
-  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false };
+  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false, orient: false };   // orient : le « contact orienté » (pousser le ballon vers une direction choisie). Décision de Pierre, 13 décembre 2026 : cette mécanique n'existe pas dans le jeu. Le ballon part dans l'axe du contact ou de la frappe ; seuls le corps, le déplacement et l'amorti l'orientent. Le code reste, éteint.
 
   const F = {
     W: 760, H: 340,          // demi-largeur / demi-hauteur du terrain standard : 1 520 × 680 px (décision du 13 décembre 2026 : un seul terrain, l'ancien « +17 % » ; l'ancien terrain 650 × 290 reste dans SIZES[1], il ne sert plus)
@@ -138,7 +138,7 @@
       a.vx += nx * j * a.inv; a.vy += ny * j * a.inv; b.vx -= nx * j * b.inv; b.vy -= ny * j * b.inv;
       // Contrôle orienté : le joueur dirige sa prise de balle vers pl.orient (qualité pl.orientQ). Impossible de
       // diriger le ballon « à travers » son propre corps : il faut être placé du bon côté du ballon.
-      if (pl && ball.r === F.BR && pl.orient && pl.ctrl > 0) {
+      if (PF.config.orient && pl && ball.r === F.BR && pl.orient && pl.ctrl > 0) {   // éteint : voir PF.config.orient
         const sgn = pl === a ? -1 : 1, pbx = nx * sgn, pby = ny * sgn;             // joueur → ballon
         const dot = pl.orient.x * pbx + pl.orient.y * pby, q = pl.orientQ * Math.max(0, Math.min(1, (dot + 0.3) / 0.8));
         if (q > 0) {

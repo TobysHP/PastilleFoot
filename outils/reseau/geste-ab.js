@@ -1,6 +1,6 @@
 // Collecte d'exemples pour le geste appris « amener le ballon vers un point B » (js/geste-vers.js), dans l'exercice du labo « De A à B » (condAB).
 //   node geste-ab.js sortie [N=8000] [poids.json] [EPS=0.12]      → sortie.q.bin (et sortie.v.bin si VW=1)
-// On joue l'exercice. À chaque décision (toutes les 3 images), une situation sur PREC est enregistrée : on en fait 54 copies, une par touche possible,
+// On joue l'exercice. À chaque décision (toutes les 3 images), une situation sur PREC est enregistrée : on en fait 36 copies, une par touche possible,
 // on joue la touche pendant 3 images et on note où elle mène (situation d'arrivée, ou fin : arrivée en B = 1, ballon perdu ou hors temps = 0).
 // Qui fait avancer l'exercice entre deux enregistrements : le geste écrit (une fois sur PW, toujours s'il n'y a pas de poids) ou le geste appris,
 // avec de temps en temps (EPS) une touche au hasard tenue 1 à 5 décisions, pour visiter des situations que ni l'un ni l'autre ne produit.
@@ -38,7 +38,7 @@ if (require.main === module) {
       if (d.phase !== 'play') { d.impose = null; d.appris = false; DR.tick(d); continue; }
       if (k % REP === 0) {
         if (burst > 0) burst--; else if (R() < EPS) { burst = Math.floor(R() * 5); cur = Math.floor(R() * NA); } else cur = -1;
-        if (R() < PREC) {                                      // on enregistre cette situation : les 54 touches essayées chacune sur une copie
+        if (R() < PREC) {                                      // on enregistre cette situation : les touches essayées chacune sur une copie
           let off = nq * RECQ; bq.set(vue(d), off); off += NO;
           for (let a = 0; a < NA; a++) { const c = copie(d), r = essai(c, a); if (r) { bq[off + NO] = 1; bq[off + NO + 1] = r.ok ? 1 : 0; } else bq.set(vue(c), off); off += NO + 2; }
           nq++;

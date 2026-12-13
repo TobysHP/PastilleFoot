@@ -1,5 +1,5 @@
 # Entraîne le geste appris « amener le ballon vers un point B » (js/geste-vers.js) sur les exemples de geste-ab.js.
-# Pour chaque situation, les 54 touches ont été essayées pendant une décision (3 images) : on connaît la situation d'arrivée, ou la fin du trajet.
+# Pour chaque situation, les 36 touches ont été essayées pendant une décision (3 images) : on connaît la situation d'arrivée, ou la fin du trajet.
 # La note d'une touche = 1 si elle arrive en B, 0 si le ballon est perdu, sinon GAMMA x la note de la situation d'arrivée.
 # La note de la situation d'arrivée :
 #   - au premier tour d'un apprentissage parti de zéro : ce que vaut le geste écrit depuis là (réseau « V », appris sur les fichiers .v.bin) ;
@@ -12,7 +12,7 @@
 import sys, os, json, time, numpy as np, torch, torch.nn as nn
 torch.manual_seed(1); torch.set_num_threads(int(os.environ.get('THREADS', '2')))
 out, files = sys.argv[1], sys.argv[2:]
-NO, NA = 8, 54; REC = NO + NA * (NO + 2)
+NK = 4; NO, NA = 8, 9 * NK; REC = NO + NA * (NO + 2)   # 9 courses x 4 façons de toucher (contact simple, amorti, frappe à 35 ou 60 %) ; plus de contact orienté depuis le 13 décembre
 ITERS = int(os.environ.get('ITERS', '40')); PAS = int(os.environ.get('PAS', '200')); LOT = int(os.environ.get('LOT', '512')); SUB = int(os.environ.get('SUB', '20000'))
 HH = int(os.environ.get('H', '128')); DEPTH = int(os.environ.get('DEPTH', '3')); GAMMA = float(os.environ.get('GAMMA', '0.985')); LR = float(os.environ.get('LR', '1e-3'))
 NOTE = os.environ.get('NOTE', 'progres'); PRIME = float(os.environ.get('PRIME', '5')); PERTE = float(os.environ.get('PERTE', '10'))
@@ -21,7 +21,7 @@ DEPART = os.environ.get('DEPART'); V0 = int(os.environ.get('V0', '0' if (DEPART 
 D = np.concatenate([np.fromfile(f + '.q.bin', np.float32).reshape(-1, REC) for f in files]); N = len(D)
 O = torch.tensor(D[:, :NO]); X = torch.tensor(D[:, NO:].reshape(N, NA, NO + 2)); O2, TM, TV = X[:, :, :NO].contiguous(), X[:, :, NO], X[:, :, NO + 1]
 # symétrie gauche / droite par rapport à l'axe ballon → B : la course k devient 8 - k (0 et 4 inchangées, 8 = rien), la façon de toucher ne change pas
-perm = torch.tensor([kk * 9 + (m if m in (0, 4, 8) else 8 - m) for kk in range(6) for m in range(9)])
+perm = torch.tensor([kk * 9 + (m if m in (0, 4, 8) else 8 - m) for kk in range(NK) for m in range(9)])
 def flip(o): o = o.clone(); o[..., [1, 3, 5]] *= -1; return o
 # chemin gagné vers B pendant la décision, en px par image (la distance ballon → B est la 8e entrée, en unités de 150 px) ; à l'arrivée, il reste 25 px
 RW = (O[:, None, 7] - O2[:, :, 7]) * 150 / 3 * (1 - TM) + TM * (TV * ((O[:, None, 7] * 150 - 25).clamp(min=0) / 3 + PRIME) - (1 - TV) * PERTE)
