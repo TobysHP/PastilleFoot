@@ -5,6 +5,9 @@
 // EXO peut nommer plusieurs exercices (« cond1,cond2 ») : les passages d'une génération alternent entre eux, pour qu'un palier garde les précédents.
 //   node es.js entraine sortie.json     variables : MINUTES (5), EXO (cond1), POP (32 paires), PASSAGES (2 par variante, 8 trajets chacun), SIGMA (0.1), PAS (0.03),
 //                                       COUCHES (32,32), GRAINE (1), DEPART (poids de départ), COEURS, TMAX (400 à l'entraînement)
+//   MUR_OBLIGE=1 (à l'entraînement) : face à un bord (cond4), une arrivée ne compte que si elle a frappé le ballon et qu'il a touché le mur avant d'arriver ;
+//                                       sinon l'arrivée vaut 0,95, moins que n'importe quelle arrivée par le mur. Idée de Pierre (13 décembre, 19 h 17) : un tour
+//                                       où elle est obligée de jouer avec le mur, pour que ce jeu ne soit pas abandonné tant qu'il est maladroit ; le tour suivant est libre.
 //   node es.js mesure poids.json [N=100] [S0=1000000]    → arrivées, ballons perdus, images, par angle (N passages de 8 trajets, jamais vus)
 //   node es.js elargit src.json dst.json   → le même réseau avec des couches plus larges (COUCHES=64,64) : les neurones ajoutés ne pèsent rien au départ, il joue donc exactement pareil
 //   node es.js bilan                    → sur GitHub : mesure chaque réseau de calcul/out sur les graines 5 000 000+, garde le meilleur dans calcul/resultats/<nom>/
@@ -20,12 +23,13 @@ const gauss = (R) => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * 
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 // un passage de l'exercice (8 trajets) joué par le réseau th ; renvoie les trajets avec leur note
 function passage(th, T, graine, exo) {
-  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = []; let n = 0, garde = 0, dB = 0, d0 = null;
+  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = !!process.env.MUR_OBLIGE, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, frappe = false, mur = false;
   while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
     if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, d.B, null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; } else d.impose = CT.ZERO;
     DR.tick(d);
+    if (d.phase === 'play') { if (p.lock) frappe = true; if (frappe && (Math.abs(b.y) >= PF.F.H - rb - 0.01 || Math.abs(b.x) >= PF.F.W - rb - 0.01)) mur = true; }   // elle a frappé, puis le ballon a touché un bord
     if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = Math.max(-1, Math.min(1, (d0 - Math.min(fin, dB + 6)) / d0)); d0 = null;   // d0 : distance du ballon à B au départ du trajet
-      out.push({ ...r, exo, note: r.ok ? 2 - r.t / CT.TMAX : prog - (r.lost ? 0.3 : 0) }); }
+      out.push({ ...r, exo, parMur: mur, note: r.ok ? (OBL && r.fam === 'mur' && !mur ? 0.95 : 2 - r.t / CT.TMAX) : prog - (r.lost ? 0.3 : 0) }); frappe = false; mur = false; }
   }
   return out;
 }
@@ -77,14 +81,14 @@ if (!isMainThread) {                                         // un ouvrier : il 
   const N = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   for (const exo of EXOS) { const M = mesure(N.theta, N.tailles, +process.argv[4] || 100, +process.argv[5] || 1000000, exo);
   console.log(`${exo} · ${ligne(M)}`);
-  for (const fam of ['mur', 'coin']) { const c = M.rows.filter((r) => r.fam === fam), o = c.filter((r) => r.ok); if (c.length) console.log(`   ${fam === 'coin' ? 'dans un coin  ' : 'face à un bord'} : ${o.length} arrivées sur ${c.length} · ${c.filter((r) => r.lost).length} ballons perdus` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images` : '')); }
+  for (const fam of ['mur', 'coin']) { const c = M.rows.filter((r) => r.fam === fam), o = c.filter((r) => r.ok); if (c.length) console.log(`   ${fam === 'coin' ? 'dans un coin  ' : 'face à un bord'} : ${o.length} arrivées sur ${c.length} · ${c.filter((r) => r.lost).length} ballons perdus` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images` : '') + ` · jeu avec le mur dans ${c.filter((r) => r.parMur).length} trajets` + (o.some((r) => r.parMur) ? ` (${(o.filter((r) => r.parMur).reduce((s, r) => s + r.t, 0) / o.filter((r) => r.parMur).length).toFixed(0)} images)` : '')); }
   for (const a of CT.ANG) { const c = M.rows.filter((r) => r.ang === a), o = c.filter((r) => r.ok); if (c.length) console.log(`   B à ${String(a).padStart(3)}° : ${String(o.length).padStart(3)} arrivées sur ${String(c.length).padStart(3)}` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images, ${(o.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / o.length).toFixed(1)} fois une course sans ballon` : '')); } }
 } else if (process.argv[2] === 'bilan') {
   const D = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../calcul/conduite.json'), 'utf8')), dir = path.resolve(__dirname, '../../calcul/out'), res = path.resolve(__dirname, '../../calcul/resultats', D.nom); fs.mkdirSync(res, { recursive: true });
   const EX = (D.exo || 'cond1').split(',');
   const L = fs.readdirSync(dir).filter((f) => /^poids-.*\.json$/.test(f)).map((f) => { const N = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), Ms = EX.map((e) => mesure(N.theta, N.tailles, 100, 5000000, e)); fs.copyFileSync(path.join(dir, f), path.join(res, f)); return { nom: f.replace(/^poids-|\.json$/g, ''), N, Ms, note: Ms.reduce((s, M) => s + M.note, 0) }; }).sort((a, b) => b.note - a.note);
-  let md = `# Conduite apprise · entraînement « ${D.nom} »\n\nExercices ${EX.join(' + ')}, ${D.minutes} minutes par variante. Mesure : 800 trajets jamais vus par exercice (graines 5 000 001 à 5 000 100). Pour chaque exercice : arrivées sur 800 · ballons perdus · images quand elle arrive · fois une course sans ballon.\n\n| Variante | Générations | ${EX.join(' | ')} |\n|---|---|${EX.map(() => '---|').join('')}\n`;
-  for (const { nom, N, Ms } of L) md += `| ${nom} | ${N.meta.generations} | ${Ms.map((M) => `${M.ok} · ${M.perdus} · ${M.ok ? M.images.toFixed(0) : '–'} · ${M.ok ? M.rapport.toFixed(1) : '–'}`).join(' | ')} |\n`;
+  let md = `# Conduite apprise · entraînement « ${D.nom} »\n\nExercices ${EX.join(' + ')}, ${D.minutes} minutes par variante. Mesure : 800 trajets jamais vus par exercice (graines 5 000 001 à 5 000 100). Pour chaque exercice : arrivées sur 800 · ballons perdus · images quand elle arrive · fois une course sans ballon.\n\n| Variante | Générations | ${EX.join(' | ')} | Face à un bord : arrivées · images · trajets joués avec le mur |\n|---|---|${EX.map(() => '---|').join('')}---|\n`;
+  for (const { nom, N, Ms } of L) md += `| ${nom} | ${N.meta.generations} | ${Ms.map((M) => `${M.ok} · ${M.perdus} · ${M.ok ? M.images.toFixed(0) : '–'} · ${M.ok ? M.rapport.toFixed(1) : '–'}`).join(' | ')} | ${(() => { const i = EX.indexOf('cond4'); if (i < 0) return '–'; const c = Ms[i].rows.filter((r) => r.fam === 'mur'), o = c.filter((r) => r.ok); return `${o.length} sur ${c.length} · ${o.length ? (o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0) : '–'} · ${c.filter((r) => r.parMur).length}`; })()} |\n`;
   if (L.length) { fs.copyFileSync(path.join(res, 'poids-' + L[0].nom + '.json'), path.join(res, 'meilleur.json')); md += `\nMeilleur : ${L[0].nom}.\n`; }
   fs.writeFileSync(path.join(res, 'bilan.md'), md); console.log(md);
 } else if (process.argv[2] === 'job') {                       // sur GitHub : la variante n° i de calcul/conduite.json

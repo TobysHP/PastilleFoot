@@ -1,81 +1,100 @@
 {
- "nom": "palier4-4-mur",
+ "nom": "palier4-5-mur-oblige",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 30,
+ "minutes": 45,
  "variantes": [
   {
-   "nom": "suite",
+   "nom": "large-pas008",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "31"
+    "GRAINE": "41",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   },
   {
-   "nom": "sigma10",
+   "nom": "large-pas015",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "42",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
+   }
+  },
+  {
+   "nom": "large-pas03",
+   "env": {
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
     "SIGMA": "0.1",
     "PAS": "0.03",
-    "GRAINE": "32"
+    "GRAINE": "43",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   },
   {
-   "nom": "sigma20",
+   "nom": "large-pas015-2",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "33"
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "44",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   },
   {
-   "nom": "mur-x3",
+   "nom": "large-mur-x3",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "34",
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "45",
     "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
    }
   },
   {
-   "nom": "mur-seul",
+   "nom": "large-mur-x3-pas03",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "COUCHES": "64,64",
     "SIGMA": "0.1",
     "PAS": "0.03",
-    "GRAINE": "35",
-    "EXO": "cond4"
+    "GRAINE": "46",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
    }
   },
   {
-   "nom": "mur-seul-sigma20",
+   "nom": "petit-pas008",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "36",
-    "EXO": "cond4"
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "47",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   },
   {
-   "nom": "mur-seul-zero",
+   "nom": "petit-pas015",
    "env": {
+    "MUR_OBLIGE": "1",
+    "DEPART": "outils/conduite/poids/imite-mur.json",
     "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "37",
-    "EXO": "cond4"
-   }
-  },
-  {
-   "nom": "mur-seul-zero-2",
-   "env": {
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "38",
-    "EXO": "cond4"
+    "PAS": "0.015",
+    "GRAINE": "48",
+    "EXO": "cond1,cond2,cond3,cond4,cond4"
    }
   }
  ]
