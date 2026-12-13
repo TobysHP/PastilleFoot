@@ -22,17 +22,26 @@ function pilote(p, b, phi, k) {
 }
 // Joue des passages d'un exercice. qui(ctx) renvoie les touches ; vu(ctx, touches) est appelé à chaque image jouée. ctx : { d, m, p, b, i (n° du trajet), g, frappe (a-t-elle déjà frappé), img }
 function joue(exo, graines, qui, vu) { const rows = [];
-  for (const g of graines) { Math.random = mulberry(g + 17); const d = DR.create(exo, prof(), g * 7919, {}), m = d.m, p = m.players[0], b = m.ball; let n = 0, garde = 0; const ctx = { d, m, p, b, g, i: 0, frappe: false, img: 0 };
+  for (const g of graines) { Math.random = mulberry(g + 17); const d = DR.create(exo, prof(), g * 7919, {}), m = d.m, p = m.players[0], b = m.ball; let n = 0, garde = 0; const ctx = { d, m, p, b, g, i: 0, frappe: false, img: 0, tFrappe: -1 };
     while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
-      if (d.phase === 'play') { if (p.lock) ctx.frappe = true; const t = qui(ctx); d.impose = t; if (vu) vu(ctx, t); ctx.img++; } else d.impose = CT.ZERO;
-      DR.tick(d); if (p.lock && d.phase === 'play') ctx.frappe = true;
-      if (d.results.length > n) { rows.push({ ...d.results[n], g, i: n, cle: g + ':' + n }); n++; ctx.i = n; ctx.frappe = false; ctx.img = 0; } } }
+      if (d.phase === 'play') { if (p.lock && !ctx.frappe) { ctx.frappe = true; ctx.tFrappe = ctx.img; } const t = qui(ctx); d.impose = t; if (vu) vu(ctx, t); ctx.img++; } else d.impose = CT.ZERO;
+      DR.tick(d); if (p.lock && d.phase === 'play' && !ctx.frappe) { ctx.frappe = true; ctx.tFrappe = ctx.img; }
+      if (d.results.length > n) { rows.push({ ...d.results[n], g, i: n, cle: g + ':' + n }); n++; ctx.i = n; ctx.frappe = false; ctx.img = 0; ctx.tFrappe = -1; } } }
   return rows; }
 const lit = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), reseau = (N) => (c) => C.touchesAvec(N.theta, N.tailles, c.m, c.p, c.d.B, null);
 // l'expert d'une situation : le pilote jusqu'à la frappe si une frappe a été retenue pour elle, sinon (et ensuite) le réseau d'origine
 // où est B par rapport au mur le plus proche du ballon : côté (le long du mur) et profondeur (vers l'intérieur)
 function geo(b, B) { const horiz = F.W - Math.abs(b.x) < F.H - Math.abs(b.y), nx = horiz ? Math.sign(b.x) : 0, ny = horiz ? 0 : Math.sign(b.y); return { tB: (B.x - b.x) * -ny + (B.y - b.y) * nx, nB: -((B.x - b.x) * nx + (B.y - b.y) * ny) }; }
-const expert = (N0, choix) => (c) => { const ch = choix[c.g + ':' + c.i]; return ch && !c.frappe && c.img < 90 ? pilote(c.p, c.b, ch.phi * RAD, ch.k) : C.touchesAvec(N0.theta, N0.tailles, c.m, c.p, c.d.B, null); };
+// (idée de Pierre, 13 décembre, 21 h 30 : la passe au mur, puis courir vers B et recevoir le ballon dans sa course) : après la frappe, si la situation a un « tw »,
+// elle court droit vers B pendant tw images sans s'occuper du ballon, puis le réseau d'origine le prend comme un ballon qui arrive.
+const expert = (N0, choix) => (c) => { const ch = choix[c.g + ':' + c.i];
+  if (ch && !c.frappe && c.img < 90) return pilote(c.p, c.b, ch.phi * RAD, ch.k);
+  if (ch && ch.tw && c.frappe && c.img - c.tFrappe < ch.tw) { const B = c.d.B, l = H(B.x - c.p.x, B.y - c.p.y) || 1; return vers((B.x - c.p.x) / l, (B.y - c.p.y) / l, 0); }
+  return C.touchesAvec(N0.theta, N0.tailles, c.m, c.p, c.d.B, null); };
+// suit un trajet : le ballon a-t-il touché le mur après une frappe, et quelle part du chemin vers B avait-il faite quand elle l'a retouché (1 si elle ne l'a retouché qu'à l'arrivée)
+const suivi = (S) => (c) => { const k = c.g + ':' + c.i, p = c.p, b = c.b, B = c.d.B; let s = S[k]; if (!s) s = S[k] = { d0: H(b.x - B.x, b.y - B.y), mur: -1, fait: null };
+  if (c.frappe && s.mur < 0 && (Math.abs(b.y) >= F.H - 10.01 || Math.abs(b.x) >= F.W - 10.01)) s.mur = c.img;
+  if (s.mur >= 0 && s.fait === null && c.img > s.mur + 2 && H(b.x - p.x, b.y - p.y) <= 25.7) s.fait = (s.d0 - H(b.x - B.x, b.y - B.y)) / s.d0; };
 
 module.exports = { joue, pilote, expert, reseau, lit, vers, F, RAD, C, DR, CT, PHIS, KS, H };
 const mode = require.main === module ? process.argv[2] : null;
@@ -46,6 +55,24 @@ if (mode === 'choix') {
   fs.writeFileSync(process.argv[4], JSON.stringify({ meta: { source: process.argv[3], passages: NG, graine0: S0, marge }, choix }));
   console.log(`${nm} situations face à un bord (réseau seul ${(sT / nm).toFixed(0)} images) · une frappe retenue pour ${ng} (gain d'au moins ${marge} images) : ${(s0 / ng).toFixed(0)} → ${(s1 / ng).toFixed(0)} images · toutes situations ${((sT - s0 + s1) / nm).toFixed(0)} images`);
   console.log('frappes retenues (axe du côté de B · force) :', Object.entries(cpt).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, n]) => `${c} : ${n}`).join(' ; '));
+}
+if (mode === 'choix2') {   // la meilleure « frappe forte contre le mur, puis réception en course » de chaque situation face à un bord
+  const N0 = lit(process.argv[3]), NG = +process.argv[5] || 120, S0 = +process.argv[6] || 20000000, graines = []; for (let g = S0 + 1; g <= S0 + NG; g++) graines.push(g);
+  const TIERS = +process.env.TIERS || 1 / 3, KS2 = [0.6, 0.8, 1], TWS = [0, 15, 30, 45, 60, 80];
+  const cote = {}, base = joue('cond4', graines, reseau(N0), (c) => { if (c.img === 0) cote[c.g + ':' + c.i] = geo(c.b, c.d.B).tB < 0 ? -1 : 1; }), libre = {}, pierre = {}; for (const r of base) { libre[r.cle] = { t: r.ok ? r.t : 9999, e: null }; pierre[r.cle] = { t: 9999, e: null }; }
+  for (const ph of PHIS) for (const k of KS2) for (const tw of TWS) { const tous = {}, S = {}; for (const r of base) if (r.fam === 'mur') tous[r.cle] = { phi: cote[r.cle] * ph, k, tw };
+    for (const r of joue('cond4', graines, expert(N0, tous), suivi(S))) { if (r.fam !== 'mur' || !r.ok) continue; const s = S[r.cle], fait = s.mur < 0 ? -1 : s.fait === null ? 1 : s.fait;
+      if (r.t < libre[r.cle].t) libre[r.cle] = { t: r.t, e: tous[r.cle], fait }; if (fait >= TIERS && r.t < pierre[r.cle].t) pierre[r.cle] = { t: r.t, e: tous[r.cle], fait }; } }
+  const murs = base.filter((r) => r.fam === 'mur'), moy = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length, t0 = (r) => (r.ok ? r.t : 600), marge = +process.env.MARGE || 5, choix = {}, cpt = {};
+  for (const r of murs) { const b = pierre[r.cle]; if (b.e && b.t <= t0(r) - marge) { choix[r.cle] = { ...b.e, t: b.t, t0: t0(r), fait: +b.fait.toFixed(2) }; const c = `${Math.abs(b.e.phi)}° · ${100 * b.e.k} % · ${b.e.tw} im`; cpt[c] = (cpt[c] || 0) + 1; } }
+  let autre = ''; if (process.env.COMPARE) { const Nc = lit(process.env.COMPARE), rc = joue('cond4', graines, reseau(Nc)).filter((r) => r.fam === 'mur'); autre = ` · ${path.basename(process.env.COMPARE)} : ${moy(rc, t0).toFixed(0)} images`; }
+  fs.writeFileSync(process.argv[4], JSON.stringify({ meta: { source: process.argv[3], passages: NG, graine0: S0, marge, tiers: TIERS }, choix }));
+  const nc = Object.keys(choix).length;
+  console.log(`${murs.length} situations face à un bord · réseau de départ seul : ${moy(murs, t0).toFixed(0)} images${autre}`);
+  console.log(`meilleure frappe sans condition : ${moy(murs, (r) => Math.min(t0(r), libre[r.cle].t)).toFixed(0)} images · meilleure frappe où le ballon fait au moins ${(100 * TIERS).toFixed(0)} % du chemin avant qu'elle le retouche : ${moy(murs, (r) => Math.min(t0(r), pierre[r.cle].t)).toFixed(0)} images`);
+  console.log(`exemples retenus (ce jeu-là, gain d'au moins ${marge} images) : ${nc} situations sur ${murs.length} · ${moy(murs.filter((r) => choix[r.cle]), t0).toFixed(0)} → ${moy(murs.filter((r) => choix[r.cle]), (r) => choix[r.cle].t).toFixed(0)} images · part du chemin faite par le ballon avant la reprise : ${(100 * moy(Object.values(choix), (c) => c.fait)).toFixed(0)} %`);
+  for (const D of [150, 250, 400]) { const c = murs.filter((r) => r.D === D); console.log(`   B à ${D} px : réseau seul ${moy(c, t0).toFixed(0)} · sans condition ${moy(c, (r) => Math.min(t0(r), libre[r.cle].t)).toFixed(0)} · passe au mur puis réception ${moy(c, (r) => Math.min(t0(r), pierre[r.cle].t)).toFixed(0)} · exemples retenus ${c.filter((r) => choix[r.cle]).length} sur ${c.length} · course sans ballon ${(D / 2.75).toFixed(0)}`); }
+  console.log('exemples les plus fréquents (axe · force · course vers B avant de s\'occuper du ballon) :', Object.entries(cpt).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([c, n]) => `${c} : ${n}`).join(' ; '));
 }
 if (mode === 'apprend') {
   const N0 = lit(process.argv[3]), CH = lit(process.argv[4]), choix = CH.choix, out = process.argv[5], TOURS = +process.argv[6] || 3, T = N0.tailles, n = N0.theta.length, L = T.length - 1;
