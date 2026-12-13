@@ -1,13 +1,13 @@
 {
-  "nom": "palier1-1",
-  "exo": "cond1",
+  "nom": "palier2-1",
+  "exo": "cond1,cond2",
   "minutes": 8,
   "variantes": [
-    { "nom": "base", "env": { "GRAINE": "1" } },
-    { "nom": "base-2", "env": { "GRAINE": "2" } },
-    { "nom": "grand", "env": { "COUCHES": "64,64", "GRAINE": "3" } },
-    { "nom": "pop64", "env": { "POP": "64", "GRAINE": "4" } },
-    { "nom": "sigma05", "env": { "SIGMA": "0.05", "GRAINE": "5" } },
-    { "nom": "pas-fort", "env": { "PAS": "0.06", "GRAINE": "6" } }
+    { "nom": "suite", "env": { "DEPART": "outils/conduite/poids/palier1-1.json", "SIGMA": "0.05", "GRAINE": "1" } },
+    { "nom": "suite-2", "env": { "DEPART": "outils/conduite/poids/palier1-1.json", "SIGMA": "0.05", "GRAINE": "2" } },
+    { "nom": "suite-sigma10", "env": { "DEPART": "outils/conduite/poids/palier1-1.json", "SIGMA": "0.1", "GRAINE": "3" } },
+    { "nom": "suite-pop64", "env": { "DEPART": "outils/conduite/poids/palier1-1.json", "SIGMA": "0.05", "POP": "64", "GRAINE": "4" } },
+    { "nom": "suite-pas-doux", "env": { "DEPART": "outils/conduite/poids/palier1-1.json", "SIGMA": "0.05", "PAS": "0.015", "GRAINE": "5" } },
+    { "nom": "zero", "env": { "SIGMA": "0.05", "GRAINE": "6" } }
   ]
 }
