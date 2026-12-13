@@ -1,16 +1,17 @@
 {
- "nom": "etape2-geste-1",
- "etape": 2,
+ "nom": "etape3-1",
+ "etape": 3,
  "minutes": 240,
  "episodes": 400,
  "fenetre": 5,
  "variantes": [
-  { "nom": "geste-doux", "depart": "outils/reseau/poids/etape2.json", "env": { "GESTE": 1, "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003 } },
-  { "nom": "geste-base", "depart": "outils/reseau/poids/etape2.json", "env": { "GESTE": 1, "GAMMA": 0.98, "EPS": 0.3 } },
-  { "nom": "geste-doux-presse", "depart": "outils/reseau/poids/etape2.json", "env": { "GESTE": 1, "GAMMA": 0.97, "EPS": 0.3, "LR": 0.0003 } },
-  { "nom": "geste-doux-plus-de-gestes", "depart": "outils/reseau/poids/etape2.json", "env": { "GESTE": 1, "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003, "NT": 4, "NC": 6 } },
-  { "nom": "geste-zero", "depart": null, "env": { "GESTE": 1, "GAMMA": 0.98, "EPS": 0.3 } },
-  { "nom": "geste-zero-grand", "depart": null, "env": { "GESTE": 1, "GAMMA": 0.98, "EPS": 0.3, "HE": 48, "HT": 160, "DEPTH": 4 } }
+  { "nom": "e3-profond", "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0005, "HE": 48, "HT": 128, "DEPTH": 5 } },
+  { "nom": "e3-profond-doux", "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003, "HE": 48, "HT": 128, "DEPTH": 5 } },
+  { "nom": "e3-profond-plus-de-gestes", "depart": "calcul/resultats/etape2-1/poids-zero-profond-meilleur.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0005, "HE": 48, "HT": 128, "DEPTH": 5, "NT": 4, "NC": 6 } },
+  { "nom": "e3-doux", "depart": "calcul/resultats/etape2-1/poids-doux-dernier.json", "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0003 } },
+  { "nom": "e3-zero-profond", "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0005, "HE": 48, "HT": 128, "DEPTH": 5 } },
+  { "nom": "e2-16-directions-profond", "etape": 2, "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3, "LR": 0.0005, "HE": 48, "HT": 128, "DEPTH": 5, "ND": 16, "NC": 6 } },
+  { "nom": "e2-16-directions", "etape": 2, "depart": null, "env": { "GAMMA": 0.98, "EPS": 0.3, "ND": 16, "NC": 6 } }
  ],
- "bilan": { "passages": 80, "exercices": ["fin10:cache"] }
+ "bilan": { "passages": 80, "exercices": ["fin10", "fin11", "fin10:cache"] }
 }
