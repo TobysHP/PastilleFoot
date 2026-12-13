@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SHOWN = ['reaction', 'technique', 'vitesse', 'anticipation', 'vision'];   // attributs qui comptent en conduite seul
   const X = {
-    cat: 'gestesNJ', sub: 'conduite', key: 'condAB', qui: 'deux', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
+    cat: 'gestesNJ', sub: 'conduite', key: 'cond1', qui: 'deux', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
     prof: P.makePlayer('Testeur', 3, 100, 0)
   };
   P.setOverall(X.prof, 100);                     // par défaut : joueur parfait (la référence)
@@ -89,6 +89,11 @@
   const TL = { n: 0, max: 0, cps: [], drag: false };
   const live = () => !!X.run && (!X.run.done || (X.run2 && !X.run2.done));
   function step() {                                                              // une image, sur les deux terrains s'il y en a deux
+    if (D.DRILLS[X.key].clavier && !X.run.done) {                                // exercice joué au clavier
+      const direct = TL.n >= TL.max, T = direct ? touchesClavier() : (X.journal[TL.n] || [0, 0, 0, 0, 0]);   // en direct : le clavier ; en revenant en arrière : ce qui a été joué
+      if (direct && X.run.phase === 'play' && X.run.phaseT === 0 && !T.some((v) => v > 0)) return false;     // chaque trajet attend la première touche
+      X.journal[TL.n] = T; X.run.clavier = T;
+    }
     if (TL.n % 30 === 0 && !TL.cps.some((c) => c.n === TL.n)) {
       TL.cps.push({ n: TL.n, a: deepClone(X.run), b: X.run2 ? deepClone(X.run2) : null, rng: RNG.s });
       if (TL.cps.length > 260) TL.cps = TL.cps.filter((c, i) => i === 0 || i > 130 || i % 2 === 0);   // on éclaircit les plus anciennes
@@ -113,9 +118,20 @@
   $('tlBack').addEventListener('click', () => seek(TL.n - 60));
   $('tlFwd').addEventListener('click', () => seek(Math.min(TL.max, TL.n + 60)));
   addEventListener('keydown', (e) => {   // flèches gauche / droite : une image ; avec Maj : une seconde
-    if (document.body.dataset.tab !== 'ex' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
+    if (document.body.dataset.tab !== 'ex' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || '')) || D.DRILLS[X.key].clavier) return;   // exercice joué au clavier : les flèches sont ses touches
     if (e.key === 'ArrowLeft') { seek(TL.n - (e.shiftKey ? 60 : 1)); e.preventDefault(); } else if (e.key === 'ArrowRight') { e.shiftKey ? $('tlFwd').click() : $('tlNext').click(); e.preventDefault(); }
   });
+
+  /* ---------- Le clavier joue (exercices qui le proposent) ----------
+     Les cinq touches du jeu : flèches ou ZQSD pour courir, Espace pour frapper. Un clavier ne dose pas : avec Maj, les touches comptent pour 50 %. */
+  const KB = { h: 0, b: 0, g: 0, d: 0, f: 0, maj: 0 }, KEY = { ArrowUp: 'h', ArrowDown: 'b', ArrowLeft: 'g', ArrowRight: 'd', z: 'h', w: 'h', s: 'b', q: 'g', a: 'g', d: 'd', ' ': 'f' };
+  const kb = (e, v) => {
+    if (e.key === 'Shift') { KB.maj = v; return; }
+    if (document.body.dataset.tab !== 'ex' || !D.DRILLS[X.key].clavier || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName || '')) return;
+    const k = KEY[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k) return; KB[k] = v; e.preventDefault();
+  };
+  addEventListener('keydown', (e) => kb(e, 1)); addEventListener('keyup', (e) => kb(e, 0)); addEventListener('blur', () => { for (const k in KB) KB[k] = 0; });
+  const touchesClavier = () => { const i = KB.maj ? 0.5 : 1; return [KB.h * i, KB.b * i, KB.g * i, KB.d * i, KB.f * i]; };
 
   /* ---------- Essai visible ---------- */
   // Choix du jeu de réglages de l'IA (comparer visuellement un résultat d'optimisation, même refusé)
@@ -135,7 +151,7 @@
   $('exSet').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (!b) return; X.set = b.dataset.set; PF.applyParamSet(X.set); renderSets(); newRun(); $('serie').innerHTML = ''; });
   renderSets();
   function newRun() {
-    X.run = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel });
+    X.run = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); X.journal = [];
     // comparaison : le même parcours, joué en même temps avec un autre jeu de réglages (réglages propres à ce terrain)
     X.run2 = null;
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }

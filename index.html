@@ -211,10 +211,11 @@ body.excmp .exgrid .pitch{max-width:880px}
       <div class="exhud"><span id="exClock">0.0 s</span><span id="exPen"></span><span id="exInfo"></span></div>
       <div class="exfluid" id="exFluid"></div>
       <div class="tl" role="group" aria-label="Revenir en arrière"><button class="btn" id="tlBack" title="Reculer d’une seconde (Maj + flèche gauche)">−1 s</button><button class="btn" id="tlPrev" title="Image précédente (flèche gauche)">◀ image</button><input type="range" id="tlBar" min="0" max="0" value="0" step="1" aria-label="Instant affiché"><button class="btn" id="tlNext" title="Image suivante (flèche droite)">image ▶</button><button class="btn" id="tlFwd" title="Avancer d’une seconde (Maj + flèche droite)">+1 s</button><span id="tlLab">0,00 s</span></div>
-      <div class="legend"><label><input type="checkbox" id="exAides" checked> Notes du réseau</label>
+      <div class="legend"><label class="masque"><input type="checkbox" id="exAides" checked> Notes du réseau</label>
         <label class="masque">Carte <select id="exValue" aria-label="Carte affichée sur le terrain"><option value="">masquée</option><option value="dyn:1">Valeur dynamique</option><option value="ctl">Maîtrise du terrain</option><option value="rt">Chemins du porteur</option><option value="pv:30">Prévision à 0,5 s</option><option value="pv:60">Prévision à 1 s</option><option value="dm">Où se démarquer</option><option value="fixe:1">Valeur fixe</option></select></label>
         <span class="masque">Jaune épais : action choisie · couleurs rouge → vert : options et leur chance de réussite estimée · flèche blanche : ce qu'il fera s'il reçoit · pointillés fins : où il se déplace.</span>
-        <span>Rayons autour du ballon : les 8 conduites · cases sur la ligne de but : les 19 tirs · du rouge au vert : la note du réseau (chance que l'action finisse en but, en %) · jaune : le geste choisi. Conduite de A à B : cercle jaune = zone d'arrivée, pointillé = ligne droite du ballon à B.</span></div>
+        <span class="masque">Rayons autour du ballon : les 8 conduites · cases sur la ligne de but : les 19 tirs · du rouge au vert : la note du réseau (chance que l'action finisse en but, en %) · jaune : le geste choisi. Conduite de A à B : cercle jaune = zone d'arrivée, pointillé = ligne droite du ballon à B.</span>
+        <span>Cercle jaune : la zone d'arrivée autour de B · pointillé : la ligne droite du ballon à B · pavé en haut à gauche : les cinq touches et leur intensité · au clavier : flèches ou ZQSD, Espace pour frapper, Maj pour doser à 50 %.</span></div>
     </div>
     <div class="pitch" id="exPitch2" hidden>
       <div class="cmptag" id="exTag2"></div>

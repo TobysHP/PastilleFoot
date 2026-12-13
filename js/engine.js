@@ -3,7 +3,10 @@
 (function () {
   const PF = (window.PF = window.PF || {});
   // Modules mis de côté pour l'instant (le code reste, on les réactivera plus tard)
-  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false, orient: false, rebond: { e: 0.05, lat: 0 } };
+  PF.config = { coach: false, gestes: false, mpc: true, mpcMatch: false, orient: false, rebond: { e: 0.05, lat: 0 }, touches: true };
+  // touches : le jeu aux cinq touches dosées (décision de Pierre, 13 décembre 2026). Chaque joueuse donne { t: [haut, bas, gauche, droite, frappe] }, cinq nombres
+  // de 0 à 1, et le moteur ne lit rien d'autre : les anciennes commandes (dx, dy, k, power, ctrl) sont ignorées, donc les gestes écrits ne jouent plus.
+  // false rétablit l'ancien moteur, pour rejouer les mesures d'avant.
   // rebond : le rebond d'un contact joueuse-ballon, fixe et bas pour tout le monde (décision de Pierre, 13 décembre 2026), comme sur les terrains de foot
   // réaliste de Haxball qui baissent le coefficient de rebond des joueurs. Il remplace l'amorti commandé par les gestes (ctrl), que le moteur n'écoute plus ;
   // lat : part du glissement sur le côté absorbée (0 : rien, comme dans Haxball). null rétablit l'ancien amorti commandé.   // orient : le « contact orienté » (pousser le ballon vers une direction choisie). Décision de Pierre, 13 décembre 2026 : cette mécanique n'existe pas dans le jeu. Le ballon part dans l'axe du contact ou de la frappe ; seuls le corps, le déplacement et l'amorti l'orientent. Le code reste, éteint.
@@ -208,13 +211,25 @@
     m.lastTouch = p;
   }
 
-  const ZERO = { dx: 0, dy: 0, k: false };
+  const ZERO = { dx: 0, dy: 0, k: false }, ZT = [0, 0, 0, 0, 0];
   function step(m, inputs) {
     if (m.over) return;
     m.events.length = 0; m.tick++;
     const b = m.ball, active = m.phase === 'play';
     for (const p of m.players) {
       const inp = active ? (inputs[p.id] || ZERO) : ZERO;
+      if (PF.config.touches) {
+        // Les cinq touches dosées. Direction à X % : même accélération qu'à fond, mais seulement jusqu'à X % de la vitesse maximale (deux directions ensemble :
+        // diagonale, sans aller plus vite qu'avec une seule). Baisser l'intensité ne freine pas : le frottement ramène à la nouvelle vitesse.
+        // Frappe à X % : X % de l'impulsion la plus forte, dans l'axe joueuse → ballon ; appuyée à partir de 0,10 ; il faut la relâcher avant de refrapper.
+        const T = inp.t || ZT, c = (x) => (x > 0 ? (x < 1 ? x : 1) : 0), f = c(T[4]), k = f >= 0.1, a = k ? p.acc * 0.7 : p.acc, dx = c(T[3]) - c(T[2]), dy = c(T[1]) - c(T[0]), l = Math.hypot(dx, dy);
+        p.ctrl = 0; p.orient = null; p.orientQ = 0; p.orientS = 0; p.touches = T;
+        if (l > 1e-9) { const X = l < 1 ? l : 1, ux = dx / l, uy = dy / l, add = Math.max(0, Math.min(a, X * a / (1 - p.damp) - (p.vx * ux + p.vy * uy))); p.vx += ux * add; p.vy += uy * add; }
+        if (!k) p.lock = false;
+        p.kicking = k && !p.lock;
+        if (p.kicking) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d - p.r - b.r < F.KDIST && d > 0) { const pw = f * p.kick; b.vx += (b.x - p.x) / d * pw; b.vy += (b.y - p.y) / d * pw; p.lock = true; p.kicking = false; touch(m, p, true); } }
+        continue;
+      }
       const l = Math.hypot(inp.dx, inp.dy), a = inp.k ? p.acc * 0.7 : p.acc;
       p.ctrl = inp.ctrl || 0; p.orient = inp.orient || null; p.orientQ = inp.orientQ || 0; p.orientS = inp.orientS || 0;
       if (l) { p.vx += inp.dx / l * a; p.vy += inp.dy / l * a; }
