@@ -1180,8 +1180,9 @@
   /* ---------- La passe apprise (13 décembre 2026, paliers proposés par Pierre) ----------
      Même fabrique que la conduite, avec une partenaire à la place du point B. Les paliers de passe portent les numéros 11, 12… (11 = palier 1 de la passe).
        palier 1, à l'arrêt vers partenaire immobile : ballon au contact devant elle, partenaire immobile à distance variable (80 à 500 px), dans n'importe quelle direction.
-     Passe réussie (Pierre, 20 h 51) : le ballon touche la partenaire ; on demande en plus qu'il ne soit plus « à elle » (passeuse à plus de 45 px du ballon), sinon
-     pousser le ballon jusque dans les pieds de la partenaire compterait comme une passe. Pas de règle de ballon perdu. 600 images : manquée.
+     Passe réussie (Pierre, 20 h 51) : le ballon touche la partenaire, rien de plus. J'avais ajouté « passeuse à plus de 45 px du ballon » pour qu'un ballon poussé
+     jusque dans les pieds ne compte pas ; retiré à 21 h 05 sur l'avis de Pierre : on optimise le temps, et une passe est toujours plus rapide qu'une conduite.
+     Pas de règle de ballon perdu. 600 images : manquée.
      Le repère de temps est le vol du ballon seul après une frappe à fond (r.vol, en images) : 5,94 px par image au départ, 1 % perdu à chaque image. */
   const volBallon = (dist) => { const a = dist / 594; return a >= 0.985 ? 420 : Math.log(1 - a) / Math.log(0.99); };
   const layoutPasse = (palier) => (rng) => {
@@ -1205,7 +1206,7 @@
     const O = DR[key] = {
       label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: passe ? 'passe' : 'conduite',
       desc: passe ? txt + ' Huit passes. « Qui joue » : le réseau de passe, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
-        + 'Passe réussie : le ballon touche la partenaire alors que la passeuse est à plus de 45 px de lui. La frappe part toujours dans l\'axe elle → ballon : pour passer sur le côté ou derrière, il faut d\'abord se replacer.'
+        + 'Passe réussie : le ballon touche la partenaire. La frappe part toujours dans l\'axe elle → ballon : pour passer sur le côté ou derrière, il faut d\'abord se replacer.'
         : txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
         + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de ' + (palier === 4 ? '250 px d\'elle : perdu (elle a le droit de jouer avec le mur).' : '60 px d\'elle : perdu.'),
       build(rng) { const sits = [], lay = passe ? layoutPasse(palier) : layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
@@ -1241,9 +1242,9 @@
         const dpb = hyp(b.x - p.x, b.y - p.y);
         if (!d.touche && m.lastTouch === p) d.touche = true;
         const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
-        if (passe) {   // passe réussie : le ballon touche la partenaire, et il n'est plus à la passeuse
+        if (passe) {   // passe réussie : le ballon touche la partenaire
           const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
-          if (touchee && dpb > CT.PRES) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
+          if (touchee) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
           if (d.phaseT >= CT.TMAX) return fin({ out: 'Manquée' });
           return;
         }
