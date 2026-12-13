@@ -1174,11 +1174,12 @@
         resetHist(m); d.trail.length = 0; d.brs[p.id].action = { type: 'support', spot: L.B, label: '' };
         Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO });
       },
-      // qui tient les touches : un outil (d.impose), sinon le clavier du labo (d.clavier, que la page renseigne à chaque image)
+      // qui tient les touches : un outil (d.impose), le réseau de conduite (d.reseau), sinon le clavier du labo (d.clavier, que la page renseigne à chaque image)
       think(d) {
         const m = d.m, p = m.players[0], L = d.L.sits[d.rep], inp = [];
         let T = CT.ZERO;
         if (d.impose) T = d.impose;
+        else if (L && d.phase === 'play' && d.reseau && PF.conduite && PF.conduite.pret()) T = PF.conduite.touches(m, p, d.B, null);   // le réseau de conduite (js/conduite-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
         d.touches = T; inp[p.id] = { t: T }; inp[m.players[1].id] = { t: CT.ZERO };
         return inp;
