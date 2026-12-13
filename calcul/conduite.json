@@ -1,75 +1,80 @@
 {
- "nom": "palier4-2",
+ "nom": "palier4-3",
  "exo": "cond1,cond2,cond3,cond4",
  "minutes": 60,
  "variantes": [
   {
-   "nom": "sigma10",
+   "nom": "pas008-s05",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
-    "SIGMA": "0.1",
-    "GRAINE": "11"
-   }
-  },
-  {
-   "nom": "sigma10-2",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
-    "SIGMA": "0.1",
-    "GRAINE": "12"
-   }
-  },
-  {
-   "nom": "sigma05",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
-    "SIGMA": "0.05",
-    "GRAINE": "13"
-   }
-  },
-  {
-   "nom": "pas-doux",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "14"
-   }
-  },
-  {
-   "nom": "pas-tres-doux",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "DEPART": "outils/conduite/poids/palier4-2.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "15"
+    "GRAINE": "21"
    }
   },
   {
-   "nom": "passages16",
+   "nom": "pas008-s05-2",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-1.json",
-    "SIGMA": "0.1",
-    "PASSAGES": "16",
-    "GRAINE": "16"
-   }
-  },
-  {
-   "nom": "large",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1-large.json",
-    "SIGMA": "0.1",
-    "COUCHES": "64,64",
-    "GRAINE": "17"
-   }
-  },
-  {
-   "nom": "large-2",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-1-large.json",
+    "DEPART": "outils/conduite/poids/palier4-2.json",
     "SIGMA": "0.05",
-    "COUCHES": "64,64",
-    "GRAINE": "18"
+    "PAS": "0.008",
+    "GRAINE": "22"
+   }
+  },
+  {
+   "nom": "pas008-s10",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "23"
+   }
+  },
+  {
+   "nom": "pas004-s05",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "24"
+   }
+  },
+  {
+   "nom": "pas015-s10",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "25"
+   }
+  },
+  {
+   "nom": "pas008-s05-pop48",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "POP": "48",
+    "GRAINE": "26"
+   }
+  },
+  {
+   "nom": "pas008-s03",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.03",
+    "PAS": "0.008",
+    "GRAINE": "27"
+   }
+  },
+  {
+   "nom": "pas008-s05-passages12",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-2.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "PASSAGES": "12",
+    "GRAINE": "28"
    }
   }
  ]
