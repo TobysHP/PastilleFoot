@@ -58,12 +58,13 @@ if (mode === 'choix') {
 }
 if (mode === 'choix2') {   // la meilleure « frappe forte contre le mur, puis réception en course » de chaque situation face à un bord
   const N0 = lit(process.argv[3]), NG = +process.argv[5] || 120, S0 = +process.argv[6] || 20000000, graines = []; for (let g = S0 + 1; g <= S0 + NG; g++) graines.push(g);
-  const TIERS = +process.env.TIERS || 1 / 3, KS2 = [0.6, 0.8, 1], TWS = [0, 15, 30, 45, 60, 80];
+  const COINS = !process.env.SANS_COINS, TIERS = process.env.TIERS !== undefined ? +process.env.TIERS : 1 / 3, KS2 = [0.6, 0.8, 1],   // TIERS=-1 : toutes les frappes gagnantes, sans condition sur la reprise
+  TWS = [0, 15, 30, 45, 60, 80];
   const cote = {}, base = joue('cond4', graines, reseau(N0), (c) => { if (c.img === 0) cote[c.g + ':' + c.i] = geo(c.b, c.d.B).tB < 0 ? -1 : 1; }), libre = {}, pierre = {}; for (const r of base) { libre[r.cle] = { t: r.ok ? r.t : 9999, e: null }; pierre[r.cle] = { t: 9999, e: null }; }
-  for (const ph of PHIS) for (const k of KS2) for (const tw of TWS) { const tous = {}, S = {}; for (const r of base) if (r.fam === 'mur') tous[r.cle] = { phi: cote[r.cle] * ph, k, tw };
-    for (const r of joue('cond4', graines, expert(N0, tous), suivi(S))) { if (r.fam !== 'mur' || !r.ok) continue; const s = S[r.cle], fait = s.mur < 0 ? -1 : s.fait === null ? 1 : s.fait;
+  for (const ph of PHIS) for (const k of KS2) for (const tw of TWS) { const tous = {}, S = {}; for (const r of base) if (COINS || r.fam === 'mur') tous[r.cle] = { phi: cote[r.cle] * ph, k, tw };
+    for (const r of joue('cond4', graines, expert(N0, tous), suivi(S))) { if (!tous[r.cle] || !r.ok) continue; const s = S[r.cle], fait = s.mur < 0 ? -1 : s.fait === null ? 1 : s.fait;
       if (r.t < libre[r.cle].t) libre[r.cle] = { t: r.t, e: tous[r.cle], fait }; if (fait >= TIERS && r.t < pierre[r.cle].t) pierre[r.cle] = { t: r.t, e: tous[r.cle], fait }; } }
-  const murs = base.filter((r) => r.fam === 'mur'), moy = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length, t0 = (r) => (r.ok ? r.t : 600), marge = +process.env.MARGE || 5, choix = {}, cpt = {};
+  const murs = base.filter((r) => COINS || r.fam === 'mur'), moy = (a, f) => a.reduce((s, x) => s + f(x), 0) / a.length, t0 = (r) => (r.ok ? r.t : 600), marge = +process.env.MARGE || 5, choix = {}, cpt = {};
   for (const r of murs) { const b = pierre[r.cle]; if (b.e && b.t <= t0(r) - marge) { choix[r.cle] = { ...b.e, t: b.t, t0: t0(r), fait: +b.fait.toFixed(2) }; const c = `${Math.abs(b.e.phi)}° · ${100 * b.e.k} % · ${b.e.tw} im`; cpt[c] = (cpt[c] || 0) + 1; } }
   let autre = ''; if (process.env.COMPARE) { const Nc = lit(process.env.COMPARE), rc = joue('cond4', graines, reseau(Nc)).filter((r) => r.fam === 'mur'); autre = ` · ${path.basename(process.env.COMPARE)} : ${moy(rc, t0).toFixed(0)} images`; }
   fs.writeFileSync(process.argv[4], JSON.stringify({ meta: { source: process.argv[3], passages: NG, graine0: S0, marge, tiers: TIERS }, choix }));
@@ -81,7 +82,7 @@ if (mode === 'apprend') {
   const cible = (u, t) => { let [Hh, Bs, G, D] = t; if (u.sy < 0) { const x = Hh; Hh = Bs; Bs = x; } if (u.sx < 0) { const x = G; G = D; D = x; } if (u.sw) { const h = Hh, b = Bs; Hh = G; Bs = D; G = h; D = b; } return [Hh, Bs, G, D, t[4]]; };
   // les exemples : X (18 nombres vus), Y (5 touches attendues), W (poids), K (0 ancre, 1 avant la frappe, 2 frappe tenue, 3 après la frappe)
   const X = [], Y = [], W = [], K = [], PM = +process.env.POIDS_MUR || 3, PFR = +process.env.POIDS_FRAPPE || 10, PA = +process.env.POIDS_ANCRE || 2, UN = +process.env.UN_SUR || 2;
-  const note = (mur) => (c, t) => { const ch = mur && choix[c.g + ':' + c.i], avant = ch && !c.frappe, k = !mur ? 0 : avant ? (t[4] >= 0.1 ? 2 : 1) : 3; if ((k === 0 || k === 3) && c.img % UN) return;
+  const note = (mur) => (c, t) => { const ch = mur && choix[c.g + ':' + c.i], avant = ch && !c.frappe, course = ch && ch.tw && c.frappe && c.img - c.tFrappe < ch.tw + 25, k = !mur ? 0 : avant ? (t[4] >= 0.1 ? 2 : 1) : course ? 1 : 3; if ((k === 0 || k === 3) && c.img % UN) return;   // course : les images qui suivent la frappe (la course vers B et le début de la reprise) pèsent comme le placement
     const u = C.vue(c.m, c.p, c.d.B, null); X.push(Float32Array.from(u.x)); Y.push(Float32Array.from(cible(u, t))); K.push(k); W.push(k === 2 ? PFR : k === 1 ? PM : k === 0 ? PA : 1); };
   const E = expert(N0, choix), ancre = (c) => C.touchesAvec(N0.theta, N0.tailles, c.m, c.p, c.d.B, null);
   joue('cond4', gMur, E, note(true)); for (const e of ['cond1', 'cond2', 'cond3']) joue(e, gAnc, reseau(N0), note(false));

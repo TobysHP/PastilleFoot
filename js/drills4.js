@@ -1148,7 +1148,7 @@
      Arrivée : ballon à moins de 25 px de B et à moins de 45 px d'elle. Ballon à plus de 60 px d'elle : perdu. 600 images : hors temps.
      Au palier 4, le ballon n'est perdu qu'à plus de 250 px (CT.LOST4, décision de Pierre du 13 décembre, 18 h 48) : à 60 px, frapper le ballon contre le mur
      pour le reprendre au rebond était compté comme une perte, donc interdit de fait. */
-  const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, MUR0: 40, MUR1: 120,   /* MUR0, MUR1 : aux paliers 4 et 4b le ballon part à 40–160 px du bord (11–40 px jusqu'au 13 décembre, 23 h 19 : Pierre, « trop proche du mur, on n'a jamais le temps de frapper et de se décaler » ; le cas collé au mur sera un exercice à part) */
+  const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, MUR0: 11, MUR1: 29,   /* MUR0, MUR1 : aux paliers 4 et 4b le ballon part à 11–40 px du bord. Essayé à 40–160 px le 13 décembre à 23 h 19 sur une remarque de Pierre, puis remis à 23 h 21 : les exemples l'ont convaincu que la tape contre le mur vaut le coup même collée au mur */
     TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
