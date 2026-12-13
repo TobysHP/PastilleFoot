@@ -1163,13 +1163,13 @@
       return { fam: coin ? 'coin' : 'mur', D: D4, ang: Math.round(Math.abs(dd) * 180 / Math.PI / 30) * 30, sg: dd < 0 ? -1 : 1, th: dd, B, P, pv: { x: Math.cos(f) * v0, y: Math.sin(f) * v0 }, ball: b0, bv: { x: Math.cos(f) * v0 * kb, y: Math.sin(f) * v0 * kb }, v0, info: 'palier 4' };
     }
     // palier 4b (4,5), « le ballon revient du mur » (Pierre, 13 décembre, 22 h 37) : la deuxième moitié de la passe au mur. Elle est face à un bord, déjà derrière le ballon
-    // et un peu de biais ; l'exercice frappe à sa place dès la première image (force 50 à 100 %, axe à 0–35° de la perpendiculaire, du côté de B 85 fois sur 100).
+    // et un peu de biais ; l'exercice frappe à sa place dès la première image (force 80 à 100 %, axe à 5–20° de la perpendiculaire, toujours du côté de B : Pierre, 13 décembre, 23 h 40, « au minimum perpendiculaire au mur » ; avant : 50 à 100 %, 0–35°, du côté de B 85 fois sur 100).
     // Ensuite c'est elle qui joue : courir vers B et prendre le ballon dans sa course. La frappe est le point de départ de l'exercice, pas une règle de son jeu.
     for (let essai = 0; palier === 4.5 && essai < 400; essai++) {
       const D4 = [150, 250, 400][Math.floor(rng() * 3)], gap = rng() * 2, v0 = 0.8 + rng() * 1.2, c = rng(); let b0, n;
       if (c < 0.6) { const sy = c < 0.3 ? -1 : 1; b0 = { x: (rng() * 2 - 1) * (F.W - 140), y: sy * (F.H - CT.MUR0 - rng() * CT.MUR1) }; n = Math.atan2(-sy, 0); }
       else { const sx = c < 0.8 ? -1 : 1; b0 = { x: sx * (F.W - CT.MUR0 - rng() * CT.MUR1), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 270)) }; n = Math.atan2(0, -sx); }
-      const tb = n + (rng() * 2 - 1) * 1.2, B = { x: b0.x + D4 * Math.cos(tb), y: b0.y + D4 * Math.sin(tb) }, cote = (Math.sin(tb - n) < 0 ? -1 : 1) * (rng() < 0.85 ? 1 : -1), phi = rng() * 0.61, k = 0.5 + rng() * 0.5;
+      const tb = n + (rng() * 2 - 1) * 1.2, B = { x: b0.x + D4 * Math.cos(tb), y: b0.y + D4 * Math.sin(tb) }, cote = Math.sin(tb - n) < 0 ? -1 : 1, phi = (5 + rng() * 15) * Math.PI / 180, k = 0.8 + rng() * 0.2;
       const f = n + Math.PI - cote * phi, P = { x: b0.x - Math.cos(f) * (25.5 + gap), y: b0.y - Math.sin(f) * (25.5 + gap) }, dd = Math.atan2(Math.sin(tb - f), Math.cos(tb - f));   // f : l'axe de la frappe
       if (!abDedans(B, 60) || hyp(b0.x - abCoin().x, b0.y - abCoin().y) < 330) continue;
       return { fam: 'retour', D: D4, ang: Math.round(Math.abs(dd) * 180 / Math.PI / 30) * 30, sg: dd < 0 ? -1 : 1, th: dd, B, P, pv: { x: Math.cos(f) * v0, y: Math.sin(f) * v0 }, ball: b0, bv: { x: Math.cos(f) * v0, y: Math.sin(f) * v0 }, v0, k, phiK: Math.round(phi * 180 / Math.PI), info: 'palier 4b' };
@@ -1227,7 +1227,7 @@
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
-    ['cond4b', 4.5, '4b · Le ballon revient du mur', 'Palier intermédiaire de la conduite apprise : face à un bord, l\'exercice frappe le ballon contre le mur à sa place, dès la première image, avec une force et un angle tirés au hasard. Ensuite c\'est elle qui joue : courir vers B et prendre le ballon dans sa course.'],
+    ['cond4b', 4.5, '4b · Le ballon revient du mur', 'Palier intermédiaire de la conduite apprise : face à un bord, l\'exercice frappe le ballon contre le mur à sa place, dès la première image, fort (80 à 100 %) et presque perpendiculairement au mur (5 à 20°, du côté de B). Ensuite c\'est elle qui joue : courir vers B et prendre le ballon dans sa course.'],
     ['cond4', 4, '4 · Mur, puis coin', 'Palier 4 de la conduite apprise : le ballon est contre un bord ou dans un coin, elle regarde le bord, et le point B est derrière elle, vers l\'intérieur du terrain. Il faut repartir à l\'opposé.']];
   /* Les exemples de passe au mur montrés dans le labo (demande de Pierre, 13 décembre, 23 h 13) : ce sont ceux que le réseau a reçus à imiter (outils/conduite/imite.js).
      Un pilote d'outil tourne autour du ballon jusqu'à l'axe voulu, frappe contre le mur, court vers B pendant quelques images, puis le réseau de conduite reprend.
