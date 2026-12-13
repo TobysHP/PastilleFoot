@@ -1148,14 +1148,15 @@
      Arrivée : ballon à moins de 25 px de B et à moins de 45 px d'elle. Ballon à plus de 60 px d'elle : perdu. 600 images : hors temps.
      Au palier 4, le ballon n'est perdu qu'à plus de 250 px (CT.LOST4, décision de Pierre du 13 décembre, 18 h 48) : à 60 px, frapper le ballon contre le mur
      pour le reprendre au rebond était compté comme une perte, donc interdit de fait. */
-  const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
+  const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, MUR0: 40, MUR1: 120,   /* MUR0, MUR1 : aux paliers 4 et 4b le ballon part à 40–160 px du bord (11–40 px jusqu'au 13 décembre, 23 h 19 : Pierre, « trop proche du mur, on n'a jamais le temps de frapper et de se décaler » ; le cas collé au mur sera un exercice à part) */
+    TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
     for (let essai = 0; palier === 4 && essai < 400; essai++) {
       const coin = rng() < 0.4, D4 = [150, 250, 400][Math.floor(rng() * 3)], gap = rng() * 15, v0 = rng() < 0.4 ? 0 : 0.8 + rng() * 1.4; let b0, n;   // n : le sens qui mène vers l'intérieur du terrain
-      if (coin) { const sx = rng() < 0.5 ? -1 : 1, sy = rng() < 0.5 ? -1 : 1; b0 = { x: sx * (F.W - 11 - rng() * 29), y: sy * (F.H - 11 - rng() * 29) }; n = Math.atan2(-sy, -sx); }
-      else { const c = rng(); if (c < 0.6) { const sy = c < 0.3 ? -1 : 1; b0 = { x: (rng() * 2 - 1) * (F.W - 140), y: sy * (F.H - 11 - rng() * 29) }; n = Math.atan2(-sy, 0); }
-        else { const sx = c < 0.8 ? -1 : 1; b0 = { x: sx * (F.W - 11 - rng() * 29), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 270)) }; n = Math.atan2(0, -sx); } }   // bords gauche et droit : hors de la bouche du but
+      if (coin) { const sx = rng() < 0.5 ? -1 : 1, sy = rng() < 0.5 ? -1 : 1; b0 = { x: sx * (F.W - CT.MUR0 - rng() * CT.MUR1), y: sy * (F.H - CT.MUR0 - rng() * CT.MUR1) }; n = Math.atan2(-sy, -sx); }
+      else { const c = rng(); if (c < 0.6) { const sy = c < 0.3 ? -1 : 1; b0 = { x: (rng() * 2 - 1) * (F.W - 140), y: sy * (F.H - CT.MUR0 - rng() * CT.MUR1) }; n = Math.atan2(-sy, 0); }
+        else { const sx = c < 0.8 ? -1 : 1; b0 = { x: sx * (F.W - CT.MUR0 - rng() * CT.MUR1), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 270)) }; n = Math.atan2(0, -sx); } }   // bords gauche et droit : hors de la bouche du but
       const f = n + Math.PI + (rng() * 2 - 1) * 0.6, P = { x: b0.x - Math.cos(f) * (25.5 + gap), y: b0.y - Math.sin(f) * (25.5 + gap) };   // f : le sens où elle regarde, vers le bord à 35° près
       const tb = n + (rng() * 2 - 1) * (coin ? 0.6 : 1.2), B = { x: b0.x + D4 * Math.cos(tb), y: b0.y + D4 * Math.sin(tb) }, dd = Math.atan2(Math.sin(tb - f), Math.cos(tb - f)), kb = rng();
       if (!abDedans(B, 60) || hyp(b0.x - abCoin().x, b0.y - abCoin().y) < 330) continue;
@@ -1166,8 +1167,8 @@
     // Ensuite c'est elle qui joue : courir vers B et prendre le ballon dans sa course. La frappe est le point de départ de l'exercice, pas une règle de son jeu.
     for (let essai = 0; palier === 4.5 && essai < 400; essai++) {
       const D4 = [150, 250, 400][Math.floor(rng() * 3)], gap = rng() * 2, v0 = 0.8 + rng() * 1.2, c = rng(); let b0, n;
-      if (c < 0.6) { const sy = c < 0.3 ? -1 : 1; b0 = { x: (rng() * 2 - 1) * (F.W - 140), y: sy * (F.H - 11 - rng() * 29) }; n = Math.atan2(-sy, 0); }
-      else { const sx = c < 0.8 ? -1 : 1; b0 = { x: sx * (F.W - 11 - rng() * 29), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 270)) }; n = Math.atan2(0, -sx); }
+      if (c < 0.6) { const sy = c < 0.3 ? -1 : 1; b0 = { x: (rng() * 2 - 1) * (F.W - 140), y: sy * (F.H - CT.MUR0 - rng() * CT.MUR1) }; n = Math.atan2(-sy, 0); }
+      else { const sx = c < 0.8 ? -1 : 1; b0 = { x: sx * (F.W - CT.MUR0 - rng() * CT.MUR1), y: (rng() < 0.5 ? -1 : 1) * (130 + rng() * (F.H - 270)) }; n = Math.atan2(0, -sx); }
       const tb = n + (rng() * 2 - 1) * 1.2, B = { x: b0.x + D4 * Math.cos(tb), y: b0.y + D4 * Math.sin(tb) }, cote = (Math.sin(tb - n) < 0 ? -1 : 1) * (rng() < 0.85 ? 1 : -1), phi = rng() * 0.61, k = 0.5 + rng() * 0.5;
       const f = n + Math.PI - cote * phi, P = { x: b0.x - Math.cos(f) * (25.5 + gap), y: b0.y - Math.sin(f) * (25.5 + gap) }, dd = Math.atan2(Math.sin(tb - f), Math.cos(tb - f));   // f : l'axe de la frappe
       if (!abDedans(B, 60) || hyp(b0.x - abCoin().x, b0.y - abCoin().y) < 330) continue;
