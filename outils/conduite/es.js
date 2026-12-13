@@ -6,6 +6,7 @@
 //   node es.js entraine sortie.json     variables : MINUTES (5), EXO (cond1), POP (32 paires), PASSAGES (2 par variante, 8 trajets chacun), SIGMA (0.1), PAS (0.03),
 //                                       COUCHES (32,32), GRAINE (1), DEPART (poids de départ), COEURS, TMAX (400 à l'entraînement)
 //   node es.js mesure poids.json [N=100] [S0=1000000]    → arrivées, ballons perdus, images, par angle (N passages de 8 trajets, jamais vus)
+//   node es.js elargit src.json dst.json   → le même réseau avec des couches plus larges (COUCHES=64,64) : les neurones ajoutés ne pèsent rien au départ, il joue donc exactement pareil
 //   node es.js bilan                    → sur GitHub : mesure chaque réseau de calcul/out sur les graines 5 000 000+, garde le meilleur dans calcul/resultats/<nom>/
 // Graines : entraînement sous 1 000 000, suivi 1 000 000, bilan 5 000 000.
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
@@ -65,6 +66,13 @@ if (!isMainThread) {                                         // un ouvrier : il 
     }
     if (!best.th) best = { th, txt: '' }; sauve(); console.log(`fini : ${gen} générations · meilleur au suivi : ${best.txt} → ${out}`); for (const w of W) w.terminate();
   })();
+} else if (process.argv[2] === 'elargit') {
+  const D = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), A = D.tailles, T = [C.NI, ...(process.env.COUCHES || '64,64').split(',').map(Number), C.NO], R = mulberry(4242), th = [];
+  if (A.length !== T.length || T.some((x, l) => x < A[l])) throw new Error('élargir : même nombre de couches, et des couches au moins aussi larges');
+  let oa = 0; for (let l = 1; l < T.length; l++) { for (let j = 0; j < T[l]; j++) { const base = oa + j * (A[l - 1] + 1);
+      for (let i = 0; i < T[l - 1]; i++) th.push(j < A[l] ? (i < A[l - 1] ? D.theta[base + i] : 0) : +(gauss(R) / Math.sqrt(T[l - 1])).toFixed(5));   // ancien neurone : il ignore les nouveaux ; nouveau neurone : poids d'entrée au hasard
+      th.push(j < A[l] ? D.theta[base + A[l - 1]] : 0); } oa += A[l] * (A[l - 1] + 1); }
+  fs.writeFileSync(process.argv[4], JSON.stringify({ meta: { ...D.meta, elargi: A.join(',') + ' → ' + T.join(',') }, tailles: T, theta: th })); console.log('écrit', process.argv[4], th.length, 'poids');
 } else if (process.argv[2] === 'mesure') {
   const N = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   for (const exo of EXOS) { const M = mesure(N.theta, N.tailles, +process.argv[4] || 100, +process.argv[5] || 1000000, exo);

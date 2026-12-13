@@ -1,15 +1,76 @@
 {
-  "nom": "palier4-1",
-  "exo": "cond1,cond2,cond3,cond4",
-  "minutes": 45,
-  "variantes": [
-    { "nom": "suite", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "GRAINE": "1" } },
-    { "nom": "suite-2", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "GRAINE": "2" } },
-    { "nom": "sigma10", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.1", "GRAINE": "3" } },
-    { "nom": "sigma10-2", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.1", "GRAINE": "4" } },
-    { "nom": "pop64", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "POP": "64", "GRAINE": "5" } },
-    { "nom": "pas-doux", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "PAS": "0.015", "GRAINE": "6" } },
-    { "nom": "poids-3-4", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "EXO": "cond1,cond2,cond3,cond3,cond4,cond4", "PASSAGES": "6", "GRAINE": "7" } },
-    { "nom": "sigma02", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.02", "GRAINE": "8" } }
-  ]
+ "nom": "palier4-2",
+ "exo": "cond1,cond2,cond3,cond4",
+ "minutes": 60,
+ "variantes": [
+  {
+   "nom": "sigma10",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.1",
+    "GRAINE": "11"
+   }
+  },
+  {
+   "nom": "sigma10-2",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.1",
+    "GRAINE": "12"
+   }
+  },
+  {
+   "nom": "sigma05",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.05",
+    "GRAINE": "13"
+   }
+  },
+  {
+   "nom": "pas-doux",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "14"
+   }
+  },
+  {
+   "nom": "pas-tres-doux",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "15"
+   }
+  },
+  {
+   "nom": "passages16",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1.json",
+    "SIGMA": "0.1",
+    "PASSAGES": "16",
+    "GRAINE": "16"
+   }
+  },
+  {
+   "nom": "large",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1-large.json",
+    "SIGMA": "0.1",
+    "COUCHES": "64,64",
+    "GRAINE": "17"
+   }
+  },
+  {
+   "nom": "large-2",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-1-large.json",
+    "SIGMA": "0.05",
+    "COUCHES": "64,64",
+    "GRAINE": "18"
+   }
+  }
+ ]
 }
