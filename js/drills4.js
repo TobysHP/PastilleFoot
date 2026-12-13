@@ -1177,27 +1177,50 @@
     }
     return null;
   };
-  const PALIERS = [['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
+  /* ---------- La passe apprise (13 décembre 2026, paliers proposés par Pierre) ----------
+     Même fabrique que la conduite, avec une partenaire à la place du point B. Les paliers de passe portent les numéros 11, 12… (11 = palier 1 de la passe).
+       palier 1, à l'arrêt vers partenaire immobile : ballon au contact devant elle, partenaire immobile à distance variable (80 à 500 px), dans n'importe quelle direction.
+     Passe réussie (Pierre, 20 h 51) : le ballon touche la partenaire ; on demande en plus qu'il ne soit plus « à elle » (passeuse à plus de 45 px du ballon), sinon
+     pousser le ballon jusque dans les pieds de la partenaire compterait comme une passe. Pas de règle de ballon perdu. 600 images : manquée.
+     Le repère de temps est le vol du ballon seul après une frappe à fond (r.vol, en images) : 5,94 px par image au départ, 1 % perdu à chaque image. */
+  const volBallon = (dist) => { const a = dist / 594; return a >= 0.985 ? 420 : Math.log(1 - a) / Math.log(0.99); };
+  const layoutPasse = (palier) => (rng) => {
+    const D = Math.round(80 + rng() * 420), a = rng() * 180, ang = Math.round(a / 30) * 30, sg = rng() < 0.5 ? 1 : -1, th = sg * a * Math.PI / 180;
+    for (let essai = 0; essai < 300; essai++) {
+      const B = { x: (rng() * 2 - 1) * (F.W - 60), y: (rng() * 2 - 1) * (F.H - 60) }, h = rng() * 6.2832, ch = Math.cos(h), sh = Math.sin(h);
+      const S = { x: B.x - D * Math.cos(h + th), y: B.y - D * Math.sin(h + th) }, P = { x: S.x - ch * 25.5, y: S.y - sh * 25.5 };
+      if (!abDedans(B, 60) || !abDedans(S, 60) || !abDedans(P, 60)) continue;
+      const vol = volBallon(Math.max(1, D - 25));
+      return { fam: 'passe', D, ang, sg, th, B, P, pv: { x: 0, y: 0 }, ball: S, bv: { x: 0, y: 0 }, v0: 0, vol, ref: vol * CT.VMAX, info: 'passe, palier ' + (palier - 10) };
+    }
+    return null;
+  };
+  const PALIERS = [['passe1', 11, '1 · À l\'arrêt, partenaire immobile', 'Palier 1 de la passe apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'envoyer à une partenaire immobile, le plus vite possible. La partenaire est à distance variable, devant, sur le côté ou derrière.'],
+    ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
     ['cond4', 4, '4 · Mur, puis coin', 'Palier 4 de la conduite apprise : le ballon est contre un bord ou dans un coin, elle regarde le bord, et le point B est derrière elle, vers l\'intérieur du terrain. Il faut repartir à l\'opposé.']];
   for (const [key, palier, label, txt] of PALIERS) {
+    const passe = palier > 10, G = () => (passe ? PF.passe : PF.conduite);   // le geste joué : passe ou conduite
     const O = DR[key] = {
-      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier,
-      desc: txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
+      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: passe ? 'passe' : 'conduite',
+      desc: passe ? txt + ' Huit passes. « Qui joue » : le réseau de passe, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
+        + 'Passe réussie : le ballon touche la partenaire alors que la passeuse est à plus de 45 px de lui. La frappe part toujours dans l\'axe elle → ballon : pour passer sur le côté ou derrière, il faut d\'abord se replacer.'
+        : txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
         + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de ' + (palier === 4 ? '250 px d\'elle : perdu (elle a le droit de jouer avec le mur).' : '60 px d\'elle : perdu.'),
-      build(rng) { const sits = [], lay = layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
-      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
+      build(rng) { const sits = [], lay = passe ? layoutPasse(palier) : layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
+      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; if (!passe) return [[prof], [q]]; const pa = JSON.parse(JSON.stringify(prof)); pa.name = 'Partenaire'; return [[prof, pa], [q]]; },
       setup(d) {
-        const m = d.m;
+        const m = d.m; d.adv = m.players[m.players.length - 1]; d.part = passe ? m.players[1] : null;   // l'adversaire rangée dans un coin ; la partenaire (passe)
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, 61.7 + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0, carrier: 0 });
         m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
-        m.players[1].slot = 1; m.horsJeu = {}; m.horsJeu[m.players[1].id] = 1;
+        d.adv.slot = 1; m.horsJeu = {}; m.horsJeu[d.adv.id] = 1;
         O.rep(d);
       },
       rep(d) {
         const m = d.m, L = d.L.sits[d.rep], p = m.players[0], b = m.ball, c = abCoin();
-        place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(m.players[1], c.x, c.y); m.lastTouch = null;
+        place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(d.adv, c.x, c.y); m.lastTouch = null;
+        if (d.part) { place(d.part, L.B.x, L.B.y); d.part.vx = d.part.vy = 0; d.part.lock = false; d.part.kicking = false; }
         resetHist(m); d.trail.length = 0; d.brs[p.id].action = { type: 'support', spot: L.B, label: '' };
         Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO, touche: palier !== 3 });   // touche : elle a déjà eu le ballon (au palier 3, pas avant son premier contact)
       },
@@ -1206,9 +1229,9 @@
         const m = d.m, p = m.players[0], L = d.L.sits[d.rep], inp = [];
         let T = CT.ZERO;
         if (d.impose) T = d.impose;
-        else if (L && d.phase === 'play' && d.reseau && PF.conduite && PF.conduite.pret()) T = PF.conduite.touches(m, p, d.B, null);   // le réseau de conduite (js/conduite-reseau.js)
+        else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
-        d.touches = T; inp[p.id] = { t: T }; inp[m.players[1].id] = { t: CT.ZERO };
+        d.touches = T; inp[p.id] = { t: T }; inp[d.adv.id] = { t: CT.ZERO }; if (d.part) inp[d.part.id] = { t: CT.ZERO };
         return inp;
       },
       rules(d) {
@@ -1217,7 +1240,13 @@
         if (d.phase === 'after') { if (d.phaseT >= O.after) { d.rep++; if (d.rep >= d.L.sits.length) { d.done = true; d.ok = d.results.every((r) => r.ok); } else O.rep(d); } return; }
         const dpb = hyp(b.x - p.x, b.y - p.y);
         if (!d.touche && m.lastTouch === p) d.touche = true;
-        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, ref: L.ref, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
+        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
+        if (passe) {   // passe réussie : le ballon touche la partenaire, et il n'est plus à la passeuse
+          const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
+          if (touchee && dpb > CT.PRES) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
+          if (d.phaseT >= CT.TMAX) return fin({ out: 'Manquée' });
+          return;
+        }
         if (d.touche) { if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++; }
         if (d.touche && dpb > (palier === 4 ? CT.LOST4 : CT.LOST)) return fin({ lost: true, out: 'Ballon perdu' });
         if (hyp(b.x - d.B.x, b.y - d.B.y) <= CT.ARR && dpb <= CT.PRES) return fin({ ok: true, out: 'Arrivée' });
@@ -1226,17 +1255,19 @@
       score(d) {
         const rs = d.results, n = d.L.sits.length, ok = rs.filter((r) => r.ok), lostN = rs.filter((r) => r.lost).length, tM = ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : 0;
         return { time: d.t / 60, whip: 0, lost: lostN, touch: 0, miss: rs.length - ok.length, stops: 0, ok: d.done && ok.length === rs.length, prog: rs.length / n, n, succ: ok.length, goals: ok.length, tM, total: tM / 60 + 10 * (rs.length - ok.length),
-          res: `${ok.length}/${rs.length} arrivées` + (ok.length ? ` · ${Math.round(tM)} images en moyenne (${(tM / 60).toFixed(1).replace('.', ',')} s)` : '') + ` · ${lostN} ballon${lostN > 1 ? 's' : ''} perdu${lostN > 1 ? 's' : ''}` };
+          res: `${ok.length}/${rs.length} ${passe ? 'passes reçues' : 'arrivées'}` + (ok.length ? ` · ${Math.round(tM)} images en moyenne (${(tM / 60).toFixed(1).replace('.', ',')} s)` : '') + ` · ${lostN} ballon${lostN > 1 ? 's' : ''} perdu${lostN > 1 ? 's' : ''}` };
       },
       hud(d) {
         const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
         return { clock: `Trajet ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
-          pen: (L ? `B à ${L.D} px, ${L.ang}°${cote(L)}` + (L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
+          pen: (L ? `${passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
       },
       endText: (d) => O.score(d).res,
       panel(d) {
         const rows = d.results.map((r, i) => { const ref = Math.round((r.ref || r.D) / CT.VMAX), cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
           return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.fam === 'mur' || r.fam === 'coin' ? (r.fam === 'coin' ? 'dans un coin' : 'face à un bord') + (r.v0 ? ', lancée' : ', à l\'arrêt') : r.bal ? 'ballon de ' + r.bal.R + ' px, ' + r.bal.s.toFixed(1).replace('.', ',') + ' px/image' : r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td></tr>`; }).join('');
+        if (passe) return { title: 'Les passes', note: 'Images : entre le départ et le moment où le ballon touche la partenaire (60 images = 1 seconde). « Vol du ballon seul » : le temps que mettrait le ballon après une frappe à fond déjà dans l\'axe ; c\'est un repère, personne ne peut faire mieux. L\'angle est celui de la partenaire par rapport à la direction où la passeuse regarde au départ.',
+          html: '<thead><tr><th></th><th>Partenaire à</th><th>Angle</th><th>Résultat</th><th>Images</th><th>Vol du ballon seul</th><th>Rapport</th><th>Vitesse à l\'arrivée</th></tr></thead><tbody>' + d.results.map((r, i) => `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${Math.round(r.vol)}</td><td>${r.ok ? '× ' + (r.t / r.vol).toFixed(1).replace('.', ',') : '–'}</td><td>${r.ok ? r.vArr.toFixed(1).replace('.', ',') + ' px/image' : '–'}</td></tr>`).join('') + '</tbody>' };
         return { title: 'Les trajets', note: 'Images : entre le départ et l\'arrivée (60 images = 1 seconde). « Course sans ballon » : le temps qu\'elle mettrait à courir tout droit jusqu\'à B à pleine vitesse, sans ballon (au palier 3 : jusqu\'au point de rencontre, puis jusqu\'à B) ; c\'est un repère, personne ne peut faire mieux. Ballon au contact : 25 px.',
           html: '<thead><tr><th></th><th>B à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Course sans ballon</th><th>Rapport</th><th>Ballon au plus loin</th></tr></thead><tbody>' + rows + '</tbody>' };
       },
@@ -1247,7 +1278,7 @@
           ctx.strokeStyle = 'rgba(255,224,102,.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(d.S.x, d.S.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(d.S.x, d.S.y, 3); ctx.fill();
           ctx.fillStyle = fini && last.ok ? 'rgba(123,224,138,.22)' : 'rgba(255,224,102,.18)'; circle(B.x, B.y, CT.ARR); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = col; circle(B.x, B.y, 3); ctx.fill(); ctx.font = '700 13px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('B', B.x, B.y - CT.ARR - 7);
+          ctx.fillStyle = col; if (!passe) { circle(B.x, B.y, 3); ctx.fill(); } ctx.font = '700 13px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(passe ? 'partenaire' : 'B', B.x, B.y - CT.ARR - 7);
         }
         // le pavé des cinq touches, en haut à gauche du terrain : chaque case se remplit selon l'intensité de la touche
         const T = d.touches || CT.ZERO, x0 = -F.W + 22, y0 = -F.H + 22, c = 38, g = 5;
@@ -1362,7 +1393,7 @@
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.FIN, ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'passe1'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };

@@ -1,0 +1,56 @@
+# Entraîne le réseau de passe (js/passe-reseau.js) sur les machines de GitHub : une variante par machine, toutes en parallèle,
+# pendant le nombre de minutes demandé. Le bilan mesure chaque réseau sur des trajets jamais vus et range poids et tableau dans calcul/resultats/<nom>/.
+# Déclenchement : à la main (onglet Actions) ou à chaque modification de calcul/passe.json.
+name: passe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/passe.json']
+permissions:
+  contents: write
+jobs:
+  entrainement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - run: node -v && nproc && CONF=calcul/passe.json node outils/conduite/es.js job ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: job-${{ matrix.job }}
+          path: calcul/out/
+          if-no-files-found: ignore
+          retention-days: 7
+  bilan:
+    needs: entrainement
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: calcul/out
+          pattern: job-*
+          merge-multiple: true
+      - run: CONF=calcul/passe.json node outils/conduite/es.js bilan
+      - name: Enregistre le bilan dans le dépôt
+        run: |
+          mkdir -p /tmp/res && cp -r calcul/resultats/. /tmp/res/
+          nom=$(node -p "require('./calcul/passe.json').nom")
+          git config user.name "calcul"
+          git config user.email "calcul@users.noreply.github.com"
+          for essai in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main
+            mkdir -p calcul/resultats && cp -r /tmp/res/. calcul/resultats/
+            git add calcul/resultats
+            git commit -m "Bilan de l'entraînement de passe $nom (n° ${{ github.run_number }})" || exit 0
+            git push && exit 0
+            sleep $((essai * 7))
+          done
+          exit 1

@@ -1,0 +1,73 @@
+{
+ "nom": "passe1-1",
+ "exo": "passe1",
+ "minutes": 15,
+ "variantes": [
+  {
+   "nom": "base",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "1"
+   }
+  },
+  {
+   "nom": "base-2",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "2"
+   }
+  },
+  {
+   "nom": "base-3",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "3"
+   }
+  },
+  {
+   "nom": "sigma05",
+   "env": {
+    "SIGMA": "0.05",
+    "PAS": "0.03",
+    "GRAINE": "4"
+   }
+  },
+  {
+   "nom": "sigma05-2",
+   "env": {
+    "SIGMA": "0.05",
+    "PAS": "0.03",
+    "GRAINE": "5"
+   }
+  },
+  {
+   "nom": "sigma20",
+   "env": {
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "6"
+   }
+  },
+  {
+   "nom": "pop64",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "POP": "64",
+    "GRAINE": "7"
+   }
+  },
+  {
+   "nom": "large",
+   "env": {
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "COUCHES": "64,64",
+    "GRAINE": "8"
+   }
+  }
+ ]
+}
