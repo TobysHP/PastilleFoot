@@ -19,11 +19,11 @@ const gauss = (R) => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * 
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 // un passage de l'exercice (8 trajets) joué par le réseau th ; renvoie les trajets avec leur note
 function passage(th, T, graine, exo) {
-  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = []; let n = 0, garde = 0, dB = 0;
+  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = []; let n = 0, garde = 0, dB = 0, d0 = null;
   while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
-    if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, d.B, null); dB = H(b.x - d.B.x, b.y - d.B.y); } else d.impose = CT.ZERO;
+    if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, d.B, null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; } else d.impose = CT.ZERO;
     DR.tick(d);
-    if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = Math.max(-1, Math.min(1, (r.D - Math.min(fin, dB + 6)) / r.D));
+    if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = Math.max(-1, Math.min(1, (d0 - Math.min(fin, dB + 6)) / d0)); d0 = null;   // d0 : distance du ballon à B au départ du trajet
       out.push({ ...r, exo, note: r.ok ? 2 - r.t / CT.TMAX : prog - (r.lost ? 0.3 : 0) }); }
   }
   return out;
@@ -31,7 +31,7 @@ function passage(th, T, graine, exo) {
 const note = (th, T, graines) => { let s = 0, n = 0; graines.forEach((g, i) => { for (const r of passage(th, T, g, EXOS[i % EXOS.length])) { s += r.note; n++; } }); return s / n; };
 function bruit(n, graine) { const R = mulberry(graine), e = new Float64Array(n); for (let i = 0; i < n; i++) e[i] = gauss(R); return e; }
 function mesure(th, T, N, S0, exo) { const rows = []; for (let g = S0 + 1; g <= S0 + N; g++) rows.push(...passage(th, T, g, exo || EXOS[(g - S0 - 1) % EXOS.length])); const ok = rows.filter((r) => r.ok);
-  return { rows, n: rows.length, ok: ok.length, perdus: rows.filter((r) => r.lost).length, images: ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : NaN, rapport: ok.length ? ok.reduce((s, r) => s + r.t / (r.D / CT.VMAX), 0) / ok.length : NaN, note: rows.reduce((s, r) => s + r.note, 0) / rows.length }; }
+  return { rows, n: rows.length, ok: ok.length, perdus: rows.filter((r) => r.lost).length, images: ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : NaN, rapport: ok.length ? ok.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / ok.length : NaN, note: rows.reduce((s, r) => s + r.note, 0) / rows.length }; }
 const ligne = (M) => `${M.ok} arrivées sur ${M.n} (${(100 * M.ok / M.n).toFixed(1)} %) · ${M.perdus} ballons perdus · ${M.n - M.ok - M.perdus} hors temps` + (M.ok ? ` · ${M.images.toFixed(0)} images en moyenne quand elle arrive, soit ${M.rapport.toFixed(1)} fois une course sans ballon` : '');
 
 if (!isMainThread) {                                         // un ouvrier : il note les variantes qu'on lui donne
@@ -69,7 +69,7 @@ if (!isMainThread) {                                         // un ouvrier : il 
   const N = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   for (const exo of EXOS) { const M = mesure(N.theta, N.tailles, +process.argv[4] || 100, +process.argv[5] || 1000000, exo);
   console.log(`${exo} · ${ligne(M)}`);
-  for (const a of CT.ANG) { const c = M.rows.filter((r) => r.ang === a), o = c.filter((r) => r.ok); console.log(`   B à ${String(a).padStart(3)}° : ${String(o.length).padStart(3)} arrivées sur ${String(c.length).padStart(3)}` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images, ${(o.reduce((s, r) => s + r.t / (r.D / CT.VMAX), 0) / o.length).toFixed(1)} fois une course sans ballon` : '')); } }
+  for (const a of CT.ANG) { const c = M.rows.filter((r) => r.ang === a), o = c.filter((r) => r.ok); console.log(`   B à ${String(a).padStart(3)}° : ${String(o.length).padStart(3)} arrivées sur ${String(c.length).padStart(3)}` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images, ${(o.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / o.length).toFixed(1)} fois une course sans ballon` : '')); } }
 } else if (process.argv[2] === 'bilan') {
   const D = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../calcul/conduite.json'), 'utf8')), dir = path.resolve(__dirname, '../../calcul/out'), res = path.resolve(__dirname, '../../calcul/resultats', D.nom); fs.mkdirSync(res, { recursive: true });
   const EX = (D.exo || 'cond1').split(',');

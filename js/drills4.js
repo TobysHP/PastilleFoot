@@ -1140,10 +1140,21 @@
      (le clavier dans le labo, un outil d'entraînement, plus tard un réseau). Les gestes écrits ne jouent pas : ils n'existent pas dans ce jeu.
        palier 1, à l'arrêt : ballon au contact devant elle, B à 60, 150, 250 ou 400 px, dans n'importe quelle direction
        palier 2, lancée   : elle et le ballon roulent déjà (1,2 à 2,4 px par image), B devant, sur le côté ou derrière
+       palier 3, ballon qui arrive : elle n'a pas le ballon (à l'arrêt 3 fois sur 10, sinon en course) ; il part de 150 à 350 px d'elle, à 2,5–5 px par image,
+                            vers l'endroit où elle sera (à 30 px près). B est à 60–400 px de ce point de rencontre. Tant qu'elle n'a pas touché le ballon,
+                            il ne peut pas être « perdu » ; ne jamais le toucher finit hors temps.
      Arrivée : ballon à moins de 25 px de B et à moins de 45 px d'elle. Ballon à plus de 60 px d'elle : perdu. 600 images : hors temps. */
   const CT = { ARR: 25, PRES: 45, LOST: 60, TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
+    for (let essai = 0; palier === 3 && essai < 400; essai++) {
+      const P = { x: (rng() * 2 - 1) * (F.W - 120), y: (rng() * 2 - 1) * (F.H - 120) }, hp = rng() * 6.2832, vp = rng() < 0.3 ? 0 : 0.8 + rng() * 1.6, R = 150 + rng() * 200, phi = rng() * 6.2832, s = 2.5 + rng() * 2.5;
+      const b0 = { x: P.x + Math.cos(phi) * R, y: P.y + Math.sin(phi) * R }, T = R / (s * 0.8), k = 0.5 + rng() * 0.5, off = (rng() * 2 - 1) * 30;
+      const A = { x: P.x + Math.cos(hp) * vp * T * k - Math.sin(phi) * off, y: P.y + Math.sin(hp) * vp * T * k + Math.cos(phi) * off }, dA = hyp(A.x - b0.x, A.y - b0.y);   // le point de rencontre visé par le ballon
+      const ref = vp > 0.3 ? hp : phi + Math.PI, B = { x: A.x + D * Math.cos(ref + th), y: A.y + D * Math.sin(ref + th) };   // l'angle de B se compte depuis sa course, ou depuis le sens du ballon si elle est à l'arrêt
+      if (dA > 70 * s || dA < 60 || !abDedans(b0, 40) || !abDedans(A, 60) || !abDedans(B, 60) || !abDedans(P, 60)) continue;
+      return { fam: 'arrive', D, ang, sg, th, B, P, pv: { x: Math.cos(hp) * vp, y: Math.sin(hp) * vp }, ball: b0, bv: { x: (A.x - b0.x) / dA * s, y: (A.y - b0.y) / dA * s }, v0: vp, bal: { R: Math.round(R), s }, ref: hyp(A.x - P.x, A.y - P.y) + D, info: 'palier 3' };
+    }
     for (let essai = 0; essai < 300; essai++) {
       const B = { x: (rng() * 2 - 1) * (F.W - 60), y: (rng() * 2 - 1) * (F.H - 60) }, h = rng() * 6.2832, ch = Math.cos(h), sh = Math.sin(h), v0 = palier === 1 ? 0 : 1.2 + rng() * 1.2;
       const S = { x: B.x - D * Math.cos(h + th), y: B.y - D * Math.sin(h + th) }, P = { x: S.x - ch * 25.5, y: S.y - sh * 25.5 };
@@ -1153,7 +1164,8 @@
     return null;
   };
   const PALIERS = [['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
-    ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.']];
+    ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
+    ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.']];
   for (const [key, palier, label, txt] of PALIERS) {
     const O = DR[key] = {
       label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier,
@@ -1172,7 +1184,7 @@
         const m = d.m, L = d.L.sits[d.rep], p = m.players[0], b = m.ball, c = abCoin();
         place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(m.players[1], c.x, c.y); m.lastTouch = null;
         resetHist(m); d.trail.length = 0; d.brs[p.id].action = { type: 'support', spot: L.B, label: '' };
-        Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO });
+        Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO, touche: palier < 3 });   // touche : elle a déjà eu le ballon (au palier 3, pas avant son premier contact)
       },
       // qui tient les touches : un outil (d.impose), le réseau de conduite (d.reseau), sinon le clavier du labo (d.clavier, que la page renseigne à chaque image)
       think(d) {
@@ -1189,11 +1201,12 @@
         d.phaseT++;
         if (d.phase === 'after') { if (d.phaseT >= O.after) { d.rep++; if (d.rep >= d.L.sits.length) { d.done = true; d.ok = d.results.every((r) => r.ok); } else O.rep(d); } return; }
         const dpb = hyp(b.x - p.x, b.y - p.y);
-        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
-        if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++;
-        if (dpb > CT.LOST) return fin({ lost: true, out: 'Ballon perdu' });
+        if (!d.touche && m.lastTouch === p) d.touche = true;
+        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, ref: L.ref, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
+        if (d.touche) { if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++; }
+        if (d.touche && dpb > CT.LOST) return fin({ lost: true, out: 'Ballon perdu' });
         if (hyp(b.x - d.B.x, b.y - d.B.y) <= CT.ARR && dpb <= CT.PRES) return fin({ ok: true, out: 'Arrivée' });
-        if (d.phaseT >= CT.TMAX) return fin({ out: 'Hors temps' });
+        if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
       },
       score(d) {
         const rs = d.results, n = d.L.sits.length, ok = rs.filter((r) => r.ok), lostN = rs.filter((r) => r.lost).length, tM = ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : 0;
@@ -1203,13 +1216,13 @@
       hud(d) {
         const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
         return { clock: `Trajet ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
-          pen: (L ? `B à ${L.D} px, ${L.ang}°${cote(L)}` + (L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
+          pen: (L ? `B à ${L.D} px, ${L.ang}°${cote(L)}` + (L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
       },
       endText: (d) => O.score(d).res,
       panel(d) {
-        const rows = d.results.map((r, i) => { const ref = Math.round(r.D / CT.VMAX), cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
-          return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td></tr>`; }).join('');
-        return { title: 'Les trajets', note: 'Images : entre le départ et l\'arrivée (60 images = 1 seconde). « Course sans ballon » : le temps qu\'elle mettrait à courir tout droit jusqu\'à B à pleine vitesse, sans ballon ; c\'est un repère, personne ne peut faire mieux. Ballon au contact : 25 px.',
+        const rows = d.results.map((r, i) => { const ref = Math.round((r.ref || r.D) / CT.VMAX), cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
+          return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.bal ? 'ballon de ' + r.bal.R + ' px, ' + r.bal.s.toFixed(1).replace('.', ',') + ' px/image' : r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td></tr>`; }).join('');
+        return { title: 'Les trajets', note: 'Images : entre le départ et l\'arrivée (60 images = 1 seconde). « Course sans ballon » : le temps qu\'elle mettrait à courir tout droit jusqu\'à B à pleine vitesse, sans ballon (au palier 3 : jusqu\'au point de rencontre, puis jusqu\'à B) ; c\'est un repère, personne ne peut faire mieux. Ballon au contact : 25 px.',
           html: '<thead><tr><th></th><th>B à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Course sans ballon</th><th>Rapport</th><th>Ballon au plus loin</th></tr></thead><tbody>' + rows + '</tbody>' };
       },
       draw(ctx, d, { circle }) {
@@ -1334,7 +1347,7 @@
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.FIN, ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2'] } }, drills: ['cond1', 'cond2'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3'] } }, drills: ['cond1', 'cond2', 'cond3'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };
@@ -1346,7 +1359,7 @@
   Dr.MASQUEES = { gestes: Dr.CATEGORIES.gestes, situations: Dr.CATEGORIES.situations }; delete Dr.CATEGORIES.gestes; delete Dr.CATEGORIES.situations;
   // Type de chaque exercice proposé (petite icône dans la liste) : conduite / contrôle / passe / tir / jeu
   const TYPE = { slalom: 'conduite', protection: 'conduite', controleOriente: 'controle', controleCourse: 'controle', controleAppuye: 'controle', quatrePlots: 'passe', remiseDeviation: 'passe', passeCourse: 'passe', tirConduite: 'tir', faceAFace: 'tir',
-    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', condAB: 'conduite', cond1: 'conduite', cond2: 'conduite', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
+    relance: 'jeu', uneSolution: 'jeu', deuxContreUn: 'jeu', seDemarquer: 'jeu', toro: 'jeu', quatreDeux: 'jeu', quatreDeuxOriente: 'jeu', net1: 'jeu', net2: 'jeu', net3: 'jeu', condAB: 'conduite', cond1: 'conduite', cond2: 'conduite', cond3: 'conduite', fin10: 'jeu', fin11: 'jeu', fin20: 'jeu', fin21: 'jeu', sup21: 'jeu', sup31: 'jeu', sup32: 'jeu', sup42: 'jeu', sup43: 'jeu', sup53: 'jeu', sup54: 'jeu', slalomJeu: 'conduite' };
   for (const k in TYPE) if (DR[k]) DR[k].geste = TYPE[k];
   Dr.TYPES = { conduite: 'Conduite', controle: 'Contrôle', passe: 'Passe', tir: 'Tir', jeu: 'Situation de jeu' };
 })();
