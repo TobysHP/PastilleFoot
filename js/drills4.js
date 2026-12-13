@@ -1087,9 +1087,9 @@
     if (etape >= 3) { const dd = rng() < 0.7 ? 70 + rng() * 150 : 300 + rng() * 600, da = Math.atan2(-by, F.W - bx) + Math.PI + (rng() - 0.5) * 2; D = { x: Math.max(-F.W + 30, Math.min(F.W - 30, bx + Math.cos(da) * dd)), y: Math.max(-F.H + 30, Math.min(F.H - 30, by + Math.sin(da) * dd)) }; }
     return { A: [{ x: bx - Math.cos(th) * 25, y: by - Math.sin(th) * 25 }], v: { x: Math.cos(th) * v0, y: Math.sin(th) * v0 }, D: [D], ball: { x: bx, y: by }, info: 'net' + etape };
   };
-  const NETX = [['net1', 1, 'Nouveau joueur · seule, but vide', 'Étape 1 du nouveau joueur : une joueuse seule, pas de gardien. Le réseau choisit entre conduire dans une direction et tirer vers un point.'],
-    ['net2', 2, 'Nouveau joueur · seule face au gardien', 'Étape 2 du nouveau joueur : une joueuse seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.'],
-    ['net3', 3, 'Nouveau joueur · poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec une défenseuse dans le dos jouée par le cerveau du match. Le réseau la voit.']];
+  const NETX = [['net1', 1, 'Seule, but vide', 'Étape 1 du nouveau joueur : une joueuse seule, pas de gardien. Le réseau choisit entre conduire dans une direction et tirer vers un point.'],
+    ['net2', 2, 'Seule face au gardien', 'Étape 2 du nouveau joueur : une joueuse seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.'],
+    ['net3', 3, 'Poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec une défenseuse dans le dos jouée par le cerveau du match. Le réseau la voit.']];
   for (const [key, etape, label, txt] of NETX) {
     DR[key] = freePlay(key, {
       label, defLabel: etape >= 3 ? 'Défenseuse' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, netId: etape, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
@@ -1135,9 +1135,9 @@
     return null;
   }
   DR.condAB = {
-    label: 'Conduite · de A à B', timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, n: 8, after: 45, mode: 'point', AB,
+    label: 'De A à B', timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, qui: true, n: 8, after: 45, mode: 'point', AB,
     desc: 'Le geste de conduite, seul : on impose un point B à la joueuse et on chronomètre. B apparaît à 60, 150, 250 ou 400 px du ballon, devant, sur le côté ou derrière ; six fois sur dix elle est déjà lancée. '
-      + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Aujourd\'hui c\'est le geste écrit qui joue ; huit trajets.',
+      + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Huit trajets. « Qui joue » : le geste écrit (du code, rien d\'appris), le geste appris (un réseau de neurones, premier essai du 13 décembre, pas encore au niveau), ou les deux sur les mêmes trajets.',
     build(rng) { const sits = []; for (let i = 0; i < DR.condAB.n; i++) { let L = null; while (!L) L = layoutAB(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
     teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
     setup(d) {
@@ -1151,7 +1151,7 @@
       const m = d.m, L = d.L.sits[d.rep], p = m.players[0], b = m.ball, c = abCoin(), br = d.brs[p.id];
       place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(m.players[1], c.x, c.y); m.lastTouch = null;
       resetHist(m); br.action = null; br.next = 0; br.mpcPlan = null; br.anc = null; br.unstick = 0; d.trail.length = 0;
-      Object.assign(d, { phase: L.wf ? 'elan' : 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, act: null });
+      Object.assign(d, { phase: L.wf ? 'elan' : 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, act: null, actA: null }); br.gv = null;
     },
     think(d) {
       const m = d.m, p = m.players[0], b = m.ball, br = d.brs[p.id], L = d.L.sits[d.rep], inp = [], mode = DR.condAB.mode;
@@ -1161,7 +1161,13 @@
         if (!d.act || d.phaseT % 10 === 0) { const n = norm(d.B.x - b.x, d.B.y - b.y), T = { x: b.x + n.x * 150, y: b.y + n.y * 150 }; d.act = { type: 'carry', T, path: [{ x: b.x, y: b.y }, T], label: 'Conduit vers B' }; }
         br.action = d.act; }
       else br.action = d.act || (d.act = mode === 'trace' ? { type: 'carry', T: d.B, path: [{ x: b.x, y: b.y }, d.B], label: 'Conduit vers B' } : { type: 'carry', T: d.B, label: 'Conduit vers B' });   // « point » : B donné une fois, le geste refait son tracé depuis le ballon ; « trace » : tracé fixé au départ
-      inp[p.id] = play(d, br); inp[m.players[1].id] = { dx: 0, dy: 0, k: false };
+      // qui joue : une touche imposée par un outil d'entraînement (d.impose), le geste appris (d.appris, js/geste-vers.js), sinon le geste écrit
+      const G = PF.gesteVers;
+      if (d.impose) inp[p.id] = d.impose;
+      else if (d.appris && L && d.phase === 'play' && G && G.pret()) { const o = G.out(m, br, { T: d.B });   // null : le geste appris laisse le geste écrit jouer cette décision
+        if (o) { br.action = d.actA || (d.actA = { type: 'support', spot: d.B, label: 'Touche apprise' }); inp[p.id] = o; d.nApp = (d.nApp || 0) + 1; } else { inp[p.id] = play(d, br); d.nEcr = (d.nEcr || 0) + 1; } }
+      else inp[p.id] = play(d, br);
+      inp[m.players[1].id] = { dx: 0, dy: 0, k: false };
       return inp;
     },
     rules(d) {
@@ -1175,7 +1181,7 @@
         if (d.phaseT >= L.wf) {
           const v = hyp(b.vx, b.vy), dir = v > 0.3 ? Math.atan2(b.vy, b.vx) : Math.atan2(b.y - p.y, b.x - p.x), B = { x: b.x + L.D * Math.cos(dir + L.th), y: b.y + L.D * Math.sin(dir + L.th) };
           if (!abDedans(B, 12)) return fin({ saute: true, out: 'Trajet sauté (B hors du terrain)' });
-          Object.assign(d, { B, fam: abBord(B) <= 45 ? 'mur' : 'lancée', S: { x: b.x, y: b.y }, phase: 'play', phaseT: 0, loin: 0, dmax: 0, act: null }); d.brs[p.id].mpcPlan = null; d.trail.length = 0;
+          Object.assign(d, { B, fam: abBord(B) <= 45 ? 'mur' : 'lancée', S: { x: b.x, y: b.y }, phase: 'play', phaseT: 0, loin: 0, dmax: 0, act: null, actA: null }); d.brs[p.id].mpcPlan = null; d.trail.length = 0;
         }
         return;
       }
@@ -1195,8 +1201,16 @@
         pen: (L ? `départ ${d.fam === 'mur' ? 'lancée, B près d\'un bord' : d.fam === 'libre' ? 'ballon libre' : d.fam === 'arrêt' ? 'à l\'arrêt' : 'lancée'} · B à ${L.D} px, ${L.ang}°${cote(L)}` : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') : '') };
     },
     endText: (d) => DR.condAB.score(d).res,
-    panel(d) {
+    panel(d, d2) {
       const nom = { 'lancée': 'Lancée', 'arrêt': 'À l\'arrêt', 'libre': 'Ballon libre', 'mur': 'Lancée, B près d\'un bord' };
+      if (d2) {   // deux terrains : le geste écrit en haut, le geste appris en bas, sur les mêmes trajets
+        const n = Math.max(d.results.length, d2.results.length), im = (r) => !r ? '…' : r.ok ? r.t : r.out, rows = []; let s1 = 0, s2 = 0, k = 0;
+        for (let i = 0; i < n; i++) { const a = d.results[i], b = d2.results[i], r = a || b, cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche', both = a && b && a.ok && b.ok; if (both) { s1 += a.t; s2 += b.t; k++; }
+          rows.push(`<tr><td>${i + 1}</td><td>${nom[r.fam]}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${im(a)}</td><td>${im(b)}</td><td style="font-weight:800;color:${both ? (b.t < a.t ? '#7be08a' : b.t > a.t ? '#e5584a' : 'inherit') : 'inherit'}">${both ? (b.t > a.t ? '+' : '') + (b.t - a.t) : '–'}</td><td>${a && !a.saute ? Math.round(a.dmax) + ' px' : '–'}</td><td>${b && !b.saute ? Math.round(b.dmax) + ' px' : '–'}</td></tr>`); }
+        if (k) rows.push(`<tr style="font-weight:800"><td></td><td>Total</td><td></td><td>${k} trajets</td><td>${s1}</td><td>${s2}</td><td>${s2 > s1 ? '+' : ''}${s2 - s1} (${s2 > s1 ? '+' : ''}${Math.round(100 * (s2 / s1 - 1))} %)</td><td></td><td></td></tr>`);
+        return { title: 'Les trajets : geste écrit et geste appris', note: 'Images : entre l\'apparition de B et l\'arrivée (60 images = 1 seconde). Écart en vert quand le geste appris arrive plus vite. Ballon au contact : 25 px ; perdu au-delà de 60 px.',
+          html: '<thead><tr><th></th><th>Départ</th><th>B à</th><th>Angle</th><th>Écrit (images)</th><th>Appris (images)</th><th>Écart</th><th>Ballon au plus loin, écrit</th><th>appris</th></tr></thead><tbody>' + rows.join('') + '</tbody>' };
+      }
       const rows = d.results.map((r, i) => { const ref = AB.DROIT[r.fam][AB.DIST.indexOf(r.D)], cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
         return `<tr><td>${i + 1}</td><td>${nom[r.fam]}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${r.ok ? (r.t / 60).toFixed(1).replace('.', ',') + ' s' : '–'}</td><td>${r.ok ? (r.t - ref > 0 ? '+' : '') + (r.t - ref) : '–'}</td><td>${r.saute ? '–' : Math.round(r.dmax) + ' px'}</td></tr>`; }).join('');
       return { title: 'Les trajets', note: 'Images : entre l\'apparition de B et l\'arrivée (60 images = 1 seconde). « Par rapport à tout droit » : images de plus que le geste écrit pour aller tout droit à la même distance avec le même départ (mesure du 13 décembre) ; c\'est le coût du virage. Ballon au contact : 25 px.',
@@ -1221,7 +1235,10 @@
   // Pour l'instant une seule situation de jeu : le 2 contre 1, avec quatre façons de défendre. Les autres (relance, une seule
   // solution, ancien 2 contre 1) restent dans le code, masquées.
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.FIN, ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
-  Dr.CATEGORIES.reseau = { label: 'Nouveau joueur', drills: [...Dr.NET, 'condAB'] };   // les exercices joués par le réseau (js/policy.js), dans l'ordre des étapes
+  // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
+  // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['condAB'] } }, drills: ['condAB'] };
+  Dr.CATEGORIES.reseau = { label: 'Décision', drills: [...Dr.NET] };
   // Chaque geste peut avoir sa version « situation de jeu » (même geste, en jeu libre) : une case à cocher dans l'onglet Gestes
   DR.slalom.situation = 'slalomJeu';
   { const vus = new Set(Object.values(Dr.CATEGORIES).flatMap((c) => c.drills)); for (const k in DR) if (DR[k].situation) vus.add(DR[k].situation); Dr.MASQUES = Object.keys(DR).filter((k) => !vus.has(k)); }

@@ -180,6 +180,8 @@ progress{width:100%;height:8px;accent-color:var(--hi)}
 .exrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #exCat{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .cattabs button{font-weight:800;font-size:15px}
+.seg2[hidden]{display:none}
+.quirow{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;font-size:14px}.quirow[hidden]{display:none}.quirow .seg2{flex:1}.quirow .seg2 button{min-height:36px;font-size:13.5px}#exSub{margin-bottom:10px}#exSub button{font-size:14px;min-height:36px}
 .sitrow{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0003;font-weight:600;font-size:14px;cursor:pointer;flex-wrap:wrap}
 .sitrow[hidden]{display:none}
 .tabs [hidden]{display:none!important}
@@ -229,8 +231,10 @@ body.excmp .exgrid .pitch{max-width:880px}
   <aside class="side">
     <div class="card"><h2>Exercice</h2>
       <div class="seg2 cattabs" id="exCat" role="tablist" aria-label="Catégorie"></div>
+      <div class="seg2 cattabs" id="exSub" role="tablist" aria-label="Geste" hidden></div>
       <div class="seg2" id="exList"></div>
       <label id="exSitRow" class="sitrow" hidden><input type="checkbox" id="exSit"> Version situation de jeu <span class="muted">(même geste, en jeu libre jusqu’au but)</span></label>
+      <div class="quirow" id="exQuiRow" hidden><span>Qui joue</span><div class="seg2" id="exQui" role="tablist" aria-label="Qui joue"><button data-qui="ecrit">Geste écrit</button><button data-qui="appris">Geste appris</button><button data-qui="deux">Les deux</button></div></div>
       <p id="exDesc"></p>
       <div class="exrow"><button class="btn go" id="exNew">Nouveau parcours</button><button class="btn" id="exAgain">Rejouer le même</button></div>
       <div class="exrow speed" id="exSpeed"><button class="btn" data-s="0">Pause</button><button class="btn" data-s="0.25">×¼</button><button class="btn" data-s="0.5">×½</button><button class="btn on" data-s="1">×1</button><button class="btn" data-s="2">×2</button><button class="btn" data-s="4">×4</button><button class="btn" data-s="99">Max</button></div>
@@ -255,6 +259,8 @@ body.excmp .exgrid .pitch{max-width:880px}
 <script src="js/possession.js"></script>
 <script src="js/geste-conduite.js"></script>
 <script src="js/geste-conduite-poids.js"></script>
+<script src="js/geste-vers.js"></script>
+<script src="js/geste-vers-poids.js"></script>
 <script src="js/policy.js"></script>
 <script src="js/policy-poids.js"></script>
 <script src="js/policy-poids-1.js"></script>

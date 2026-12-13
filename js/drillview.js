@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SHOWN = ['reaction', 'technique', 'vitesse', 'anticipation', 'vision'];   // attributs qui comptent en conduite seul
   const X = {
-    cat: 'reseau', key: 'net1', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
+    cat: 'gestesNJ', sub: 'conduite', key: 'condAB', qui: 'deux', defLevel: 100, seed: 1 + Math.floor(Math.random() * 99999), speed: 1, run: null, hist: [],
     prof: P.makePlayer('Testeur', 3, 100, 0)
   };
   P.setOverall(X.prof, 100);                     // par défaut : joueur parfait (la référence)
@@ -30,14 +30,19 @@
   const icon = (t) => (ICONS[t] ? `<svg class="exico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${D.TYPES[t]}"><title>${D.TYPES[t]}</title>${ICONS[t]}</svg>` : '');
   function renderPicker() {
     $('exCat').innerHTML = Object.entries(D.CATEGORIES).map(([k, c]) => `<button role="tab" class="${k === X.cat ? 'on' : ''}" data-cat="${k}">${c.label}</button>`).join('');
-    $('exList').innerHTML = D.CATEGORIES[X.cat].drills.map((k) => `<button class="${k === X.key || D.DRILLS[k].situation === X.key ? 'on' : ''}" data-ex="${k}">${icon(D.DRILLS[k].geste)}<span>${D.DRILLS[k].label}</span></button>`).join('');
+    // une catégorie peut avoir des onglets (« Gestes » : un onglet par geste) ; la liste montre alors les exercices de l'onglet choisi
+    const C = D.CATEGORIES[X.cat], S = C.sous; if (S && !S[X.sub]) X.sub = Object.keys(S)[0];
+    $('exSub').hidden = !S; $('exSub').innerHTML = S ? Object.entries(S).map(([k, c]) => `<button role="tab" class="${k === X.sub ? 'on' : ''}" data-sub="${k}">${c.label}</button>`).join('') : '';
+    $('exList').innerHTML = (S ? S[X.sub] : C).drills.map((k) => `<button class="${k === X.key || D.DRILLS[k].situation === X.key ? 'on' : ''}" data-ex="${k}">${icon(D.DRILLS[k].geste)}<span>${D.DRILLS[k].label}</span></button>`).join('');
     // version « situation de jeu » du geste choisi (case à cocher), quand elle existe
     const base = D.CATEGORIES[X.cat].drills.find((k) => k === X.key || D.DRILLS[k].situation === X.key), sit = base && D.DRILLS[base].situation;
     $('exSitRow').hidden = !sit; $('exSit').checked = !!sit && X.key === sit; $('exSit').dataset.base = base || ''; $('exSit').dataset.sit = sit || '';
     $('exDesc').textContent = D.DRILLS[X.key].desc;
   }
-  $('exCat').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; X.cat = b.dataset.cat; X.key = D.CATEGORIES[X.cat].drills[0]; renderPicker(); newRun(); $('serie').innerHTML = ''; });
+  $('exCat').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; X.cat = b.dataset.cat; const C = D.CATEGORIES[X.cat]; if (C.sous) X.sub = Object.keys(C.sous)[0]; X.key = (C.sous ? C.sous[X.sub] : C).drills[0]; renderPicker(); newRun(); $('serie').innerHTML = ''; });
+  $('exSub').addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; X.sub = b.dataset.sub; X.key = D.CATEGORIES[X.cat].sous[X.sub].drills[0]; renderPicker(); newRun(); $('serie').innerHTML = ''; });
   $('exList').addEventListener('click', (e) => { const b = e.target.closest('[data-ex]'); if (!b) return; X.key = b.dataset.ex; renderPicker(); X.seed = 1 + Math.floor(Math.random() * 99999); newRun(); $('serie').innerHTML = ''; });
+  $('exQui').addEventListener('click', (e) => { const b = e.target.closest('[data-qui]'); if (!b) return; X.qui = b.dataset.qui; newRun(); });
   $('exNew').addEventListener('click', () => { X.seed = 1 + Math.floor(Math.random() * 99999); newRun(); });
   $('exAgain').addEventListener('click', () => newRun());
   $('exSit').addEventListener('change', (e) => { const t = e.target; X.key = t.checked ? t.dataset.sit : t.dataset.base; renderPicker(); X.seed = 1 + Math.floor(Math.random() * 99999); newRun(); $('serie').innerHTML = ''; });
@@ -88,7 +93,9 @@
       TL.cps.push({ n: TL.n, a: deepClone(X.run), b: X.run2 ? deepClone(X.run2) : null, rng: RNG.s });
       if (TL.cps.length > 260) TL.cps = TL.cps.filter((c, i) => i === 0 || i > 130 || i % 2 === 0);   // on éclaircit les plus anciennes
     }
-    if (!X.run.done) D.tick(X.run); if (X.run2 && !X.run2.done) D.tick(X.run2);
+    // deux terrains sur le même exercice à trajets (écrit / appris) : celui qui a fini son trajet attend l'autre, pour que les deux partent ensemble
+    const sy = X.run2 && D.DRILLS[X.key].qui, a1 = sy && !X.run2.done && X.run.rep > X.run2.rep, a2 = sy && !X.run.done && X.run2.rep > X.run.rep;
+    if (!X.run.done && !a1) D.tick(X.run); if (X.run2 && !X.run2.done && !a2) D.tick(X.run2);
     TL.n++; if (TL.n > TL.max) TL.max = TL.n;
   }
   function seek(n) {
@@ -132,6 +139,11 @@
     // comparaison : le même parcours, joué en même temps avec un autre jeu de réglages (réglages propres à ce terrain)
     X.run2 = null;
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
+    // qui joue le geste : écrit, appris, ou les deux sur deux terrains (exercices qui le proposent, quand un geste appris est chargé)
+    { const G = PF.gesteVers, ok = !!(D.DRILLS[X.key].qui && G && G.pret()), Q = ok ? X.qui : null, deux = Q === 'deux';
+      $('exQuiRow').hidden = !ok; document.querySelectorAll('#exQui [data-qui]').forEach((b) => b.classList.toggle('on', b.dataset.qui === X.qui));
+      X.run.appris = Q === 'appris'; if (deux) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); X.run2.appris = true; }
+      if (!X.cmp) { $('exPitch2').hidden = !deux; $('exTag1').hidden = !ok; $('exTag1').textContent = Q === 'appris' ? 'Geste appris' : 'Geste écrit'; $('exTag2').textContent = 'Geste appris'; document.body.classList.toggle('excmp', deux); setTimeout(() => resize(), 0); } }
     $('exDefCard').hidden = !(D.DRILLS[X.key].protect || D.DRILLS[X.key].usesDef);
     { const dl = D.DRILLS[X.key].defLabel; $('exDefTitle').textContent = dl ? dl : 'Défenseur'; $('exDefLab').textContent = 'Niveau du ' + (dl ? dl.toLowerCase() : 'défenseur'); }
     X.logged = false; TL.n = 0; TL.max = 0; TL.cps = [];
@@ -251,7 +263,7 @@
     // chrono
     const sc = D.score(d);
     $('exFluid' + SFX).innerHTML = sc.fl ? '<b>Fluidité de la conduite</b> : ' + sc.fl.txt : '';
-    if (D0.panel && !SFX) { if (!X.pT || performance.now() - X.pT > 120) { X.pT = performance.now(); const pn = D0.panel(d); $('exPanelCard').hidden = false; $('exPanelTitle').textContent = pn.title; $('exPanel').innerHTML = pn.html; $('exPanelNote').innerHTML = pn.note || ''; } }
+    if (D0.panel && !SFX) { if (!X.pT || performance.now() - X.pT > 120) { X.pT = performance.now(); const pn = D0.panel(d, X.run2); $('exPanelCard').hidden = false; $('exPanelTitle').textContent = pn.title; $('exPanel').innerHTML = pn.html; $('exPanelNote').innerHTML = pn.note || ''; } }
     else if (!SFX) $('exPanelCard').hidden = true;
     if (D0.hud) { const h = D0.hud(d); $('exClock' + SFX).textContent = h.clock; $('exPen' + SFX).textContent = h.pen; } else {
     $('exClock' + SFX).textContent = D.DRILLS[d.key].protect ? `Tenu ${sc.held.toFixed(1)} / 10 s`
