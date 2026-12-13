@@ -1198,6 +1198,10 @@
      Pas de règle de ballon perdu. 600 images : manquée.
      Le repère de temps est le vol du ballon seul après une frappe à fond (r.vol, en images) : 5,94 px par image au départ, 1 % perdu à chaque image. */
   const volBallon = (dist) => { const a = dist / 594; return a >= 0.985 ? 420 : Math.log(1 - a) / Math.log(0.99); };
+  // Palier 3 de la passe (Pierre, 14 décembre, 0 h 03) : pas de situation perdue d'avance. La partenaire peut partir de loin, mais elle doit rester à portée d'une
+  // frappe à l'arrêt (5,94 px par image, 1 % perdu par image) pendant la première seconde : pour une frappe donnée à l'image 0, 30 ou 60 depuis
+  // le point de départ du ballon, le ballon doit pouvoir la rejoindre en vol. Calcul sans son arrêt près d'une ligne, qui ne fait qu'aider. Essayé aussi : frappe immédiate seulement (il reste des cas perdus, 95 % avant entraînement), deux secondes (plus aucune partenaire rapide qui s'éloigne ou court de côté).
+  const passeAPortee = (S, B, qv) => { for (let s0 = 0; s0 <= 60; s0 += 30) { let ok = false; for (let t = 1; t < 300 && !ok; t++) ok = hyp(B.x + qv.x * (s0 + t) - S.x, B.y + qv.y * (s0 + t) - S.y) - 25.6 <= 594 * (1 - Math.pow(0.99, t)); if (!ok) return false; } return true; };
   const layoutPasse = (palier) => (rng) => {
     // palier 1 (11) : à l'arrêt, partenaire immobile à 80–500 px. Palier 2 (12) : elle et le ballon roulent déjà (1,2 à 2,4 px par image), partenaire immobile à 80–600 px
     // (en course, la frappe s'ajoute à la vitesse du ballon : les passes longues deviennent possibles). Palier 3 (13) : en course, et la partenaire court tout droit
@@ -1213,7 +1217,7 @@
       const S = { x: B.x - D * Math.cos(h + th), y: B.y - D * Math.sin(h + th) }, P = { x: S.x - ch * 25.5, y: S.y - sh * 25.5 };
       if (!abDedans(B, 60) || !abDedans(S, 60) || !abDedans(P, 60)) continue;
       let qv = null, vq = 0, qd = null;
-      if (palier === 13) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: B.x + qd.x * vq * 150, y: B.y + qd.y * vq * 150 }, 45)) continue; qv = { x: qd.x * vq, y: qd.y * vq }; }   // 150 images de course libre au moins
+      if (palier === 13) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: B.x + qd.x * vq * 150, y: B.y + qd.y * vq * 150 }, 45)) continue; qv = { x: qd.x * vq, y: qd.y * vq }; if (!passeAPortee(S, B, qv)) continue; }   // 150 images de course libre au moins, et jamais hors de portée d'une passe pendant la première seconde
       const vol = volBallon(Math.max(1, D - 25));
       return { fam: 'passe', D, ang, sg, th, B, P, pv: { x: ch * v0, y: sh * v0 }, ball: S, bv: { x: ch * v0, y: sh * v0 }, v0, qv, qd, vq, vol, ref: vol * CT.VMAX, info: 'passe, palier ' + (palier - 10) };
     }
@@ -1223,7 +1227,7 @@
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
     ['passe5', 15, '5 · En réception, partenaire en course', 'Palier 5 de la passe apprise : le ballon roule vers elle, et la partenaire court tout droit sans s\'adapter.'],
-    ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera.'],
+    ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera. La partenaire reste à portée d\'une passe pendant la première seconde : aucune situation n\'est perdue d\'avance.'],
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
