@@ -1,79 +1,86 @@
 {
- "nom": "passe1-3",
+ "nom": "passe1-4",
  "exo": "passe1",
  "minutes": 25,
  "variantes": [
   {
-   "nom": "a-pas008-s05",
+   "nom": "p8-pas008",
    "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s05-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "21"
-   }
-  },
-  {
-   "nom": "a-pas008-s05-2",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s05-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "22"
-   }
-  },
-  {
-   "nom": "a-pas004-s05",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s05-2.json",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "23"
-   }
-  },
-  {
-   "nom": "a-pas008-s03",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s05-2.json",
-    "SIGMA": "0.03",
-    "PAS": "0.008",
-    "GRAINE": "24"
-   }
-  },
-  {
-   "nom": "a-passages8",
-   "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s05-2.json",
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
     "PASSAGES": "8",
-    "GRAINE": "25"
+    "GRAINE": "31"
    }
   },
   {
-   "nom": "b-pas008-s05",
+   "nom": "p8-pas004",
    "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s10.json",
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "PASSAGES": "8",
+    "GRAINE": "32"
+   }
+  },
+  {
+   "nom": "p16-pas008",
+   "env": {
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "26"
+    "PASSAGES": "16",
+    "GRAINE": "33"
    }
   },
   {
-   "nom": "b-pas008-s10",
+   "nom": "p8-s03",
    "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-pas008-s10.json",
-    "SIGMA": "0.1",
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
+    "SIGMA": "0.03",
     "PAS": "0.008",
-    "GRAINE": "27"
+    "PASSAGES": "8",
+    "GRAINE": "34"
    }
   },
   {
-   "nom": "c-pas008-s05",
+   "nom": "b-p8-pas004",
    "env": {
-    "DEPART": "calcul/resultats/passe1-2/poids-depuis-base.json",
+    "DEPART": "calcul/resultats/passe1-3/poids-a-pas004-s05.json",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "PASSAGES": "8",
+    "GRAINE": "35"
+   }
+  },
+  {
+   "nom": "c-p8-pas008",
+   "env": {
+    "DEPART": "calcul/resultats/passe1-3/poids-a-pas008-s05-2.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "28"
+    "PASSAGES": "8",
+    "GRAINE": "36"
+   }
+  },
+  {
+   "nom": "p8-pas008-2",
+   "env": {
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "PASSAGES": "8",
+    "GRAINE": "37"
+   }
+  },
+  {
+   "nom": "p8-pas015",
+   "env": {
+    "DEPART": "calcul/resultats/passe1-3/poids-a-passages8.json",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "PASSAGES": "8",
+    "GRAINE": "38"
    }
   }
  ]
