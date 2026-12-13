@@ -1,100 +1,84 @@
 {
- "nom": "palier4-5-mur-oblige",
+ "nom": "palier4-6-libre",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 45,
+ "minutes": 60,
  "variantes": [
   {
-   "nom": "large-pas008",
+   "nom": "a-pas008",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-pas008.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "41",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "GRAINE": "51"
    }
   },
   {
-   "nom": "large-pas015",
+   "nom": "a-pas015",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-pas008.json",
     "COUCHES": "64,64",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "42",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "GRAINE": "52"
    }
   },
   {
-   "nom": "large-pas03",
+   "nom": "a-pas008-2",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "43",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "large-pas015-2",
-   "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-pas008.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
-    "PAS": "0.015",
-    "GRAINE": "44",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "PAS": "0.008",
+    "GRAINE": "53"
    }
   },
   {
-   "nom": "large-mur-x3",
+   "nom": "b-pas008",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-mur-x3.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
-    "PAS": "0.015",
-    "GRAINE": "45",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
+    "PAS": "0.008",
+    "GRAINE": "54"
    }
   },
   {
-   "nom": "large-mur-x3-pas03",
+   "nom": "b-pas015",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur-large.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-mur-x3.json",
     "COUCHES": "64,64",
     "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "46",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
+    "PAS": "0.015",
+    "GRAINE": "55"
+   }
+  },
+  {
+   "nom": "c-pas008",
+   "env": {
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-large-pas015.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "56"
    }
   },
   {
    "nom": "petit-pas008",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-petit-pas008.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "47",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "GRAINE": "57"
    }
   },
   {
    "nom": "petit-pas015",
    "env": {
-    "MUR_OBLIGE": "1",
-    "DEPART": "outils/conduite/poids/imite-mur.json",
+    "DEPART": "calcul/resultats/palier4-5-mur-oblige/poids-petit-pas008.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "48",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "GRAINE": "58"
    }
   }
  ]
