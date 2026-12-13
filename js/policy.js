@@ -64,8 +64,10 @@
     if (st) { if (H(b.x - st.bx, b.y - st.by) > 40) st = br.pn = null; else { st.bx = b.x; st.by = b.y; } }
     if (st && st.a < NS && m.tick - st.t < 240 && !(m.lastTouch && m.lastTouch !== q && m.lastTouch.lastTouchTick > st.t)) return st.act;   // un tir entrepris est mené au bout
     if (st && st.a >= NS && m.tick < st.t + HOLD) { if (st.act.type === 'carry') st.act.path = [{ x: b.x, y: b.y }, st.act.T]; return st.act; }
-    if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } if (NET) ND = NET.carry.b.length; } if (!NET) return null;
-    const d = best(NET, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;
+    if (!NET) { try { NET = PF.policyNet || (typeof require === 'function' ? (require('./policy-poids.js'), PF.policyNet) : null); } catch (e) { NET = null; } }
+    // tant qu'il n'y a pas un seul réseau pour toutes les étapes, un exercice peut demander le sien (W.netId, poids dans js/policy-poids-<n>.js)
+    const N = (W.netId && PF.policyNets && PF.policyNets[W.netId]) || NET; if (!N) return null; ND = N.carry.b.length;
+    const d = best(N, obs(m, q, s)); br.pn = { a: d.a, t: m.tick, v: d.v, bx: b.x, by: b.y, act: action(m, q, s, d.a, W) }; return br.pn.act;
   }
 
   PF.policy = { obs, forward, best, action, act, aimY, NS, get ND() { return ND; }, setND: (n) => { ND = n; }, HOLD, NSELF, NENT, load: (n) => { NET = n; if (n) ND = n.carry.b.length; } };

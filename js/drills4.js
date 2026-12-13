@@ -828,7 +828,7 @@
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, cfg.seed + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0 });
         m.ai = { teams: [{ roles: {}, phase: 'att' }, { roles: {}, phase: 'def' }], brains: d.brs, pass: null };
         // newPlayer : les attaquantes jouent avec le joueur en possession allumé (possOn), pour qu'on VOIE dans le labo ce qui est mesuré
-        if ((cfg.smartKeeper || cfg.newPlayer || cfg.netPlayer) && !m.wt) m.wt = [cfg.netPlayer ? Object.assign(Object.create(PF.aiParams), { netOn: 1 }) : cfg.newPlayer ? Object.assign(Object.create(PF.aiParams), { possOn: 1 }) : PF.aiParams, Object.assign(Object.create(PF.aiParams), { gkOn: 1 })];   // échelle : le gardien lit les tirs et ferme l'angle (gkOn), même si le match ne l'a pas encore
+        if ((cfg.smartKeeper || cfg.newPlayer || cfg.netPlayer) && !m.wt) m.wt = [cfg.netPlayer ? Object.assign(Object.create(PF.aiParams), { netOn: 1, netId: cfg.netId || 0 }) : cfg.newPlayer ? Object.assign(Object.create(PF.aiParams), { possOn: 1 }) : PF.aiParams, Object.assign(Object.create(PF.aiParams), { gkOn: 1 })];   // échelle : le gardien lit les tirs et ferme l'angle (gkOn), même si le match ne l'a pas encore
         d.keeper = cfg.noKeeper ? null : opp[opp.length - 1]; if (d.keeper) d.keeper.slot = 0; opp.filter((q) => q !== d.keeper).forEach((q, i) => { q.slot = 1 + i; });   // noKeeper : exercice sans gardien
         if (cfg.hors) { m.horsJeu = {}; opp.filter((q) => q !== d.keeper).forEach((q) => { m.horsJeu[q.id] = 1; }); }   // adversaires rangées : le réseau du nouveau joueur ne les voit pas
         D.rep(d);
@@ -1056,7 +1056,7 @@
     ['net3', 3, 'Nouveau joueur · poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec une défenseuse dans le dos jouée par le cerveau du match. Le réseau la voit.']];
   for (const [key, etape, label, txt] of NETX) {
     DR[key] = freePlay(key, {
-      label, defLabel: etape >= 3 ? 'Défenseuse' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
+      label, defLabel: etape >= 3 ? 'Défenseuse' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, netId: etape, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
       mates: [], opps: [etape >= 3 ? 'Défenseuse' : 'Rangée'], desc: txt + ' Huit situations de 15 s au plus.',
       place(d, L) { const P = d.m.players; place(P[0], L.A[0].x, L.A[0].y); place(P[1], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); P[0].vx = d.m.ball.vx = L.v.x; P[0].vy = d.m.ball.vy = L.v.y; },
       opp() {}
