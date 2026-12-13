@@ -1,86 +1,88 @@
 {
- "nom": "palier4b-2",
+ "nom": "palier4b-3",
  "exo": "cond1,cond2,cond3,cond4b",
- "minutes": 20,
+ "minutes": 45,
  "variantes": [
   {
-   "nom": "sans-mur",
+   "nom": "r-x2",
    "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
+    "DEPART": "calcul/resultats/palier4b-2/poids-retournement-4b-x2.json",
     "SIGMA": "0.1",
     "PAS": "0.03",
-    "GRAINE": "111"
-   }
-  },
-  {
-   "nom": "sans-mur-4b-x2",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "112",
+    "GRAINE": "121",
     "EXO": "cond1,cond2,cond3,cond4b,cond4b"
    }
   },
   {
-   "nom": "retournement",
+   "nom": "r-x2-pas015",
    "env": {
-    "DEPART": "calcul/resultats/palier4-6-libre/poids-petit-pas008.json",
+    "DEPART": "calcul/resultats/palier4b-2/poids-retournement-4b-x2.json",
     "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "113"
-   }
-  },
-  {
-   "nom": "retournement-4b-x2",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-6-libre/poids-petit-pas008.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "114",
+    "PAS": "0.015",
+    "GRAINE": "122",
     "EXO": "cond1,cond2,cond3,cond4b,cond4b"
    }
   },
   {
-   "nom": "eleve-f50",
+   "nom": "r-x3-s20",
    "env": {
-    "DEPART": "outils/conduite/poids/imite2-f50.json",
+    "DEPART": "calcul/resultats/palier4b-2/poids-retournement-4b-x2.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "123",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b,cond4b"
+   }
+  },
+  {
+   "nom": "r-x3",
+   "env": {
+    "DEPART": "calcul/resultats/palier4b-2/poids-retournement-4b-x2.json",
     "SIGMA": "0.1",
     "PAS": "0.03",
-    "GRAINE": "115",
+    "GRAINE": "124",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b,cond4b"
+   }
+  },
+  {
+   "nom": "s-x2",
+   "env": {
+    "DEPART": "calcul/resultats/palier4b-2/poids-sans-mur-4b-x2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "125",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b"
+   }
+  },
+  {
+   "nom": "s-x3",
+   "env": {
+    "DEPART": "calcul/resultats/palier4b-2/poids-sans-mur-4b-x2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "126",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b,cond4b"
+   }
+  },
+  {
+   "nom": "e-x2",
+   "env": {
+    "DEPART": "calcul/resultats/palier4b-2/poids-eleve-f200-4b-x2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.03",
+    "GRAINE": "127",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b",
     "COUCHES": "64,64"
    }
   },
   {
-   "nom": "eleve-f50-4b-x2",
+   "nom": "e-x3",
    "env": {
-    "DEPART": "outils/conduite/poids/imite2-f50.json",
+    "DEPART": "calcul/resultats/palier4b-2/poids-eleve-f200-4b-x2.json",
     "SIGMA": "0.1",
     "PAS": "0.03",
-    "GRAINE": "116",
-    "COUCHES": "64,64",
-    "EXO": "cond1,cond2,cond3,cond4b,cond4b"
-   }
-  },
-  {
-   "nom": "eleve-f200-4b-x2",
-   "env": {
-    "DEPART": "outils/conduite/poids/imite2-f200.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "117",
-    "COUCHES": "64,64",
-    "EXO": "cond1,cond2,cond3,cond4b,cond4b"
-   }
-  },
-  {
-   "nom": "sans-mur-s20-4b-x2",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier4-3.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "118",
-    "EXO": "cond1,cond2,cond3,cond4b,cond4b"
+    "GRAINE": "128",
+    "EXO": "cond1,cond2,cond3,cond4b,cond4b,cond4b",
+    "COUCHES": "64,64"
    }
   }
  ]
