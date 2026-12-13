@@ -1,13 +1,15 @@
 {
-  "nom": "palier3-1",
-  "exo": "cond1,cond2,cond3",
-  "minutes": 10,
+  "nom": "palier4-1",
+  "exo": "cond1,cond2,cond3,cond4",
+  "minutes": 45,
   "variantes": [
-    { "nom": "suite", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.05", "GRAINE": "1" } },
-    { "nom": "suite-2", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.05", "GRAINE": "2" } },
-    { "nom": "suite-3", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.05", "GRAINE": "3" } },
-    { "nom": "suite-sigma10", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.1", "GRAINE": "4" } },
-    { "nom": "suite-pop64", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.05", "POP": "64", "GRAINE": "5" } },
-    { "nom": "suite-pas-doux", "env": { "DEPART": "outils/conduite/poids/palier2-1.json", "SIGMA": "0.05", "PAS": "0.015", "GRAINE": "6" } }
+    { "nom": "suite", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "GRAINE": "1" } },
+    { "nom": "suite-2", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "GRAINE": "2" } },
+    { "nom": "sigma10", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.1", "GRAINE": "3" } },
+    { "nom": "sigma10-2", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.1", "GRAINE": "4" } },
+    { "nom": "pop64", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "POP": "64", "GRAINE": "5" } },
+    { "nom": "pas-doux", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "PAS": "0.015", "GRAINE": "6" } },
+    { "nom": "poids-3-4", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.05", "EXO": "cond1,cond2,cond3,cond3,cond4,cond4", "PASSAGES": "6", "GRAINE": "7" } },
+    { "nom": "sigma02", "env": { "DEPART": "outils/conduite/poids/palier3-1.json", "SIGMA": "0.02", "GRAINE": "8" } }
   ]
 }

@@ -69,7 +69,8 @@ if (!isMainThread) {                                         // un ouvrier : il 
   const N = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   for (const exo of EXOS) { const M = mesure(N.theta, N.tailles, +process.argv[4] || 100, +process.argv[5] || 1000000, exo);
   console.log(`${exo} · ${ligne(M)}`);
-  for (const a of CT.ANG) { const c = M.rows.filter((r) => r.ang === a), o = c.filter((r) => r.ok); console.log(`   B à ${String(a).padStart(3)}° : ${String(o.length).padStart(3)} arrivées sur ${String(c.length).padStart(3)}` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images, ${(o.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / o.length).toFixed(1)} fois une course sans ballon` : '')); } }
+  for (const fam of ['mur', 'coin']) { const c = M.rows.filter((r) => r.fam === fam), o = c.filter((r) => r.ok); if (c.length) console.log(`   ${fam === 'coin' ? 'dans un coin  ' : 'face à un bord'} : ${o.length} arrivées sur ${c.length} · ${c.filter((r) => r.lost).length} ballons perdus` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images` : '')); }
+  for (const a of CT.ANG) { const c = M.rows.filter((r) => r.ang === a), o = c.filter((r) => r.ok); if (c.length) console.log(`   B à ${String(a).padStart(3)}° : ${String(o.length).padStart(3)} arrivées sur ${String(c.length).padStart(3)}` + (o.length ? ` · ${(o.reduce((s, r) => s + r.t, 0) / o.length).toFixed(0)} images, ${(o.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / o.length).toFixed(1)} fois une course sans ballon` : '')); } }
 } else if (process.argv[2] === 'bilan') {
   const D = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../calcul/conduite.json'), 'utf8')), dir = path.resolve(__dirname, '../../calcul/out'), res = path.resolve(__dirname, '../../calcul/resultats', D.nom); fs.mkdirSync(res, { recursive: true });
   const EX = (D.exo || 'cond1').split(',');
