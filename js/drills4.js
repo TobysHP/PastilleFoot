@@ -1156,7 +1156,12 @@
     // à B) et qui court vers le ballon à 45–80 % de la vitesse maximale. Ballon perdu si la défenseuse le touche. Aucune règle de comportement pour la joueuse.
     if (palier === 5) { const L = layoutPalier(rng() < 0.3 ? 1 : 2)(rng); if (!L) return null;
       const a = Math.atan2(L.P.y - L.B.y, L.P.x - L.B.x) + (rng() * 2 - 1) * 1.92, R = 70 + rng() * 90, def = { x: L.P.x + Math.cos(a) * R, y: L.P.y + Math.sin(a) * R }, dvk = 0.45 + rng() * 0.35;
-      if (!abDedans(def, 30)) return null; return { ...L, fam: 'pression', def, dvk, info: 'palier 5' }; }
+      if (!abDedans(def, 30)) return null;
+      // 14 décembre, 22 h 10 (Pierre : « un joueur adverse pile sur la route empêche d'office, le problème viendra de la décision et non du geste ») : mesuré, une
+      // défenseuse qui part du côté du ballon (à moins de 45° du ballon, vue de la joueuse) laisse 22 % d'arrivées, contre 94 à 97 % quand elle part à 90° ou plus.
+      // Ces départs sont retirés : la défenseuse part à 60° au moins du ballon, sur le côté ou derrière. Elle la suit, elle ne lui fait pas face.
+      { const ax = L.ball.x - L.P.x, ay = L.ball.y - L.P.y, bx = def.x - L.P.x, by = def.y - L.P.y; if ((ax * bx + ay * by) / ((hyp(ax, ay) || 1) * (hyp(bx, by) || 1)) > 0.5) return null; }
+      return { ...L, fam: 'pression', def, dvk, info: 'palier 5' }; }
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
     for (let essai = 0; palier === 4 && essai < 400; essai++) {
       const coin = rng() < 0.4, D4 = [150, 250, 400][Math.floor(rng() * 3)], gap = rng() * 15, v0 = rng() < 0.4 ? 0 : 0.8 + rng() * 1.4; let b0, n;   // n : le sens qui mène vers l'intérieur du terrain
@@ -1217,6 +1222,11 @@
     // Palier 6 (16), la passe face au mur (convenu avec Pierre le 13 décembre, 20 h 42 ; construit le 14 à 12 h 50) : même départ que le palier 4 de la conduite
     // (ballon à 11–40 px d'un bord ou dans un coin, elle regarde le mur, à l'arrêt ou lancée vers lui), et la partenaire, immobile, est dans son dos, à 150, 250
     // ou 400 px vers l'intérieur du terrain. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.
+    // Palier 7 (17), la partenaire est marquée (liste de Pierre du 13 décembre ; construit le 14 à 22 h 10) : un départ du palier 1 (4 fois sur 10) ou du palier 2,
+    // partenaire immobile, et une marqueuse immobile à 35–70 px de la partenaire, dans n'importe quelle direction. Passe interceptée si le ballon touche la marqueuse.
+    // Quand la marqueuse est sur la ligne de passe, il faut d'abord se déplacer pour ouvrir un angle.
+    if (palier === 17) { const L = layoutPasse(rng() < 0.4 ? 11 : 12)(rng); if (!L) return null; const a = rng() * 2 * Math.PI, R = 35 + rng() * 35, def = { x: L.B.x + Math.cos(a) * R, y: L.B.y + Math.sin(a) * R };
+      if (!abDedans(def, 20) || hyp(def.x - L.ball.x, def.y - L.ball.y) < 60) return null; return { ...L, def, dvk: 0, info: 'passe, palier 7' }; }
     if (palier === 16) { const L4 = layoutPalier(4)(rng); if (!L4) return null; const vol = volBallon(Math.max(1, L4.D - 25)); return { ...L4, mur: L4.fam, fam: 'passe', qv: null, qd: null, vq: 0, vol, ref: vol * CT.VMAX, info: 'passe, palier 6' }; }
     if (palier >= 14) { const L3 = layoutPalier(3)(rng); if (!L3) return null; let qv = null, qd = null, vq = 0;
       if (palier === 15) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: L3.B.x + qd.x * vq * 150, y: L3.B.y + qd.y * vq * 150 }, 45)) return null; qv = { x: qd.x * vq, y: qd.y * vq };
@@ -1238,6 +1248,7 @@
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
     ['passe5', 15, '5 · En réception, partenaire en course', 'Palier 5 de la passe apprise : le ballon roule vers elle, et la partenaire court tout droit sans s\'adapter.'],
+    ['passe7', 17, '7 · Partenaire marquée', 'Palier 7 de la passe apprise : une marqueuse immobile se tient à côté de la partenaire. Si le ballon la touche, la passe est interceptée. Quand elle est sur la ligne de passe, il faut d\'abord se déplacer pour ouvrir un angle.'],
     ['passe6', 16, '6 · Face au mur, partenaire dans le dos', 'Palier 6 de la passe apprise : elle est face à un mur ou dans un coin avec le ballon, et la partenaire, immobile, est dans son dos. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.'],
     ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera. La partenaire reste à portée d\'une passe pendant la première seconde : aucune situation n\'est perdue d\'avance.'],
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
@@ -1322,6 +1333,7 @@
         const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, ex: d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}°, ${d.exChoix[d.rep].tw} images de course` : 'pas de mur') : null, tBase: d.exemple && d.exBase ? d.exBase[d.rep] : null, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
         if (passe) {   // passe réussie : le ballon touche la partenaire
           const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
+          if (L.def && !touchee && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Passe interceptée' });   // palier 7 : la marqueuse a touché le ballon
           if (touchee) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
           if (d.phaseT >= CT.TMAX) return fin({ out: 'Manquée' });
           return;
@@ -1474,7 +1486,7 @@
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
   // Palier 4b masqué (Pierre, 14 décembre, 9 h 58 : « le 4 fait le taf, le 4b on peut le drop ») : l'exercice cond4b reste défini, il n'est plus dans les menus.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };
