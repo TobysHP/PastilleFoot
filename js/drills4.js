@@ -1208,6 +1208,10 @@
     // à 1,4–2,75 px par image sans s'adapter (décision de Pierre, 20 h 44) ; elle s'arrête si elle arrive à 40 px d'une ligne.
     // Paliers 4 et 5 (14, 15), la passe en réception : elle n'a pas le ballon, il roule vers elle (même tirage que le palier 3 de la conduite : parti de 150–350 px
     // à 2,5–5 px par image) et elle a déjà décidé de passer. Partenaire immobile (palier 4) ou qui court tout droit (palier 5), à 60, 150, 250 ou 400 px du point de rencontre.
+    // Palier 6 (16), la passe face au mur (convenu avec Pierre le 13 décembre, 20 h 42 ; construit le 14 à 12 h 50) : même départ que le palier 4 de la conduite
+    // (ballon à 11–40 px d'un bord ou dans un coin, elle regarde le mur, à l'arrêt ou lancée vers lui), et la partenaire, immobile, est dans son dos, à 150, 250
+    // ou 400 px vers l'intérieur du terrain. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.
+    if (palier === 16) { const L4 = layoutPalier(4)(rng); if (!L4) return null; const vol = volBallon(Math.max(1, L4.D - 25)); return { ...L4, mur: L4.fam, fam: 'passe', qv: null, qd: null, vq: 0, vol, ref: vol * CT.VMAX, info: 'passe, palier 6' }; }
     if (palier >= 14) { const L3 = layoutPalier(3)(rng); if (!L3) return null; let qv = null, qd = null, vq = 0;
       if (palier === 15) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: L3.B.x + qd.x * vq * 150, y: L3.B.y + qd.y * vq * 150 }, 45)) return null; qv = { x: qd.x * vq, y: qd.y * vq };
         if (!passeAPortee(L3.A, { x: L3.B.x + qv.x * L3.tA, y: L3.B.y + qv.y * L3.tA }, qv)) return null; }   // palier 5 : même règle qu'au palier 3, comptée à partir du moment où le ballon arrive au point de rencontre (14 décembre)
@@ -1228,6 +1232,7 @@
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
     ['passe5', 15, '5 · En réception, partenaire en course', 'Palier 5 de la passe apprise : le ballon roule vers elle, et la partenaire court tout droit sans s\'adapter.'],
+    ['passe6', 16, '6 · Face au mur, partenaire dans le dos', 'Palier 6 de la passe apprise : elle est face à un mur ou dans un coin avec le ballon, et la partenaire, immobile, est dans son dos. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.'],
     ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera. La partenaire reste à portée d\'une passe pendant la première seconde : aucune situation n\'est perdue d\'avance.'],
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
@@ -1459,7 +1464,7 @@
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
   // Palier 4b masqué (Pierre, 14 décembre, 9 h 58 : « le 4 fait le taf, le 4b on peut le drop ») : l'exercice cond4b reste défini, il n'est plus dans les menus.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };
