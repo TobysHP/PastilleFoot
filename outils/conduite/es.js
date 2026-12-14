@@ -5,7 +5,7 @@
 // sinon la part du chemin faite au plus près de la partenaire (une passe qui frôle vaut mieux qu'une passe à côté).
 // EXO peut nommer plusieurs exercices (« cond1,cond2 ») : les passages d'une génération alternent entre eux, pour qu'un palier garde les précédents.
 //   node es.js entraine sortie.json     variables : MINUTES (5), EXO (cond1), POP (32 paires), PASSAGES (2 par variante, 8 trajets chacun), SIGMA (0.1), PAS (0.03),
-//                                       ECHEC (0 : points retirés à un trajet manqué, pour faire passer la fiabilité avant la vitesse), COUCHES (32,32), GRAINE (1), DEPART (poids de départ), COEURS, TMAX (400 à l'entraînement)
+//                                       SANS_VUE (1 : le réseau ne voit pas la défenseuse du palier 5, mesure de contrôle), ECHEC (0 : points retirés à un trajet manqué, pour faire passer la fiabilité avant la vitesse), COUCHES (32,32), GRAINE (1), DEPART (poids de départ), COEURS, TMAX (400 à l'entraînement)
 //   MUR_OBLIGE=1 (à l'entraînement) : face à un bord (cond4), une arrivée ne compte que si elle a frappé le ballon et qu'il a touché le mur avant d'arriver ;
 //                                       sinon l'arrivée vaut 0,95, moins que n'importe quelle arrivée par le mur. Idée de Pierre (13 décembre, 19 h 17) : un tour
 //                                       où elle est obligée de jouer avec le mur, pour que ce jeu ne soit pas abandonné tant qu'il est maladroit ; le tour suivant est libre.
@@ -32,7 +32,7 @@ const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a
 function passage(th, T, graine, exo) {
   Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = +process.env.MUR_OBLIGE || 0, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, dMin = 1e9, frappe = false, mur = false, tMur = 0, fait = null, img = 0;
   while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
-    if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, PASSE ? d.part : d.B, null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; if (dB < dMin) dMin = dB; } else d.impose = CT.ZERO;
+    if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def && !process.env.SANS_VUE ? d.adv : null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; if (dB < dMin) dMin = dB; } else d.impose = CT.ZERO;
     DR.tick(d);
     if (d.phase === 'play') { img++; if (p.lock) frappe = true; if (frappe && !mur && (Math.abs(b.y) >= PF.F.H - rb - 0.01 || Math.abs(b.x) >= PF.F.W - rb - 0.01)) { mur = true; tMur = img; }
       if (mur && fait === null && img > tMur + 2 && d0 && H(b.x - p.x, b.y - p.y) <= 25.7) fait = (d0 - H(b.x - d.B.x, b.y - d.B.y)) / d0; }   // la part du chemin faite par le ballon quand elle le retouche après le mur   // elle a frappé, puis le ballon a touché un bord

@@ -1151,6 +1151,12 @@
   const CT = { ARR: 25, PRES: 45, LOST: 60, LOST4: 250, MUR0: 11, MUR1: 29,   /* MUR0, MUR1 : aux paliers 4 et 4b le ballon part à 11–40 px du bord. Essayé à 40–160 px le 13 décembre à 23 h 19 sur une remarque de Pierre, puis remis à 23 h 21 : les exemples l'ont convaincu que la tape contre le mur vaut le coup même collée au mur */
     TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
+    // Palier 5, sous pression (plan du 13 décembre ; construit le 14 à 15 h, Pierre : « tu peux passer au palier suivant ») : un départ du palier 1 (3 fois sur 10)
+    // ou du palier 2, plus une défenseuse qui part à 70–160 px d'elle, derrière ou sur le côté (jamais entre elle et B : à moins de 110° de la direction opposée
+    // à B) et qui court vers le ballon à 45–80 % de la vitesse maximale. Ballon perdu si la défenseuse le touche. Aucune règle de comportement pour la joueuse.
+    if (palier === 5) { const L = layoutPalier(rng() < 0.3 ? 1 : 2)(rng); if (!L) return null;
+      const a = Math.atan2(L.P.y - L.B.y, L.P.x - L.B.x) + (rng() * 2 - 1) * 1.92, R = 70 + rng() * 90, def = { x: L.P.x + Math.cos(a) * R, y: L.P.y + Math.sin(a) * R }, dvk = 0.45 + rng() * 0.35;
+      if (!abDedans(def, 30)) return null; return { ...L, fam: 'pression', def, dvk, info: 'palier 5' }; }
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
     for (let essai = 0; palier === 4 && essai < 400; essai++) {
       const coin = rng() < 0.4, D4 = [150, 250, 400][Math.floor(rng() * 3)], gap = rng() * 15, v0 = rng() < 0.4 ? 0 : 0.8 + rng() * 1.4; let b0, n;   // n : le sens qui mène vers l'intérieur du terrain
@@ -1238,6 +1244,7 @@
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
     ['cond4b', 4.5, '4b · Le ballon revient du mur', 'Palier intermédiaire de la conduite apprise : face à un bord, l\'exercice frappe le ballon contre le mur à sa place, dès la première image, fort (80 à 100 %) et presque perpendiculairement au mur (5 à 20°, du côté de B). Ensuite c\'est elle qui joue : courir vers B et prendre le ballon dans sa course.'],
+    ['cond5', 5, '5 · Sous pression', 'Palier 5 de la conduite apprise : une défenseuse part derrière elle ou sur le côté et court vers le ballon, plus ou moins vite. Elle doit amener le ballon en B sans se le faire prendre : si la défenseuse touche le ballon, il est perdu.'],
     ['cond4', 4, '4 · Mur, puis coin', 'Palier 4 de la conduite apprise : le ballon est contre un bord ou dans un coin, elle regarde le bord, et le point B est derrière elle, vers l\'intérieur du terrain. Il faut repartir à l\'opposé.']];
   /* Les exemples de passe au mur montrés dans le labo (demande de Pierre, 13 décembre, 23 h 13) : ce sont ceux que le réseau a reçus à imiter (outils/conduite/imite.js).
      Un pilote d'outil tourne autour du ballon jusqu'à l'axe voulu, frappe contre le mur, court vers B pendant quelques images, puis le réseau de conduite reprend.
@@ -1283,7 +1290,7 @@
       },
       rep(d) {
         const m = d.m, L = d.L.sits[d.rep], p = m.players[0], b = m.ball, c = abCoin();
-        place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(d.adv, c.x, c.y); m.lastTouch = null;
+        place(p, L.P.x, L.P.y); p.vx = L.pv.x; p.vy = L.pv.y; p.lock = false; p.kicking = false; place(b, L.ball.x, L.ball.y); b.vx = L.bv.x; b.vy = L.bv.y; place(d.adv, L.def ? L.def.x : c.x, L.def ? L.def.y : c.y); d.adv.vx = 0; d.adv.vy = 0; m.lastTouch = null;
         if (d.part) { place(d.part, L.B.x, L.B.y); d.part.vx = L.qv ? L.qv.x : 0; d.part.vy = L.qv ? L.qv.y : 0; d.part.lock = false; d.part.kicking = false; }
         resetHist(m); d.trail.length = 0; d.brs[p.id].action = { type: 'support', spot: L.B, label: '' };
         Object.assign(d, { phase: 'play', phaseT: 0, B: L.B, fam: L.fam, S: { x: b.x, y: b.y }, loin: 0, dmax: 0, touches: CT.ZERO, touche: palier !== 3, kOK: false, exF: false, exT: 0 });   // touche : elle a déjà eu le ballon (au palier 3, pas avant son premier contact)
@@ -1296,9 +1303,11 @@
         if (L && L.k && d.phase === 'play' && !d.kOK) { const l = hyp(m.ball.x - p.x, m.ball.y - p.y) || 1, ux = (m.ball.x - p.x) / l, uy = (m.ball.y - p.y) / l; T = [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), L.k]; }
         else if (d.exemple && L && d.phase === 'play' && PF.conduite && PF.conduite.pret()) T = exTouches(d, m, p);   // l'exemple montré dans le labo
         else if (d.impose) T = d.impose;
-        else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
+        else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, L.def ? d.adv : null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
         d.touches = T; inp[p.id] = { t: T }; inp[d.adv.id] = { t: CT.ZERO };
+        if (L && L.def && d.phase === 'play') { const q = d.adv, l = hyp(m.ball.x - q.x, m.ball.y - q.y) || 1, dx = (m.ball.x - q.x) / l * L.dvk, dy = (m.ball.y - q.y) / l * L.dvk;   // palier 5 : la défenseuse court vers le ballon, à sa vitesse
+          inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), Math.max(-dx, 0), Math.max(dx, 0), 0] }; }
         if (d.part) { const q = d.part, X = L && L.qd && d.phase === 'play' && abDedans(q, 40) ? L.vq / CT.VMAX : 0, dx = X ? L.qd.x * X : 0, dy = X ? L.qd.y * X : 0;   // la partenaire : immobile, ou tout droit à sa vitesse (elle s'arrête près des lignes)
           inp[q.id] = { t: X ? [Math.max(-dy, 0), Math.max(dy, 0), Math.max(-dx, 0), Math.max(dx, 0), 0] : CT.ZERO }; }
         return inp;
@@ -1318,6 +1327,7 @@
           return;
         }
         if (d.touche) { if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++; }
+        if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Ballon pris' });   // palier 5 : la défenseuse a touché le ballon
         if (d.touche && dpb > (palier >= 4 && palier < 5 ? CT.LOST4 : CT.LOST)) return fin({ lost: true, out: 'Ballon perdu' });
         if (hyp(b.x - d.B.x, b.y - d.B.y) <= CT.ARR && dpb <= CT.PRES) return fin({ ok: true, out: 'Arrivée' });
         if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
@@ -1464,7 +1474,7 @@
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
   // Palier 4b masqué (Pierre, 14 décembre, 9 h 58 : « le 4 fait le taf, le 4b on peut le drop ») : l'exercice cond4b reste défini, il n'est plus dans les menus.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };
