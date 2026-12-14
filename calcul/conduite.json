@@ -1,97 +1,104 @@
 {
- "nom": "palier4-12-long",
+ "nom": "palier4-13-fiable",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 150,
+ "minutes": 60,
  "variantes": [
   {
-   "nom": "a-x2",
+   "nom": "f-e2",
    "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "151",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "a-x2-echec2",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "152",
-    "EXO": "cond1,cond2,cond3,cond4,cond4",
-    "ECHEC": "2"
-   }
-  },
-  {
-   "nom": "a-x2-pas004",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "153",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "GRAINE": "171",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "2"
    }
   },
   {
-   "nom": "a-egal-echec2",
+   "nom": "f-e5",
    "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "172",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "5"
+   }
+  },
+  {
+   "nom": "f-e10",
+   "env": {
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "173",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "10"
+   }
+  },
+  {
+   "nom": "f-e5-pas008",
+   "env": {
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "154",
+    "GRAINE": "174",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "5"
+   }
+  },
+  {
+   "nom": "egal-e5",
+   "env": {
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "175",
     "EXO": "cond1,cond2,cond3,cond4",
-    "ECHEC": "2"
+    "ECHEC": "5"
    }
   },
   {
-   "nom": "a-x3",
+   "nom": "f-e5-p12",
    "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "155",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4"
+    "PAS": "0.004",
+    "GRAINE": "176",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "PASSAGES": "12"
    }
   },
   {
-   "nom": "a-fiable",
+   "nom": "f-e5-t600",
    "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "156",
-    "EXO": "cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "2"
+    "PAS": "0.004",
+    "GRAINE": "177",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
    }
   },
   {
-   "nom": "d-x2",
+   "nom": "f-e20",
    "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-d-x2.json",
+    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "157",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
-   }
-  },
-  {
-   "nom": "a-x2-s10",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-11-long/poids-a-x2-pas008.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "158",
-    "EXO": "cond1,cond2,cond3,cond4,cond4"
+    "PAS": "0.004",
+    "GRAINE": "178",
+    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "ECHEC": "20"
    }
   }
  ]
