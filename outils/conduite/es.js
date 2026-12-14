@@ -9,6 +9,8 @@
 //   MUR_OBLIGE=1 (à l'entraînement) : face à un bord (cond4), une arrivée ne compte que si elle a frappé le ballon et qu'il a touché le mur avant d'arriver ;
 //                                       sinon l'arrivée vaut 0,95, moins que n'importe quelle arrivée par le mur. Idée de Pierre (13 décembre, 19 h 17) : un tour
 //                                       où elle est obligée de jouer avec le mur, pour que ce jeu ne soit pas abandonné tant qu'il est maladroit ; le tour suivant est libre.
+//   Au palier 6 de la passe (passe6), MUR_OBLIGE=1 vaut aussi : une passe reçue ne compte pleinement que si le ballon a touché le mur après une frappe ;
+//   MUR_BONUS=x y ajoute x points à une passe reçue par le mur (14 décembre). À retirer ensuite pour un tour libre.
 //   MUR_OBLIGE=2 : la passe au mur de Pierre (13 décembre, 21 h 30). Face à un bord, l'arrivée ne compte pleinement que si, après sa frappe contre le mur,
 //                                       elle ne retouche pas le ballon avant qu'il ait fait au moins un tiers du chemin vers B (elle court vers B et le reçoit
 //                                       dans sa course). Sinon l'arrivée vaut de 0,6 (sans le mur) à 0,95 (presque un tiers) : plus le ballon va loin seul, mieux c'est.
@@ -38,7 +40,7 @@ function passage(th, T, graine, exo) {
       if (mur && fait === null && img > tMur + 2 && d0 && H(b.x - p.x, b.y - p.y) <= 25.7) fait = (d0 - H(b.x - d.B.x, b.y - d.B.y)) / d0; }   // la part du chemin faite par le ballon quand elle le retouche après le mur   // elle a frappé, puis le ballon a touché un bord
     if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = PASSE ? Math.max(0, Math.min(1, (d0 - dMin) / d0)) : Math.max(-1, Math.min(1, (d0 - Math.min(fin, dB + 6)) / d0)); d0 = null; dMin = 1e9;   // passe manquée : on compte le plus près que le ballon est passé de la partenaire   // d0 : distance du ballon à B au départ du trajet
       const libre = mur ? (fait === null ? 1 : fait) : -1, pleine = OBL === 2 ? libre >= 1 / 3 : mur;   // libre : part du chemin faite par le ballon seul après le mur (1 : elle ne l'a retouché qu'à l'arrivée ; −1 : pas de mur)
-      out.push({ ...r, exo, parMur: mur, libre, note: r.ok ? (OBL && r.fam === 'mur' && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; }
+      out.push({ ...r, exo, parMur: mur, libre, note: r.ok ? (OBL && (r.fam === 'mur' || (PASSE && (d.L.sits[n - 1] || {}).mur)) && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX + (PASSE && mur && (d.L.sits[n - 1] || {}).mur ? (+process.env.MUR_BONUS || 0) : 0)) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; }
   }
   return out;
 }

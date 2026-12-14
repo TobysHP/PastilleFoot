@@ -1,102 +1,110 @@
 {
- "nom": "passe6-1",
+ "nom": "passe6-2-mur",
  "exo": "passe1,passe2,passe3,passe4,passe5,passe6",
  "minutes": 45,
  "variantes": [
   {
-   "nom": "x2",
+   "nom": "bonus02",
    "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "221",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "x3",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "222",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "egal",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "223",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "x2-pas015",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
+    "DEPART": "outils/conduite/poids/passe6-1.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "224",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6",
+    "GRAINE": "241",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600"
+    "TMAX": "600",
+    "MUR_BONUS": "0.2"
    }
   },
   {
-   "nom": "x2-s20",
+   "nom": "bonus05",
    "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.2",
-    "PAS": "0.008",
-    "GRAINE": "225",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "x3-s20-pas015",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.2",
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "226",
+    "GRAINE": "242",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600"
+    "TMAX": "600",
+    "MUR_BONUS": "0.5"
    }
   },
   {
-   "nom": "x2-2",
+   "nom": "bonus10",
    "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
+    "DEPART": "outils/conduite/poids/passe6-1.json",
     "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "227",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6",
+    "PAS": "0.015",
+    "GRAINE": "243",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600"
+    "TMAX": "600",
+    "MUR_BONUS": "1"
    }
   },
   {
-   "nom": "x3-2",
+   "nom": "bonus05-s20",
    "env": {
-    "DEPART": "outils/conduite/poids/passe5-2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "228",
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "244",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600"
+    "TMAX": "600",
+    "MUR_BONUS": "0.5"
+   }
+  },
+  {
+   "nom": "bonus10-s20",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "245",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "1"
+   }
+  },
+  {
+   "nom": "oblige",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "246",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_OBLIGE": "1"
+   }
+  },
+  {
+   "nom": "oblige-s20",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.2",
+    "PAS": "0.03",
+    "GRAINE": "247",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_OBLIGE": "1"
+   }
+  },
+  {
+   "nom": "bonus05-2",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "248",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "0.5"
    }
   }
  ]
