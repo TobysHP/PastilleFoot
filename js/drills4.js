@@ -1180,7 +1180,7 @@
       const A = { x: P.x + Math.cos(hp) * vp * T * k - Math.sin(phi) * off, y: P.y + Math.sin(hp) * vp * T * k + Math.cos(phi) * off }, dA = hyp(A.x - b0.x, A.y - b0.y);   // le point de rencontre visé par le ballon
       const ref = vp > 0.3 ? hp : phi + Math.PI, B = { x: A.x + D * Math.cos(ref + th), y: A.y + D * Math.sin(ref + th) };   // l'angle de B se compte depuis sa course, ou depuis le sens du ballon si elle est à l'arrêt
       if (dA > 70 * s || dA < 60 || !abDedans(b0, 40) || !abDedans(A, 60) || !abDedans(B, 60) || !abDedans(P, 60)) continue;
-      return { fam: 'arrive', D, ang, sg, th, B, P, pv: { x: Math.cos(hp) * vp, y: Math.sin(hp) * vp }, ball: b0, bv: { x: (A.x - b0.x) / dA * s, y: (A.y - b0.y) / dA * s }, v0: vp, bal: { R: Math.round(R), s }, ref: hyp(A.x - P.x, A.y - P.y) + D, info: 'palier 3' };
+      return { fam: 'arrive', D, ang, sg, th, B, P, pv: { x: Math.cos(hp) * vp, y: Math.sin(hp) * vp }, ball: b0, bv: { x: (A.x - b0.x) / dA * s, y: (A.y - b0.y) / dA * s }, v0: vp, bal: { R: Math.round(R), s }, A, tA: dA / (s * 0.8), ref: hyp(A.x - P.x, A.y - P.y) + D, info: 'palier 3' };
     }
     for (let essai = 0; essai < 300; essai++) {
       const B = { x: (rng() * 2 - 1) * (F.W - 60), y: (rng() * 2 - 1) * (F.H - 60) }, h = rng() * 6.2832, ch = Math.cos(h), sh = Math.sin(h), v0 = palier === 1 ? 0 : 1.2 + rng() * 1.2;
@@ -1209,7 +1209,8 @@
     // Paliers 4 et 5 (14, 15), la passe en réception : elle n'a pas le ballon, il roule vers elle (même tirage que le palier 3 de la conduite : parti de 150–350 px
     // à 2,5–5 px par image) et elle a déjà décidé de passer. Partenaire immobile (palier 4) ou qui court tout droit (palier 5), à 60, 150, 250 ou 400 px du point de rencontre.
     if (palier >= 14) { const L3 = layoutPalier(3)(rng); if (!L3) return null; let qv = null, qd = null, vq = 0;
-      if (palier === 15) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: L3.B.x + qd.x * vq * 150, y: L3.B.y + qd.y * vq * 150 }, 45)) return null; qv = { x: qd.x * vq, y: qd.y * vq }; }
+      if (palier === 15) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: L3.B.x + qd.x * vq * 150, y: L3.B.y + qd.y * vq * 150 }, 45)) return null; qv = { x: qd.x * vq, y: qd.y * vq };
+        if (!passeAPortee(L3.A, { x: L3.B.x + qv.x * L3.tA, y: L3.B.y + qv.y * L3.tA }, qv)) return null; }   // palier 5 : même règle qu'au palier 3, comptée à partir du moment où le ballon arrive au point de rencontre (14 décembre)
       const vol = volBallon(Math.max(1, L3.D - 25)); return { ...L3, fam: 'passe', qv, qd, vq, vol, ref: vol * CT.VMAX, info: 'passe, palier ' + (palier - 10) }; }
     const lancee = palier >= 12, D = Math.round(80 + rng() * (palier === 12 ? 520 : palier === 13 ? 370 : 420)), a = rng() * 180, ang = Math.round(a / 30) * 30, sg = rng() < 0.5 ? 1 : -1, th = sg * a * Math.PI / 180;
     for (let essai = 0; essai < 300; essai++) {
