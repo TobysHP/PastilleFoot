@@ -1,28 +1,42 @@
 {
- "nom": "passe6-3-mur",
+ "nom": "passe6-4-imite",
  "exo": "passe1,passe2,passe3,passe4,passe5,passe6",
- "minutes": 60,
+ "minutes": 90,
  "variantes": [
   {
-   "nom": "a-bonus03",
+   "nom": "a-libre",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "251",
+    "DEPART": "outils/conduite/poids/imite-passe6-a.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "271",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "0.3"
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-libre-pas015",
+   "env": {
+    "DEPART": "outils/conduite/poids/imite-passe6-a.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "272",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600"
    }
   },
   {
    "nom": "a-bonus015",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "252",
+    "DEPART": "outils/conduite/poids/imite-passe6-a.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "273",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
@@ -30,38 +44,13 @@
    }
   },
   {
-   "nom": "a-bonus05",
+   "nom": "a-bonus03",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "253",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "0.5"
-   }
-  },
-  {
-   "nom": "a-oblige",
-   "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "254",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_OBLIGE": "1"
-   }
-  },
-  {
-   "nom": "b-bonus03",
-   "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "255",
+    "DEPART": "outils/conduite/poids/imite-passe6-a.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "274",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
@@ -69,42 +58,56 @@
    }
   },
   {
-   "nom": "b-oblige",
+   "nom": "b-libre",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "256",
+    "DEPART": "outils/conduite/poids/imite-passe6-b.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "275",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_OBLIGE": "1"
+    "TMAX": "600"
    }
   },
   {
-   "nom": "a-bonus03-pas03",
+   "nom": "b-libre-pas015",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "257",
+    "DEPART": "outils/conduite/poids/imite-passe6-b.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "276",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "0.3"
+    "TMAX": "600"
    }
   },
   {
    "nom": "b-bonus015",
    "env": {
-    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "258",
+    "DEPART": "outils/conduite/poids/imite-passe6-b.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "277",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
     "MUR_BONUS": "0.15"
+   }
+  },
+  {
+   "nom": "a-libre-egal",
+   "env": {
+    "DEPART": "outils/conduite/poids/imite-passe6-a.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "278",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6",
+    "ECHEC": "10",
+    "TMAX": "600"
    }
   }
  ]
