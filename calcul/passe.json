@@ -1,105 +1,104 @@
 {
- "nom": "passe3-7",
+ "nom": "passe3-8",
  "exo": "passe1,passe2,passe3",
- "minutes": 60,
+ "minutes": 120,
  "variantes": [
   {
-   "nom": "a-t600",
+   "nom": "a",
    "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "141",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "a-t600-p12",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "142",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "PASSAGES": "12"
-   }
-  },
-  {
-   "nom": "a-t600-e20",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "143",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "20",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "a-t600-x3",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "144",
-    "EXO": "passe1,passe2,passe3,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "b-t600",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "145",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "b-t600-p12",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "146",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "PASSAGES": "12"
-   }
-  },
-  {
-   "nom": "a-t400-p12",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "147",
-    "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "10",
-    "TMAX": "400",
-    "PASSAGES": "12"
-   }
-  },
-  {
-   "nom": "a-t600-pas008",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-6/poids-b-e10-p12.json",
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "148",
+    "GRAINE": "161",
     "EXO": "passe1,passe2,passe3,passe3",
     "ECHEC": "10",
     "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-pas004",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
+    "SIGMA": "0.1",
+    "PAS": "0.004",
+    "GRAINE": "162",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-s05",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "163",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-p16",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "164",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "PASSAGES": "16"
+   }
+  },
+  {
+   "nom": "a-2",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "165",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-e30",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t600-pas008.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "166",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "30",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "b",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t400-p12.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "167",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "b-p16",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-7/poids-a-t400-p12.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "168",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "PASSAGES": "16"
    }
   }
  ]
