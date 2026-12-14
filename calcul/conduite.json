@@ -1,104 +1,110 @@
 {
- "nom": "palier4-13-fiable",
+ "nom": "palier4-14-long",
  "exo": "cond1,cond2,cond3,cond4",
- "minutes": 60,
+ "minutes": 240,
  "variantes": [
   {
-   "nom": "f-e2",
+   "nom": "x2",
    "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
+    "DEPART": "outils/conduite/poids/palier4-13.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "171",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "2"
-   }
-  },
-  {
-   "nom": "f-e5",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "172",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "f-e10",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "173",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "10"
-   }
-  },
-  {
-   "nom": "f-e5-pas008",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "174",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "egal-e5",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "175",
-    "EXO": "cond1,cond2,cond3,cond4",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "f-e5-p12",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "176",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "5",
-    "PASSAGES": "12"
-   }
-  },
-  {
-   "nom": "f-e5-t600",
-   "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "177",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
+    "GRAINE": "181",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
     "ECHEC": "5",
     "TMAX": "600"
    }
   },
   {
-   "nom": "f-e20",
+   "nom": "x2-pas008",
    "env": {
-    "DEPART": "calcul/resultats/palier4-12-long/poids-a-x2-pas004.json",
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.008",
+    "GRAINE": "182",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "x2-s10",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.1",
+    "PAS": "0.004",
+    "GRAINE": "183",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "x3",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "178",
-    "EXO": "cond1,cond1,cond2,cond2,cond3,cond4,cond4",
-    "ECHEC": "20"
+    "GRAINE": "184",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "egal",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "185",
+    "EXO": "cond1,cond2,cond3,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "x2-e2",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "186",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
+    "ECHEC": "2",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "x2-t400",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "187",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "400"
+   }
+  },
+  {
+   "nom": "x2-s10-pas008",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier4-13.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "188",
+    "EXO": "cond1,cond2,cond3,cond4,cond4",
+    "ECHEC": "5",
+    "TMAX": "600"
    }
   }
  ]

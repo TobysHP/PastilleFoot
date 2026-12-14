@@ -1457,7 +1457,8 @@
   Dr.CATEGORIES.situations = { label: 'Situations de jeu', drills: ['seDemarquer', ...Dr.FIN, ...Dr.SUP, 'toro', 'quatreDeux', 'quatreDeuxOriente'] };
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4b', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4b', 'cond4', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5'] };
+  // Palier 4b masqué (Pierre, 14 décembre, 9 h 58 : « le 4 fait le taf, le 4b on peut le drop ») : l'exercice cond4b reste défini, il n'est plus dans les menus.
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };
