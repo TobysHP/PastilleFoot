@@ -1,93 +1,97 @@
 {
- "nom": "passe3-5",
+ "nom": "passe3-6",
  "exo": "passe1,passe2,passe3",
- "minutes": 30,
+ "minutes": 45,
  "variantes": [
   {
-   "nom": "a-echec2",
+   "nom": "a-e5",
    "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
+    "DEPART": "calcul/resultats/passe3-5/poids-b-echec2.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "81",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
-    "ECHEC": "2"
-   }
-  },
-  {
-   "nom": "a-echec5",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "82",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "a-echec2-x2",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "83",
+    "GRAINE": "91",
     "EXO": "passe1,passe2,passe3,passe3",
-    "ECHEC": "2"
-   }
-  },
-  {
-   "nom": "a-echec5-pas03",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.03",
-    "GRAINE": "84",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
     "ECHEC": "5"
    }
   },
   {
-   "nom": "b-echec2",
+   "nom": "a-e10",
    "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-b-23-x2.json",
+    "DEPART": "calcul/resultats/passe3-5/poids-b-echec2.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "85",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
-    "ECHEC": "2"
-   }
-  },
-  {
-   "nom": "b-echec5",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-b-23-x2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "86",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "a-echec10",
-   "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "87",
-    "EXO": "passe1,passe2,passe2,passe3,passe3",
+    "GRAINE": "92",
+    "EXO": "passe1,passe2,passe3,passe3",
     "ECHEC": "10"
    }
   },
   {
-   "nom": "a-temoin",
+   "nom": "a-e5-p12",
    "env": {
-    "DEPART": "calcul/resultats/passe3-4/poids-a-x2.json",
+    "DEPART": "calcul/resultats/passe3-5/poids-b-echec2.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "88",
-    "EXO": "passe1,passe2,passe2,passe3,passe3"
+    "GRAINE": "93",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "5",
+    "PASSAGES": "12"
+   }
+  },
+  {
+   "nom": "a-e5-s05",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-5/poids-b-echec2.json",
+    "SIGMA": "0.05",
+    "PAS": "0.015",
+    "GRAINE": "94",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "5"
+   }
+  },
+  {
+   "nom": "b-e10",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-5/poids-a-echec10.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "95",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10"
+   }
+  },
+  {
+   "nom": "b-e10-p12",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-5/poids-a-echec10.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "96",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "10",
+    "PASSAGES": "12"
+   }
+  },
+  {
+   "nom": "c-e5",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-5/poids-a-echec2-x2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "97",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "5"
+   }
+  },
+  {
+   "nom": "c-e5-p12",
+   "env": {
+    "DEPART": "calcul/resultats/passe3-5/poids-a-echec2-x2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "98",
+    "EXO": "passe1,passe2,passe3,passe3",
+    "ECHEC": "5",
+    "PASSAGES": "12"
    }
   }
  ]
