@@ -1,28 +1,41 @@
 {
- "nom": "passe6-2-mur",
+ "nom": "passe6-3-mur",
  "exo": "passe1,passe2,passe3,passe4,passe5,passe6",
- "minutes": 45,
+ "minutes": 60,
  "variantes": [
   {
-   "nom": "bonus02",
+   "nom": "a-bonus03",
    "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "241",
+    "GRAINE": "251",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
-    "MUR_BONUS": "0.2"
+    "MUR_BONUS": "0.3"
    }
   },
   {
-   "nom": "bonus05",
+   "nom": "a-bonus015",
    "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "242",
+    "GRAINE": "252",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "0.15"
+   }
+  },
+  {
+   "nom": "a-bonus05",
+   "env": {
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "253",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
@@ -30,51 +43,12 @@
    }
   },
   {
-   "nom": "bonus10",
+   "nom": "a-oblige",
    "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
     "SIGMA": "0.1",
     "PAS": "0.015",
-    "GRAINE": "243",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "1"
-   }
-  },
-  {
-   "nom": "bonus05-s20",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "244",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "0.5"
-   }
-  },
-  {
-   "nom": "bonus10-s20",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "245",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "1"
-   }
-  },
-  {
-   "nom": "oblige",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "246",
+    "GRAINE": "254",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
@@ -82,12 +56,25 @@
    }
   },
   {
-   "nom": "oblige-s20",
+   "nom": "b-bonus03",
    "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "GRAINE": "247",
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "255",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "0.3"
+   }
+  },
+  {
+   "nom": "b-oblige",
+   "env": {
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "256",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
@@ -95,16 +82,29 @@
    }
   },
   {
-   "nom": "bonus05-2",
+   "nom": "a-bonus03-pas03",
    "env": {
-    "DEPART": "outils/conduite/poids/passe6-1.json",
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-bonus10-s20.json",
     "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "248",
+    "PAS": "0.03",
+    "GRAINE": "257",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
     "ECHEC": "10",
     "TMAX": "600",
-    "MUR_BONUS": "0.5"
+    "MUR_BONUS": "0.3"
+   }
+  },
+  {
+   "nom": "b-bonus015",
+   "env": {
+    "DEPART": "calcul/resultats/passe6-2-mur/poids-oblige-s20.json",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "GRAINE": "258",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe6,passe6",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "0.15"
    }
   }
  ]
