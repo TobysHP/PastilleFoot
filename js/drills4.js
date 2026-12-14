@@ -1226,7 +1226,11 @@
     // partenaire immobile, et une marqueuse immobile à 35–70 px de la partenaire, dans n'importe quelle direction. Passe interceptée si le ballon touche la marqueuse.
     // Quand la marqueuse est sur la ligne de passe, il faut d'abord se déplacer pour ouvrir un angle.
     if (palier === 17) { const L = layoutPasse(rng() < 0.4 ? 11 : 12)(rng); if (!L) return null; const a = rng() * 2 * Math.PI, R = 35 + rng() * 35, def = { x: L.B.x + Math.cos(a) * R, y: L.B.y + Math.sin(a) * R };
-      if (!abDedans(def, 20) || hyp(def.x - L.ball.x, def.y - L.ball.y) < 60) return null; return { ...L, def, dvk: 0, info: 'passe, palier 7' }; }
+      if (!abDedans(def, 20) || hyp(def.x - L.ball.x, def.y - L.ball.y) < 60) return null;
+      // 14 décembre, 23 h 40 (Pierre : « c'est normal qu'ils perdent la balle, la correction dans le jeu viendra de la décision ») : mesuré, une marqueuse placée entre
+      // le ballon et la partenaire à moins de 25 px de la ligne de passe laisse 19 % de passes reçues (82 % à 25–40 px, 98 % au-delà). Ces tirages sont retirés.
+      { const dx = L.B.x - L.ball.x, dy = L.B.y - L.ball.y, l = hyp(dx, dy) || 1, t = ((def.x - L.ball.x) * dx + (def.y - L.ball.y) * dy) / (l * l); if (t > 0 && t < 1 && Math.abs((def.x - L.ball.x) * dy - (def.y - L.ball.y) * dx) / l < 25) return null; }
+      return { ...L, def, dvk: 0, info: 'passe, palier 7' }; }
     if (palier === 16) { const L4 = layoutPalier(4)(rng); if (!L4) return null; const vol = volBallon(Math.max(1, L4.D - 25)); return { ...L4, mur: L4.fam, fam: 'passe', qv: null, qd: null, vq: 0, vol, ref: vol * CT.VMAX, info: 'passe, palier 6' }; }
     if (palier >= 14) { const L3 = layoutPalier(3)(rng); if (!L3) return null; let qv = null, qd = null, vq = 0;
       if (palier === 15) { vq = 1.4 + rng() * 1.35; const hq = rng() * 6.2832; qd = { x: Math.cos(hq), y: Math.sin(hq) }; if (!abDedans({ x: L3.B.x + qd.x * vq * 150, y: L3.B.y + qd.y * vq * 150 }, 45)) return null; qv = { x: qd.x * vq, y: qd.y * vq };
@@ -1248,7 +1252,7 @@
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
     ['passe5', 15, '5 · En réception, partenaire en course', 'Palier 5 de la passe apprise : le ballon roule vers elle, et la partenaire court tout droit sans s\'adapter.'],
-    ['passe7', 17, '7 · Partenaire marquée', 'Palier 7 de la passe apprise : une marqueuse immobile se tient à côté de la partenaire. Si le ballon la touche, la passe est interceptée. Quand elle est sur la ligne de passe, il faut d\'abord se déplacer pour ouvrir un angle.'],
+    ['passe7', 17, '7 · Partenaire marquée', 'Palier 7 de la passe apprise : une marqueuse immobile se tient à côté de la partenaire. Si le ballon la touche, la passe est interceptée. Elle n\'est jamais pile sur la ligne de passe (ce cas relève de la décision, pas du geste), mais elle peut en être tout près : la passe doit être précise.'],
     ['passe6', 16, '6 · Face au mur, partenaire dans le dos', 'Palier 6 de la passe apprise : elle est face à un mur ou dans un coin avec le ballon, et la partenaire, immobile, est dans son dos. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.'],
     ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera. La partenaire reste à portée d\'une passe pendant la première seconde : aucune situation n\'est perdue d\'avance.'],
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
