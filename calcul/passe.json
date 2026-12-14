@@ -1,52 +1,28 @@
 {
- "nom": "passe5-1",
+ "nom": "passe5-2",
  "exo": "passe1,passe2,passe3,passe4,passe5",
- "minutes": 45,
+ "minutes": 60,
  "variantes": [
-  {
-   "nom": "a-x2",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
-    "SIGMA": "0.1",
-    "PAS": "0.008",
-    "GRAINE": "201",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe5",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
   {
    "nom": "a-35",
    "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "202",
+    "GRAINE": "211",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
     "ECHEC": "10",
     "TMAX": "600"
    }
   },
   {
-   "nom": "a-egal",
+   "nom": "a-55",
    "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "203",
-    "EXO": "passe1,passe2,passe3,passe4,passe5",
-    "ECHEC": "10",
-    "TMAX": "600"
-   }
-  },
-  {
-   "nom": "a-35-pas015",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
-    "SIGMA": "0.1",
-    "PAS": "0.015",
-    "GRAINE": "204",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
+    "GRAINE": "212",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe5,passe5",
     "ECHEC": "10",
     "TMAX": "600"
    }
@@ -54,23 +30,35 @@
   {
    "nom": "a-35-s05",
    "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
     "SIGMA": "0.05",
     "PAS": "0.008",
-    "GRAINE": "205",
+    "GRAINE": "213",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
     "ECHEC": "10",
     "TMAX": "600"
    }
   },
   {
-   "nom": "b-x2",
+   "nom": "a-35-e20",
    "env": {
-    "DEPART": "calcul/resultats/passe4-1/poids-x2.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "206",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe5",
+    "GRAINE": "214",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
+    "ECHEC": "20",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "a-35-pas004",
+   "env": {
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
+    "SIGMA": "0.1",
+    "PAS": "0.004",
+    "GRAINE": "215",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
     "ECHEC": "10",
     "TMAX": "600"
    }
@@ -78,11 +66,23 @@
   {
    "nom": "b-35",
    "env": {
-    "DEPART": "calcul/resultats/passe4-1/poids-x2.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "207",
+    "GRAINE": "216",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
+    "ECHEC": "10",
+    "TMAX": "600"
+   }
+  },
+  {
+   "nom": "b-55",
+   "env": {
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35.json",
+    "SIGMA": "0.1",
+    "PAS": "0.008",
+    "GRAINE": "217",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe5,passe5",
     "ECHEC": "10",
     "TMAX": "600"
    }
@@ -90,10 +90,10 @@
   {
    "nom": "a-35-2",
    "env": {
-    "DEPART": "outils/conduite/poids/passe4-1.json",
+    "DEPART": "calcul/resultats/passe5-1/poids-a-35-2.json",
     "SIGMA": "0.1",
     "PAS": "0.008",
-    "GRAINE": "208",
+    "GRAINE": "218",
     "EXO": "passe1,passe2,passe3,passe4,passe5,passe3,passe5",
     "ECHEC": "10",
     "TMAX": "600"
