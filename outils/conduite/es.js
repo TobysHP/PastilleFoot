@@ -11,6 +11,8 @@
 //                                       où elle est obligée de jouer avec le mur, pour que ce jeu ne soit pas abandonné tant qu'il est maladroit ; le tour suivant est libre.
 //   Au palier 6 de la passe (passe6), MUR_OBLIGE=1 vaut aussi : une passe reçue ne compte pleinement que si le ballon a touché le mur après une frappe ;
 //   MUR_BONUS=x y ajoute x points à une passe reçue par le mur (14 décembre). À retirer ensuite pour un tour libre.
+//   UNTEMPS_BONUS=x (15 décembre) : aux paliers de passe en réception, x points de plus pour une passe reçue en une seule frappe, donnée dès le contact
+//   (au plus UNTEMPS_T images au contact avant la frappe, 6 par défaut) : la passe en un temps que le TAS a trouvée.
 //   MUR_OBLIGE=2 : la passe au mur de Pierre (13 décembre, 21 h 30). Face à un bord, l'arrivée ne compte pleinement que si, après sa frappe contre le mur,
 //                                       elle ne retouche pas le ballon avant qu'il ait fait au moins un tiers du chemin vers B (elle court vers B et le reçoit
 //                                       dans sa course). Sinon l'arrivée vaut de 0,6 (sans le mur) à 0,95 (presque un tiers) : plus le ballon va loin seul, mieux c'est.
@@ -32,15 +34,15 @@ const gauss = (R) => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * 
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 // un passage de l'exercice (8 trajets) joué par le réseau th ; renvoie les trajets avec leur note
 function passage(th, T, graine, exo) {
-  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = +process.env.MUR_OBLIGE || 0, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, dMin = 1e9, frappe = false, mur = false, tMur = 0, fait = null, img = 0;
+  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = +process.env.MUR_OBLIGE || 0, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, dMin = 1e9, frappe = false, mur = false, tMur = 0, fait = null, img = 0, nf = 0, verrou = false, tc = 0;   // nf : nombre de frappes du trajet ; tc : images passées au contact du ballon avant la première frappe
   while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
     if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def && !process.env.SANS_VUE ? d.adv : null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; if (dB < dMin) dMin = dB; } else d.impose = CT.ZERO;
     DR.tick(d);
-    if (d.phase === 'play') { img++; if (p.lock) frappe = true; if (frappe && !mur && (Math.abs(b.y) >= PF.F.H - rb - 0.01 || Math.abs(b.x) >= PF.F.W - rb - 0.01)) { mur = true; tMur = img; }
+    if (d.phase === 'play') { img++; if (p.lock && !verrou) nf++; verrou = !!p.lock; if (!nf && H(b.x - p.x, b.y - p.y) <= 25.7) tc++; if (p.lock) frappe = true; if (frappe && !mur && (Math.abs(b.y) >= PF.F.H - rb - 0.01 || Math.abs(b.x) >= PF.F.W - rb - 0.01)) { mur = true; tMur = img; }
       if (mur && fait === null && img > tMur + 2 && d0 && H(b.x - p.x, b.y - p.y) <= 25.7) fait = (d0 - H(b.x - d.B.x, b.y - d.B.y)) / d0; }   // la part du chemin faite par le ballon quand elle le retouche après le mur   // elle a frappé, puis le ballon a touché un bord
     if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = PASSE ? Math.max(0, Math.min(1, (d0 - dMin) / d0)) : Math.max(-1, Math.min(1, (d0 - Math.min(fin, dB + 6)) / d0)); d0 = null; dMin = 1e9;   // passe manquée : on compte le plus près que le ballon est passé de la partenaire   // d0 : distance du ballon à B au départ du trajet
       const libre = mur ? (fait === null ? 1 : fait) : -1, pleine = OBL === 2 ? libre >= 1 / 3 : mur;   // libre : part du chemin faite par le ballon seul après le mur (1 : elle ne l'a retouché qu'à l'arrivée ; −1 : pas de mur)
-      out.push({ ...r, exo, parMur: mur, libre, note: r.ok ? (OBL && (r.fam === 'mur' || (PASSE && (d.L.sits[n - 1] || {}).mur)) && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX + (PASSE && mur && (d.L.sits[n - 1] || {}).mur ? (+process.env.MUR_BONUS || 0) : 0)) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; }
+      out.push({ ...r, exo, parMur: mur, libre, unTemps: nf === 1 && tc <= (+process.env.UNTEMPS_T || 6), note: r.ok ? (OBL && (r.fam === 'mur' || (PASSE && (d.L.sits[n - 1] || {}).mur)) && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX + (PASSE && mur && (d.L.sits[n - 1] || {}).mur ? (+process.env.MUR_BONUS || 0) : 0) + (PASSE && (d.L.sits[n - 1] || {}).bal && nf === 1 && tc <= (+process.env.UNTEMPS_T || 6) ? (+process.env.UNTEMPS_BONUS || 0) : 0)) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; nf = 0; verrou = false; tc = 0; }
   }
   return out;
 }
