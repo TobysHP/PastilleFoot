@@ -1,100 +1,105 @@
 {
- "nom": "palier5-4-long",
+ "nom": "conduite-reglages-1",
  "exo": "cond1,cond2,cond3,cond4,cond5",
- "minutes": 300,
+ "minutes": 240,
  "variantes": [
   {
-   "nom": "e3",
+   "nom": "temoin",
    "env": {
     "DEPART": "outils/conduite/poids/palier5-3.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "341",
+    "GRAINE": "371",
     "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
     "ECHEC": "3"
    }
   },
   {
-   "nom": "e3-2",
+   "nom": "pop64",
    "env": {
     "DEPART": "outils/conduite/poids/palier5-3.json",
     "COUCHES": "64,64",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "342",
+    "GRAINE": "372",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
+    "ECHEC": "3",
+    "POP": "64"
+   }
+  },
+  {
+   "nom": "pop128",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier5-3.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "373",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
+    "ECHEC": "3",
+    "POP": "128"
+   }
+  },
+  {
+   "nom": "pop16",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier5-3.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "374",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
+    "ECHEC": "3",
+    "POP": "16"
+   }
+  },
+  {
+   "nom": "passages28",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier5-3.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "375",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
+    "ECHEC": "3",
+    "PASSAGES": "28"
+   }
+  },
+  {
+   "nom": "passages7",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier5-3.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.05",
+    "PAS": "0.004",
+    "GRAINE": "376",
+    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
+    "ECHEC": "3",
+    "PASSAGES": "7"
+   }
+  },
+  {
+   "nom": "fin",
+   "env": {
+    "DEPART": "outils/conduite/poids/palier5-3.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.02",
+    "PAS": "0.002",
+    "GRAINE": "377",
     "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
     "ECHEC": "3"
    }
   },
   {
-   "nom": "e1",
+   "nom": "reseau128",
    "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "COUCHES": "64,64",
+    "DEPART": "outils/conduite/poids/palier5-3-128.json",
+    "COUCHES": "128,128",
     "SIGMA": "0.05",
     "PAS": "0.004",
-    "GRAINE": "343",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
-    "ECHEC": "1"
-   }
-  },
-  {
-   "nom": "e5",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "344",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
-    "ECHEC": "5"
-   }
-  },
-  {
-   "nom": "e10",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "345",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
-    "ECHEC": "10"
-   }
-  },
-  {
-   "nom": "e3-pas008",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.008",
-    "GRAINE": "346",
-    "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
-    "ECHEC": "3"
-   }
-  },
-  {
-   "nom": "e3-egal",
-   "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "347",
-    "EXO": "cond1,cond2,cond3,cond4,cond5",
-    "ECHEC": "3"
-   }
-  },
-  {
-   "nom": "d-e3",
-   "env": {
-    "DEPART": "calcul/resultats/palier5-3/poids-d-e3.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.05",
-    "PAS": "0.004",
-    "GRAINE": "348",
+    "GRAINE": "378",
     "EXO": "cond1,cond2,cond3,cond4,cond4,cond5,cond5",
     "ECHEC": "3"
    }
