@@ -151,6 +151,7 @@
   $('exSet').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (!b) return; X.set = b.dataset.set; PF.applyParamSet(X.set); renderSets(); newRun(); $('serie').innerHTML = ''; });
   renderSets();
   function newRun() {
+    { const TD = PF.tasData && PF.tasData[X.key]; if (X.qui === 'tas' && !TD) X.qui = 'reseau'; if (X.qui === 'tas') X.seed = TD.seed; }   // le TAS n'existe que sur un parcours précis
     X.run = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); X.journal = [];
     // comparaison : le même parcours, joué en même temps avec un autre jeu de réglages (réglages propres à ce terrain)
     X.run2 = null;
@@ -160,9 +161,10 @@
     { const C = D.DRILLS[X.key].geste === 'passe' ? PF.passe : PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());   // le réseau du geste de l'exercice : conduite ou passe
       $('exQuiRow').hidden = !ok; document.querySelectorAll('#exQui [data-qui]').forEach((b) => b.classList.toggle('on', b.dataset.qui === X.qui));
       { const ex = !!D.DRILLS[X.key].exemples; const bx = document.querySelector('#exQui [data-qui="exemple"]'); if (bx) bx.hidden = !ex;
-        X.run.exemple = ok && ex && X.qui === 'exemple'; X.run.reseau = ok && (X.qui === 'reseau' || (X.qui === 'exemple' && !ex));
+        { const TD = PF.tasData && PF.tasData[X.key], bt = document.querySelector('#exQui [data-qui="tas"]'); if (bt) bt.hidden = !TD; X.run.tas = ok && TD && X.qui === 'tas' ? TD.sits : null; }
+        X.run.exemple = ok && ex && X.qui === 'exemple'; X.run.reseau = ok && (X.qui === 'reseau' || X.qui === 'tas' || (X.qui === 'exemple' && !ex));
         if (X.run.exemple) { const E = D.exemplesMur(X.key, X.prof, X.seed, { defLevel: X.defLevel }); X.run.exChoix = E.choix; X.run.exBase = E.base; } }   // les exemples de passe au mur : cherchés ici, sur ce parcours
-      if (!X.cmp) { $('exPitch2').hidden = true; $('exTag1').hidden = !ok; $('exTag1').textContent = X.run.exemple ? 'L\'exemple montré au réseau' : X.run.reseau ? 'Le réseau joue' : 'Tu joues, au clavier'; document.body.classList.remove('excmp'); setTimeout(() => resize(), 0); } }
+      if (!X.cmp) { $('exPitch2').hidden = true; $('exTag1').hidden = !ok; $('exTag1').textContent = X.run.tas ? 'Le meilleur trajet trouvé par recherche (TAS)' : X.run.exemple ? 'L\'exemple montré au réseau' : X.run.reseau ? 'Le réseau joue' : 'Tu joues, au clavier'; document.body.classList.remove('excmp'); setTimeout(() => resize(), 0); } }
     $('exDefCard').hidden = !(D.DRILLS[X.key].protect || D.DRILLS[X.key].usesDef);
     { const dl = D.DRILLS[X.key].defLabel; $('exDefTitle').textContent = dl ? dl : 'Défenseur'; $('exDefLab').textContent = 'Niveau du ' + (dl ? dl.toLowerCase() : 'défenseur'); }
     X.logged = false; TL.n = 0; TL.max = 0; TL.cps = [];

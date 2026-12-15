@@ -1316,6 +1316,7 @@
         let T = CT.ZERO;
         if (L && L.k && d.phase === 'play' && !d.kOK) { if (p.lock || d.phaseT > 6) d.kOK = true; }   // palier 4b : l'exercice frappe à sa place, puis lui rend la main
         if (L && L.k && d.phase === 'play' && !d.kOK) { const l = hyp(m.ball.x - p.x, m.ball.y - p.y) || 1, ux = (m.ball.x - p.x) / l, uy = (m.ball.y - p.y) / l; T = [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), L.k]; }
+        else if (d.tas && L && d.phase === 'play' && (d.tasRep === d.rep || ((d.tasRep = d.rep), (d.tasI = 0), true)) && d.tas[d.rep] && d.tas[d.rep].seq && d.tas[d.rep].seq[d.tasI]) T = d.tas[d.rep].seq[d.tasI++];   // le meilleur trajet trouvé par recherche (TAS, js/tas-donnees.js), rejoué image par image ; ensuite le réseau reprend
         else if (d.exemple && L && d.phase === 'play' && PF.conduite && PF.conduite.pret()) T = exTouches(d, m, p);   // l'exemple montré dans le labo
         else if (d.impose) T = d.impose;
         else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, L.def ? d.adv : null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
@@ -1334,7 +1335,7 @@
         const dpb = hyp(b.x - p.x, b.y - p.y);
         if (!d.touche && m.lastTouch === p) d.touche = true;
         if (passe) d.B = { x: d.part.x, y: d.part.y };   // la cible suit la partenaire
-        const fin = (r) => { d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, ex: d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}°, ${d.exChoix[d.rep].tw} images de course` : 'pas de mur') : null, tBase: d.exemple && d.exBase ? d.exBase[d.rep] : null, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
+        const fin = (r) => { if (d.tas && d.tas[d.rep] && r.out) r = { ...r, out: r.out + ' · le réseau : ' + (d.tas[d.rep].reseau ? d.tas[d.rep].reseau + ' images' : 'manqué') }; d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, ex: d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}°, ${d.exChoix[d.rep].tw} images de course` : 'pas de mur') : null, tBase: d.exemple && d.exBase ? d.exBase[d.rep] : null, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
         if (passe) {   // passe réussie : le ballon touche la partenaire
           const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
           if (L.def && !touchee && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Passe interceptée' });   // palier 7 : la marqueuse a touché le ballon

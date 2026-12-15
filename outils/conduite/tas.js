@@ -24,7 +24,7 @@ for (let g = S0 + 1; g <= S0 + NG; g++) { const R = mulberry(g * 7 + 3), best = 
       if (!M[i]) M[i] = { seq, saut: 0 }; M[i].fin = fin; M[i].a = a; M[i].reseau = R() < 0.6; M[i].base = b.seq; M[i].dec = (M[i].saut ? a + M[i].saut : fin) - seq.length; }
     const rows = joue(exo, [g], (c) => { const m = M[c.i]; if (c.img < m.seq.length) return m.seq[c.img]; if (m.reseau) return net(c); const s = m.base[c.img + m.dec]; return s || net(c); }, (c, t) => { (rec[c.i] || (rec[c.i] = [])).push(Array.from(t)); });
     for (const r of rows) { const i = +r.cle.split(':')[1]; if (r.ok && r.t < best[i].t) { best[i].t = r.t; best[i].seq = rec[i]; } } }
-  for (const i of Object.keys(best)) res.push({ cle: g + ':' + i, reseau: best[i].t0, tas: best[i].t < 9999 ? best[i].t : null, plancher: ref[i] });
+  for (const i of Object.keys(best)) res.push({ cle: g + ':' + i, reseau: best[i].t0, tas: best[i].t < 9999 ? best[i].t : null, plancher: ref[i], seq: process.env.SEQ && best[i].t < 9999 ? best[i].seq.slice(0, best[i].t + 2).map((t) => t.map((x) => +x.toFixed(3))) : undefined });   // SEQ=1 : garde aussi les touches image par image, pour les rejouer dans le labo
   fs.writeFileSync(out, JSON.stringify({ exo, source: process.argv[3], essais: NE, res }));
 }
 const ok = res.filter((r) => r.reseau && r.tas), m = (a, f) => (a.reduce((s, x) => s + f(x), 0) / (a.length || 1));
