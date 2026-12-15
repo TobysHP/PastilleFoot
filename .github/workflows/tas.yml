@@ -1,0 +1,56 @@
+# Calcule des TAS en masse sur les machines de GitHub : pour chaque situation d'un palier, le meilleur trajet trouvé par recherche (outils/conduite/tas.js),
+# touches image par image. Une tâche par machine (20 en parallèle), chacune sur un palier, pendant le nombre de minutes demandé (outils/conduite/tas-lot.js).
+# Les résultats sont rangés dans calcul/tas/<nom>/. Déclenchement : à la main (onglet Actions) ou à chaque modification de calcul/tas.json.
+name: tas
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/tas.json']
+permissions:
+  contents: write
+jobs:
+  recherche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - run: node -v && nproc && CONF=calcul/tas.json node outils/conduite/tas-lot.js ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tache-${{ matrix.job }}
+          path: calcul/out/
+          if-no-files-found: ignore
+          retention-days: 7
+  rangement:
+    needs: recherche
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/out
+          pattern: tache-*
+          merge-multiple: true
+      - name: Range les trajets dans le dépôt
+        run: |
+          nom=$(node -p "require('./calcul/tas.json').nom")
+          ls -la /tmp/out/$nom | head -60
+          cat /tmp/out/$nom/*.txt | sort > /tmp/bilan.txt; cat /tmp/bilan.txt
+          git config user.name "calcul"
+          git config user.email "calcul@users.noreply.github.com"
+          for essai in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main
+            mkdir -p calcul/tas/$nom && cp /tmp/out/$nom/*.json.gz calcul/tas/$nom/ && cp /tmp/bilan.txt calcul/tas/$nom/bilan.txt
+            git add calcul/tas/$nom
+            git commit -m "TAS $nom : trajets trouvés (n° ${{ github.run_number }})" || exit 0
+            git push && exit 0
+            sleep $((essai * 7))
+          done
+          exit 1
