@@ -1,9 +1,65 @@
 {
- "nom": "tas-1",
- "minutes": 325,
+ "nom": "tas-2",
+ "minutes": 240,
  "essais": 20000,
- "graine0": 80000000,
+ "graine0": 90000000,
  "taches": [
+  {
+   "exo": "passe2",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe2",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe2",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe6",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe6",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe6",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "cond5",
+   "poids": "outils/conduite/poids/palier5-3.json"
+  },
+  {
+   "exo": "cond5",
+   "poids": "outils/conduite/poids/palier5-3.json"
+  },
+  {
+   "exo": "passe3",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe3",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe1",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "passe1",
+   "poids": "outils/conduite/poids/passe-vitesse-1.json"
+  },
+  {
+   "exo": "cond4",
+   "poids": "outils/conduite/poids/palier5-3.json"
+  },
+  {
+   "exo": "cond4",
+   "poids": "outils/conduite/poids/palier5-3.json"
+  },
   {
    "exo": "cond1",
    "poids": "outils/conduite/poids/palier5-3.json"
@@ -17,72 +73,16 @@
    "poids": "outils/conduite/poids/palier5-3.json"
   },
   {
-   "exo": "cond4",
-   "poids": "outils/conduite/poids/palier5-3.json"
-  },
-  {
-   "exo": "cond5",
-   "poids": "outils/conduite/poids/palier5-3.json"
-  },
-  {
-   "exo": "passe1",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe2",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe3",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
    "exo": "passe4",
    "poids": "outils/conduite/poids/passe-vitesse-1.json"
   },
   {
    "exo": "passe5",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe6",
    "poids": "outils/conduite/poids/passe-vitesse-1.json"
   },
   {
    "exo": "passe7",
    "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe4",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe5",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe5",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe4",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "cond4",
-   "poids": "outils/conduite/poids/palier5-3.json"
-  },
-  {
-   "exo": "passe7",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "passe3",
-   "poids": "outils/conduite/poids/passe-vitesse-1.json"
-  },
-  {
-   "exo": "cond3",
-   "poids": "outils/conduite/poids/palier5-3.json"
   }
  ]
 }
