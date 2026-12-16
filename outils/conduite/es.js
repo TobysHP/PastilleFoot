@@ -20,6 +20,10 @@
 //   node es.js elargit src.json dst.json   → le même réseau avec des couches plus larges (COUCHES=64,64) : les neurones ajoutés ne pèsent rien au départ, il joue donc exactement pareil
 //   CONF=calcul/passe.json : le fichier de commande lu par « job » et « bilan » (par défaut calcul/conduite.json) ; les deux gestes ont chacun le leur pour tourner en même temps
 //   node es.js bilan                    → sur GitHub : mesure chaque réseau de calcul/out sur les graines 5 000 000+, garde le meilleur dans calcul/resultats/<nom>/
+//   TAS_DEPART=calcul/tas/departs-passe.json.gz (16 décembre, marche 1) : un exercice écrit « passe4@tas » dans EXO se joue sur les parcours du fichier
+//   (outils/conduite/tas-departs.js) : dans les situations où le TAS passe en une frappe, le TAS joue le début du trajet et le réseau prend la suite « recul » images
+//   avant la frappe. Le recul part de RECUL0 (0 : il n'a plus qu'à frapper) et grandit de RECUL_PAS (4) chaque fois que, au suivi, au moins RECUL_SEUIL (0.6) de ces
+//   passes sont reçues en une seule frappe ; au-delà de l'image de frappe, le réseau joue tout le trajet. Le dernier réseau est aussi gardé (poids-<nom>-dernier.json).
 // Graines : entraînement sous 1 000 000, suivi 1 000 000, bilan 5 000 000.
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const path = require('path'), fs = require('fs'), os = require('os'); global.window = global;
@@ -27,26 +31,28 @@ const LAB = process.env.LAB || path.resolve(__dirname, '../..');
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau']) require(LAB + '/js/' + f + '.js');
 PF.engine.setField(2);
 const exoConf = () => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', process.env.CONF || 'calcul/conduite.json'), 'utf8')).exo; } catch (e) { return null; } };
-const EXOS = (process.env.EXO || (process.argv[2] === 'bilan' && exoConf()) || 'cond1').split(','), PASSE = /^passe/.test(EXOS[0]);   // au bilan, le geste est celui du fichier de commande (sans cela, un réseau de passe était mesuré avec les yeux de la conduite : 0 partout au bilan passe1-1)   // le geste entraîné : la passe (exercices passe1…) ou la conduite (cond1…) ; on ne mélange pas les deux
+const EXOR = (process.env.EXO || (process.argv[2] === 'bilan' && exoConf()) || 'cond1').split(','), EXOS = EXOR.map((e) => e.replace(/@tas$/, '')), PASSE = /^passe/.test(EXOS[0]);   // au bilan, le geste est celui du fichier de commande (sans cela, un réseau de passe était mesuré avec les yeux de la conduite : 0 partout au bilan passe1-1)   // le geste entraîné : la passe (exercices passe1…) ou la conduite (cond1…) ; on ne mélange pas les deux
 const P = PF.profiles, DR = PF.drills, C = PASSE ? PF.passe : PF.conduite, CONF = path.resolve(__dirname, '../..', process.env.CONF || 'calcul/conduite.json'), EXO = EXOS.join(' + '), CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOS) DR.DRILLS[e].after = 1;
+const TASD = process.env.TAS_DEPART ? JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.resolve(__dirname, '../..', process.env.TAS_DEPART)))).exos : null, TASG = {}; if (TASD) for (const e of Object.keys(TASD)) TASG[e] = Object.keys(TASD[e]).map(Number).sort((a, b) => a - b);
+let RECUL = +process.env.RECUL0 || 0;   // images laissées au réseau avant la frappe du TAS, dans les passages « @tas »
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const gauss = (R) => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R());
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 // un passage de l'exercice (8 trajets) joué par le réseau th ; renvoie les trajets avec leur note
-function passage(th, T, graine, exo) {
-  Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = +process.env.MUR_OBLIGE || 0, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, dMin = 1e9, frappe = false, mur = false, tMur = 0, fait = null, img = 0, nf = 0, verrou = false, tc = 0;   // nf : nombre de frappes du trajet ; tc : images passées au contact du ballon avant la première frappe
+function passage(th, T, graine, exo, tas) {
+  const DEP = tas && TASD && TASD[exo] ? TASD[exo][graine] || null : null; Math.random = mulberry(graine + 17); const d = DR.create(exo, prof(), graine * 7919, {}), m = d.m, p = m.players[0], b = m.ball, out = [], OBL = +process.env.MUR_OBLIGE || 0, rb = b.r || 10; let n = 0, garde = 0, dB = 0, d0 = null, dMin = 1e9, frappe = false, mur = false, tMur = 0, fait = null, img = 0, nf = 0, verrou = false, tc = 0;   // nf : nombre de frappes du trajet ; tc : images passées au contact du ballon avant la première frappe
   while (!d.done && garde++ < 8 * (CT.TMAX + 5)) {
-    if (d.phase === 'play') { d.impose = C.touchesAvec(th, T, m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def && !process.env.SANS_VUE ? d.adv : null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; if (dB < dMin) dMin = dB; } else d.impose = CT.ZERO;
+    if (d.phase === 'play') { const dp = DEP && DEP[d.rep]; d.impose = dp && img < dp.k - RECUL ? dp.seq[img] : C.touchesAvec(th, T, m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def && !process.env.SANS_VUE ? d.adv : null); dB = H(b.x - d.B.x, b.y - d.B.y); if (d0 === null) d0 = dB; if (dB < dMin) dMin = dB; } else d.impose = CT.ZERO;
     DR.tick(d);
     if (d.phase === 'play') { img++; if (p.lock && !verrou) nf++; verrou = !!p.lock; if (!nf && H(b.x - p.x, b.y - p.y) <= 25.7) tc++; if (p.lock) frappe = true; if (frappe && !mur && (Math.abs(b.y) >= PF.F.H - rb - 0.01 || Math.abs(b.x) >= PF.F.W - rb - 0.01)) { mur = true; tMur = img; }
       if (mur && fait === null && img > tMur + 2 && d0 && H(b.x - p.x, b.y - p.y) <= 25.7) fait = (d0 - H(b.x - d.B.x, b.y - d.B.y)) / d0; }   // la part du chemin faite par le ballon quand elle le retouche après le mur   // elle a frappé, puis le ballon a touché un bord
     if (d.results.length > n) { const r = d.results[n++], fin = r.ok ? 0 : H(b.x - d.B.x, b.y - d.B.y), prog = PASSE ? Math.max(0, Math.min(1, (d0 - dMin) / d0)) : Math.max(-1, Math.min(1, (d0 - Math.min(fin, dB + 6)) / d0)); d0 = null; dMin = 1e9;   // passe manquée : on compte le plus près que le ballon est passé de la partenaire   // d0 : distance du ballon à B au départ du trajet
       const libre = mur ? (fait === null ? 1 : fait) : -1, pleine = OBL === 2 ? libre >= 1 / 3 : mur;   // libre : part du chemin faite par le ballon seul après le mur (1 : elle ne l'a retouché qu'à l'arrivée ; −1 : pas de mur)
-      out.push({ ...r, exo, parMur: mur, libre, unTemps: nf === 1 && tc <= (+process.env.UNTEMPS_T || 6), note: r.ok ? (OBL && (r.fam === 'mur' || (PASSE && (d.L.sits[n - 1] || {}).mur)) && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX + (PASSE && mur && (d.L.sits[n - 1] || {}).mur ? (+process.env.MUR_BONUS || 0) : 0) + (PASSE && (d.L.sits[n - 1] || {}).bal && nf === 1 && tc <= (+process.env.UNTEMPS_T || 6) ? (+process.env.UNTEMPS_BONUS || 0) : 0)) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; nf = 0; verrou = false; tc = 0; }
+      out.push({ ...r, exo, parMur: mur, libre, dep: !!(DEP && DEP[n - 1]), une: nf === 1, unTemps: nf === 1 && tc <= (+process.env.UNTEMPS_T || 6), note: r.ok ? (OBL && (r.fam === 'mur' || (PASSE && (d.L.sits[n - 1] || {}).mur)) && !pleine ? (OBL === 2 ? 0.6 + 0.35 * Math.max(0, Math.min(1, libre * 3)) : 0.95) : 2 - r.t / CT.TMAX + (PASSE && mur && (d.L.sits[n - 1] || {}).mur ? (+process.env.MUR_BONUS || 0) : 0) + (PASSE && (d.L.sits[n - 1] || {}).bal && nf === 1 && tc <= (+process.env.UNTEMPS_T || 6) ? (+process.env.UNTEMPS_BONUS || 0) : 0)) : prog - (r.lost ? 0.3 : 0) - (+process.env.ECHEC || 0) }); frappe = false; mur = false; tMur = 0; fait = null; img = 0; nf = 0; verrou = false; tc = 0; }
   }
   return out;
 }
-const note = (th, T, graines) => { let s = 0, n = 0; graines.forEach((g, i) => { for (const r of passage(th, T, g, EXOS[i % EXOS.length])) { s += r.note; n++; } }); return s / n; };
+const note = (th, T, graines) => { let s = 0, n = 0; graines.forEach((g, i) => { const j = i % EXOS.length, e = EXOS[j], tas = EXOR[j] !== e && TASG[e]; for (const r of passage(th, T, tas ? TASG[e][g % TASG[e].length] : g, e, !!tas)) { s += r.note; n++; } }); return s / n; };
 function bruit(n, graine) { const R = mulberry(graine), e = new Float64Array(n); for (let i = 0; i < n; i++) e[i] = gauss(R); return e; }
 function mesure(th, T, N, S0, exo) { const rows = []; for (let g = S0 + 1; g <= S0 + N; g++) rows.push(...passage(th, T, g, exo || EXOS[(g - S0 - 1) % EXOS.length])); const ok = rows.filter((r) => r.ok);
   return { rows, n: rows.length, ok: ok.length, perdus: rows.filter((r) => r.lost).length, images: ok.length ? ok.reduce((s, r) => s + r.t, 0) / ok.length : NaN, rapport: ok.length ? ok.reduce((s, r) => s + r.t / ((r.ref || r.D) / CT.VMAX), 0) / ok.length : NaN, note: rows.reduce((s, r) => s + r.note, 0) / rows.length }; }
@@ -54,7 +60,7 @@ const ligne = (M) => `${M.ok} ${PASSE ? 'passes reçues' : 'arrivées'} sur ${M.
 
 if (!isMainThread) {                                         // un ouvrier : il note les variantes qu'on lui donne
   const { T, sigma } = workerData; CT.TMAX = workerData.tmax;
-  parentPort.on('message', ({ th, ks, gen, graines }) => { const n = th.length, res = [];
+  parentPort.on('message', ({ th, ks, gen, graines, recul }) => { RECUL = recul || 0; const n = th.length, res = [];
     for (const k of ks) { const e = bruit(n, gen * 100003 + k * 7 + 1), a = new Float64Array(n), c = new Float64Array(n); for (let i = 0; i < n; i++) { a[i] = th[i] + sigma * e[i]; c[i] = th[i] - sigma * e[i]; } res.push([k, note(a, T, graines), note(c, T, graines)]); }
     parentPort.postMessage(res); });
 } else if (process.argv[2] === 'entraine') {
@@ -65,23 +71,26 @@ if (!isMainThread) {                                         // un ouvrier : il 
   else { let o = 0; for (let l = 1; l < T.length; l++) for (let j = 0; j < T[l]; j++) { for (let i = 0; i < T[l - 1]; i++) th[o + i] = gauss(R) / Math.sqrt(T[l - 1]); th[o + T[l - 1]] = l === T.length - 1 && j === 4 && !PASSE ? -2 : 0; o += T[l - 1] + 1; } }   // en conduite, au départ, elle ne frappe pas ; en passe, la frappe part à mi-chemin
   const W = []; for (let i = 0; i < NC; i++) W.push(new Worker(__filename, { workerData: { T, sigma, tmax } }));
   const lance = (w, msg) => new Promise((ok) => { w.once('message', ok); w.postMessage(msg); });
-  const mA = new Float64Array(n), vA = new Float64Array(n), t0 = Date.now(), suivi = []; let gen = 0, best = { note: -9 };
-  const sauve = () => fs.writeFileSync(out, JSON.stringify({ meta: { date: new Date().toISOString().slice(0, 16), exo: EXO, generations: gen, minutes: +((Date.now() - t0) / 60000).toFixed(1), pop: POP, sigma, pas, graine: G0, suivi: best.txt }, tailles: T, theta: Array.from(best.th, (x) => +x.toFixed(5)), courbe: suivi }));
+  const mA = new Float64Array(n), vA = new Float64Array(n), t0 = Date.now(), suivi = [], reculs = [], EXOU = [...new Set(EXOS)]; let gen = 0, best = { note: -9 };
+  const sauve = () => fs.writeFileSync(out, JSON.stringify({ meta: { date: new Date().toISOString().slice(0, 16), exo: EXO, generations: gen, minutes: +((Date.now() - t0) / 60000).toFixed(1), pop: POP, sigma, pas, graine: G0, suivi: best.txt, recul: RECUL, reculs }, tailles: T, theta: Array.from(best.th, (x) => +x.toFixed(5)), courbe: suivi })), dernier = () => { if (TASD) fs.writeFileSync(out.replace(/\.json$/, '') + '-dernier.json', JSON.stringify({ meta: { date: new Date().toISOString().slice(0, 16), exo: EXO, generations: gen, pop: POP, sigma, pas, graine: G0, recul: RECUL, reculs, dernier: true }, tailles: T, theta: Array.from(th, (x) => +x.toFixed(5)) })); };
   (async () => {
     console.log(`réseau ${T.join(' → ')} · ${n} poids · ${POP} paires de variantes × ${NP * 8} trajets par génération · ${NC} cœurs · ${MIN} minutes`);
     while ((Date.now() - t0) / 60000 < MIN) {
       const graines = []; for (let i = 0; i < NP; i++) graines.push(1 + ((G0 * 7919 + gen * NP + i) % 900000));
       const lots = W.map(() => []); for (let k = 0; k < POP; k++) lots[k % NC].push(k);
-      const res = (await Promise.all(W.map((w, i) => lance(w, { th, ks: lots[i], gen: gen + G0 * 1000003, graines })))).flat();
+      const res = (await Promise.all(W.map((w, i) => lance(w, { th, ks: lots[i], gen: gen + G0 * 1000003, graines, recul: RECUL })))).flat();
       // rang de chaque note parmi toutes (de −0,5 à 0,5), puis déplacement des poids vers les variantes les mieux classées
       const tous = []; for (const [k, a, c] of res) { tous.push([a, k, 1]); tous.push([c, k, -1]); } tous.sort((x, y) => x[0] - y[0]);
       const g = new Float64Array(n); tous.forEach(([, k, sg], r) => { const u = r / (tous.length - 1) - 0.5, e = bruit(n, (gen + G0 * 1000003) * 100003 + k * 7 + 1); for (let i = 0; i < n; i++) g[i] += sg * u * e[i]; });
       gen++; for (let i = 0; i < n; i++) { const gi = g[i] / (POP * sigma); mA[i] = 0.9 * mA[i] + 0.1 * gi; vA[i] = 0.999 * vA[i] + 0.001 * gi * gi; th[i] += pas * (mA[i] / (1 - Math.pow(0.9, gen))) / (Math.sqrt(vA[i] / (1 - Math.pow(0.999, gen))) + 1e-8); }
-      if (gen % 10 === 0 || gen === 1) { CT.TMAX = 600; const M = mesure(th, T, 12 * EXOS.length, 1000000); CT.TMAX = tmax; suivi.push([gen, +((Date.now() - t0) / 60000).toFixed(2), M.ok, M.perdus, +(M.images || 0).toFixed(0)]);
-        if (M.note > best.note) { best = { note: M.note, th: Float64Array.from(th), txt: ligne(M) }; sauve(); }
-        console.log(`génération ${gen} · ${((Date.now() - t0) / 60000).toFixed(1)} min · note moyenne des variantes ${(res.reduce((s, r) => s + r[1] + r[2], 0) / (2 * res.length)).toFixed(3)} · suivi (trajets jamais vus) : ${ligne(M)}`); }
+      if (gen % 10 === 0 || gen === 1) { CT.TMAX = 600; const M = mesure(th, T, 12 * EXOU.length, 1000000); let txtR = '';
+        if (TASD && EXOR.some((e) => /@tas$/.test(e))) { const rows = []; for (const e of EXOU) if (TASG[e] && EXOR.includes(e + '@tas')) for (let q = 0; q < 16; q++) rows.push(...passage(th, T, TASG[e][(q * 53 + 7) % TASG[e].length], e, true)); const dp = rows.filter((r) => r.dep), u = dp.filter((r) => r.ok && r.une).length;
+          txtR = ` · départs TAS, recul ${RECUL} : ${u} passes en une frappe sur ${dp.length}`; if (dp.length && u / dp.length >= (+process.env.RECUL_SEUIL || 0.6) && RECUL < 400) { RECUL += +process.env.RECUL_PAS || 4; txtR += ` → recul ${RECUL}`; } reculs.push([gen, RECUL, u, dp.length]); }
+        CT.TMAX = tmax; suivi.push([gen, +((Date.now() - t0) / 60000).toFixed(2), M.ok, M.perdus, +(M.images || 0).toFixed(0)]);
+        if (M.note > best.note) { best = { note: M.note, th: Float64Array.from(th), txt: ligne(M) }; sauve(); } if (gen % 50 === 0) dernier();
+        console.log(`génération ${gen} · ${((Date.now() - t0) / 60000).toFixed(1)} min · note moyenne des variantes ${(res.reduce((s, r) => s + r[1] + r[2], 0) / (2 * res.length)).toFixed(3)} · suivi (trajets jamais vus) : ${ligne(M)}${txtR}`); }
     }
-    if (!best.th) best = { th, txt: '' }; sauve(); console.log(`fini : ${gen} générations · meilleur au suivi : ${best.txt} → ${out}`); for (const w of W) w.terminate();
+    if (!best.th) best = { th, txt: '' }; sauve(); dernier(); console.log(`fini : ${gen} générations · meilleur au suivi : ${best.txt} → ${out}`); for (const w of W) w.terminate();
   })();
 } else if (process.argv[2] === 'elargit') {
   const D = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), A = D.tailles, T = [C.NI, ...(process.env.COUCHES || '64,64').split(',').map(Number), C.NO], R = mulberry(4242), th = [];
