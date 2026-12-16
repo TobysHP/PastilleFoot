@@ -158,7 +158,7 @@
     if (X.cmp) { const s2 = PF.paramSets.find((s) => s.key === X.cmp); if (s2) { X.run2 = D.create(X.key, X.prof, X.seed, { defLevel: X.defLevel }); const w = { ...PF.paramBase, ...s2.w }; X.run2.m.wt = [w, w]; } }
     // qui joue le geste : écrit, appris, ou les deux sur deux terrains (exercices qui le proposent, quand un geste appris est chargé)
     // qui joue les exercices de conduite et de passe : le réseau du geste (quand ses poids sont chargés) ou le clavier
-    { const C = D.DRILLS[X.key].geste === 'passe' ? PF.passe : PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());   // le réseau du geste de l'exercice : conduite ou passe
+    { const C = D.DRILLS[X.key].geste === 'tir' ? PF.tir : D.DRILLS[X.key].geste === 'passe' ? PF.passe : PF.conduite, ok = !!(D.DRILLS[X.key].clavier && C && C.pret());   // le réseau du geste de l'exercice : conduite ou passe
       $('exQuiRow').hidden = !ok; document.querySelectorAll('#exQui [data-qui]').forEach((b) => b.classList.toggle('on', b.dataset.qui === X.qui));
       { const ex = !!D.DRILLS[X.key].exemples; const bx = document.querySelector('#exQui [data-qui="exemple"]'); if (bx) bx.hidden = !ex;
         { const TD = PF.tasData && PF.tasData[X.key], bt = document.querySelector('#exQui [data-qui="tas"]'); if (bt) bt.hidden = !TD; X.run.tas = ok && TD && X.qui === 'tas' ? TD.sits : null; }
