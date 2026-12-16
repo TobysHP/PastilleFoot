@@ -1,5 +1,5 @@
 {
- "nom": "passe-tas-depart-1",
+ "nom": "passe-tas-depart-2",
  "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
  "minutes": 300,
  "variantes": [
@@ -14,8 +14,12 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "411"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "421"
    }
   },
   {
@@ -29,12 +33,16 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "412"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "422"
    }
   },
   {
-   "nom": "pas2",
+   "nom": "seuil30",
    "env": {
     "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
     "COUCHES": "64,64",
@@ -44,9 +52,31 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "413",
-    "RECUL_PAS": "2"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.3",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "423"
+   }
+  },
+  {
+   "nom": "seuil50",
+   "env": {
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "COUCHES": "64,64",
+    "SIGMA": "0.1",
+    "PAS": "0.015",
+    "ECHEC": "10",
+    "TMAX": "600",
+    "MUR_BONUS": "0.08",
+    "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.5",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "424"
    }
   },
   {
@@ -60,13 +90,16 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "414",
-    "RECUL_PAS": "8"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "8",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "425"
    }
   },
   {
-   "nom": "seuil40",
+   "nom": "pas2",
    "env": {
     "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
     "COUCHES": "64,64",
@@ -76,13 +109,16 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "415",
-    "RECUL_SEUIL": "0.4"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "2",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "426"
    }
   },
   {
-   "nom": "seuil80",
+   "nom": "marge25",
    "env": {
     "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
     "COUCHES": "64,64",
@@ -92,28 +128,16 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "416",
-    "RECUL_SEUIL": "0.8"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "25",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "427"
    }
   },
   {
-   "nom": "s20",
-   "env": {
-    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
-    "COUCHES": "64,64",
-    "SIGMA": "0.2",
-    "PAS": "0.03",
-    "ECHEC": "10",
-    "TMAX": "600",
-    "MUR_BONUS": "0.08",
-    "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas",
-    "GRAINE": "417"
-   }
-  },
-  {
-   "nom": "tas-x2",
+   "nom": "tas-x5",
    "env": {
     "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
     "COUCHES": "64,64",
@@ -123,8 +147,12 @@
     "TMAX": "600",
     "MUR_BONUS": "0.08",
     "TAS_DEPART": "calcul/tas/departs-passe.json.gz",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
-    "GRAINE": "418"
+    "TAS_MIN": "3",
+    "RECUL_SEUIL": "0.4",
+    "RECUL_MARGE": "15",
+    "RECUL_PAS": "4",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas,passe4@tas,passe5@tas",
+    "GRAINE": "428"
    }
   }
  ]
