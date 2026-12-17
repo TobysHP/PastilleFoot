@@ -1,0 +1,63 @@
+{
+ "nom": "ppo-cond1-1",
+ "exo": "cond1",
+ "minutes": 50,
+ "variantes": [
+  {
+   "nom": "base",
+   "env": {
+    "GRAINE": "11"
+   }
+  },
+  {
+   "nom": "epoques2",
+   "env": {
+    "EPOQUES": "2",
+    "GRAINE": "12"
+   }
+  },
+  {
+   "nom": "pas-fort",
+   "env": {
+    "LR": "0.003",
+    "GRAINE": "13"
+   }
+  },
+  {
+   "nom": "echec1",
+   "env": {
+    "ECHEC": "1",
+    "GRAINE": "14"
+   }
+  },
+  {
+   "nom": "prog25",
+   "env": {
+    "PROG": "25",
+    "GRAINE": "15"
+   }
+  },
+  {
+   "nom": "grand-lot",
+   "env": {
+    "NPAS": "32768",
+    "LOT": "2048",
+    "GRAINE": "16"
+   }
+  },
+  {
+   "nom": "bruit-petit",
+   "env": {
+    "SIGMA0": "-0.3",
+    "GRAINE": "17"
+   }
+  },
+  {
+   "nom": "gamma99",
+   "env": {
+    "GAMMA": "0.99",
+    "GRAINE": "18"
+   }
+  }
+ ]
+}
