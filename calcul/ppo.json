@@ -1,6 +1,6 @@
 {
- "nom": "ppo-passe-1",
- "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "nom": "ppo-conduite-1",
+ "exo": "cond1,cond2,cond3,cond4,cond5",
  "minutes": 240,
  "variantes": [
   {
@@ -40,14 +40,14 @@
   {
    "nom": "zero-durs-x2",
    "env": {
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4,passe5",
+    "EXO": "cond1,cond2,cond3,cond4,cond5,cond4,cond5",
     "GRAINE": "26"
    }
   },
   {
    "nom": "labo-doux",
    "env": {
-    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "DEPART": "outils/conduite/poids/palier5-3.json",
     "SIGMA0": "-1",
     "LR": "0.0003",
     "GRAINE": "27"
@@ -56,7 +56,7 @@
   {
    "nom": "labo-fort",
    "env": {
-    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "DEPART": "outils/conduite/poids/palier5-3.json",
     "SIGMA0": "-0.3",
     "GRAINE": "28"
    }
