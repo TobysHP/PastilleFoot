@@ -1,62 +1,64 @@
 {
- "nom": "ppo-cond1-1",
- "exo": "cond1",
- "minutes": 50,
+ "nom": "ppo-passe-1",
+ "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "minutes": 240,
  "variantes": [
   {
-   "nom": "base",
+   "nom": "zero",
    "env": {
-    "GRAINE": "11"
+    "GRAINE": "21"
    }
   },
   {
-   "nom": "epoques2",
+   "nom": "zero-2",
    "env": {
-    "EPOQUES": "2",
-    "GRAINE": "12"
+    "GRAINE": "22"
    }
   },
   {
-   "nom": "pas-fort",
+   "nom": "zero-pas-fort",
    "env": {
     "LR": "0.003",
-    "GRAINE": "13"
+    "GRAINE": "23"
    }
   },
   {
-   "nom": "echec1",
+   "nom": "zero-128",
+   "env": {
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "GRAINE": "24"
+   }
+  },
+  {
+   "nom": "zero-echec1",
    "env": {
     "ECHEC": "1",
-    "GRAINE": "14"
+    "GRAINE": "25"
    }
   },
   {
-   "nom": "prog25",
+   "nom": "zero-durs-x2",
    "env": {
-    "PROG": "25",
-    "GRAINE": "15"
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe4,passe5",
+    "GRAINE": "26"
    }
   },
   {
-   "nom": "grand-lot",
+   "nom": "labo-doux",
    "env": {
-    "NPAS": "32768",
-    "LOT": "2048",
-    "GRAINE": "16"
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "SIGMA0": "-1",
+    "LR": "0.0003",
+    "GRAINE": "27"
    }
   },
   {
-   "nom": "bruit-petit",
+   "nom": "labo-fort",
    "env": {
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
     "SIGMA0": "-0.3",
-    "GRAINE": "17"
-   }
-  },
-  {
-   "nom": "gamma99",
-   "env": {
-    "GAMMA": "0.99",
-    "GRAINE": "18"
+    "GRAINE": "28"
    }
   }
  ]
