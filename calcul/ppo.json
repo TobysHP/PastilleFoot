@@ -1,98 +1,104 @@
 {
- "nom": "ppo-passe-3",
- "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "nom": "ppo-conduite-3",
+ "exo": "cond1,cond2,cond3,cond4,cond5",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "seul-passe2",
+   "nom": "d64-doux",
    "env": {
-    "EXO": "passe2",
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "90",
+    "LR": "0.0003",
+    "SIGMA0": "-1.5",
+    "GRAINE": "61"
+   }
+  },
+  {
+   "nom": "d64-moyen",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "90",
+    "LR": "0.001",
+    "SIGMA0": "-1",
+    "GRAINE": "62"
+   }
+  },
+  {
+   "nom": "d128-doux",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "90",
+    "COUCHES": "128,128",
+    "LR": "0.0003",
+    "SIGMA0": "-1.5",
+    "GRAINE": "63"
+   }
+  },
+  {
+   "nom": "d128-moyen",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "90",
+    "COUCHES": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-1",
+    "GRAINE": "64"
+   }
+  },
+  {
+   "nom": "d64-long",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "298",
+    "GRAINE": "65"
+   }
+  },
+  {
+   "nom": "d128-long",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "298",
+    "COUCHES": "128,128",
+    "GRAINE": "66"
+   }
+  },
+  {
+   "nom": "d64-fiable",
+   "env": {
+    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "MIN_DISTILLE": "90",
+    "LR": "0.0003",
+    "SIGMA0": "-1.5",
+    "ECHEC": "10",
+    "GRAINE": "67"
+   }
+  },
+  {
+   "nom": "seul-cond4-b",
+   "env": {
+    "EXO": "cond4",
     "LR": "0.003",
-    "GRAINE": "81"
+    "GRAINE": "68"
    }
   },
   {
-   "nom": "seul-passe2-de1",
+   "nom": "seul-cond4-suite",
    "env": {
-    "EXO": "passe2",
+    "EXO": "cond4",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe1.json",
-    "GRAINE": "82"
+    "DEPART": "calcul/resultats/ppo-conduite-2/poids-seul-cond4.json",
+    "GRAINE": "69"
    }
   },
   {
-   "nom": "seul-passe3",
+   "nom": "seul-cond5-suite",
    "env": {
-    "EXO": "passe3",
-    "LR": "0.003",
-    "GRAINE": "83"
-   }
-  },
-  {
-   "nom": "seul-passe3-de1",
-   "env": {
-    "EXO": "passe3",
+    "EXO": "cond5",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe1.json",
-    "GRAINE": "84"
-   }
-  },
-  {
-   "nom": "seul-passe5-de4",
-   "env": {
-    "EXO": "passe5",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe4.json",
-    "GRAINE": "85"
-   }
-  },
-  {
-   "nom": "seul-passe5-b",
-   "env": {
-    "EXO": "passe5",
-    "LR": "0.003",
-    "GRAINE": "86"
-   }
-  },
-  {
-   "nom": "seul-passe7",
-   "env": {
-    "EXO": "passe7",
-    "LR": "0.003",
-    "GRAINE": "87"
-   }
-  },
-  {
-   "nom": "seul-passe7-de1",
-   "env": {
-    "EXO": "passe7",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe1.json",
-    "GRAINE": "88"
-   }
-  },
-  {
-   "nom": "seul-passe4-suite",
-   "env": {
-    "EXO": "passe4",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe4.json",
-    "GRAINE": "89"
-   }
-  },
-  {
-   "nom": "seul-passe6-suite",
-   "env": {
-    "EXO": "passe6",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-passe-2/poids-seul-passe6.json",
-    "GRAINE": "90"
+    "DEPART": "calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "GRAINE": "70"
    }
   }
  ]
