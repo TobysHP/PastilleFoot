@@ -10,11 +10,11 @@
            node outils/conduite/ppo.js job K | bilan                                (GitHub, fichier de commande CONF, par défaut calcul/ppo.json) */
 const path = require('path'), fs = require('fs'); global.window = global;
 const LAB = process.env.LAB || path.resolve(__dirname, '../..');
-for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau']) require(LAB + '/js/' + f + '.js');
+for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau', 'tir-reseau']) require(LAB + '/js/' + f + '.js');
 const E = process.env, CONF = path.resolve(__dirname, '../..', E.CONF || 'calcul/ppo.json');
 const conf = () => { try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch (e) { return null; } };
-const EXOS = (E.EXO || (conf() || {}).exo || 'cond1').split(','), PASSE = /^passe/.test(EXOS[0]), EXOU = [...new Set(EXOS)];
-const P = PF.profiles, DR = PF.drills, C = PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
+const EXOS = (E.EXO || (conf() || {}).exo || 'cond1').split(','), TIR = /^tir/.test(EXOS[0]), PASSE = /^passe/.test(EXOS[0]), EXOU = [...new Set(EXOS)];
+const P = PF.profiles, DR = PF.drills, C = TIR ? PF.tir : PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 const num = (k, d) => (E[k] === undefined || E[k] === '' ? d : +E[k]);
