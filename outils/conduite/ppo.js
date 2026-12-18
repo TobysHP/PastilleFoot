@@ -3,7 +3,7 @@
    avec une récompense à chaque image au lieu d'une note par essai (outils/conduite/es.js).
    - La joueuse tire ses cinq touches autour de la préférence du réseau : touche = sigmoïde(z + bruit), z = sortie du réseau avant la sigmoïde.
      Au labo et à la mesure, pas de bruit : touche = sigmoïde(z), exactement ce que joue js/conduite-reseau.js. Le fichier de poids a le même format.
-   - Récompense : l'avancée du ballon vers la cible (px ÷ PROG), moins TEMPS par image, + GAIN à l'arrivée, − ECHEC si l'essai est manqué.
+   - Récompense : l'avancée du ballon vers la cible et, pour une part APPROCHE, du joueur vers le ballon (px ÷ PROG), moins TEMPS par image, + GAIN à l'arrivée, − ECHEC si l'essai est manqué.
    - Un second réseau (le critique) estime ce qui reste à gagner ; avantage GAE, mise à jour PPO (rapport borné à ±CLIP), Adam.
    Usage : EXO=cond1 MINUTES=60 node outils/conduite/ppo.js entraine sortie.json     (DEPART=poids.json pour repartir d'un réseau)
            EXO=cond1 node outils/conduite/ppo.js mesure poids.json [N]              (N graines à partir de 5 000 001)
@@ -18,7 +18,7 @@ const P = PF.profiles, DR = PF.drills, C = PASSE ? PF.passe : PF.conduite, CT = 
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 const num = (k, d) => (E[k] === undefined || E[k] === '' ? d : +E[k]);
-const PROG = num('PROG', 50), TEMPS = num('TEMPS', 0.02), GAIN = num('GAIN', 2), ECHEC = num('ECHEC', 5), GAMMA = num('GAMMA', 0.995), LAMBDA = num('LAMBDA', 0.95);
+const PROG = num('PROG', 50), TEMPS = num('TEMPS', 0.02), GAIN = num('GAIN', 2), ECHEC = num('ECHEC', 5), APPROCHE = num('APPROCHE', 0.3), GAMMA = num('GAMMA', 0.995), LAMBDA = num('LAMBDA', 0.95);
 
 // ---- un réseau à couches tanh, sortie linéaire ; poids rangés comme dans le labo (par neurone : ses poids, puis son biais)
 function Net(T, th) { this.T = T; this.n = C.nPoids(T); this.th = th || new Float64Array(this.n); this.g = new Float64Array(this.n); this.a = T.map((k) => new Float64Array(k)); this.d = T.map((k) => new Float64Array(k)); this.m = new Float64Array(this.n); this.v = new Float64Array(this.n); this.t = 0; }
@@ -36,7 +36,8 @@ Jeu.prototype.neuf = function () { const exo = EXOS[this.k % EXOS.length]; this.
 Jeu.prototype.avance = function () { let garde = 0; while (true) { const d = this.d; if (d.done) { this.neuf(); return; } if (d.phase === 'play') return; d.impose = CT.ZERO; DR.tick(d); if (d.results.length > this.n) this.n = d.results.length; if (garde++ > 5000) { this.neuf(); return; } } };
 Jeu.prototype.cible = function () { return PASSE ? this.d.part : this.d.B; };
 Jeu.prototype.vue = function () { const d = this.d; return C.vue(d.m, d.m.players[0], this.cible(), (d.L.sits[d.rep] || {}).def ? d.adv : null); };
-Jeu.prototype.dist = function () { const b = this.d.m.ball, c = this.cible(); return H(b.x - c.x, b.y - c.y); };
+// distance qui sert à la récompense : ballon → cible, plus APPROCHE fois ce qui sépare le joueur du ballon au-delà du contact (sans cela, en passe, il s'éloignait du ballon sans rien y perdre : ppo-passe-1)
+Jeu.prototype.dist = function () { const d = this.d, b = d.m.ball, p = d.m.players[0], c = this.cible(); return H(b.x - c.x, b.y - c.y) + APPROCHE * Math.max(0, H(b.x - p.x, b.y - p.y) - 26); };
 // joue une image avec ces touches ; renvoie { r, fin, res }
 Jeu.prototype.pas = function (touches) { const d = this.d, d0 = this.dist(); d.impose = touches; DR.tick(d); this.img++;
   if (d.results.length > this.n) { const res = d.results[this.n]; this.n = d.results.length; const tard = !res.ok && this.img >= CT.TMAX - 2, r = -TEMPS + (res.ok ? GAIN : tard ? 0 : -ECHEC); this.img = 0; this.avance(); return { r, fin: true, res, exo: this.exo }; }
@@ -70,7 +71,7 @@ function entraine(out) {
     const per = NPAS / NJ, vfin = new Float64Array(NJ);
     for (let j = 0; j < NJ; j++) { const J = jeux[j]; for (let q = 0; q < per; q++) { const i = j * per + q, u = J.vue(), z = pi.av(u.x); X.set(u.x, i * NI); for (let k = 0; k < NO; k++) { const a = z[k] + Math.exp(ls[k]) * gauss(); U[i * NO + k] = a; o5[k] = sig(a); }
         LP[i] = logp(z, U.subarray(i * NO, i * NO + NO)); VA[i] = vf.av(u.x)[0]; JE[i] = j; const s = J.pas(retourne(u, o5)); RW[i] = s.r; FIN[i] = s.fin ? 1 : 0;
-        if (s.fin && s.res) { fen.n++; if (s.res.ok) { fen.ok++; fen.t += s.res.t; } else if (s.res.lost) fen.perdus = (fen.perdus || 0) + 1; } fen.ret += s.r; }
+        if (s.fin && s.res) { fen.n++; if (s.res.ok) { fen.ok++; fen.t += s.res.t; } else if (s.res.lost) fen.perdus = (fen.perdus || 0) + 1; } if (s.fin && s.res && E.DIAG) { fen.o = fen.o || {}; fen.o[s.res.out] = (fen.o[s.res.out] || 0) + 1; } fen.ret += s.r; }
       vfin[j] = vf.av(J.vue().x)[0]; }
     // 2 · avantages (GAE) et retours
     for (let j = 0; j < NJ; j++) { let gae = 0, vs = vfin[j]; for (let q = per - 1; q >= 0; q--) { const i = j * per + q, nf = FIN[i] ? 0 : 1, delta = RW[i] + GAMMA * vs * nf - VA[i]; gae = delta + GAMMA * LAMBDA * nf * gae; AD[i] = gae; RT[i] = gae + VA[i]; vs = VA[i]; } }
@@ -88,7 +89,7 @@ function entraine(out) {
     it++; pas += NPAS;
     if (it % num('SUIVI', 10) === 0) { const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000;
       console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${fen.n ? (100 * fen.ok / fen.n).toFixed(0) : 0} % réussis, ${fen.ok ? (fen.t / fen.ok).toFixed(0) : '-'} images, ${fen.perdus || 0} perdus sur ${fen.n} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
-      courbe.push([+mn.toFixed(1), pas, EXOU.map((e) => [+M[e].pct.toFixed(1), +M[e].images.toFixed(0)])]); fen = { n: 0, ok: 0, t: 0, ret: 0 };
+      if (E.DIAG) console.log('   fins : ' + JSON.stringify(fen.o)); courbe.push([+mn.toFixed(1), pas, EXOU.map((e) => [+M[e].pct.toFixed(1), +M[e].images.toFixed(0)])]); fen = { n: 0, ok: 0, t: 0, ret: 0 };
       if (out) { const meta = { outil: 'ppo', exo: EXOS.join(','), minutes: +mn.toFixed(1), images: pas, courbe }; sauve(out.replace(/\.json$/, '-dernier.json'), T, pi.th, meta); if (sc > meilleur) { meilleur = sc; sauve(out, T, pi.th, meta); } } }
   }
 }

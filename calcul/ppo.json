@@ -1,64 +1,83 @@
 {
- "nom": "ppo-conduite-1",
- "exo": "cond1,cond2,cond3,cond4,cond5",
- "minutes": 240,
+ "nom": "ppo-passe-2",
+ "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "minutes": 300,
  "variantes": [
   {
-   "nom": "zero",
-   "env": {
-    "GRAINE": "21"
-   }
-  },
-  {
-   "nom": "zero-2",
-   "env": {
-    "GRAINE": "22"
-   }
-  },
-  {
-   "nom": "zero-pas-fort",
+   "nom": "zero-a",
    "env": {
     "LR": "0.003",
-    "GRAINE": "23"
+    "GRAINE": "41"
+   }
+  },
+  {
+   "nom": "zero-b",
+   "env": {
+    "LR": "0.003",
+    "GRAINE": "42"
+   }
+  },
+  {
+   "nom": "zero-c",
+   "env": {
+    "LR": "0.003",
+    "GRAINE": "43"
+   }
+  },
+  {
+   "nom": "zero-pas-moyen",
+   "env": {
+    "LR": "0.001",
+    "GRAINE": "44"
+   }
+  },
+  {
+   "nom": "zero-pas-fixe",
+   "env": {
+    "LR": "0.001",
+    "LR_FIXE": "1",
+    "GRAINE": "45"
    }
   },
   {
    "nom": "zero-128",
    "env": {
+    "LR": "0.003",
     "COUCHES": "128,128",
     "COUCHES_V": "128,128",
-    "GRAINE": "24"
+    "GRAINE": "46"
    }
   },
   {
-   "nom": "zero-echec1",
+   "nom": "seul-passe1",
    "env": {
-    "ECHEC": "1",
-    "GRAINE": "25"
+    "LR": "0.003",
+    "EXO": "passe1",
+    "GRAINE": "47"
    }
   },
   {
-   "nom": "zero-durs-x2",
+   "nom": "seul-passe4",
    "env": {
-    "EXO": "cond1,cond2,cond3,cond4,cond5,cond4,cond5",
-    "GRAINE": "26"
+    "LR": "0.003",
+    "EXO": "passe4",
+    "GRAINE": "48"
    }
   },
   {
-   "nom": "labo-doux",
+   "nom": "seul-passe5",
    "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "SIGMA0": "-1",
-    "LR": "0.0003",
-    "GRAINE": "27"
+    "LR": "0.003",
+    "EXO": "passe5",
+    "GRAINE": "49"
    }
   },
   {
-   "nom": "labo-fort",
+   "nom": "seul-passe6",
    "env": {
-    "DEPART": "outils/conduite/poids/palier5-3.json",
-    "SIGMA0": "-0.3",
-    "GRAINE": "28"
+    "LR": "0.003",
+    "EXO": "passe6",
+    "GRAINE": "50"
    }
   }
  ]
