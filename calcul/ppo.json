@@ -1,6 +1,6 @@
 {
- "nom": "ppo-passe-2",
- "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "nom": "ppo-conduite-2",
+ "exo": "cond1,cond2,cond3,cond4,cond5",
  "minutes": 300,
  "variantes": [
   {
@@ -49,34 +49,34 @@
    }
   },
   {
-   "nom": "seul-passe1",
+   "nom": "seul-cond2",
    "env": {
     "LR": "0.003",
-    "EXO": "passe1",
+    "EXO": "cond2",
     "GRAINE": "47"
    }
   },
   {
-   "nom": "seul-passe4",
+   "nom": "seul-cond3",
    "env": {
     "LR": "0.003",
-    "EXO": "passe4",
+    "EXO": "cond3",
     "GRAINE": "48"
    }
   },
   {
-   "nom": "seul-passe5",
+   "nom": "seul-cond4",
    "env": {
     "LR": "0.003",
-    "EXO": "passe5",
+    "EXO": "cond4",
     "GRAINE": "49"
    }
   },
   {
-   "nom": "seul-passe6",
+   "nom": "seul-cond5",
    "env": {
     "LR": "0.003",
-    "EXO": "passe6",
+    "EXO": "cond5",
     "GRAINE": "50"
    }
   }
