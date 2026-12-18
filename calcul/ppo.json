@@ -1,104 +1,103 @@
 {
- "nom": "ppo-conduite-3",
- "exo": "cond1,cond2,cond3,cond4,cond5",
+ "nom": "ppo-passe-4",
+ "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "d64-doux",
+   "nom": "d128",
    "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "90",
-    "LR": "0.0003",
-    "SIGMA0": "-1.5",
-    "GRAINE": "61"
-   }
-  },
-  {
-   "nom": "d64-moyen",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "90",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "GRAINE": "62"
-   }
-  },
-  {
-   "nom": "d128-doux",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "90",
-    "COUCHES": "128,128",
-    "LR": "0.0003",
-    "SIGMA0": "-1.5",
-    "GRAINE": "63"
-   }
-  },
-  {
-   "nom": "d128-moyen",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "90",
-    "COUCHES": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "GRAINE": "64"
-   }
-  },
-  {
-   "nom": "d64-long",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "298",
-    "GRAINE": "65"
-   }
-  },
-  {
-   "nom": "d128-long",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
+    "PROFS": "passe1:calcul/resultats/ppo-passe-2/poids-seul-passe1.json,passe2:calcul/resultats/ppo-passe-3/poids-seul-passe2.json,passe3:outils/conduite/poids/passe-vitesse-1.json,passe4:calcul/resultats/ppo-passe-3/poids-seul-passe4-suite.json,passe5:outils/conduite/poids/passe-vitesse-1.json,passe6:calcul/resultats/ppo-passe-3/poids-seul-passe6-suite.json,passe7:outils/conduite/poids/passe-vitesse-1.json",
     "MIN_DISTILLE": "298",
     "COUCHES": "128,128",
-    "GRAINE": "66"
+    "GRAINE": "121"
    }
   },
   {
-   "nom": "d64-fiable",
+   "nom": "d64",
    "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-cond1-1/poids-pas-fort.json,cond2:calcul/resultats/ppo-conduite-2/poids-seul-cond2.json,cond3:calcul/resultats/ppo-conduite-2/poids-seul-cond3.json,cond4:calcul/resultats/ppo-conduite-2/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "MIN_DISTILLE": "90",
+    "PROFS": "passe1:calcul/resultats/ppo-passe-2/poids-seul-passe1.json,passe2:calcul/resultats/ppo-passe-3/poids-seul-passe2.json,passe3:outils/conduite/poids/passe-vitesse-1.json,passe4:calcul/resultats/ppo-passe-3/poids-seul-passe4-suite.json,passe5:outils/conduite/poids/passe-vitesse-1.json,passe6:calcul/resultats/ppo-passe-3/poids-seul-passe6-suite.json,passe7:outils/conduite/poids/passe-vitesse-1.json",
+    "MIN_DISTILLE": "298",
+    "GRAINE": "122"
+   }
+  },
+  {
+   "nom": "seul-passe3-labo-doux",
+   "env": {
+    "EXO": "passe3",
     "LR": "0.0003",
-    "SIGMA0": "-1.5",
-    "ECHEC": "10",
-    "GRAINE": "67"
+    "SIGMA0": "-1",
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "123"
    }
   },
   {
-   "nom": "seul-cond4-b",
+   "nom": "seul-passe3-labo",
    "env": {
-    "EXO": "cond4",
-    "LR": "0.003",
-    "GRAINE": "68"
-   }
-  },
-  {
-   "nom": "seul-cond4-suite",
-   "env": {
-    "EXO": "cond4",
+    "EXO": "passe3",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-conduite-2/poids-seul-cond4.json",
-    "GRAINE": "69"
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "124"
    }
   },
   {
-   "nom": "seul-cond5-suite",
+   "nom": "seul-passe5-labo-doux",
    "env": {
-    "EXO": "cond5",
+    "EXO": "passe5",
+    "LR": "0.0003",
+    "SIGMA0": "-1",
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "125"
+   }
+  },
+  {
+   "nom": "seul-passe5-labo",
+   "env": {
+    "EXO": "passe5",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-conduite-2/poids-seul-cond5.json",
-    "GRAINE": "70"
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "126"
+   }
+  },
+  {
+   "nom": "seul-passe7-labo-doux",
+   "env": {
+    "EXO": "passe7",
+    "LR": "0.0003",
+    "SIGMA0": "-1",
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "127"
+   }
+  },
+  {
+   "nom": "seul-passe7-labo",
+   "env": {
+    "EXO": "passe7",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "DEPART": "outils/conduite/poids/passe-vitesse-1.json",
+    "GRAINE": "128"
+   }
+  },
+  {
+   "nom": "seul-passe2-suite",
+   "env": {
+    "EXO": "passe2",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "DEPART": "calcul/resultats/ppo-passe-3/poids-seul-passe2.json",
+    "GRAINE": "129"
+   }
+  },
+  {
+   "nom": "seul-passe3-de2",
+   "env": {
+    "EXO": "passe3",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "DEPART": "calcul/resultats/ppo-passe-3/poids-seul-passe2.json",
+    "GRAINE": "130"
    }
   }
  ]

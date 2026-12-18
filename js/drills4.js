@@ -846,9 +846,9 @@
     if (st.a < NS && !gestes.some((g) => g.a === st.a)) gestes.push({ a: st.a, v: f.shot[st.a], nom: `Tir vers y = ${PO.aimY(st.a)}` });
     gestes.sort((x, y) => y.v - x.v); const top = gestes[0].v;
     const rows = gestes.map((g) => `<tr style="${g.a === st.a ? 'background:#ffe0662a;font-weight:700' : ''}"><td style="color:${passColor(g.v)};font-weight:800">${pc(g.v)}</td><td>${g.nom}</td><td>${g.v === top ? '' : '−' + pc(top - g.v)}</td><td>${g.a === st.a ? '◀ choisi' : ''}</td></tr>`).join('');
-    const hj = d.m.horsJeu || {}, autres = d.m.players.filter((p) => p !== q && !hj[p.id]).map((p) => `${p.team === q.team ? 'partenaire' : p.slot === 0 ? 'gardienne' : 'défenseuse'} à ${n0(p.x - q.x)} ; ${n0(p.y - q.y)} px d'elle, à ${n0(F.W - p.x)} px de la ligne de but, y = ${n0(p.y)}, vitesse ${n1(p.vx)} ; ${n1(p.vy)}`);
+    const hj = d.m.horsJeu || {}, autres = d.m.players.filter((p) => p !== q && !hj[p.id]).map((p) => `${p.team === q.team ? 'partenaire' : p.slot === 0 ? 'gardien' : 'défenseur'} à ${n0(p.x - q.x)} ; ${n0(p.y - q.y)} px d'elle, à ${n0(F.W - p.x)} px de la ligne de but, y = ${n0(p.y)}, vitesse ${n1(p.vx)} ; ${n1(p.vy)}`);
     const note = `<b>Ce qu'elle voit</b> (les entrées du réseau, avant mise à l'échelle) : elle est à ${n0(F.W - q.x)} px de la ligne de but, y = ${n0(q.y)}, vitesse ${n1(q.vx)} ; ${n1(q.vy)} px par image · le ballon est à ${n0(b.x - q.x)} ; ${n0(b.y - q.y)} px d'elle, vitesse ${n1(b.vx)} ; ${n1(b.vy)}`
-      + (autres.length ? ' · ' + autres.join(' · ') : ' · aucune autre joueuse vue') + `.<br><b>Les notes</b> : chance que l'action finisse en but si elle entreprend ce geste, selon le réseau, à sa dernière décision (${d.m.tick - st.t} image${d.m.tick - st.t > 1 ? 's' : ''} plus tôt). Les 8 conduites sont toutes listées, et les 3 tirs les mieux notés sur 19. « Écart » : ce qui sépare ce geste du mieux noté.`;
+      + (autres.length ? ' · ' + autres.join(' · ') : ' · aucune autre joueur vue') + `.<br><b>Les notes</b> : chance que l'action finisse en but si elle entreprend ce geste, selon le réseau, à sa dernière décision (${d.m.tick - st.t} image${d.m.tick - st.t > 1 ? 's' : ''} plus tôt). Les 8 conduites sont toutes listées, et les 3 tirs les mieux notés sur 19. « Écart » : ce qui sépare ce geste du mieux noté.`;
     return { title, note, html: '<thead><tr><th>Note</th><th>Geste</th><th>Écart</th><th></th></tr></thead><tbody>' + rows + '</tbody>' };
   }
   function freePlay(key, cfg) {
@@ -1023,7 +1023,7 @@
   //   (ce sont des contrôles, pas des cibles d'entraînement).
   // « Situations de jeu » : jeu libre du cerveau du match, noté sur le résultat.
   /* ======================= Supériorités numériques (échelle vers le match) ======================= */
-  // Sur le vrai terrain, avec le vrai but et le gardien : n joueuses attaquent face à m défenseurs, de 3 contre 1 à 5 contre 4.
+  // Sur le vrai terrain, avec le vrai but et le gardien : n joueurs attaquent face à m défenseurs, de 3 contre 1 à 5 contre 4.
   // TOUT LE MONDE est joué par le cerveau du match (attaquantes ET défenseurs) : ce que le cerveau apprend ici, il l'a en match, et inversement.
   // Le dernier barreau, 5 contre 5 avec gardiens, c'est le match. Huit situations par passage, qui partent du fond de la défense ; chacune dure jusqu'au but, à la perte du ballon ou 25 s.
   const SUP = [[2, 1], [3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]], SUP_SLOTS = [3, 4, 5, 2, 1], SUP_X0 = 190, SUP_T = 1500;   // départ à 190 px de sa ligne de but ; 25 s par situation
@@ -1040,7 +1040,7 @@
     DR[key] = freePlay(key, {
       label: `${n} contre ${md}`, defLabel: 'Défenseurs', smartKeeper: true, newPlayer: true, n: 8, seed: 23.1 + n * 3 + md, layout: layoutSup(n, md), tmax: SUP_T, oppBrain: true, slots: SUP_SLOTS.slice(0, n),
       mates: Array.from({ length: n - 1 }, (_, i) => 'Partenaire ' + (i + 1)), opps: Array.from({ length: md }, (_, i) => 'Défenseur ' + (i + 1)),
-      desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueuses partent du fond de leur défense et attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 25 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
+      desc: `Jeu libre sur le vrai terrain, jusqu’au but : ${n} joueurs partent du fond de leur défense et attaquent face à ${md} défenseur${md > 1 ? 's' : ''} et au gardien. Attaquantes et défenseurs sont joués par le cerveau du match, sans rien d’imposé. Huit situations ; chacune dure jusqu’au but, à la perte du ballon ou 25 s. C’est un barreau de l’échelle des supériorités numériques, de 3 contre 1 à 5 contre 4 : ce que le cerveau sait faire ici, il le sait en match.`,
       place(d, L) { const P = d.m.players; L.A.forEach((a, i) => place(P[i], a.x, a.y)); L.D.forEach((a, i) => place(P[n + i], a.x, a.y)); place(d.m.ball, L.ball.x, L.ball.y); },
       opp() {}
     });
@@ -1056,10 +1056,10 @@
     const A = [{ x: bx - u.x * 24, y: by - u.y * 24 }]; if (two) A.push({ x: bx + j(60), y: cy(by + sg * (200 + j(50))) });
     return { A, D, ball: { x: bx, y: by }, info: mode };
   };
-  const FIN = [['fin10', 'seule', '1 contre le gardien', 'Une joueuse seule face au gardien, de face ou un peu de côté ; le défenseur part de très loin. Le gardien lit les tirs : il faut le déplacer puis tirer à contre-pied.'],
-    ['fin11', 'poursuivie', '1 contre le gardien, poursuivie', 'Une joueuse part du milieu de terrain avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit conduire vite, puis battre le gardien avant son retour.'],
-    ['fin20', 'deux', '2 contre le gardien', 'Deux joueuses face au gardien seul ; le défenseur part de très loin. Il faut déplacer le gardien, par la conduite ou par une passe, puis marquer.'],
-    ['fin21', 'presse', '2 contre 1 près du but', 'Deux joueuses à 450 à 500 px du but, un défenseur entre elles et le but, qui vient presser, et le gardien. Il faut battre le presseur puis le gardien.']];
+  const FIN = [['fin10', 'seule', '1 contre le gardien', 'Un joueur seule face au gardien, de face ou un peu de côté ; le défenseur part de très loin. Le gardien lit les tirs : il faut le déplacer puis tirer à contre-pied.'],
+    ['fin11', 'poursuivie', '1 contre le gardien, poursuivie', 'Un joueur part du milieu de terrain avec un défenseur dans le dos, qui la rattrape si elle traîne. Elle doit conduire vite, puis battre le gardien avant son retour.'],
+    ['fin20', 'deux', '2 contre le gardien', 'Deux joueurs face au gardien seul ; le défenseur part de très loin. Il faut déplacer le gardien, par la conduite ou par une passe, puis marquer.'],
+    ['fin21', 'presse', '2 contre 1 près du but', 'Deux joueurs à 450 à 500 px du but, un défenseur entre elles et le but, qui vient presser, et le gardien. Il faut battre le presseur puis le gardien.']];
   for (const [key, mode, label, txt] of FIN) {
     const n = mode === 'deux' || mode === 'presse' ? 2 : 1;
     DR[key] = freePlay(key, {
@@ -1074,36 +1074,36 @@
   /* Exercices du nouveau joueur (js/policy.js, interrupteur netOn) : un réseau choisit le geste, rien ne passe par js/possession.js.
      Ce sont aussi les situations d'entraînement du réseau (outils/reseau/), donc ce qu'on voit ici est ce qui est mesuré.
        net1 : seule, but vide. Départ entre 120 et 750 px du but, sous tous les angles, orientée n'importe comment, parfois déjà lancée.
-       net3 : comme net2, avec une défenseuse dans le dos jouée par le cerveau du match et vue par le réseau ; trois départs sur quatre de loin.
+       net3 : comme net2, avec un défenseur dans le dos jouée par le cerveau du match et vue par le réseau ; trois départs sur quatre de loin.
        net2 : seule face au gardien qui lit les tirs. Six départs sur dix près du but (80 à 320 px), les autres jusqu'à 750 px ; le gardien part
               du centre de son but, il est donc en mouvement au début.
-     Une joueuse adverse immobile reste rangée dans un coin (le moteur en a besoin) ; le réseau ne la voit pas (m.horsJeu). */
+     Un joueur adverse immobile reste rangée dans un coin (le moteur en a besoin) ; le réseau ne la voit pas (m.horsJeu). */
   const layoutNet = (etape) => (rng) => {
     const dist = etape >= 3 ? (rng() < 0.25 ? 80 + rng() * 240 : 320 + rng() * 430) : etape === 2 && rng() < 0.6 ? 80 + rng() * 240 : etape === 2 ? 320 + rng() * 430 : 120 + rng() * 630, an = (rng() - 0.5) * 2.6;   // étape 3 : trois départs sur quatre de loin, là où la poursuite compte
     const bx = Math.max(-F.W + 80, F.W - Math.cos(an) * dist), by = Math.max(-F.H + 40, Math.min(F.H - 40, Math.sin(an) * dist));
     const th = rng() < 0.5 ? Math.atan2(-by, F.W - bx) + (rng() - 0.5) : rng() * 6.2832, v0 = rng() < 0.5 ? 0 : rng() * 1.8;
-    // étape 3 : la défenseuse part derrière elle (du côté opposé au but), à 70–220 px sept fois sur dix, sinon loin (300 à 900 px, comme dans fin10)
+    // étape 3 : le défenseur part derrière elle (du côté opposé au but), à 70–220 px sept fois sur dix, sinon loin (300 à 900 px, comme dans fin10)
     let D = { x: -F.W + 60, y: F.H - 40 };
     if (etape >= 3) { const dd = rng() < 0.7 ? 70 + rng() * 150 : 300 + rng() * 600, da = Math.atan2(-by, F.W - bx) + Math.PI + (rng() - 0.5) * 2; D = { x: Math.max(-F.W + 30, Math.min(F.W - 30, bx + Math.cos(da) * dd)), y: Math.max(-F.H + 30, Math.min(F.H - 30, by + Math.sin(da) * dd)) }; }
     return { A: [{ x: bx - Math.cos(th) * 25, y: by - Math.sin(th) * 25 }], v: { x: Math.cos(th) * v0, y: Math.sin(th) * v0 }, D: [D], ball: { x: bx, y: by }, info: 'net' + etape };
   };
-  const NETX = [['net1', 1, 'Seule, but vide', 'Étape 1 du nouveau joueur : une joueuse seule, pas de gardien. Le réseau choisit entre conduire dans une direction et tirer vers un point.'],
-    ['net2', 2, 'Seule face au gardien', 'Étape 2 du nouveau joueur : une joueuse seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.'],
-    ['net3', 3, 'Poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec une défenseuse dans le dos jouée par le cerveau du match. Le réseau la voit.']];
+  const NETX = [['net1', 1, 'Seule, but vide', 'Étape 1 du nouveau joueur : un joueur seule, pas de gardien. Le réseau choisit entre conduire dans une direction et tirer vers un point.'],
+    ['net2', 2, 'Seule face au gardien', 'Étape 2 du nouveau joueur : un joueur seule face au gardien qui lit les tirs. Le réseau doit trouver seul comment le déplacer avant de tirer.'],
+    ['net3', 3, 'Poursuivie', 'Étape 3 du nouveau joueur : face au gardien, avec un défenseur dans le dos jouée par le cerveau du match. Le réseau la voit.']];
   for (const [key, etape, label, txt] of NETX) {
     DR[key] = freePlay(key, {
-      label, defLabel: etape >= 3 ? 'Défenseuse' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, netId: etape, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
-      mates: [], opps: [etape >= 3 ? 'Défenseuse' : 'Rangée'], desc: txt + ' Huit situations de 15 s au plus.',
+      label, defLabel: etape >= 3 ? 'Défenseur' : 'Adversaire rangée', smartKeeper: true, netPlayer: true, netId: etape, hors: etape < 3, frozen: etape < 3, oppBrain: etape >= 3, noKeeper: etape === 1, n: 8, seed: 57.3 + etape, layout: layoutNet(etape), tmax: 900, slots: SUP_SLOTS.slice(0, 1),
+      mates: [], opps: [etape >= 3 ? 'Défenseur' : 'Rangée'], desc: txt + ' Huit situations de 15 s au plus.',
       place(d, L) { const P = d.m.players; place(P[0], L.A[0].x, L.A[0].y); place(P[1], L.D[0].x, L.D[0].y); place(d.m.ball, L.ball.x, L.ball.y); P[0].vx = d.m.ball.vx = L.v.x; P[0].vy = d.m.ball.vy = L.v.y; },
       opp() {}
     });
   }
   Dr.NET = NETX.map((f) => f[0]);
   /* ---------- Le geste de conduite, seul : « conduire de A à B » (13 décembre 2026) ----------
-     On impose un point B à la joueuse, seule sur le terrain, et on chronomètre. Le réseau de décision n'y joue pas : c'est l'exercice du geste
+     On impose un point B au joueur, seule sur le terrain, et on chronomètre. Le réseau de décision n'y joue pas : c'est l'exercice du geste
      de conduite (le geste écrit aujourd'hui, un geste appris plus tard). outils/reseau/conduite-ab.js joue ce même exercice pour les mesures.
        départ lancée (6 sur 10) : elle conduit d'abord tout droit pendant 40 à 100 images (l'élan), puis B apparaît ; l'angle se compte depuis le sens où roule le ballon
-       départ à l'arrêt (2 sur 10) : ballon devant elle ; l'angle se compte depuis l'axe joueuse → ballon
+       départ à l'arrêt (2 sur 10) : ballon devant elle ; l'angle se compte depuis l'axe joueur → ballon
        ballon libre (1 sur 10) : ballon n'importe où autour d'elle, elle et le ballon lancés ou non
        près d'un bord (1 sur 10) : comme « lancée », avec B à moins de 45 px d'un bord
      B est à 60, 150, 250 ou 400 px du ballon, à 0, 30, 60, 90, 120, 150 ou 180°, à gauche ou à droite.
@@ -1124,7 +1124,7 @@
       if (!abDedans(B, 12) || !abDedans(S, 60)) continue;
       const base = { fam, D, ang, sg, th, info: 'conduite A → B' };
       if (fam === 'arrêt') return { ...base, B, P: { x: S.x - ch * 26, y: S.y - sh * 26 }, pv: { x: 0, y: 0 }, ball: S, bv: { x: 0, y: 0 }, wf: 0 };
-      if (fam === 'libre') { const sp = rng() < 0.25 ? 0 : rng() * 2.75, ba = rng() * 6.2832, bd = 25.5 + rng() * 10.5, va = sp > 0.3 ? h : ba, P = { x: S.x - Math.cos(ba) * bd, y: S.y - Math.sin(ba) * bd };   // l'angle se compte depuis sa course, ou depuis l'axe joueuse → ballon si elle est à l'arrêt
+      if (fam === 'libre') { const sp = rng() < 0.25 ? 0 : rng() * 2.75, ba = rng() * 6.2832, bd = 25.5 + rng() * 10.5, va = sp > 0.3 ? h : ba, P = { x: S.x - Math.cos(ba) * bd, y: S.y - Math.sin(ba) * bd };   // l'angle se compte depuis sa course, ou depuis l'axe joueur → ballon si elle est à l'arrêt
         const B2 = { x: S.x + D * Math.cos(va + th), y: S.y + D * Math.sin(va + th) }; if (!abDedans(B2, 60) || !abDedans(P, 60)) continue;
         return { ...base, B: B2, P, pv: { x: ch * sp, y: sh * sp }, ball: S, bv: { x: ch * sp + (rng() - 0.5), y: sh * sp + (rng() - 0.5) }, wf: 0 }; }
       // lancée, mur : un élan tout droit de wf images dans le sens h ; B sera posé à la fin de l'élan, à l'angle voulu du sens où roule le ballon
@@ -1152,14 +1152,14 @@
     TMAX: 600, DIST: [60, 150, 250, 400], ANG: [0, 30, 60, 90, 120, 150, 180], VMAX: 2.75, TIR_TOL: 30, ZERO: [0, 0, 0, 0, 0] };
   const layoutPalier = (palier) => (rng) => {
     // Palier 5, sous pression (plan du 13 décembre ; construit le 14 à 15 h, Pierre : « tu peux passer au palier suivant ») : un départ du palier 1 (3 fois sur 10)
-    // ou du palier 2, plus une défenseuse qui part à 70–160 px d'elle, derrière ou sur le côté (jamais entre elle et B : à moins de 110° de la direction opposée
-    // à B) et qui court vers le ballon à 45–80 % de la vitesse maximale. Ballon perdu si la défenseuse le touche. Aucune règle de comportement pour la joueuse.
+    // ou du palier 2, plus un défenseur qui part à 70–160 px d'elle, derrière ou sur le côté (jamais entre elle et B : à moins de 110° de la direction opposée
+    // à B) et qui court vers le ballon à 45–80 % de la vitesse maximale. Ballon perdu si le défenseur le touche. Aucune règle de comportement pour le joueur.
     if (palier === 5) { const L = layoutPalier(rng() < 0.3 ? 1 : 2)(rng); if (!L) return null;
       const a = Math.atan2(L.P.y - L.B.y, L.P.x - L.B.x) + (rng() * 2 - 1) * 1.92, R = 70 + rng() * 90, def = { x: L.P.x + Math.cos(a) * R, y: L.P.y + Math.sin(a) * R }, dvk = 0.45 + rng() * 0.35;
       if (!abDedans(def, 30)) return null;
       // 14 décembre, 22 h 10 (Pierre : « un joueur adverse pile sur la route empêche d'office, le problème viendra de la décision et non du geste ») : mesuré, une
-      // défenseuse qui part du côté du ballon (à moins de 45° du ballon, vue de la joueuse) laisse 22 % d'arrivées, contre 94 à 97 % quand elle part à 90° ou plus.
-      // Ces départs sont retirés : la défenseuse part à 60° au moins du ballon, sur le côté ou derrière. Elle la suit, elle ne lui fait pas face.
+      // défenseur qui part du côté du ballon (à moins de 45° du ballon, vue du joueur) laisse 22 % d'arrivées, contre 94 à 97 % quand elle part à 90° ou plus.
+      // Ces départs sont retirés : le défenseur part à 60° au moins du ballon, sur le côté ou derrière. Elle la suit, elle ne lui fait pas face.
       { const ax = L.ball.x - L.P.x, ay = L.ball.y - L.P.y, bx = def.x - L.P.x, by = def.y - L.P.y; if ((ax * bx + ay * by) / ((hyp(ax, ay) || 1) * (hyp(bx, by) || 1)) > 0.5) return null; }
       return { ...L, fam: 'pression', def, dvk, info: 'palier 5' }; }
     const D = CT.DIST[Math.floor(rng() * 4)], ang = CT.ANG[Math.floor(rng() * 7)], sg = rng() < 0.5 ? 1 : -1, th = sg * ang * Math.PI / 180;
@@ -1223,11 +1223,11 @@
     // (ballon à 11–40 px d'un bord ou dans un coin, elle regarde le mur, à l'arrêt ou lancée vers lui), et la partenaire, immobile, est dans son dos, à 150, 250
     // ou 400 px vers l'intérieur du terrain. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.
     // Palier 7 (17), la partenaire est marquée (liste de Pierre du 13 décembre ; construit le 14 à 22 h 10) : un départ du palier 1 (4 fois sur 10) ou du palier 2,
-    // partenaire immobile, et une marqueuse immobile à 35–70 px de la partenaire, dans n'importe quelle direction. Passe interceptée si le ballon touche la marqueuse.
-    // Quand la marqueuse est sur la ligne de passe, il faut d'abord se déplacer pour ouvrir un angle.
+    // partenaire immobile, et un marqueur immobile à 35–70 px de la partenaire, dans n'importe quelle direction. Passe interceptée si le ballon touche le marqueur.
+    // Quand le marqueur est sur la ligne de passe, il faut d'abord se déplacer pour ouvrir un angle.
     if (palier === 17) { const L = layoutPasse(rng() < 0.4 ? 11 : 12)(rng); if (!L) return null; const a = rng() * 2 * Math.PI, R = 35 + rng() * 35, def = { x: L.B.x + Math.cos(a) * R, y: L.B.y + Math.sin(a) * R };
       if (!abDedans(def, 20) || hyp(def.x - L.ball.x, def.y - L.ball.y) < 60) return null;
-      // 14 décembre, 23 h 40 (Pierre : « c'est normal qu'ils perdent la balle, la correction dans le jeu viendra de la décision ») : mesuré, une marqueuse placée entre
+      // 14 décembre, 23 h 40 (Pierre : « c'est normal qu'ils perdent la balle, la correction dans le jeu viendra de la décision ») : mesuré, un marqueur placée entre
       // le ballon et la partenaire à moins de 25 px de la ligne de passe laisse 19 % de passes reçues (82 % à 25–40 px, 98 % au-delà). Ces tirages sont retirés.
       { const dx = L.B.x - L.ball.x, dy = L.B.y - L.ball.y, l = hyp(dx, dy) || 1, t = ((def.x - L.ball.x) * dx + (def.y - L.ball.y) * dy) / (l * l); if (t > 0 && t < 1 && Math.abs((def.x - L.ball.x) * dy - (def.y - L.ball.y) * dx) / l < 25) return null; }
       return { ...L, def, dvk: 0, info: 'passe, palier 7' }; }
@@ -1253,16 +1253,16 @@
      Le geste est « tirer vers tel point » (Pierre, 11 décembre, 19 h 36 : « le geste de tir n'est pas frapper droit devant mais tirer vers tel point, le placement
      derrière le ballon en fait partie ») : chaque situation donne un point visé sur la ligne de but, que la décision choisira plus tard. Tir réussi : but, et le ballon
      passe la ligne à moins de CT.TIR_TOL (30 px) du point visé. Un but plus loin du point est noté « but, loin du point visé » : il ne compte pas, sinon le geste
-     n'apprendrait pas à viser. Si le ballon touche l'adversaire (gardienne ou défenseuse), c'est manqué. 600 images : hors temps. Pas de règle de ballon perdu.
+     n'apprendrait pas à viser. Si le ballon touche l'adversaire (gardien ou défenseur), c'est manqué. 600 images : hors temps. Pas de règle de ballon perdu.
        palier 1 (21), à l'arrêt, but vide : ballon au contact, elle regarde n'importe où, point visé à 80–450 px (une frappe à l'arrêt porte à 594 px).
        palier 2 (22), lancée, but vide : elle et le ballon roulent déjà, point visé à 80–600 px (la frappe s'ajoute à la vitesse du ballon).
        palier 3 (23), angle fermé : départ du palier 1 ou 2, ballon à 60–82° de l'axe du but, à 80–300 px ; la ligne ballon → point visé passe à côté du premier poteau.
        palier 4 (24), ballon qui arrive : elle n'a pas le ballon, il roule vers elle (même tirage que le palier 3 de la conduite) : le tir en un temps.
-       palier 5 (25), gardienne immobile : sur sa ligne ou jusqu'à 40 px devant, jamais sur la ligne de tir (à 40 px au moins, et à 55 px au moins du point visé le long
-                      de la ligne) : une gardienne sur la trajectoire relève de la décision (règle de Pierre du 14 décembre pour la conduite et la passe).
-       palier 6 (26), gardienne qui traverse son but : elle part du côté du point visé et glisse vers l'autre poteau à 30–70 % de sa vitesse, sans s'adapter (comme la
+       palier 5 (25), gardien immobile : sur sa ligne ou jusqu'à 40 px devant, jamais sur la ligne de tir (à 40 px au moins, et à 55 px au moins du point visé le long
+                      de la ligne) : un gardien sur la trajectoire relève de la décision (règle de Pierre du 14 décembre pour la conduite et la passe).
+       palier 6 (26), gardien qui traverse son but : elle part du côté du point visé et glisse vers l'autre poteau à 30–70 % de sa vitesse, sans s'adapter (comme la
                       partenaire qui court tout droit). Il faut choisir son moment : aucune situation n'est perdue d'avance, le point visé finit toujours découvert.
-       palier 7 (27), sous pression : but vide, une défenseuse court vers le ballon (même tirage que le palier 5 de la conduite), jamais entre le ballon et le point visé.
+       palier 7 (27), sous pression : but vide, un défenseur court vers le ballon (même tirage que le palier 5 de la conduite), jamais entre le ballon et le point visé.
      Le repère de temps est le vol du ballon seul jusqu'au point visé après une frappe à fond. */
   const tirCoin = () => ({ x: -(F.W - 20), y: F.H - 40 });   // au tir, l'adversaire inutilisée est rangée en bas à gauche, loin du but attaqué
   const tirDedans = (p, mg) => Math.abs(p.x) <= F.W - mg && Math.abs(p.y) <= F.H - mg && hyp(p.x - tirCoin().x, p.y - tirCoin().y) > 200;
@@ -1302,21 +1302,21 @@
     ['tir2', 22, '2 · Lancée, but vide', 'Palier 2 du tir appris : elle et le ballon roulent déjà. Le point visé peut être jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon.'],
     ['tir3', 23, '3 · Angle fermé', 'Palier 3 du tir appris : le ballon est sur le côté du but, à 60–82° de son axe et à 80–300 px. La fenêtre entre les poteaux est étroite : le tir doit être précis.'],
     ['tir4', 24, '4 · Ballon qui arrive', 'Palier 4 du tir appris : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de tirer. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est le tir en un temps.'],
-    ['tir5', 25, '5 · Gardienne immobile', 'Palier 5 du tir appris : une gardienne immobile se tient sur sa ligne ou un peu devant. Elle n\'est jamais sur la ligne de tir (ce cas relève de la décision, pas du geste), mais elle peut en être proche : si le ballon la touche, le tir est arrêté.'],
-    ['tir6', 26, '6 · Gardienne qui traverse', 'Palier 6 du tir appris : la gardienne part du côté du point visé et glisse vers l\'autre poteau, à vitesse constante, sans s\'adapter. Il faut choisir son moment : tirer trop tôt, c\'est tirer sur elle.'],
-    ['tir7', 27, '7 · Sous pression', 'Palier 7 du tir appris : but vide, mais une défenseuse part derrière elle ou sur le côté et court vers le ballon. Si elle le touche, le tir est manqué.'],
+    ['tir5', 25, '5 · Gardien immobile', 'Palier 5 du tir appris : un gardien immobile se tient sur sa ligne ou un peu devant. Elle n\'est jamais sur la ligne de tir (ce cas relève de la décision, pas du geste), mais elle peut en être proche : si le ballon la touche, le tir est arrêté.'],
+    ['tir6', 26, '6 · Gardien qui traverse', 'Palier 6 du tir appris : le gardien part du côté du point visé et glisse vers l\'autre poteau, à vitesse constante, sans s\'adapter. Il faut choisir son moment : tirer trop tôt, c\'est tirer sur elle.'],
+    ['tir7', 27, '7 · Sous pression', 'Palier 7 du tir appris : but vide, mais un défenseur part derrière elle ou sur le côté et court vers le ballon. Si elle le touche, le tir est manqué.'],
     ['passe1', 11, '1 · À l\'arrêt, partenaire immobile', 'Palier 1 de la passe apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'envoyer à une partenaire immobile, le plus vite possible. La partenaire est à distance variable, devant, sur le côté ou derrière.'],
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
     ['passe5', 15, '5 · En réception, partenaire en course', 'Palier 5 de la passe apprise : le ballon roule vers elle, et la partenaire court tout droit sans s\'adapter.'],
-    ['passe7', 17, '7 · Partenaire marquée', 'Palier 7 de la passe apprise : une marqueuse immobile se tient à côté de la partenaire. Si le ballon la touche, la passe est interceptée. Elle n\'est jamais pile sur la ligne de passe (ce cas relève de la décision, pas du geste), mais elle peut en être tout près : la passe doit être précise.'],
+    ['passe7', 17, '7 · Partenaire marquée', 'Palier 7 de la passe apprise : un marqueur immobile se tient à côté de la partenaire. Si le ballon la touche, la passe est interceptée. Elle n\'est jamais pile sur la ligne de passe (ce cas relève de la décision, pas du geste), mais elle peut en être tout près : la passe doit être précise.'],
     ['passe6', 16, '6 · Face au mur, partenaire dans le dos', 'Palier 6 de la passe apprise : elle est face à un mur ou dans un coin avec le ballon, et la partenaire, immobile, est dans son dos. Se retourner puis passer, ou passer par le mur : à elle de trouver le plus rapide.'],
     ['passe3', 13, '3 · En course, partenaire en course', 'Palier 3 de la passe apprise : elle et le ballon roulent déjà, et la partenaire court tout droit sans s\'adapter. Il faut passer dans sa course : viser où elle sera. La partenaire reste à portée d\'une passe pendant la première seconde : aucune situation n\'est perdue d\'avance.'],
     ['cond1', 1, '1 · À l\'arrêt', 'Palier 1 de la conduite apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'amener au point B le plus vite possible.'],
     ['cond2', 2, '2 · Lancée', 'Palier 2 de la conduite apprise : elle et le ballon roulent déjà. Le point B est devant, sur le côté ou derrière : il faut changer de cap.'],
     ['cond3', 3, '3 · Ballon qui arrive', 'Palier 3 de la conduite apprise : elle n\'a pas le ballon. Il roule vers elle, et elle sait déjà où l\'emmener : c\'est le contrôle en mouvement.'],
     ['cond4b', 4.5, '4b · Le ballon revient du mur', 'Palier intermédiaire de la conduite apprise : face à un bord, l\'exercice frappe le ballon contre le mur à sa place, dès la première image, fort (80 à 100 %) et presque perpendiculairement au mur (5 à 20°, du côté de B). Ensuite c\'est elle qui joue : courir vers B et prendre le ballon dans sa course.'],
-    ['cond5', 5, '5 · Sous pression', 'Palier 5 de la conduite apprise : une défenseuse part derrière elle ou sur le côté et court vers le ballon, plus ou moins vite. Elle doit amener le ballon en B sans se le faire prendre : si la défenseuse touche le ballon, il est perdu.'],
+    ['cond5', 5, '5 · Sous pression', 'Palier 5 de la conduite apprise : un défenseur part derrière elle ou sur le côté et court vers le ballon, plus ou moins vite. Elle doit amener le ballon en B sans se le faire prendre : si le défenseur touche le ballon, il est perdu.'],
     ['cond4', 4, '4 · Mur, puis coin', 'Palier 4 de la conduite apprise : le ballon est contre un bord ou dans un coin, elle regarde le bord, et le point B est derrière elle, vers l\'intérieur du terrain. Il faut repartir à l\'opposé.']];
   /* Les exemples de passe au mur montrés dans le labo (demande de Pierre, 13 décembre, 23 h 13) : ce sont ceux que le réseau a reçus à imiter (outils/conduite/imite.js).
      Un pilote d'outil tourne autour du ballon jusqu'à l'axe voulu, frappe contre le mur, court vers B pendant quelques images, puis le réseau de conduite reprend.
@@ -1354,7 +1354,7 @@
         : txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
         + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de ' + (palier >= 4 && palier < 5 ? '250 px d\'elle : perdu (elle a le droit de jouer avec le mur).' : '60 px d\'elle : perdu.'),
       build(rng) { const sits = [], lay = tir ? layoutTir(palier) : passe ? layoutPasse(palier) : layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} ${tir ? 'tirs' : 'trajets'}` }; },
-      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = palier === 25 || palier === 26 ? 'Gardienne' : palier === 27 ? 'Défenseuse' : 'Rangée'; if (!passe) return [[prof], [q]]; const pa = JSON.parse(JSON.stringify(prof)); pa.name = 'Partenaire'; return [[prof, pa], [q]]; },
+      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = palier === 25 || palier === 26 ? 'Gardien' : palier === 27 ? 'Défenseur' : 'Rangée'; if (!passe) return [[prof], [q]]; const pa = JSON.parse(JSON.stringify(prof)); pa.name = 'Partenaire'; return [[prof, pa], [q]]; },
       setup(d) {
         const m = d.m; d.adv = m.players[m.players.length - 1]; d.part = passe ? m.players[1] : null;   // l'adversaire rangée dans un coin ; la partenaire (passe)
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, 61.7 + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0, carrier: 0 });
@@ -1381,8 +1381,8 @@
         else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, L.def ? d.adv : null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
         d.touches = T; inp[p.id] = { t: T }; inp[d.adv.id] = { t: CT.ZERO };
-        if (L && L.gk && d.phase === 'play') { const q = d.adv, dy = Math.abs(L.gk.yFin - q.y) > 3 ? Math.sign(L.gk.yFin - q.y) * L.gk.v : 0; inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), 0, 0, 0] }; }   // tir, palier 6 : la gardienne glisse le long de sa ligne jusqu'à l'autre poteau
-        else if (L && L.def && d.phase === 'play') { const q = d.adv, l = hyp(m.ball.x - q.x, m.ball.y - q.y) || 1, dx = (m.ball.x - q.x) / l * L.dvk, dy = (m.ball.y - q.y) / l * L.dvk;   // palier 5 : la défenseuse court vers le ballon, à sa vitesse
+        if (L && L.gk && d.phase === 'play') { const q = d.adv, dy = Math.abs(L.gk.yFin - q.y) > 3 ? Math.sign(L.gk.yFin - q.y) * L.gk.v : 0; inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), 0, 0, 0] }; }   // tir, palier 6 : le gardien glisse le long de sa ligne jusqu'à l'autre poteau
+        else if (L && L.def && d.phase === 'play') { const q = d.adv, l = hyp(m.ball.x - q.x, m.ball.y - q.y) || 1, dx = (m.ball.x - q.x) / l * L.dvk, dy = (m.ball.y - q.y) / l * L.dvk;   // palier 5 : le défenseur court vers le ballon, à sa vitesse
           inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), Math.max(-dx, 0), Math.max(dx, 0), 0] }; }
         if (d.part) { const q = d.part, X = L && L.qd && d.phase === 'play' && abDedans(q, 40) ? L.vq / CT.VMAX : 0, dx = X ? L.qd.x * X : 0, dy = X ? L.qd.y * X : 0;   // la partenaire : immobile, ou tout droit à sa vitesse (elle s'arrête près des lignes)
           inp[q.id] = { t: X ? [Math.max(-dy, 0), Math.max(dy, 0), Math.max(-dx, 0), Math.max(dx, 0), 0] : CT.ZERO }; }
@@ -1398,20 +1398,20 @@
         const fin = (r) => { if (d.tas && d.tas[d.rep] && r.out) r = { ...r, out: r.out + ' · le réseau : ' + (d.tas[d.rep].reseau ? d.tas[d.rep].reseau + ' images' : 'manqué') }; d.results.push({ fam: d.fam, D: L.D, ang: L.ang, sg: L.sg, v0: L.v0, vq: L.vq, k: L.k, phiK: L.phiK, phi: L.phi, garde: L.garde, pression: L.pression, ex: d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}°, ${d.exChoix[d.rep].tw} images de course` : 'pas de mur') : null, tBase: d.exemple && d.exBase ? d.exBase[d.rep] : null, ref: L.ref, vol: L.vol, bal: L.bal, t: d.phaseT, ok: false, lost: false, loin: d.loin / Math.max(1, d.phaseT), dmax: d.dmax, dArr: dpb, vArr: hyp(b.vx, b.vy), ...r, goal: !!r.ok }); d.phase = 'after'; d.phaseT = 0; };
         if (passe) {   // passe réussie : le ballon touche la partenaire
           const q = d.part, vb = hyp(b.vx, b.vy), touchee = hyp(b.x - q.x, b.y - q.y) <= F.PR + F.BR + 0.6; if (!touchee) d.vAv = vb;
-          if (L.def && !touchee && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Passe interceptée' });   // palier 7 : la marqueuse a touché le ballon
+          if (L.def && !touchee && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Passe interceptée' });   // palier 7 : le marqueur a touché le ballon
           if (touchee) return fin({ ok: true, out: 'Passe reçue', vArr: d.vAv || vb });
           if (d.phaseT >= CT.TMAX) return fin({ out: 'Manquée' });
           return;
         }
         if (tir) {   // tir réussi : but, à moins de CT.TIR_TOL du point visé
-          if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: L.garde ? 'Arrêt de la gardienne' : 'Ballon pris' });
+          if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: L.garde ? 'Arrêt du gardien' : 'Ballon pris' });
           if (Math.abs(b.x) > F.W && Math.abs(b.y) < F.GY) { if (b.x < 0) return fin({ lost: true, out: 'Contre son camp' }); const ecart = Math.abs(b.y - L.B.y), ok = ecart <= CT.TIR_TOL;
             return fin({ ok, but: true, ecart, out: ok ? 'But' : 'But, loin du point visé' }); }
           if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
           return;
         }
         if (d.touche) { if (dpb > d.dmax) d.dmax = dpb; if (dpb > CT.PRES) d.loin++; }
-        if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Ballon pris' });   // palier 5 : la défenseuse a touché le ballon
+        if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: 'Ballon pris' });   // palier 5 : le défenseur a touché le ballon
         if (d.touche && dpb > (palier >= 4 && palier < 5 ? CT.LOST4 : CT.LOST)) return fin({ lost: true, out: 'Ballon perdu' });
         if (hyp(b.x - d.B.x, b.y - d.B.y) <= CT.ARR && dpb <= CT.PRES) return fin({ ok: true, out: 'Arrivée' });
         if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
@@ -1424,14 +1424,14 @@
       hud(d) {
         const L = d.L.sits[d.rep], n = d.L.sits.length, last = d.results[d.results.length - 1], cote = (r) => r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
         return { clock: `${tir ? 'Tir' : passe ? 'Passe' : 'Trajet'} ${Math.min(d.rep + 1, n)} / ${n}` + (d.phase === 'play' ? (d.phaseT === 0 && !d.reseau && !d.exemple ? ' · appuie sur une touche' : ` · ${d.phaseT} images`) : ''),
-          pen: (d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `Exemple : frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}° de la perpendiculaire, puis ${d.exChoix[d.rep].tw} images de course vers B` : 'Exemple : pas de mur ici, le réseau seul fait aussi bien') + (d.exBase && d.exBase[d.rep] < 9999 ? ` · le réseau seul : ${d.exBase[d.rep]} images · ` : ' · ') : '') + (L ? `${tir ? 'Point visé' : passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (tir ? ` · à ${L.phi}° de l'axe du but` + (L.garde === 'immobile' ? ' · gardienne immobile' : L.garde ? ` · gardienne à ${Math.round(100 * L.gk.v)} % de sa vitesse` : L.pression ? ' · défenseuse à ' + Math.round(100 * L.dvk) + ' %' : '') + (L.bal ? ' · ballon qui arrive' : L.v0 ? ', lancée' : ', à l\'arrêt') : '') + (tir ? '' : L.fam === 'retour' ? ` · frappe de l'exercice à ${Math.round(100 * L.k)} %, axe à ${L.phiK}°` : L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') + (last.but ? ` (à ${Math.round(last.ecart)} px du point)` : '') : '') };
+          pen: (d.exemple ? (d.exChoix && d.exChoix[d.rep] ? `Exemple : frappe à ${Math.round(100 * d.exChoix[d.rep].k)} %, axe à ${Math.abs(d.exChoix[d.rep].phi)}° de la perpendiculaire, puis ${d.exChoix[d.rep].tw} images de course vers B` : 'Exemple : pas de mur ici, le réseau seul fait aussi bien') + (d.exBase && d.exBase[d.rep] < 9999 ? ` · le réseau seul : ${d.exBase[d.rep]} images · ` : ' · ') : '') + (L ? `${tir ? 'Point visé' : passe ? 'Partenaire' : 'B'} à ${L.D} px, ${L.ang}°${cote(L)}` + (tir ? ` · à ${L.phi}° de l'axe du but` + (L.garde === 'immobile' ? ' · gardien immobile' : L.garde ? ` · gardien à ${Math.round(100 * L.gk.v)} % de sa vitesse` : L.pression ? ' · défenseur à ' + Math.round(100 * L.dvk) + ' %' : '') + (L.bal ? ' · ballon qui arrive' : L.v0 ? ', lancée' : ', à l\'arrêt') : '') + (tir ? '' : L.fam === 'retour' ? ` · frappe de l'exercice à ${Math.round(100 * L.k)} %, axe à ${L.phiK}°` : L.fam === 'mur' || L.fam === 'coin' ? (L.fam === 'coin' ? ' · dans un coin' : ' · face à un bord') + (L.v0 ? ', lancée' : ', à l\'arrêt') : L.bal ? ` · ballon parti de ${L.bal.R} px à ${L.bal.s.toFixed(1).replace('.', ',')} px par image` : L.v0 ? ` · lancée à ${L.v0.toFixed(1).replace('.', ',')} px par image` : '') : '') + (last ? ` · dernier : ${last.out.toLowerCase()}` + (last.ok ? ` en ${last.t} images` : '') + (last.but ? ` (à ${Math.round(last.ecart)} px du point)` : '') : '') };
       },
       endText: (d) => O.score(d).res,
       panel(d) {
         const rows = d.results.map((r, i) => { const ref = Math.round((r.ref || r.D) / CT.VMAX), cote = r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche';
           return `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${cote}</td><td>${r.fam === 'retour' ? 'frappe de l\'exercice à ' + Math.round(100 * r.k) + ' %, axe à ' + r.phiK + '°' : r.fam === 'mur' || r.fam === 'coin' ? (r.fam === 'coin' ? 'dans un coin' : 'face à un bord') + (r.v0 ? ', lancée' : ', à l\'arrêt') : r.bal ? 'ballon de ' + r.bal.R + ' px, ' + r.bal.s.toFixed(1).replace('.', ',') + ' px/image' : r.v0 ? r.v0.toFixed(1).replace('.', ',') + ' px/image' : 'à l\'arrêt'}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${ref}</td><td>${r.ok ? '× ' + (r.t / ref).toFixed(1).replace('.', ',') : '–'}</td><td>${Math.round(r.dmax)} px</td>${r.ex ? `<td>${r.ex}</td><td>${r.tBase < 9999 ? r.tBase : '–'}</td>` : ''}</tr>`; }).join('');
         if (tir) return { title: 'Les tirs', note: 'Images : entre le départ et le moment où le ballon passe la ligne de but (60 images = 1 seconde). « Vol du ballon seul » : le temps que mettrait le ballon jusqu\'au point visé après une frappe à fond, à l\'arrêt et déjà dans l\'axe ; c\'est un repère, pas une limite. « Écart » : distance entre le point visé et l\'endroit où le ballon a passé la ligne ; au-delà de ' + CT.TIR_TOL + ' px, le but ne compte pas. L\'angle est celui du point visé par rapport à la direction où elle regarde au départ.',
-          html: '<thead><tr><th></th><th>Point visé à</th><th>Angle</th><th>Axe du but</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Vol du ballon seul</th><th>Rapport</th><th>Écart</th></tr></thead><tbody>' + d.results.map((r, i) => `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche'}</td><td>${r.phi}°</td><td>${r.bal ? 'ballon qui arrive de ' + r.bal.R + ' px' : r.v0 ? 'lancée' : 'à l\'arrêt'}${r.garde === 'immobile' ? ', gardienne immobile' : r.garde ? ', gardienne qui traverse' : r.pression ? ', sous pression' : ''}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${Math.round(r.vol)}</td><td>${r.ok ? '× ' + (r.t / r.vol).toFixed(1).replace('.', ',') : '–'}</td><td>${r.but ? Math.round(r.ecart) + ' px' : '–'}</td></tr>`).join('') + '</tbody>' };
+          html: '<thead><tr><th></th><th>Point visé à</th><th>Angle</th><th>Axe du but</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Vol du ballon seul</th><th>Rapport</th><th>Écart</th></tr></thead><tbody>' + d.results.map((r, i) => `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche'}</td><td>${r.phi}°</td><td>${r.bal ? 'ballon qui arrive de ' + r.bal.R + ' px' : r.v0 ? 'lancée' : 'à l\'arrêt'}${r.garde === 'immobile' ? ', gardien immobile' : r.garde ? ', gardien qui traverse' : r.pression ? ', sous pression' : ''}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${Math.round(r.vol)}</td><td>${r.ok ? '× ' + (r.t / r.vol).toFixed(1).replace('.', ',') : '–'}</td><td>${r.but ? Math.round(r.ecart) + ' px' : '–'}</td></tr>`).join('') + '</tbody>' };
         if (passe) return { title: 'Les passes', note: 'Images : entre le départ et le moment où le ballon touche la partenaire (60 images = 1 seconde). « Vol du ballon seul » : le temps que mettrait le ballon après une frappe à fond, à l\'arrêt et déjà dans l\'axe. C\'est un repère, pas une limite : en poussant d\'abord le ballon pour prendre de l\'élan, la frappe s\'ajoute à sa vitesse et la passe va plus vite (rapport sous 1). L\'angle est celui de la partenaire par rapport à la direction où la passeuse regarde au départ.',
           html: '<thead><tr><th></th><th>Partenaire à</th><th>Angle</th><th>Départ</th><th>Résultat</th><th>Images</th><th>Vol du ballon seul</th><th>Rapport</th><th>Vitesse à l\'arrivée</th></tr></thead><tbody>' + d.results.map((r, i) => `<tr><td>${i + 1}</td><td>${r.D} px</td><td>${r.ang}°${r.ang === 0 || r.ang === 180 ? '' : r.sg > 0 ? ' à droite' : ' à gauche'}</td><td>${r.bal ? 'ballon qui arrive de ' + r.bal.R + ' px' : r.v0 ? 'lancée' : 'à l\'arrêt'}${r.vq ? ', partenaire à ' + r.vq.toFixed(1).replace('.', ',') + ' px/image' : ''}</td><td>${r.out}</td><td>${r.ok ? r.t : '–'}</td><td>${Math.round(r.vol)}</td><td>${r.ok ? '× ' + (r.t / r.vol).toFixed(1).replace('.', ',') : '–'}</td><td>${r.ok ? r.vArr.toFixed(1).replace('.', ',') + ' px/image' : '–'}</td></tr>`).join('') + '</tbody>' };
         return { title: 'Les trajets', note: 'Images : entre le départ et l\'arrivée (60 images = 1 seconde). « Course sans ballon » : le temps qu\'elle mettrait à courir tout droit jusqu\'à B à pleine vitesse, sans ballon (au palier 3 : jusqu\'au point de rencontre, puis jusqu\'à B) ; c\'est un repère, personne ne peut faire mieux. Ballon au contact : 25 px.',
@@ -1458,7 +1458,7 @@
   }
   DR.condAB = {
     label: 'De A à B', timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, qui: true, n: 8, after: 45, mode: 'point', AB,
-    desc: 'Le geste de conduite, seul : on impose un point B à la joueuse et on chronomètre. B apparaît à 60, 150, 250 ou 400 px du ballon, devant, sur le côté ou derrière ; six fois sur dix elle est déjà lancée. '
+    desc: 'Le geste de conduite, seul : on impose un point B au joueur et on chronomètre. B apparaît à 60, 150, 250 ou 400 px du ballon, devant, sur le côté ou derrière ; six fois sur dix elle est déjà lancée. '
       + 'La note est le nombre d\'images pour arriver avec le ballon jouable (60 images = 1 seconde). Ballon à plus de 60 px d\'elle : perdu. Huit trajets. C\'est le geste écrit qui joue (du code, rien d\'appris). Quand un geste appris sera chargé, une ligne « Qui joue » permettra de le voir à côté.',
     build(rng) { const sits = []; for (let i = 0; i < DR.condAB.n; i++) { let L = null; while (!L) L = layoutAB(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} trajets` }; },
     teams: (prof) => { const q = Dr.defenderProfile(60); q.name = 'Rangée'; return [[prof], [q]]; },
