@@ -55,7 +55,7 @@ const texte = (M) => EXOU.map((e) => `${e} ${M[e].pct.toFixed(1)} % · ${M[e].im
 const sauve = (f, T, th, meta) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ tailles: T, theta: Array.from(th, (x) => +x.toFixed(6)), meta })); };
 
 function entraine(out) {
-  const MIN = num('MINUTES', 5), NPAS = num('NPAS', 16384), EPOQUES = num('EPOQUES', 4), LOT = num('LOT', 1024), LR = num('LR', 1e-3), CLIP = num('CLIP', 0.2), ENT = num('ENT', 0.001), G0 = num('GRAINE', 1), NJ = num('JEUX', 16), SMIN = num('SIGMA_MIN', -2.5);
+  const MIN = num('MINUTES', 5), NPAS = num('NPAS', 16384), EPOQUES = num('EPOQUES', 4), LOT = num('LOT', 1024), LR = num('LR', 1e-3), CLIP = num('CLIP', 0.2), ENT = num('ENT', 0.001), G0 = num('GRAINE', 1), NJ = num('JEUX', 16), SMIN = num('SIGMA_MIN', -2.5), CHAUFFE = num('CHAUFFE', E.DEPART ? 20 : 0);   // CHAUFFE : premiers tours où seul le critique apprend (départ d'un réseau déjà bon)
   const T = [C.NI, ...(E.COUCHES || '64,64').split(',').map(Number), C.NO], TV = [C.NI, ...(E.COUCHES_V || '64,64').split(',').map(Number), 1], R = mulberry(G0 * 977 + 3), NO = C.NO, NI = C.NI;
   const pi = new Net(T), vf = new Net(TV); pi.init(R, 0.01); vf.init(R, 1);
   pi.th[pi.n - 1] = num('BIAIS_FRAPPE', -3);   // au départ elle ne frappe presque pas : une frappe à chaque contact envoie le ballon au loin et finit l'essai
@@ -83,9 +83,9 @@ function entraine(out) {
         for (let q = b; q < fin; q++) { const i = idx[q], x = X.subarray(i * NI, i * NI + NI), u = U.subarray(i * NO, i * NO + NO), z = pi.av(x), A = (AD[i] - ma) / sa, rap = Math.exp(logp(z, u) - LP[i]);
           const actif = (A >= 0 && rap < 1 + CLIP) || (A < 0 && rap > 1 - CLIP), c = actif ? -A * rap : 0;
           for (let k = 0; k < NO; k++) { const s2 = Math.exp(2 * ls[k]), e = u[k] - z[k]; dz[k] = c * e / s2; lsg[k] += c * (e * e / s2 - 1) - ENT; }
-          if (actif) pi.ar(dz);
+          if (actif && it >= CHAUFFE) pi.ar(dz);
           const v = vf.av(x)[0]; dz[0] = v - RT[i]; vf.ar(dz.subarray(0, 1)); }
-        const nb = fin - b; pi.adam(lr, nb); vf.adam(lr * 3, nb); lst++; for (let k = 0; k < NO; k++) { const g = lsg[k] / nb; lsm[k] = 0.9 * lsm[k] + 0.1 * g; lsv[k] = 0.999 * lsv[k] + 0.001 * g * g; ls[k] -= lr * (lsm[k] / (1 - Math.pow(0.9, lst))) / (Math.sqrt(lsv[k] / (1 - Math.pow(0.999, lst))) + 1e-8); if (ls[k] < SMIN) ls[k] = SMIN; if (ls[k] > 1) ls[k] = 1; } } }
+        const nb = fin - b; vf.adam(lr * 3, nb); if (it < CHAUFFE) continue; pi.adam(lr, nb); lst++; for (let k = 0; k < NO; k++) { const g = lsg[k] / nb; lsm[k] = 0.9 * lsm[k] + 0.1 * g; lsv[k] = 0.999 * lsv[k] + 0.001 * g * g; ls[k] -= lr * (lsm[k] / (1 - Math.pow(0.9, lst))) / (Math.sqrt(lsv[k] / (1 - Math.pow(0.999, lst))) + 1e-8); if (ls[k] < SMIN) ls[k] = SMIN; if (ls[k] > 1) ls[k] = 1; } } }
     it++; pas += NPAS;
     if (it % num('SUIVI', 10) === 0) { const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000;
       console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${fen.n ? (100 * fen.ok / fen.n).toFixed(0) : 0} % réussis, ${fen.ok ? (fen.t / fen.ok).toFixed(0) : '-'} images, ${fen.perdus || 0} perdus sur ${fen.n} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
@@ -94,13 +94,35 @@ function entraine(out) {
   }
 }
 
+// ---- distillation : un seul réseau imite les spécialistes, chacun sur son palier (imitation corrigée : l'élève joue, le spécialiste du palier dit ce qu'il aurait fait)
+// PROFS="cond1:fichier,cond2:fichier,…" ; les essais tournent sur EXO ; l'élève a les couches COUCHES
+function distille(out) {
+  const MIN = num('MINUTES', 5), T = [C.NI, ...(E.COUCHES || '64,64').split(',').map(Number), C.NO], R = mulberry(num('GRAINE', 1) * 131 + 7), NI = C.NI, NO = C.NO, CAP = num('CAP', 2000000), NPAS = num('NPAS', 32768), NL = num('NLOTS', 1500), LOT = num('LOT', 256), LR = num('LR', 1e-3), NJ = 16;
+  const profs = {}; for (const kv of E.PROFS.split(',')) { const [e, f] = kv.split(':'), W = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8')); profs[e] = new Net(W.tailles, Float64Array.from(W.theta)); }
+  const el = new Net(T); el.init(R, 0.1); const X = new Float32Array(CAP * NI), Y = new Float32Array(CAP * NO), jeux = [], dz = new Float64Array(NO), o5 = new Array(NO), x64 = new Float64Array(NI); for (let j = 0; j < NJ; j++) jeux.push(new Jeu(num('GRAINE', 1) * 2000003 + j * 100003));
+  const t0 = Date.now(); let n = 0, vus = 0, tour = 0, meilleur = -1e9;
+  while ((Date.now() - t0) / 60000 < MIN) {
+    for (let j = 0; j < NJ; j++) { const J = jeux[j]; for (let q = 0; q < NPAS / NJ; q++) { const u = J.vue(), zp = profs[J.exo].av(u.x), i = n < CAP ? n++ : Math.floor(R() * CAP); vus++; X.set(u.x, i * NI); for (let k = 0; k < NO; k++) Y[i * NO + k] = sig(zp[k]);
+        if (tour === 0) for (let k = 0; k < NO; k++) o5[k] = Y[i * NO + k]; else { const ze = el.av(u.x); for (let k = 0; k < NO; k++) o5[k] = sig(ze[k]); } J.pas(retourne(u, o5)); } }
+    const lr = LR * Math.max(0.1, 1 - (Date.now() - t0) / 60000 / MIN); let perte = 0;
+    for (let b = 0; b < NL; b++) { for (let q = 0; q < LOT; q++) { const i = Math.floor(R() * n); for (let k = 0; k < NI; k++) x64[k] = X[i * NI + k]; const z = el.av(x64); for (let k = 0; k < NO; k++) { dz[k] = sig(z[k]) - Y[i * NO + k]; perte += dz[k] * dz[k]; } el.ar(dz); } el.adam(lr, LOT); }
+    tour++;
+    if (tour % num('SUIVI', 5) === 0) { const M = mesure(el.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000;
+      console.log(`distillation ${mn.toFixed(1)} min · ${tour} tours · ${(vus / 1e6).toFixed(2)} M exemples · écart ${(perte / NL / LOT / NO).toFixed(4)} · ${texte(M)}`);
+      if (out) { const meta = { outil: 'distille', exo: EXOS.join(','), profs: E.PROFS, minutes: +mn.toFixed(1), exemples: vus }; sauve(out.replace(/\.json$/, '-dernier.json'), T, el.th, meta); if (sc > meilleur) { meilleur = sc; sauve(out, T, el.th, meta); } } }
+  }
+}
+
 const mode = process.argv[2];
 if (mode === 'entraine') entraine(process.argv[3]);
+else if (mode === 'distille') distille(process.argv[3]);
 else if (mode === 'mesure') { const D = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), M = mesure(Float64Array.from(D.theta), D.tailles, +process.argv[4] || 100, num('S0', 5000000)); for (const e of EXOU) console.log(`${e} : ${M[e].ok} sur ${M[e].n} (${M[e].pct.toFixed(1)} %) · ${M[e].perdus} ballons perdus · ${M[e].images.toFixed(1)} images`); }
 else if (mode === 'job') { const D = conf(), v = D.variantes[+process.argv[3] - 1]; if (!v) process.exit(0); const dir = path.resolve(__dirname, '../../calcul/out');
-  const r = require('child_process').spawnSync(process.execPath, [__filename, 'entraine', path.join(dir, 'poids-' + v.nom + '.json')], { stdio: 'inherit', env: { ...process.env, MINUTES: String(D.minutes), EXO: D.exo, ...(v.env || {}) } }); process.exit(r.status || 0); }
+  const cp = require('child_process'), env = { ...process.env, MINUTES: String(D.minutes), EXO: D.exo, ...(v.env || {}) }, f = path.join(dir, 'poids-' + v.nom + '.json');
+  if (env.PROFS) { const fd = f.replace(/\.json$/, '-distille.json'), md = +env.MIN_DISTILLE || 60; cp.spawnSync(process.execPath, [__filename, 'distille', fd], { stdio: 'inherit', env: { ...env, MINUTES: String(md), LR: env.LR_DISTILLE || '0.001', NPAS: '32768', LOT: '256' } }); if (D.minutes - md < 5) process.exit(0); env.DEPART = fd; env.MINUTES = String(D.minutes - md); }
+  const r = cp.spawnSync(process.execPath, [__filename, 'entraine', f], { stdio: 'inherit', env }); process.exit(r.status || 0); }
 else if (mode === 'bilan') { const D = conf(), dir = path.resolve(__dirname, '../../calcul/out'), res = path.resolve(__dirname, '../../calcul/resultats', D.nom), L = [`# ${D.nom} (PPO, ${D.exo}, ${D.minutes} minutes)`, '', `Mesure sans bruit sur ${num('NBILAN', 100)} graines jamais vues par exercice (5 000 001+).`, '', '| Variante | ' + EXOU.join(' | ') + ' |', '|---|' + EXOU.map(() => '---|').join('')]; fs.mkdirSync(res, { recursive: true });
-  for (const v of D.variantes) for (const suf of ['', '-dernier']) { const f = path.join(dir, 'poids-' + v.nom + suf + '.json'); if (!fs.existsSync(f)) { if (!suf) L.push(`| ${v.nom} | pas de résultat |`); continue; } const W = JSON.parse(fs.readFileSync(f, 'utf8')), M = mesure(Float64Array.from(W.theta), W.tailles, num('NBILAN', 100), 5000000); fs.copyFileSync(f, path.join(res, path.basename(f)));
-    L.push(`| ${v.nom}${suf} (${(W.meta.images / 1e6).toFixed(1)} M images) | ` + EXOU.map((e) => `${M[e].ok} sur ${M[e].n} (${M[e].pct.toFixed(1)} %) · ${M[e].images.toFixed(0)} images`).join(' | ') + ' |'); }
+  for (const v of D.variantes) for (const suf of ['-distille', '', '-dernier']) { const f = path.join(dir, 'poids-' + v.nom + suf + '.json'); if (!fs.existsSync(f)) { if (suf === '') L.push(`| ${v.nom} | pas de résultat |`); continue; } const W = JSON.parse(fs.readFileSync(f, 'utf8')), M = mesure(Float64Array.from(W.theta), W.tailles, num('NBILAN', 100), 5000000); fs.copyFileSync(f, path.join(res, path.basename(f)));
+    L.push(`| ${v.nom}${suf} (${((W.meta.images || W.meta.exemples) / 1e6).toFixed(1)} M) | ` + EXOU.map((e) => `${M[e].ok} sur ${M[e].n} (${M[e].pct.toFixed(1)} %) · ${M[e].images.toFixed(0)} images`).join(' | ') + ' |'); }
   fs.writeFileSync(path.join(res, 'bilan.md'), L.join('\n') + '\n'); console.log(L.join('\n')); }
 else console.log('Usage : ppo.js entraine sortie.json | mesure poids.json [N] | job K | bilan');
