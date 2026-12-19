@@ -1,0 +1,23 @@
+/* Le gardien écrit, joué avec les cinq touches (19 décembre 2026). Même placement que le gardien d'avant le 13 décembre (keeperSmart dans js/ai.js, niveau 100) :
+   (1) il lit le tir : si le ballon file vers son but (plus de 2,2 px par image), il va couper la trajectoire au premier point où il peut être avant le ballon,
+       sinon là où le ballon passera à sa hauteur, à pleine vitesse ;
+   (2) sinon il se place sur la bissectrice de l'angle ballon → poteaux et sort d'autant plus que le ballon est près (22 à 70 px de sa ligne).
+   Il ne frappe pas : un ballon qu'il touche est un tir arrêté. Seul changement : il se déplace avec les touches haut, bas, gauche, droite, dosées. */
+(function () {
+  const PF = window.PF, hyp = Math.hypot, R = { shotV: 2.2, lead: 2, wide: 30, out: 70, inn: 22, near: 160, far: 420 };
+  const reach = (F, e, x, y) => { const dx = x - e.x, dy = y - e.y, d = hyp(dx, dy), vm = 2.75; if (d < 1) return 0; const va = (e.vx * dx + e.vy * dy) / d; return Math.max(0, d - F.PR - F.BR) / vm + 12 * (1 - Math.max(-1, Math.min(1, va / vm))); };
+  // où il veut être ; s = +1 s'il garde le but de droite
+  function place(m, g, s) { const E = PF.engine, F = E.format ? (PF.F || E.format()) : PF.F, gx = s * F.W, b = m.ball, bs = hyp(b.vx, b.vy), GY = F.GY, k = -s;
+    if (bs > R.shotV && b.vx * s > 0.5) { let hit = null, first = null, level = null;
+      for (let t = 1; t <= 150; t++) { const q = E.predictBall(b.x, b.y, b.vx, b.vy, t), ahead = (q.x - gx) * k;
+        if (!level && ahead <= (g.x - gx) * k) level = { x: q.x, y: q.y };
+        if (!first && ahead > 8 && reach(F, g, q.x, q.y) <= t - R.lead) first = { x: q.x, y: q.y };
+        if (ahead <= 0) { hit = { y: q.y }; break; }
+        if (hyp(q.x - b.x, q.y - b.y) < 0.5 * t * 0.2) break; }
+      if (hit && Math.abs(hit.y) < GY + R.wide) { const T = first || level || { x: gx + k * 12, y: hit.y }; return { x: gx + k * Math.max(10, (T.x - gx) * k), y: Math.max(-GY - 10, Math.min(GY + 10, T.y)), full: true }; } }
+    const bp = E.predictBall(b.x, b.y, b.vx, b.vy, 14), bx = Math.max(6, (bp.x - gx) * k), by = bp.y, d1 = hyp(bx, by - GY), d2 = hyp(bx, by + GY), fy = (GY * d2 - GY * d1) / (d1 + d2);
+    const d = hyp(bx, by - fy), out = Math.min(R.out, Math.max(R.inn, R.out * (1 - (d - R.near) / R.far)), d * 0.5), ux = bx / d, uy = (by - fy) / d;
+    return { x: gx + k * Math.max(12, ux * out), y: Math.max(-GY + 4, Math.min(GY - 4, fy + uy * out)) }; }
+  function touches(m, g, s) { const T = place(m, g, s), dx = T.x - g.x, dy = T.y - g.y, d = hyp(dx, dy); if (d < 1) return [0, 0, 0, 0, 0]; const f = T.full ? 1 : Math.min(1, d / 10), ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
+  PF.gardien = { place, touches, R };
+})();
