@@ -1,125 +1,124 @@
 {
- "nom": "ppo-tir-3",
- "exo": "tir1,tir2,tir3,tir4,tir5,tir6,tir7",
+ "nom": "ppo-finition-1",
+ "exo": "tir8",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "d256",
+   "nom": "base",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "298",
-    "BRUIT": "0.5",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "ELEVE": "0.5",
-    "GRAINE": "221"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "301"
    }
   },
   {
-   "nom": "d256-frappe6",
+   "nom": "base-2",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "298",
-    "BRUIT": "0.5",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "ELEVE": "0.5",
-    "POIDS_FRAPPE": "6",
-    "GRAINE": "222"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "302"
    }
   },
   {
-   "nom": "d256-bruit-doux",
+   "nom": "gain5",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "298",
-    "BRUIT": "0.25",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "ELEVE": "0.5",
-    "GRAINE": "223"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "303",
+    "GAIN": "5",
+    "ECHEC": "1"
    }
   },
   {
-   "nom": "d256-affine",
+   "nom": "gain5-128",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "150",
-    "BRUIT": "0.5",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "ELEVE": "0.5",
-    "LR": "0.0003",
-    "SIGMA0": "-1.5",
-    "COUCHES_V": "128,128",
-    "GRAINE": "224"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "304",
+    "GAIN": "5",
+    "ECHEC": "1",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128"
    }
   },
   {
-   "nom": "d256-affine-fin",
+   "nom": "r128",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "150",
-    "BRUIT": "0.5",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "ELEVE": "0.5",
-    "LR": "0.0001",
-    "SIGMA0": "-2",
-    "COUCHES_V": "128,128",
-    "GRAINE": "225"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "305",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128"
    }
   },
   {
-   "nom": "d384",
+   "nom": "gamma998",
    "env": {
-    "PROFS": "tir1:calcul/resultats/ppo-tir-1/poids-seul-tir1.json,tir2:calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json,tir3:calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json,tir4:calcul/resultats/ppo-tir-2/poids-seul-tir4-suite.json,tir5:calcul/resultats/ppo-tir-2/poids-seul-tir5-suite.json,tir6:calcul/resultats/ppo-tir-1/poids-seul-tir6.json,tir7:calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "MIN_DISTILLE": "298",
-    "BRUIT": "0.5",
-    "COUCHES": "384,384",
-    "NLOTS": "300",
-    "ELEVE": "0.5",
-    "GRAINE": "226"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "306",
+    "GAMMA": "0.998"
    }
   },
   {
-   "nom": "seul-tir6-suite2",
+   "nom": "seuil50",
    "env": {
-    "EXO": "tir6",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-tir-1/poids-seul-tir6.json",
-    "GRAINE": "227"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "307",
+    "GK_SEUIL": "0.5"
    }
   },
   {
-   "nom": "seul-tir7-suite2",
+   "nom": "seuil75-pas10",
    "env": {
-    "EXO": "tir7",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-tir-2/poids-seul-tir7-suite.json",
-    "GRAINE": "228"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "308",
+    "GK_SEUIL": "0.75",
+    "GK_PAS": "0.1"
    }
   },
   {
-   "nom": "seul-tir2-suite2",
+   "nom": "prog150",
    "env": {
-    "EXO": "tir2",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-tir-2/poids-seul-tir2-suite.json",
-    "GRAINE": "229"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "40",
+    "NSUIVI": "25",
+    "GRAINE": "309",
+    "PROG": "150",
+    "GAIN": "5",
+    "ECHEC": "1"
    }
   },
   {
-   "nom": "seul-tir3-suite",
+   "nom": "grand-lot",
    "env": {
-    "EXO": "tir3",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "DEPART": "calcul/resultats/ppo-tir-2/poids-seul-tir3-de2.json",
-    "GRAINE": "230"
+    "LR": "0.003",
+    "GK_DEPART": "0",
+    "SUIVI": "15",
+    "NSUIVI": "25",
+    "GRAINE": "310",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64"
    }
   }
  ]

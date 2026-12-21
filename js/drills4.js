@@ -1285,6 +1285,11 @@
         if (dA > 70 * s || dA < 60 || A.x > F.W - 35 || !tirDedans(b0, 40) || !tirDedans(A, 40) || !tirDedans(P, 40)) continue;
         const L = fiche(A, P, { x: Math.cos(hp) * vp, y: Math.sin(hp) * vp }, { x: (A.x - b0.x) / dA * s, y: (A.y - b0.y) / dA * s }, vp, vp > 0.3 ? hp : ph + Math.PI, { bal: { R: Math.round(R), s }, A, tA: dA / (s * 0.8) });
         return { ...L, ball: b0 }; } return null; }
+    if (palier === 28) { for (let essai = 0; essai < 300; essai++) {   // face au gardien écrit (js/gardien.js) : six départs sur dix à 80–320 px du but, les autres jusqu'à 750 px, tous les angles ; le but compte où qu'il entre
+        const O2 = { x: F.W, y: 0 }, D = rng() < 0.6 ? 80 + rng() * 240 : 320 + rng() * 430, an = (rng() - 0.5) * 2.6, S = { x: F.W - Math.cos(an) * D, y: Math.max(-F.H + 40, Math.min(F.H - 40, Math.sin(an) * D)) };
+        const h = rng() < 0.5 ? Math.atan2(-S.y, F.W - S.x) + (rng() - 0.5) : rng() * 6.2832, v0 = rng() < 0.5 ? 0 : rng() * 1.8, P = { x: S.x - Math.cos(h) * 25.5, y: S.y - Math.sin(h) * 25.5 }, v = { x: Math.cos(h) * v0, y: Math.sin(h) * v0 }, def = { x: F.W - 12, y: 0 };
+        if (S.x > F.W - 35 || !tirDedans(S, 30) || !tirDedans(P, 20) || hyp(def.x - S.x, def.y - S.y) < 60 || hyp(def.x - P.x, def.y - P.y) < 60) continue;
+        return { ...fiche(S, P, v, { ...v }, v0, h, { def, dvk: 0, garde: 'écrit', ecrit: true, libre: true }), B: O2 }; } return null; }
     const lancee = palier === 22 || (palier !== 21 && rng() >= 0.4), K = palier === 23 ? contact(lancee, 80, 300, 60, 82) : contact(lancee, 80, palier === 22 ? 600 : 450, 0, 60); if (!K) return null;
     if (palier === 25 || palier === 26) {
       const cote = C.y < 0 ? -1 : 1, yMax = F.GY - F.PR;
@@ -1305,6 +1310,7 @@
     ['tir5', 25, '5 · Gardien immobile', 'Palier 5 du tir appris : un gardien immobile se tient sur sa ligne ou un peu devant. Elle n\'est jamais sur la ligne de tir (ce cas relève de la décision, pas du geste), mais elle peut en être proche : si le ballon la touche, le tir est arrêté.'],
     ['tir6', 26, '6 · Gardien qui traverse', 'Palier 6 du tir appris : le gardien part du côté du point visé et glisse vers l\'autre poteau, à vitesse constante, sans s\'adapter. Il faut choisir son moment : tirer trop tôt, c\'est tirer sur elle.'],
     ['tir7', 27, '7 · Sous pression', 'Palier 7 du tir appris : but vide, mais un défenseur part derrière elle ou sur le côté et court vers le ballon. Si elle le touche, le tir est manqué.'],
+    ['tir8', 28, '8 · Face au gardien', 'Palier 8 : marquer face au gardien écrit, qui lit les tirs. Il se place sur la bissectrice de l\'angle entre le ballon et les poteaux, sort de 22 à 70 px, et court couper la trajectoire dès que le ballon file vers son but. Le but compte où qu\'il entre ; un ballon touché par le gardien est un tir arrêté.'],
     ['passe1', 11, '1 · À l\'arrêt, partenaire immobile', 'Palier 1 de la passe apprise : elle est à l\'arrêt, le ballon au contact, et doit l\'envoyer à une partenaire immobile, le plus vite possible. La partenaire est à distance variable, devant, sur le côté ou derrière.'],
     ['passe2', 12, '2 · En course, partenaire immobile', 'Palier 2 de la passe apprise : elle et le ballon roulent déjà. La partenaire est immobile, jusqu\'à 600 px : en course, la frappe s\'ajoute à la vitesse du ballon et les passes longues deviennent possibles.'],
     ['passe4', 14, '4 · En réception, partenaire immobile', 'Palier 4 de la passe apprise : elle n\'a pas le ballon, il roule vers elle, et elle a déjà décidé de passer à une partenaire immobile. La frappe s\'ajoute à la vitesse du ballon qui arrive : c\'est la passe en une touche.'],
@@ -1344,9 +1350,9 @@
     return { choix: best.map((b, i) => (b.c && b.t <= base[i] - 5 ? b.c : null)), base, temps: best.map((b) => b.t) };
   };
   for (const [key, palier, label, txt] of PALIERS) {
-    const tir = palier > 20, passe = palier > 10 && !tir, G = () => (tir ? PF.tir : passe ? PF.passe : PF.conduite);   // le geste joué : passe ou conduite
+    const tir = palier > 20, passe = palier > 10 && !tir, G = () => (palier === 28 ? PF.finition : tir ? PF.tir : passe ? PF.passe : PF.conduite);   // le geste joué : passe ou conduite
     const O = DR[key] = {
-      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: tir ? 'tir' : passe ? 'passe' : 'conduite', exemples: palier === 4,
+      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: palier === 28 ? 'finition' : tir ? 'tir' : passe ? 'passe' : 'conduite', exemples: palier === 4,
       desc: tir ? txt + ' Huit tirs, joués par le réseau de tir (premier réseau du 19 décembre 2026) ; au clavier : flèches ou ZQSD pour courir, Espace pour frapper, Maj pour doser à 50 %. '
         + 'Tir réussi : but, et le ballon passe la ligne à moins de ' + CT.TIR_TOL + ' px du point visé (le cercle jaune). La frappe part toujours dans l\'axe elle → ballon.'
         : passe ? txt + ' Huit passes. « Qui joue » : le réseau de passe, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
@@ -1381,7 +1387,8 @@
         else if (L && d.phase === 'play' && d.reseau && G() && G().pret()) T = G().touches(m, p, passe ? d.part : d.B, L.def ? d.adv : null);   // le réseau du geste (js/conduite-reseau.js ou js/passe-reseau.js)
         else if (L && d.phase === 'play') T = d.clavier || CT.ZERO;
         d.touches = T; inp[p.id] = { t: T }; inp[d.adv.id] = { t: CT.ZERO };
-        if (L && L.gk && d.phase === 'play') { const q = d.adv, dy = Math.abs(L.gk.yFin - q.y) > 3 ? Math.sign(L.gk.yFin - q.y) * L.gk.v : 0; inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), 0, 0, 0] }; }   // tir, palier 6 : le gardien glisse le long de sa ligne jusqu'à l'autre poteau
+        if (L && L.ecrit && d.phase === 'play') inp[d.adv.id] = { t: PF.gardien.touches(m, d.adv, 1) };   // palier 8 : le gardien écrit
+        else if (L && L.gk && d.phase === 'play') { const q = d.adv, dy = Math.abs(L.gk.yFin - q.y) > 3 ? Math.sign(L.gk.yFin - q.y) * L.gk.v : 0; inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), 0, 0, 0] }; }   // tir, palier 6 : le gardien glisse le long de sa ligne jusqu'à l'autre poteau
         else if (L && L.def && d.phase === 'play') { const q = d.adv, l = hyp(m.ball.x - q.x, m.ball.y - q.y) || 1, dx = (m.ball.x - q.x) / l * L.dvk, dy = (m.ball.y - q.y) / l * L.dvk;   // palier 5 : le défenseur court vers le ballon, à sa vitesse
           inp[q.id] = { t: [Math.max(-dy, 0), Math.max(dy, 0), Math.max(-dx, 0), Math.max(dx, 0), 0] }; }
         if (d.part) { const q = d.part, X = L && L.qd && d.phase === 'play' && abDedans(q, 40) ? L.vq / CT.VMAX : 0, dx = X ? L.qd.x * X : 0, dy = X ? L.qd.y * X : 0;   // la partenaire : immobile, ou tout droit à sa vitesse (elle s'arrête près des lignes)
@@ -1405,7 +1412,7 @@
         }
         if (tir) {   // tir réussi : but, à moins de CT.TIR_TOL du point visé
           if (L.def && hyp(b.x - d.adv.x, b.y - d.adv.y) <= F.PR + F.BR + 0.6) return fin({ lost: true, out: L.garde ? 'Arrêt du gardien' : 'Ballon pris' });
-          if (Math.abs(b.x) > F.W && Math.abs(b.y) < F.GY) { if (b.x < 0) return fin({ lost: true, out: 'Contre son camp' }); const ecart = Math.abs(b.y - L.B.y), ok = ecart <= CT.TIR_TOL;
+          if (Math.abs(b.x) > F.W && Math.abs(b.y) < F.GY) { if (b.x < 0) return fin({ lost: true, out: 'Contre son camp' }); const ecart = Math.abs(b.y - L.B.y), ok = L.libre || ecart <= CT.TIR_TOL;
             return fin({ ok, but: true, ecart, out: ok ? 'But' : 'But, loin du point visé' }); }
           if (d.phaseT >= CT.TMAX) return fin({ out: d.touche ? 'Hors temps' : 'Ballon jamais touché' });
           return;
@@ -1444,7 +1451,7 @@
           ctx.strokeStyle = 'rgba(255,224,102,.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(d.S.x, d.S.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(d.S.x, d.S.y, 3); ctx.fill();
           ctx.fillStyle = fini && last.ok ? 'rgba(123,224,138,.22)' : 'rgba(255,224,102,.18)'; circle(B.x, B.y, tir ? CT.TIR_TOL : CT.ARR); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = col; if (!passe) { circle(B.x, B.y, 3); ctx.fill(); } ctx.font = '700 13px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textAlign = tir ? 'right' : 'center'; ctx.fillText(tir ? 'point visé' : passe ? 'partenaire' : 'B', B.x - (tir ? CT.TIR_TOL + 8 : 0), tir ? B.y + 4 : B.y - CT.ARR - 7);
+          ctx.fillStyle = col; if (!passe) { circle(B.x, B.y, 3); ctx.fill(); } ctx.font = '700 13px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textAlign = tir ? 'right' : 'center'; ctx.fillText(palier === 28 ? 'but libre' : tir ? 'point visé' : passe ? 'partenaire' : 'B', B.x - (tir ? CT.TIR_TOL + 8 : 0), tir ? B.y + 4 : B.y - CT.ARR - 7);
         }
         // le pavé des cinq touches, en haut à gauche du terrain : chaque case se remplit selon l'intensité de la touche
         const T = d.touches || CT.ZERO, x0 = -F.W + 22, y0 = -F.H + 22, c = 38, g = 5;
@@ -1560,7 +1567,7 @@
   // 13 décembre 2026, décision de Pierre : le labo se range geste par geste. « Gestes » a un onglet par geste (sous), chacun avec ses exercices ;
   // « Décision » garde les exercices joués par le réseau de décision (js/policy.js), dans l'ordre des étapes.
   // Palier 4b masqué (Pierre, 14 décembre, 9 h 58 : « le 4 fait le taf, le 4b on peut le drop ») : l'exercice cond4b reste défini, il n'est plus dans les menus.
-  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7'] }, tir: { label: 'Tir', drills: ['tir1', 'tir2', 'tir3', 'tir4', 'tir5', 'tir6', 'tir7'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7', 'tir1', 'tir2', 'tir3', 'tir4', 'tir5', 'tir6', 'tir7'] };
+  Dr.CATEGORIES.gestesNJ = { label: 'Gestes', sous: { conduite: { label: 'Conduite', drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5'] }, passe: { label: 'Passe', drills: ['passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7'] }, tir: { label: 'Tir', drills: ['tir1', 'tir2', 'tir3', 'tir4', 'tir5', 'tir6', 'tir7', 'tir8'] } }, drills: ['cond1', 'cond2', 'cond3', 'cond4', 'cond5', 'passe1', 'passe2', 'passe3', 'passe4', 'passe5', 'passe6', 'passe7', 'tir1', 'tir2', 'tir3', 'tir4', 'tir5', 'tir6', 'tir7'] };
   // Depuis le jeu aux cinq touches (PF.config.touches), les gestes écrits ne jouent plus : les exercices qui en dépendent sont masqués, pas supprimés
   // (Dr.MASQUEES_TOUCHES) : les trois exercices du réseau de décision, et « De A à B » joué par le geste écrit.
   Dr.MASQUEES_TOUCHES = { reseau: { label: 'Décision', drills: [...Dr.NET] }, conduiteEcrite: { label: 'Conduite (geste écrit)', drills: ['condAB'] } };

@@ -18,6 +18,6 @@
     const bp = E.predictBall(b.x, b.y, b.vx, b.vy, 14), bx = Math.max(6, (bp.x - gx) * k), by = bp.y, d1 = hyp(bx, by - GY), d2 = hyp(bx, by + GY), fy = (GY * d2 - GY * d1) / (d1 + d2);
     const d = hyp(bx, by - fy), out = Math.min(R.out, Math.max(R.inn, R.out * (1 - (d - R.near) / R.far)), d * 0.5), ux = bx / d, uy = (by - fy) / d;
     return { x: gx + k * Math.max(12, ux * out), y: Math.max(-GY + 4, Math.min(GY - 4, fy + uy * out)) }; }
-  function touches(m, g, s) { const T = place(m, g, s), dx = T.x - g.x, dy = T.y - g.y, d = hyp(dx, dy); if (d < 1) return [0, 0, 0, 0, 0]; const f = T.full ? 1 : Math.min(1, d / 10), ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
-  PF.gardien = { place, touches, R };
+  function touches(m, g, s) { const T = place(m, g, s), dx = T.x - g.x, dy = T.y - g.y, d = hyp(dx, dy); if (d < 1) return [0, 0, 0, 0, 0]; const f = (T.full ? 1 : Math.min(1, d / 10)) * PF.gardien.force, ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
+  PF.gardien = { place, touches, R, force: 1 };   // force : part de sa vitesse qu'il a le droit d'utiliser ; 1 partout, sauf au début de l'entraînement (outils/conduite/ppo.js, GK_DEPART)
 })();

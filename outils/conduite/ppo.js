@@ -10,11 +10,11 @@
            node outils/conduite/ppo.js job K | bilan                                (GitHub, fichier de commande CONF, par défaut calcul/ppo.json) */
 const path = require('path'), fs = require('fs'); global.window = global;
 const LAB = process.env.LAB || path.resolve(__dirname, '../..');
-for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau', 'tir-reseau']) require(LAB + '/js/' + f + '.js');
+for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau', 'tir-reseau', 'gardien', 'finition-reseau']) require(LAB + '/js/' + f + '.js');
 const E = process.env, CONF = path.resolve(__dirname, '../..', E.CONF || 'calcul/ppo.json');
 const conf = () => { try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch (e) { return null; } };
 const EXOS = (E.EXO || (conf() || {}).exo || 'cond1').split(','), TIR = /^tir/.test(EXOS[0]), PASSE = /^passe/.test(EXOS[0]), EXOU = [...new Set(EXOS)];
-const P = PF.profiles, DR = PF.drills, C = TIR ? PF.tir : PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
+const P = PF.profiles, DR = PF.drills, C = EXOS[0] === 'tir8' ? PF.finition : TIR ? PF.tir : PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 const num = (k, d) => (E[k] === undefined || E[k] === '' ? d : +E[k]);
@@ -54,44 +54,54 @@ function mesure(th, T, N, S0) { const pi = new Net(T, th), out = {};
 const texte = (M) => EXOU.map((e) => `${e} ${M[e].pct.toFixed(1)} % · ${M[e].images.toFixed(0)} images`).join(' | ');
 const sauve = (f, T, th, meta) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ tailles: T, theta: Array.from(th, (x) => +x.toFixed(6)), meta })); };
 
+// Entraînement sur plusieurs cœurs (21 décembre 2026) : chaque ouvrier joue sa part des jeux et calcule sa part du gradient ; les tableaux sont partagés, le calcul est le même que sur un cœur.
+// COEURS : nombre d'ouvriers (par défaut, tous les cœurs de la machine).
+const WT = require('worker_threads');
+function reglages() { return { NPAS: num('NPAS', 16384), EPOQUES: num('EPOQUES', 4), LOT: num('LOT', 1024), LR: num('LR', 1e-3), CLIP: num('CLIP', 0.2), ENT: num('ENT', 0.001), G0: num('GRAINE', 1), NJ: num('JEUX', 16), SMIN: num('SIGMA_MIN', -2.5), CHAUFFE: num('CHAUFFE', E.DEPART ? 20 : 0),
+  T: [C.NI, ...(E.COUCHES || '64,64').split(',').map(Number), C.NO], TV: [C.NI, ...(E.COUCHES_V || '64,64').split(',').map(Number), 1] }; }
+function partage(K, W) { const f = (n) => new Float64Array(new SharedArrayBuffer(n * 8)), np = C.nPoids(K.T), nv = C.nPoids(K.TV);
+  return { pi: f(np), vf: f(nv), ls: f(C.NO), X: f(K.NPAS * C.NI), U: f(K.NPAS * C.NO), LP: f(K.NPAS), RW: f(K.NPAS), VA: f(K.NPAS), AD: f(K.NPAS), RT: f(K.NPAS), vfin: f(K.NJ), FIN: new Uint8Array(new SharedArrayBuffer(K.NPAS)), idx: new Int32Array(new SharedArrayBuffer(K.NPAS * 4)),
+    gp: Array.from({ length: W }, () => f(np)), gv: Array.from({ length: W }, () => f(nv)), gl: Array.from({ length: W }, () => f(C.NO)), st: Array.from({ length: W }, () => f(4)), s: f(3), ctl: new Int32Array(new SharedArrayBuffer(24)) }; }   // ctl : [tour, finis, commande, début, fin, chauffe]
+function ouvrier(k, W, K, S) { const { NPAS, NJ, CLIP, ENT, G0 } = K, NI = C.NI, NO = C.NO, pi = new Net(K.T, S.pi), vf = new Net(K.TV, S.vf), R = mulberry(G0 * 977 + 3 + k * 7717), jeux = {}, per = NPAS / NJ, dz = new Float64Array(NO), d1 = new Float64Array(1), o5 = new Array(NO), ls = S.ls; pi.g = S.gp[k]; vf.g = S.gv[k];
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R()), logp = (z, u) => { let s = 0; for (let i = 0; i < NO; i++) { const e = (u[i] - z[i]) / Math.exp(ls[i]); s += -0.5 * e * e - ls[i]; } return s; };
+  for (let j = k; j < NJ; j += W) jeux[j] = new Jeu(G0 * 1000003 + j * 100003);
+  return { joue() { const st = S.st[k]; PF.gardien.force = S.s[2]; for (let j = k; j < NJ; j += W) { const J = jeux[j]; for (let q = 0; q < per; q++) { const i = j * per + q, u = J.vue(), z = pi.av(u.x); S.X.set(u.x, i * NI); for (let a = 0; a < NO; a++) { const v = z[a] + Math.exp(ls[a]) * gauss(); S.U[i * NO + a] = v; o5[a] = sig(v); }
+        S.LP[i] = logp(z, S.U.subarray(i * NO, i * NO + NO)); S.VA[i] = vf.av(u.x)[0]; const r = J.pas(retourne(u, o5)); S.RW[i] = r.r; S.FIN[i] = r.fin ? 1 : 0; if (r.fin && r.res) { st[0]++; if (r.res.ok) { st[1]++; st[2] += r.res.t; } else if (r.res.lost) st[3]++; } }
+      S.vfin[j] = vf.av(J.vue().x)[0]; } },
+    gradient(b, fin, chauffe) { const n = fin - b, x0 = b + Math.floor(n * k / W), x1 = b + Math.floor(n * (k + 1) / W), ma = S.s[0], sa = S.s[1], gl = S.gl[k];
+      for (let q = x0; q < x1; q++) { const i = S.idx[q], x = S.X.subarray(i * NI, i * NI + NI), u = S.U.subarray(i * NO, i * NO + NO), z = pi.av(x), A = (S.AD[i] - ma) / sa, rap = Math.exp(logp(z, u) - S.LP[i]), actif = (A >= 0 && rap < 1 + CLIP) || (A < 0 && rap > 1 - CLIP), c = actif ? -A * rap : 0;
+        for (let a = 0; a < NO; a++) { const s2 = Math.exp(2 * ls[a]), e = u[a] - z[a]; dz[a] = c * e / s2; gl[a] += c * (e * e / s2 - 1) - ENT; }
+        if (actif && !chauffe) pi.ar(dz); d1[0] = vf.av(x)[0] - S.RT[i]; vf.ar(d1); } } }; }
+function boucleOuvrier() { const { k, W, K, S } = WT.workerData, O = ouvrier(k, W, K, S), ctl = S.ctl; let vu = 0;
+  while (true) { while (Atomics.load(ctl, 0) === vu) Atomics.wait(ctl, 0, vu, 1000); vu = Atomics.load(ctl, 0); if (ctl[2] === 0) return; if (ctl[2] === 1) O.joue(); else O.gradient(ctl[3], ctl[4], ctl[5]); Atomics.add(ctl, 1, 1); Atomics.notify(ctl, 1); } }
 function entraine(out) {
-  const MIN = num('MINUTES', 5), NPAS = num('NPAS', 16384), EPOQUES = num('EPOQUES', 4), LOT = num('LOT', 1024), LR = num('LR', 1e-3), CLIP = num('CLIP', 0.2), ENT = num('ENT', 0.001), G0 = num('GRAINE', 1), NJ = num('JEUX', 16), SMIN = num('SIGMA_MIN', -2.5), CHAUFFE = num('CHAUFFE', E.DEPART ? 20 : 0);   // CHAUFFE : premiers tours où seul le critique apprend (départ d'un réseau déjà bon)
-  const T = [C.NI, ...(E.COUCHES || '64,64').split(',').map(Number), C.NO], TV = [C.NI, ...(E.COUCHES_V || '64,64').split(',').map(Number), 1], R = mulberry(G0 * 977 + 3), NO = C.NO, NI = C.NI;
-  const pi = new Net(T), vf = new Net(TV); pi.init(R, 0.01); vf.init(R, 1);
-  pi.th[pi.n - 1] = num('BIAIS_FRAPPE', -3);   // au départ elle ne frappe presque pas : une frappe à chaque contact envoie le ballon au loin et finit l'essai
-  if (E.DEPART) pi.th.set(JSON.parse(fs.readFileSync(E.DEPART, 'utf8')).theta);
-  const ls = new Float64Array(NO).fill(num('SIGMA0', 0.3)), lsg = new Float64Array(NO), lsm = new Float64Array(NO), lsv = new Float64Array(NO); let lst = 0;
-  const jeux = []; for (let j = 0; j < NJ; j++) jeux.push(new Jeu(G0 * 1000003 + j * 100003));
-  const X = new Float64Array(NPAS * NI), U = new Float64Array(NPAS * NO), LP = new Float64Array(NPAS), RW = new Float64Array(NPAS), VA = new Float64Array(NPAS), FIN = new Uint8Array(NPAS), JE = new Uint8Array(NPAS), AD = new Float64Array(NPAS), RT = new Float64Array(NPAS);
-  const t0 = Date.now(), gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R()), idx = Array.from({ length: NPAS }, (_, i) => i), dz = new Float64Array(NO), o5 = new Array(NO);
-  let it = 0, pas = 0, meilleur = -1e9, courbe = [], fen = { n: 0, ok: 0, t: 0, ret: 0 };
-  const logp = (z, u) => { let s = 0; for (let k = 0; k < NO; k++) { const e = (u[k] - z[k]) / Math.exp(ls[k]); s += -0.5 * e * e - ls[k]; } return s; };
+  const MIN = num('MINUTES', 5), K = reglages(), { NPAS, EPOQUES, LOT, LR, NJ, SMIN, CHAUFFE, G0, T, TV } = K, NO = C.NO, W = Math.min(NJ, num('COEURS', require('os').cpus().length)), S = partage(K, W), R = mulberry(G0 * 977 + 1), ctl = S.ctl;
+  const pi = new Net(T, S.pi), vf = new Net(TV, S.vf), ls = S.ls, lsm = new Float64Array(NO), lsv = new Float64Array(NO); let lst = 0;
+  pi.init(R, 0.01); vf.init(R, 1); pi.th[pi.n - 1] = num('BIAIS_FRAPPE', -3);   // au départ il ne frappe presque pas : une frappe à chaque contact envoie le ballon au loin et finit l'essai
+  if (E.DEPART) pi.th.set(JSON.parse(fs.readFileSync(E.DEPART, 'utf8')).theta); ls.fill(num('SIGMA0', 0.3));
+  const O = ouvrier(0, W, K, S), equipe = []; for (let k = 1; k < W; k++) { const w = new WT.Worker(__filename, { workerData: { k, W, K, S } }); w.on('error', (e) => { console.error(e); process.exit(1); }); equipe.push(w); }
+  const tous = (cmd, b, fin, ch) => { ctl[2] = cmd; ctl[3] = b; ctl[4] = fin; ctl[5] = ch; Atomics.store(ctl, 1, 0); Atomics.add(ctl, 0, 1); Atomics.notify(ctl, 0); if (cmd === 1) O.joue(); else if (cmd === 2) O.gradient(b, fin, ch); else return; let f, t = Date.now(); while ((f = Atomics.load(ctl, 1)) < W - 1) { Atomics.wait(ctl, 1, f, 1000); if (Date.now() - t > 120000) throw new Error('un ouvrier ne répond plus'); } };
+  const t0 = Date.now(), per = NPAS / NJ; for (let i = 0; i < NPAS; i++) S.idx[i] = i;
+  let it = 0, pas = 0, meilleur = -1e9; const courbe = [], cumul = [0, 0]; S.s[2] = num('GK_DEPART', 1);   // GK_DEPART : vitesse du gardien au début (0 à 1) ; elle monte de GK_PAS dès que GK_SEUIL des 300 derniers essais sont réussis. Toute mesure se fait à 1
   while ((Date.now() - t0) / 60000 < MIN) {
-    // 1 · jouer NPAS images, à tour de rôle sur NJ jeux
-    const per = NPAS / NJ, vfin = new Float64Array(NJ);
-    for (let j = 0; j < NJ; j++) { const J = jeux[j]; for (let q = 0; q < per; q++) { const i = j * per + q, u = J.vue(), z = pi.av(u.x); X.set(u.x, i * NI); for (let k = 0; k < NO; k++) { const a = z[k] + Math.exp(ls[k]) * gauss(); U[i * NO + k] = a; o5[k] = sig(a); }
-        LP[i] = logp(z, U.subarray(i * NO, i * NO + NO)); VA[i] = vf.av(u.x)[0]; JE[i] = j; const s = J.pas(retourne(u, o5)); RW[i] = s.r; FIN[i] = s.fin ? 1 : 0;
-        if (s.fin && s.res) { fen.n++; if (s.res.ok) { fen.ok++; fen.t += s.res.t; } else if (s.res.lost) fen.perdus = (fen.perdus || 0) + 1; } if (s.fin && s.res && E.DIAG) { fen.o = fen.o || {}; fen.o[s.res.out] = (fen.o[s.res.out] || 0) + 1; } fen.ret += s.r; }
-      vfin[j] = vf.av(J.vue().x)[0]; }
-    // 2 · avantages (GAE) et retours
-    for (let j = 0; j < NJ; j++) { let gae = 0, vs = vfin[j]; for (let q = per - 1; q >= 0; q--) { const i = j * per + q, nf = FIN[i] ? 0 : 1, delta = RW[i] + GAMMA * vs * nf - VA[i]; gae = delta + GAMMA * LAMBDA * nf * gae; AD[i] = gae; RT[i] = gae + VA[i]; vs = VA[i]; } }
-    let ma = 0, sa = 0; for (let i = 0; i < NPAS; i++) ma += AD[i]; ma /= NPAS; for (let i = 0; i < NPAS; i++) sa += (AD[i] - ma) * (AD[i] - ma); sa = Math.sqrt(sa / NPAS) + 1e-8;
-    // 3 · mise à jour
-    const lr = LR * (E.LR_FIXE ? 1 : Math.max(0.1, 1 - (Date.now() - t0) / 60000 / MIN));
+    tous(1, 0, 0, 0);
+    for (let j = 0; j < NJ; j++) { let gae = 0, vs = S.vfin[j]; for (let q = per - 1; q >= 0; q--) { const i = j * per + q, nf = S.FIN[i] ? 0 : 1, delta = S.RW[i] + GAMMA * vs * nf - S.VA[i]; gae = delta + GAMMA * LAMBDA * nf * gae; S.AD[i] = gae; S.RT[i] = gae + S.VA[i]; vs = S.VA[i]; } }
+    let ma = 0, sa = 0; for (let i = 0; i < NPAS; i++) ma += S.AD[i]; ma /= NPAS; for (let i = 0; i < NPAS; i++) sa += (S.AD[i] - ma) * (S.AD[i] - ma); S.s[0] = ma; S.s[1] = Math.sqrt(sa / NPAS) + 1e-8;
+    const lr = LR * (E.LR_FIXE ? 1 : Math.max(0.1, 1 - (Date.now() - t0) / 60000 / MIN)), idx = S.idx;
     for (let ep = 0; ep < EPOQUES; ep++) { for (let i = NPAS - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
-      for (let b = 0; b < NPAS; b += LOT) { const fin = Math.min(NPAS, b + LOT); lsg.fill(0);
-        for (let q = b; q < fin; q++) { const i = idx[q], x = X.subarray(i * NI, i * NI + NI), u = U.subarray(i * NO, i * NO + NO), z = pi.av(x), A = (AD[i] - ma) / sa, rap = Math.exp(logp(z, u) - LP[i]);
-          const actif = (A >= 0 && rap < 1 + CLIP) || (A < 0 && rap > 1 - CLIP), c = actif ? -A * rap : 0;
-          for (let k = 0; k < NO; k++) { const s2 = Math.exp(2 * ls[k]), e = u[k] - z[k]; dz[k] = c * e / s2; lsg[k] += c * (e * e / s2 - 1) - ENT; }
-          if (actif && it >= CHAUFFE) pi.ar(dz);
-          const v = vf.av(x)[0]; dz[0] = v - RT[i]; vf.ar(dz.subarray(0, 1)); }
-        const nb = fin - b; vf.adam(lr * 3, nb); if (it < CHAUFFE) continue; pi.adam(lr, nb); lst++; for (let k = 0; k < NO; k++) { const g = lsg[k] / nb; lsm[k] = 0.9 * lsm[k] + 0.1 * g; lsv[k] = 0.999 * lsv[k] + 0.001 * g * g; ls[k] -= lr * (lsm[k] / (1 - Math.pow(0.9, lst))) / (Math.sqrt(lsv[k] / (1 - Math.pow(0.999, lst))) + 1e-8); if (ls[k] < SMIN) ls[k] = SMIN; if (ls[k] > 1) ls[k] = 1; } } }
+      for (let b = 0; b < NPAS; b += LOT) { const fin = Math.min(NPAS, b + LOT), nb = fin - b; tous(2, b, fin, it < CHAUFFE ? 1 : 0);
+        for (const [N, G] of [[pi, S.gp], [vf, S.gv]]) { N.g.fill(0); for (const g of G) { for (let i = 0; i < N.n; i++) N.g[i] += g[i]; g.fill(0); } }
+        const gl = new Float64Array(NO); for (const g of S.gl) { for (let a = 0; a < NO; a++) gl[a] += g[a]; g.fill(0); }
+        vf.adam(lr * 3, nb); if (it < CHAUFFE) continue; pi.adam(lr, nb); lst++;
+        for (let a = 0; a < NO; a++) { const g = gl[a] / nb; lsm[a] = 0.9 * lsm[a] + 0.1 * g; lsv[a] = 0.999 * lsv[a] + 0.001 * g * g; ls[a] = Math.max(SMIN, Math.min(1, ls[a] - lr * (lsm[a] / (1 - Math.pow(0.9, lst))) / (Math.sqrt(lsv[a] / (1 - Math.pow(0.999, lst))) + 1e-8))); } } }
     it++; pas += NPAS;
-    if (it % num('SUIVI', 10) === 0) { const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000;
-      console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${fen.n ? (100 * fen.ok / fen.n).toFixed(0) : 0} % réussis, ${fen.ok ? (fen.t / fen.ok).toFixed(0) : '-'} images, ${fen.perdus || 0} perdus sur ${fen.n} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
-      if (E.DIAG) console.log('   fins : ' + JSON.stringify(fen.o)); courbe.push([+mn.toFixed(1), pas, EXOU.map((e) => [+M[e].pct.toFixed(1), +M[e].images.toFixed(0)])]); fen = { n: 0, ok: 0, t: 0, ret: 0 };
-      if (out) { const meta = { outil: 'ppo', exo: EXOS.join(','), minutes: +mn.toFixed(1), images: pas, courbe }; sauve(out.replace(/\.json$/, '-dernier.json'), T, pi.th, meta); if (sc > meilleur) { meilleur = sc; sauve(out, T, pi.th, meta); } } }
+    if (S.s[2] < 1) { let n = 0, o = 0; for (const st of S.st) { n += st[0]; o += st[1]; } if (n < cumul[0]) cumul[0] = cumul[1] = 0; if (n - cumul[0] >= 300) { if ((o - cumul[1]) / (n - cumul[0]) >= num('GK_SEUIL', 0.6)) S.s[2] = Math.min(1, S.s[2] + num('GK_PAS', 0.05)); cumul[0] = n; cumul[1] = o; } }
+    if (it % num('SUIVI', 10) === 0) { PF.gardien.force = 1; const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000, f = [0, 0, 0, 0]; for (const st of S.st) { for (let a = 0; a < 4; a++) f[a] += st[a]; st.fill(0); } cumul[0] = cumul[1] = 0;
+      console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${f[0] ? (100 * f[1] / f[0]).toFixed(0) : 0} % réussis, ${f[1] ? (f[2] / f[1]).toFixed(0) : '-'} images, ${f[3]} perdus sur ${f[0]}${S.s[2] < 1 || E.GK_DEPART ? ' · gardien à ' + (100 * S.s[2]).toFixed(0) + ' %' : ''} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
+      courbe.push([+mn.toFixed(1), pas, EXOU.map((e) => [+M[e].pct.toFixed(1), +M[e].images.toFixed(0)])]);
+      if (out) { const meta = { outil: 'ppo', exo: EXOS.join(','), minutes: +mn.toFixed(1), images: pas, coeurs: W, courbe }; sauve(out.replace(/\.json$/, '-dernier.json'), T, pi.th, meta); if (sc > meilleur) { meilleur = sc; sauve(out, T, pi.th, meta); } } }
   }
+  tous(0, 0, 0, 0);
 }
 
 // ---- distillation : un seul réseau imite les spécialistes, chacun sur son palier (imitation corrigée : l'élève joue, le spécialiste du palier dit ce qu'il aurait fait)
@@ -114,8 +124,9 @@ function distille(out) {
   }
 }
 
-const mode = process.argv[2];
-if (mode === 'entraine') entraine(process.argv[3]);
+const mode = WT.isMainThread ? process.argv[2] : 'ouvrier';
+if (mode === 'ouvrier') boucleOuvrier();
+else if (mode === 'entraine') entraine(process.argv[3]);
 else if (mode === 'distille') distille(process.argv[3]);
 else if (mode === 'mesure') { const D = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), M = mesure(Float64Array.from(D.theta), D.tailles, +process.argv[4] || 100, num('S0', 5000000)); for (const e of EXOU) console.log(`${e} : ${M[e].ok} sur ${M[e].n} (${M[e].pct.toFixed(1)} %) · ${M[e].perdus} ballons perdus · ${M[e].images.toFixed(1)} images`); }
 else if (mode === 'job') { const D = conf(), v = D.variantes[+process.argv[3] - 1]; if (!v) process.exit(0); const dir = path.resolve(__dirname, '../../calcul/out');
