@@ -1352,7 +1352,7 @@
   for (const [key, palier, label, txt] of PALIERS) {
     const tir = palier > 20, passe = palier > 10 && !tir, G = () => (palier === 28 ? PF.finition : tir ? PF.tir : passe ? PF.passe : PF.conduite);   // le geste joué : passe ou conduite
     const O = DR[key] = {
-      label, timeout: 400, defLabel: 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: palier === 28 ? 'finition' : tir ? 'tir' : passe ? 'passe' : 'conduite', exemples: palier === 4,
+      label, timeout: 400, defLabel: palier === 28 ? 'Gardien' : 'Rangée', pitch: true, toGoal: true, sansAides: true, clavier: true, n: 8, after: 45, CT, palier, geste: palier === 28 ? 'finition' : tir ? 'tir' : passe ? 'passe' : 'conduite', exemples: palier === 4,
       desc: tir ? txt + ' Huit tirs, joués par le réseau de tir (premier réseau du 19 décembre 2026) ; au clavier : flèches ou ZQSD pour courir, Espace pour frapper, Maj pour doser à 50 %. '
         + 'Tir réussi : but, et le ballon passe la ligne à moins de ' + CT.TIR_TOL + ' px du point visé (le cercle jaune). La frappe part toujours dans l\'axe elle → ballon.'
         : passe ? txt + ' Huit passes. « Qui joue » : le réseau de passe, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
