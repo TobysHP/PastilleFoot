@@ -1,203 +1,142 @@
 {
- "nom": "ppo-passe-8",
- "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "nom": "ppo-conduite-6",
+ "exo": "cond1,cond2,cond3,cond4,cond5",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "echec10",
+   "nom": "moyen",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "601",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-tous-presse.json",
-    "COUCHES": "256,256",
+    "GRAINE": "621",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04",
-    "ECHEC": "10"
+    "SIGMA0": "-1"
    }
   },
   {
-   "nom": "echec10-p7x2",
+   "nom": "doux",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "602",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-tous-presse.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04",
-    "ECHEC": "10",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe7,passe3"
-   }
-  },
-  {
-   "nom": "echec15-durs",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "603",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-tous-presse.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04",
-    "ECHEC": "15",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe7,passe3,passe5"
-   }
-  },
-  {
-   "nom": "temps06-echec15",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "604",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-tous-presse.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.06",
-    "ECHEC": "15"
-   }
-  },
-  {
-   "nom": "distille-affine",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "605",
-    "PROFS": "passe1:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe2:calcul/resultats/ppo-passe-7/poids-seul-passe2.json,passe3:calcul/resultats/ppo-passe-7/poids-seul-passe3.json,passe4:calcul/resultats/ppo-passe-7/poids-tous-doux.json,passe5:calcul/resultats/ppo-passe-7/poids-seul-passe5.json,passe6:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe7:calcul/resultats/ppo-passe-7/poids-tous-moyen.json",
-    "MIN_DISTILLE": "120",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
-    "NLOTS": "600",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1.2",
-    "TEMPS": "0.04",
-    "ECHEC": "10"
-   }
-  },
-  {
-   "nom": "distille-affine-durs",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "606",
-    "PROFS": "passe1:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe2:calcul/resultats/ppo-passe-7/poids-seul-passe2.json,passe3:calcul/resultats/ppo-passe-7/poids-seul-passe3.json,passe4:calcul/resultats/ppo-passe-7/poids-tous-doux.json,passe5:calcul/resultats/ppo-passe-7/poids-seul-passe5.json,passe6:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe7:calcul/resultats/ppo-passe-7/poids-tous-moyen.json",
-    "MIN_DISTILLE": "120",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
-    "NLOTS": "600",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1.2",
-    "TEMPS": "0.04",
-    "ECHEC": "10",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe7,passe3,passe5"
-   }
-  },
-  {
-   "nom": "distille-affine-doux",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "607",
-    "PROFS": "passe1:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe2:calcul/resultats/ppo-passe-7/poids-seul-passe2.json,passe3:calcul/resultats/ppo-passe-7/poids-seul-passe3.json,passe4:calcul/resultats/ppo-passe-7/poids-tous-doux.json,passe5:calcul/resultats/ppo-passe-7/poids-seul-passe5.json,passe6:calcul/resultats/ppo-passe-7/poids-tous-presse.json,passe7:calcul/resultats/ppo-passe-7/poids-tous-moyen.json",
-    "MIN_DISTILLE": "120",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
-    "NLOTS": "600",
-    "COUCHES": "256,256",
+    "GRAINE": "622",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
     "COUCHES_V": "128,128",
     "LR": "0.0003",
-    "SIGMA0": "-1.5",
+    "SIGMA0": "-1.5"
+   }
+  },
+  {
+   "nom": "presse",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "GRAINE": "623",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-1",
+    "TEMPS": "0.04"
+   }
+  },
+  {
+   "nom": "presse-echec10",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "GRAINE": "624",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-1",
     "TEMPS": "0.04",
     "ECHEC": "10"
    }
   },
   {
-   "nom": "seul-passe7-labo",
+   "nom": "durs-x2",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "608",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-tous-presse.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-0.7",
-    "TEMPS": "0.04",
-    "EXO": "passe7",
-    "ECHEC": "15"
-   }
-  },
-  {
-   "nom": "seul-passe5-suite",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "609",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-seul-passe5.json",
-    "COUCHES": "256,256",
+    "GRAINE": "625",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-1",
-    "TEMPS": "0.04",
-    "EXO": "passe5",
-    "ECHEC": "10"
+    "TEMPS": "0.03",
+    "ECHEC": "8",
+    "EXO": "cond1,cond2,cond3,cond4,cond5,cond4,cond5"
    }
   },
   {
-   "nom": "seul-passe3-suite",
+   "nom": "zero-128",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "610",
-    "DEPART": "calcul/resultats/ppo-passe-7/poids-seul-passe3.json",
-    "COUCHES": "256,256",
+    "GRAINE": "626",
+    "DEPART": "",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "LR": "0.003",
+    "SIGMA0": "0.3"
+   }
+  },
+  {
+   "nom": "seul-cond4",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "GRAINE": "627",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04",
-    "EXO": "passe3",
+    "SIGMA0": "-0.5",
+    "EXO": "cond4"
+   }
+  },
+  {
+   "nom": "seul-cond5",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "GRAINE": "628",
+    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "EXO": "cond5",
     "ECHEC": "10"
    }
   }
