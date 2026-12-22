@@ -1,170 +1,182 @@
 {
- "nom": "ppo-tir-4",
- "exo": "tir1,tir2,tir3,tir4,tir5,tir6,tir7",
+ "nom": "ppo-finition-2",
+ "exo": "tir8,tir9,tir10",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "tous-moyen",
+   "nom": "base",
    "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "12",
-    "GRAINE": "401",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
     "LR": "0.001",
-    "SIGMA0": "-1"
-   }
-  },
-  {
-   "nom": "tous-doux",
-   "env": {
+    "SIGMA0": "-0.5",
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "12",
-    "GRAINE": "402",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.0003",
-    "SIGMA0": "-1.5"
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "501"
    }
   },
   {
-   "nom": "tous-enorme",
+   "nom": "base-2",
    "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "502"
+   }
+  },
+  {
+   "nom": "pas-fort",
+   "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
+    "LR": "0.003",
+    "SIGMA0": "-0.5",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "503"
+   }
+  },
+  {
+   "nom": "seuil60",
+   "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.6",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "504"
+   }
+  },
+  {
+   "nom": "gain5",
+   "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "505",
+    "GAIN": "5",
+    "ECHEC": "2"
+   }
+  },
+  {
+   "nom": "enorme",
+   "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
     "NPAS": "131072",
     "LOT": "8192",
     "JEUX": "128",
-    "SUIVI": "4",
-    "NSUIVI": "12",
-    "GRAINE": "403",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1"
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "GRAINE": "506"
    }
   },
   {
-   "nom": "tous-presse",
+   "nom": "devant-x2",
    "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.65",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "12",
-    "GRAINE": "404",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04"
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "507",
+    "EXO": "tir8,tir9,tir10,tir10"
    }
   },
   {
-   "nom": "tous-durs-x2",
+   "nom": "seul-devant",
    "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.5",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "12",
-    "GRAINE": "405",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "EXO": "tir1,tir2,tir3,tir4,tir5,tir6,tir7,tir2,tir4,tir7,tir5"
+    "SUIVI": "15",
+    "NSUIVI": "20",
+    "GRAINE": "508",
+    "EXO": "tir10"
    }
   },
   {
-   "nom": "tous-zero-128",
+   "nom": "seul-devant-fort",
    "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "12",
-    "GRAINE": "406",
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.5",
     "LR": "0.003",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128"
-   }
-  },
-  {
-   "nom": "seul-tir2",
-   "env": {
+    "SIGMA0": "0",
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "15",
-    "NSUIVI": "25",
-    "GRAINE": "407",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "tir2"
+    "NSUIVI": "20",
+    "GRAINE": "509",
+    "EXO": "tir10"
    }
   },
   {
-   "nom": "seul-tir4",
+   "nom": "seul-dos",
    "env": {
+    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GK_SEUIL": "0.7",
+    "LR": "0.001",
+    "SIGMA0": "-0.5",
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "15",
-    "NSUIVI": "25",
-    "GRAINE": "408",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "tir4"
-   }
-  },
-  {
-   "nom": "seul-tir7",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "GRAINE": "409",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "tir7"
-   }
-  },
-  {
-   "nom": "seul-tir5",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "GRAINE": "410",
-    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
-    "COUCHES": "256,256",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "tir5"
+    "NSUIVI": "20",
+    "GRAINE": "510",
+    "EXO": "tir9"
    }
   }
  ]

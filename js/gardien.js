@@ -19,5 +19,8 @@
     const d = hyp(bx, by - fy), out = Math.min(R.out, Math.max(R.inn, R.out * (1 - (d - R.near) / R.far)), d * 0.5), ux = bx / d, uy = (by - fy) / d;
     return { x: gx + k * Math.max(12, ux * out), y: Math.max(-GY + 4, Math.min(GY - 4, fy + uy * out)) }; }
   function touches(m, g, s) { const T = place(m, g, s), dx = T.x - g.x, dy = T.y - g.y, d = hyp(dx, dy); if (d < 1) return [0, 0, 0, 0, 0]; const f = (T.full ? 1 : Math.min(1, d / 10)) * PF.gardien.force, ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
-  PF.gardien = { place, touches, R, force: 1 };   // force : part de sa vitesse qu'il a le droit d'utiliser ; 1 partout, sauf au début de l'entraînement (outils/conduite/ppo.js, GK_DEPART)
+  // le défenseur écrit : il court, à pleine vitesse, vers l'endroit où il peut prendre le ballon le plus tôt. Il ne frappe pas : un ballon qu'il touche est pris
+  function defend(m, q) { const E = PF.engine, F = PF.F, b = m.ball; let T = { x: b.x, y: b.y }; for (let t = 1; t <= 90; t += 2) { const z = E.predictBall(b.x, b.y, b.vx, b.vy, t); T = z; if (reach(F, q, z.x, z.y) <= t) break; }
+    const dx = T.x - q.x, dy = T.y - q.y, d = hyp(dx, dy) || 1, f = PF.gardien.forceDef, ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
+  PF.gardien = { place, touches, defend, R, force: 1, forceDef: 1 };   // force : part de sa vitesse qu'il a le droit d'utiliser ; 1 partout, sauf au début de l'entraînement (outils/conduite/ppo.js, GK_DEPART)
 })();

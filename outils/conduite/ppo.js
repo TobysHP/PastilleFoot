@@ -14,7 +14,7 @@ for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drill
 const E = process.env, CONF = path.resolve(__dirname, '../..', E.CONF || 'calcul/ppo.json');
 const conf = () => { try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch (e) { return null; } };
 const EXOS = (E.EXO || (conf() || {}).exo || 'cond1').split(','), TIR = /^tir/.test(EXOS[0]), PASSE = /^passe/.test(EXOS[0]), EXOU = [...new Set(EXOS)];
-const P = PF.profiles, DR = PF.drills, C = EXOS[0] === 'tir8' ? PF.finition : TIR ? PF.tir : PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
+const P = PF.profiles, DR = PF.drills, C = ['tir8', 'tir9', 'tir10'].includes(EXOS[0]) ? PF.finition : TIR ? PF.tir : PASSE ? PF.passe : PF.conduite, CT = DR.DRILLS[EXOS[0]].CT, H = Math.hypot; for (const e of EXOU) DR.DRILLS[e].after = 1;
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const prof = () => { const pr = { name: 'T', poste: '', attr: {} }; for (const a of P.ATTRS) pr.attr[a.k] = 50; P.setOverall(pr, 100); return pr; };
 const num = (k, d) => (E[k] === undefined || E[k] === '' ? d : +E[k]);
@@ -35,7 +35,7 @@ function Jeu(g0) { this.g = g0; this.k = 0; this.d = null; this.n = 0; this.img 
 Jeu.prototype.neuf = function () { const exo = EXOS[this.k % EXOS.length]; this.k++; this.g++; Math.random = mulberry(this.g + 17); this.d = DR.create(exo, prof(), this.g * 7919, {}); this.exo = exo; this.n = 0; this.img = 0; this.avance(); };
 Jeu.prototype.avance = function () { let garde = 0; while (true) { const d = this.d; if (d.done) { this.neuf(); return; } if (d.phase === 'play') return; d.impose = CT.ZERO; DR.tick(d); if (d.results.length > this.n) this.n = d.results.length; if (garde++ > 5000) { this.neuf(); return; } } };
 Jeu.prototype.cible = function () { return PASSE ? this.d.part : this.d.B; };
-Jeu.prototype.vue = function () { const d = this.d; return C.vue(d.m, d.m.players[0], this.cible(), (d.L.sits[d.rep] || {}).def ? d.adv : null); };
+Jeu.prototype.vue = function () { const d = this.d; return C.vue(d.m, d.m.players[0], this.cible(), (d.L.sits[d.rep] || {}).def ? d.adv : null, d.adv2); };
 // distance qui sert à la récompense : ballon → cible, plus APPROCHE fois ce qui sépare le joueur du ballon au-delà du contact (sans cela, en passe, il s'éloignait du ballon sans rien y perdre : ppo-passe-1)
 Jeu.prototype.dist = function () { const d = this.d, b = d.m.ball, p = d.m.players[0], c = this.cible(); return H(b.x - c.x, b.y - c.y) + APPROCHE * Math.max(0, H(b.x - p.x, b.y - p.y) - 26); };
 // joue une image avec ces touches ; renvoie { r, fin, res }
@@ -47,13 +47,15 @@ Jeu.prototype.pas = function (touches) { const d = this.d, d0 = this.dist(); d.i
 // ---- mesure sans bruit, sur des graines jamais vues : par exercice, réussites et images
 function mesure(th, T, N, S0) { const pi = new Net(T, th), out = {};
   for (const exo of EXOU) { let ok = 0, n = 0, t = 0, perdus = 0; for (let g = S0 + 1; g <= S0 + N; g++) { Math.random = mulberry(g + 17); const d = DR.create(exo, prof(), g * 7919, {}), m = d.m, p = m.players[0]; let garde = 0;
-      while (!d.done && garde++ < 8 * (CT.TMAX + 5)) { if (d.phase === 'play') { const u = C.vue(m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def ? d.adv : null), z = pi.av(u.x); d.impose = retourne(u, [sig(z[0]), sig(z[1]), sig(z[2]), sig(z[3]), sig(z[4])]); } else d.impose = CT.ZERO; DR.tick(d); }
+      while (!d.done && garde++ < 8 * (CT.TMAX + 5)) { if (d.phase === 'play') { const u = C.vue(m, p, PASSE ? d.part : d.B, (d.L.sits[d.rep] || {}).def ? d.adv : null, d.adv2), z = pi.av(u.x); d.impose = retourne(u, [sig(z[0]), sig(z[1]), sig(z[2]), sig(z[3]), sig(z[4])]); } else d.impose = CT.ZERO; DR.tick(d); }
       for (const r of d.results) { n++; if (r.ok) { ok++; t += r.t; } else if (r.lost) perdus++; } }
     out[exo] = { n, ok, pct: 100 * ok / n, images: ok ? t / ok : 0, perdus }; }
   return out; }
 const texte = (M) => EXOU.map((e) => `${e} ${M[e].pct.toFixed(1)} % · ${M[e].images.toFixed(0)} images`).join(' | ');
 const sauve = (f, T, th, meta) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ tailles: T, theta: Array.from(th, (x) => +x.toFixed(6)), meta })); };
 
+// un réseau appris avec moins d'entrées, complété par des poids nuls : il joue exactement pareil
+function elargi(W) { const n0 = W.tailles[0], n1 = W.tailles[1], th = W.theta; if (n0 === C.NI) return th; const o = []; for (let j = 0; j < n1; j++) { for (let i = 0; i < n0; i++) o.push(th[j * (n0 + 1) + i]); for (let i = n0; i < C.NI; i++) o.push(0); o.push(th[j * (n0 + 1) + n0]); } return o.concat(th.slice(n1 * (n0 + 1))); }
 // Entraînement sur plusieurs cœurs (21 décembre 2026) : chaque ouvrier joue sa part des jeux et calcule sa part du gradient ; les tableaux sont partagés, le calcul est le même que sur un cœur.
 // COEURS : nombre d'ouvriers (par défaut, tous les cœurs de la machine).
 const WT = require('worker_threads');
@@ -65,7 +67,7 @@ function partage(K, W) { const f = (n) => new Float64Array(new SharedArrayBuffer
 function ouvrier(k, W, K, S) { const { NPAS, NJ, CLIP, ENT, G0 } = K, NI = C.NI, NO = C.NO, pi = new Net(K.T, S.pi), vf = new Net(K.TV, S.vf), R = mulberry(G0 * 977 + 3 + k * 7717), jeux = {}, per = NPAS / NJ, dz = new Float64Array(NO), d1 = new Float64Array(1), o5 = new Array(NO), ls = S.ls; pi.g = S.gp[k]; vf.g = S.gv[k];
   const gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R()), logp = (z, u) => { let s = 0; for (let i = 0; i < NO; i++) { const e = (u[i] - z[i]) / Math.exp(ls[i]); s += -0.5 * e * e - ls[i]; } return s; };
   for (let j = k; j < NJ; j += W) jeux[j] = new Jeu(G0 * 1000003 + j * 100003);
-  return { joue() { const st = S.st[k]; PF.gardien.force = S.s[2]; for (let j = k; j < NJ; j += W) { const J = jeux[j]; for (let q = 0; q < per; q++) { const i = j * per + q, u = J.vue(), z = pi.av(u.x); S.X.set(u.x, i * NI); for (let a = 0; a < NO; a++) { const v = z[a] + Math.exp(ls[a]) * gauss(); S.U[i * NO + a] = v; o5[a] = sig(v); }
+  return { joue() { const st = S.st[k]; PF.gardien[E.RAMPE_DEF ? 'forceDef' : 'force'] = S.s[2]; for (let j = k; j < NJ; j += W) { const J = jeux[j]; for (let q = 0; q < per; q++) { const i = j * per + q, u = J.vue(), z = pi.av(u.x); S.X.set(u.x, i * NI); for (let a = 0; a < NO; a++) { const v = z[a] + Math.exp(ls[a]) * gauss(); S.U[i * NO + a] = v; o5[a] = sig(v); }
         S.LP[i] = logp(z, S.U.subarray(i * NO, i * NO + NO)); S.VA[i] = vf.av(u.x)[0]; const r = J.pas(retourne(u, o5)); S.RW[i] = r.r; S.FIN[i] = r.fin ? 1 : 0; if (r.fin && r.res) { st[0]++; if (r.res.ok) { st[1]++; st[2] += r.res.t; } else if (r.res.lost) st[3]++; } }
       S.vfin[j] = vf.av(J.vue().x)[0]; } },
     gradient(b, fin, chauffe) { const n = fin - b, x0 = b + Math.floor(n * k / W), x1 = b + Math.floor(n * (k + 1) / W), ma = S.s[0], sa = S.s[1], gl = S.gl[k];
@@ -78,11 +80,11 @@ function entraine(out) {
   const MIN = num('MINUTES', 5), K = reglages(), { NPAS, EPOQUES, LOT, LR, NJ, SMIN, CHAUFFE, G0, T, TV } = K, NO = C.NO, W = Math.min(NJ, num('COEURS', require('os').cpus().length)), S = partage(K, W), R = mulberry(G0 * 977 + 1), ctl = S.ctl;
   const pi = new Net(T, S.pi), vf = new Net(TV, S.vf), ls = S.ls, lsm = new Float64Array(NO), lsv = new Float64Array(NO); let lst = 0;
   pi.init(R, 0.01); vf.init(R, 1); pi.th[pi.n - 1] = num('BIAIS_FRAPPE', -3);   // au départ il ne frappe presque pas : une frappe à chaque contact envoie le ballon au loin et finit l'essai
-  if (E.DEPART) pi.th.set(JSON.parse(fs.readFileSync(E.DEPART, 'utf8')).theta); ls.fill(num('SIGMA0', 0.3));
+  if (E.DEPART) pi.th.set(elargi(JSON.parse(fs.readFileSync(E.DEPART, 'utf8')))); ls.fill(num('SIGMA0', 0.3));
   const O = ouvrier(0, W, K, S), equipe = []; for (let k = 1; k < W; k++) { const w = new WT.Worker(__filename, { workerData: { k, W, K, S } }); w.on('error', (e) => { console.error(e); process.exit(1); }); equipe.push(w); }
   const tous = (cmd, b, fin, ch) => { ctl[2] = cmd; ctl[3] = b; ctl[4] = fin; ctl[5] = ch; Atomics.store(ctl, 1, 0); Atomics.add(ctl, 0, 1); Atomics.notify(ctl, 0); if (cmd === 1) O.joue(); else if (cmd === 2) O.gradient(b, fin, ch); else return; let f, t = Date.now(); while ((f = Atomics.load(ctl, 1)) < W - 1) { Atomics.wait(ctl, 1, f, 1000); if (Date.now() - t > 120000) throw new Error('un ouvrier ne répond plus'); } };
   const t0 = Date.now(), per = NPAS / NJ; for (let i = 0; i < NPAS; i++) S.idx[i] = i;
-  let it = 0, pas = 0, meilleur = -1e9; const courbe = [], cumul = [0, 0]; S.s[2] = num('GK_DEPART', 1);   // GK_DEPART : vitesse du gardien au début (0 à 1) ; elle monte de GK_PAS dès que GK_SEUIL des 300 derniers essais sont réussis. Toute mesure se fait à 1
+  let it = 0, pas = 0, meilleur = -1e9; const courbe = [], cumul = [0, 0]; S.s[2] = num('GK_DEPART', 1);   // GK_DEPART : vitesse du gardien au début (0 à 1) ; elle monte de GK_PAS dès que GK_SEUIL des 300 derniers essais sont réussis ; RAMPE_DEF=1 : c'est le défenseur qui accélère, le gardien reste à 1. Toute mesure se fait à 1
   while ((Date.now() - t0) / 60000 < MIN) {
     tous(1, 0, 0, 0);
     for (let j = 0; j < NJ; j++) { let gae = 0, vs = S.vfin[j]; for (let q = per - 1; q >= 0; q--) { const i = j * per + q, nf = S.FIN[i] ? 0 : 1, delta = S.RW[i] + GAMMA * vs * nf - S.VA[i]; gae = delta + GAMMA * LAMBDA * nf * gae; S.AD[i] = gae; S.RT[i] = gae + S.VA[i]; vs = S.VA[i]; } }
@@ -96,8 +98,8 @@ function entraine(out) {
         for (let a = 0; a < NO; a++) { const g = gl[a] / nb; lsm[a] = 0.9 * lsm[a] + 0.1 * g; lsv[a] = 0.999 * lsv[a] + 0.001 * g * g; ls[a] = Math.max(SMIN, Math.min(1, ls[a] - lr * (lsm[a] / (1 - Math.pow(0.9, lst))) / (Math.sqrt(lsv[a] / (1 - Math.pow(0.999, lst))) + 1e-8))); } } }
     it++; pas += NPAS;
     if (S.s[2] < 1) { let n = 0, o = 0; for (const st of S.st) { n += st[0]; o += st[1]; } if (n < cumul[0]) cumul[0] = cumul[1] = 0; if (n - cumul[0] >= 300) { if ((o - cumul[1]) / (n - cumul[0]) >= num('GK_SEUIL', 0.6)) S.s[2] = Math.min(1, S.s[2] + num('GK_PAS', 0.05)); cumul[0] = n; cumul[1] = o; } }
-    if (it % num('SUIVI', 10) === 0) { PF.gardien.force = 1; const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000, f = [0, 0, 0, 0]; for (const st of S.st) { for (let a = 0; a < 4; a++) f[a] += st[a]; st.fill(0); } cumul[0] = cumul[1] = 0;
-      console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${f[0] ? (100 * f[1] / f[0]).toFixed(0) : 0} % réussis, ${f[1] ? (f[2] / f[1]).toFixed(0) : '-'} images, ${f[3]} perdus sur ${f[0]}${S.s[2] < 1 || E.GK_DEPART ? ' · gardien à ' + (100 * S.s[2]).toFixed(0) + ' %' : ''} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
+    if (it % num('SUIVI', 10) === 0) { PF.gardien.force = PF.gardien.forceDef = 1; const M = mesure(pi.th, T, num('NSUIVI', 6), 4000000), sc = EXOU.reduce((s, e) => s + M[e].pct - (M[e].ok ? M[e].images : 600) / 10, 0) / EXOU.length, mn = (Date.now() - t0) / 60000, f = [0, 0, 0, 0]; for (const st of S.st) { for (let a = 0; a < 4; a++) f[a] += st[a]; st.fill(0); } cumul[0] = cumul[1] = 0;
+      console.log(`${mn.toFixed(1)} min · ${it} tours · ${(pas / 1e6).toFixed(2)} M images · à l'entraînement ${f[0] ? (100 * f[1] / f[0]).toFixed(0) : 0} % réussis, ${f[1] ? (f[2] / f[1]).toFixed(0) : '-'} images, ${f[3]} perdus sur ${f[0]}${S.s[2] < 1 || E.GK_DEPART ? ' · adversaire à ' + (100 * S.s[2]).toFixed(0) + ' %' : ''} · sans bruit : ${texte(M)} · bruit ${Array.from(ls, (x) => Math.exp(x).toFixed(2)).join(' ')}`);
       courbe.push([+mn.toFixed(1), pas, EXOU.map((e) => [+M[e].pct.toFixed(1), +M[e].images.toFixed(0)])]);
       if (out) { const meta = { outil: 'ppo', exo: EXOS.join(','), minutes: +mn.toFixed(1), images: pas, coeurs: W, courbe }; sauve(out.replace(/\.json$/, '-dernier.json'), T, pi.th, meta); if (sc > meilleur) { meilleur = sc; sauve(out, T, pi.th, meta); } } }
   }
