@@ -1,143 +1,216 @@
 {
- "nom": "ppo-conduite-6",
- "exo": "cond1,cond2,cond3,cond4,cond5",
+ "nom": "ppo-passe-9",
+ "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "moyen",
+   "nom": "seul-a",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "621",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-1"
-   }
-  },
-  {
-   "nom": "doux",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "622",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
-    "LR": "0.0003",
-    "SIGMA0": "-1.5"
-   }
-  },
-  {
-   "nom": "presse",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "623",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.04"
-   }
-  },
-  {
-   "nom": "presse-echec10",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "8",
-    "NSUIVI": "20",
-    "GRAINE": "624",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
-    "LR": "0.001",
-    "SIGMA0": "-1",
+    "SIGMA0": "-0.7",
     "TEMPS": "0.04",
-    "ECHEC": "10"
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "701",
+    "EXO": "passe8",
+    "GK_SEUIL": "0.75"
    }
   },
   {
-   "nom": "durs-x2",
+   "nom": "seul-b",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "625",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-1",
-    "TEMPS": "0.03",
-    "ECHEC": "8",
-    "EXO": "cond1,cond2,cond3,cond4,cond5,cond4,cond5"
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "702",
+    "EXO": "passe8",
+    "GK_SEUIL": "0.75"
    }
   },
   {
-   "nom": "zero-128",
+   "nom": "seul-seuil60",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "626",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "703",
+    "EXO": "passe8",
+    "GK_SEUIL": "0.6"
+   }
+  },
+  {
+   "nom": "seul-temps02",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.02",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "704",
+    "EXO": "passe8",
+    "GK_SEUIL": "0.7",
+    "ECHEC": "8"
+   }
+  },
+  {
+   "nom": "seul-direct",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "1",
+    "GRAINE": "705",
+    "EXO": "passe8"
+   }
+  },
+  {
+   "nom": "seul-128",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
     "DEPART": "",
     "COUCHES": "128,128",
     "COUCHES_V": "128,128",
     "LR": "0.003",
-    "SIGMA0": "0.3"
+    "SIGMA0": "0.3",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0",
+    "GRAINE": "706",
+    "EXO": "passe8",
+    "GK_SEUIL": "0.6"
    }
   },
   {
-   "nom": "seul-cond4",
+   "nom": "tous-a",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "627",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "cond4"
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "707",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "GK_SEUIL": "0.9"
    }
   },
   {
-   "nom": "seul-cond5",
+   "nom": "tous-direct",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "8",
     "NSUIVI": "20",
-    "GRAINE": "628",
-    "DEPART": "outils/conduite/poids/ppo-conduite-5.json",
-    "COUCHES": "128,128",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "EXO": "cond5",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "1",
+    "GRAINE": "708",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8"
+   }
+  },
+  {
+   "nom": "tous-echec10",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
+    "COUCHES_V": "128,128",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "709",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "GK_SEUIL": "0.9",
     "ECHEC": "10"
+   }
+  },
+  {
+   "nom": "tous-doux",
+   "env": {
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "8",
+    "NSUIVI": "20",
+    "DEPART": "outils/conduite/poids/ppo-passe-8.json",
+    "COUCHES": "256,256",
+    "COUCHES_V": "128,128",
+    "LR": "0.0003",
+    "SIGMA0": "-1.2",
+    "TEMPS": "0.04",
+    "RAMPE_DEF": "1",
+    "GK_DEPART": "0.3",
+    "GRAINE": "710",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "GK_SEUIL": "0.9"
    }
   }
  ]
