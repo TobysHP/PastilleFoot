@@ -1,6 +1,6 @@
 {
- "nom": "ppo-passe-7",
- "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7",
+ "nom": "ppo-tir-4",
+ "exo": "tir1,tir2,tir3,tir4,tir5,tir6,tir7",
  "minutes": 300,
  "variantes": [
   {
@@ -12,7 +12,7 @@
     "SUIVI": "8",
     "NSUIVI": "12",
     "GRAINE": "401",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
@@ -28,7 +28,7 @@
     "SUIVI": "8",
     "NSUIVI": "12",
     "GRAINE": "402",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.0003",
@@ -44,7 +44,7 @@
     "SUIVI": "4",
     "NSUIVI": "12",
     "GRAINE": "403",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
@@ -60,7 +60,7 @@
     "SUIVI": "8",
     "NSUIVI": "12",
     "GRAINE": "404",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
@@ -77,12 +77,12 @@
     "SUIVI": "8",
     "NSUIVI": "12",
     "GRAINE": "405",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-1",
-    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe2,passe3,passe5,passe7"
+    "EXO": "tir1,tir2,tir3,tir4,tir5,tir6,tir7,tir2,tir4,tir7,tir5"
    }
   },
   {
@@ -100,7 +100,7 @@
    }
   },
   {
-   "nom": "seul-passe2",
+   "nom": "seul-tir2",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
@@ -108,16 +108,16 @@
     "SUIVI": "15",
     "NSUIVI": "25",
     "GRAINE": "407",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "EXO": "passe2"
+    "EXO": "tir2"
    }
   },
   {
-   "nom": "seul-passe3",
+   "nom": "seul-tir4",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
@@ -125,16 +125,16 @@
     "SUIVI": "15",
     "NSUIVI": "25",
     "GRAINE": "408",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "EXO": "passe3"
+    "EXO": "tir4"
    }
   },
   {
-   "nom": "seul-passe5",
+   "nom": "seul-tir7",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
@@ -142,16 +142,16 @@
     "SUIVI": "15",
     "NSUIVI": "25",
     "GRAINE": "409",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "EXO": "passe5"
+    "EXO": "tir7"
    }
   },
   {
-   "nom": "seul-passe7",
+   "nom": "seul-tir5",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
@@ -159,12 +159,12 @@
     "SUIVI": "15",
     "NSUIVI": "25",
     "GRAINE": "410",
-    "DEPART": "outils/conduite/poids/ppo-passe-6.json",
+    "DEPART": "outils/conduite/poids/ppo-tir-3.json",
     "COUCHES": "256,256",
     "COUCHES_V": "128,128",
     "LR": "0.001",
     "SIGMA0": "-0.5",
-    "EXO": "passe7"
+    "EXO": "tir5"
    }
   }
  ]
