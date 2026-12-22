@@ -1360,7 +1360,7 @@
         : txt + ' Huit trajets. « Qui joue » : le réseau de conduite, ou toi au clavier (flèches ou ZQSD pour courir, Espace pour frapper ; avec Maj, les touches sont dosées à 50 %). '
         + 'Le pavé en haut à gauche du terrain montre les cinq touches et leur intensité. Arrivée : ballon dans le cercle et à moins de 45 px d\'elle ; ballon à plus de ' + (palier >= 4 && palier < 5 ? '250 px d\'elle : perdu (elle a le droit de jouer avec le mur).' : '60 px d\'elle : perdu.'),
       build(rng) { const sits = [], lay = tir ? layoutTir(palier) : passe ? layoutPasse(palier) : layoutPalier(palier); for (let i = 0; i < O.n; i++) { let L = null; while (!L) L = lay(rng); sits.push(L); } return { cones: [], steps: [], sits, start: sits[0].ball, info: `${sits.length} ${tir ? 'tirs' : 'trajets'}` }; },
-      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = palier === 25 || palier === 26 ? 'Gardien' : palier === 27 ? 'Défenseur' : 'Rangée'; if (!passe) return [[prof], [q]]; const pa = JSON.parse(JSON.stringify(prof)); pa.name = 'Partenaire'; return [[prof, pa], [q]]; },
+      teams: (prof) => { const q = Dr.defenderProfile(60); q.name = palier === 25 || palier === 26 || palier === 28 ? 'Gardien' : palier === 27 ? 'Défenseur' : 'Rangée'; if (!passe) return [[prof], [q]]; const pa = JSON.parse(JSON.stringify(prof)); pa.name = 'Partenaire'; return [[prof, pa], [q]]; },
       setup(d) {
         const m = d.m; d.adv = m.players[m.players.length - 1]; d.part = passe ? m.players[1] : null;   // l'adversaire rangée dans un coin ; la partenaire (passe)
         Object.assign(d, { brs: m.players.map((q, i) => brain(q, 61.7 + i * 2.3)), rep: 0, results: [], phase: 'play', phaseT: 0, carrier: 0 });
