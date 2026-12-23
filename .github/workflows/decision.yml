@@ -1,0 +1,26 @@
+# Décisions du professeur à deux (outils/decision/duo.js), notées option par option, pour le réseau de décision. Déclenchement : à chaque modification de calcul/decision.json. Les données sont dans les artefacts du calcul.
+name: decision
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/decision.json']
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          mkdir -p sortie
+          export PASSE8=outils/conduite/poids/passe-pression-11.json MINUTES=$(node -p "require('./calcul/decision.json').minutes") EXPLORE=$(node -p "require('./calcul/decision.json').explore")
+          for c in 1 2 3 4; do DONNEES=sortie/d-${{ matrix.job }}-$c.i16 node outils/decision/duo.js 1000000 $(( 20000000 + ${{ matrix.job }} * 1000000 + c * 200000 )) & done
+          wait
+          ls -la sortie
+      - uses: actions/upload-artifact@v4
+        with: { name: 'duo-${{ matrix.job }}', path: sortie, retention-days: 30 }
