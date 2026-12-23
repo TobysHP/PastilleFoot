@@ -1,9 +1,14 @@
-# Décisions du professeur à deux (outils/decision/duo.js), notées option par option, pour le réseau de décision. Déclenchement : à chaque modification de calcul/decision.json. Les données sont dans les artefacts du calcul.
+# Réseau de décision du 2 contre 1, par tours (DAgger). Un tour : le réseau joue seul et la simulation note chaque décision qu'il rencontre (10 machines × 4) ; on réapprend sur toutes les données depuis le début ;
+# on mesure le nouveau réseau, seul, sans simulation ; on dépose poids et bilan ; s'il reste des tours (calcul/decision.json : tour < tours), le suivant part tout seul.
+# Déclenchement : à chaque modification de calcul/decision.json. « donnees » : numéros des calculs dont on reprend les décisions déjà notées. Sans « decide », c'est le professeur qui joue.
 name: decision
 on:
   workflow_dispatch:
   push:
     paths: ['calcul/decision.json']
+permissions:
+  contents: write
+  actions: write
 jobs:
   donnees:
     runs-on: ubuntu-latest
@@ -14,13 +19,39 @@ jobs:
         job: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          mkdir -p sortie
-          export PASSE8=outils/conduite/poids/passe-pression-11.json MINUTES=$(node -p "require('./calcul/decision.json').minutes") EXPLORE=$(node -p "require('./calcul/decision.json').explore")
-          for c in 1 2 3 4; do DONNEES=sortie/d-${{ matrix.job }}-$c.i16 node outils/decision/duo.js 1000000 $(( 20000000 + ${{ matrix.job }} * 1000000 + c * 200000 )) & done
+          mkdir -p sortie; lit() { node -p "require('./calcul/decision.json').$1 ?? ''"; }
+          export PASSE8=outils/conduite/poids/passe-pression-11.json MINUTES=$(lit minutes) EXPLORE=$(lit explore) DECIDE=$(lit decide); T=$(lit tour)
+          for c in 1 2 3 4; do DONNEES=sortie/d-${{ matrix.job }}-$c.i16 node outils/decision/duo.js 1000000 $(( 20000000 + ${T:-0} * 20000000 + ${{ matrix.job }} * 1000000 + c * 200000 )) & done
           wait
           ls -la sortie
       - uses: actions/upload-artifact@v4
         with: { name: 'duo-${{ matrix.job }}', path: sortie, retention-days: 30 }
+  apprend:
+    needs: donnees
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          lit() { node -p "require('./calcul/decision.json').$1 ?? ''"; }; NOM=$(lit nom)
+          for r in $(lit "donnees.join(' ')") ${{ github.run_id }}; do mkdir -p /tmp/don/$r; gh run download $r -R ${{ github.repository }} -p 'duo-*' -D /tmp/don/$r; done
+          python3 -I outils/decision/lire.py /tmp/don /tmp/tout.npy | tee /tmp/lu.txt
+          mkdir -p calcul/resultats/$NOM; B=calcul/resultats/$NOM/bilan.md
+          TERRAIN=760,340,90 LARGEUR=$(lit largeur) EPOQUES=$(lit epoques) python3 -I outils/decision/eleve.py /tmp/eleve.json /tmp/tout.npy | tee /tmp/apprend.txt
+          export PASSE8=outils/conduite/poids/passe-pression-11.json DECIDE=/tmp/eleve.json
+          { echo "# $NOM : le réseau de décision joue seul"; echo; cat /tmp/lu.txt; echo '```'; cat /tmp/apprend.txt; echo '```'; echo "Suivi, 1000 situations (graines 9 700 001+) :"; echo '```'; node outils/decision/duo.js 1000 9700000; echo '```'; echo "96 situations de référence (professeur : 91) :"; echo '```'; node outils/decision/duo.js 48 9600000; node outils/decision/duo.js 48 9600100; echo '```'; } > $B
+          cat $B; cp /tmp/eleve.json outils/decision/poids/eleve.json; cp /tmp/eleve.json outils/decision/poids/$NOM.json
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
+          SUITE=$(node -e "const f='./calcul/decision.json',c=require(f),v=c.tour<c.tours;if(v){c.donnees.push(${{ github.run_id }});c.tour++;c.nom='dagger-'+c.tour;require('fs').writeFileSync(f,JSON.stringify(c)+'\n')}console.log(v?1:0)")
+          git add calcul outils/decision/poids; git commit -qm "Réseau de décision : bilan de $NOM"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 10; done
+          if [ "$SUITE" = 1 ]; then gh workflow run decision.yml -R ${{ github.repository }} --ref main; fi

@@ -1,1 +1,1 @@
-{"nom": "duo-donnees-2", "minutes": 180, "explore": 0.2}
+{ "nom": "dagger-1", "minutes": 100, "explore": 0.15, "tour": 1, "tours": 3, "decide": "outils/decision/poids/eleve.json", "largeur": "512,512,256", "epoques": 24, "donnees": [51279525078] }
