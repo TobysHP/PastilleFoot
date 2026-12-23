@@ -1,0 +1,3 @@
+// Contrôle : le 2 contre 1 en direct du labo (js/duo-jeu.js) donne-t-il les mêmes parties que outils/decision/duo.js ? node outils/decision/pareil.js graine nombre
+global.window = global; for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'conduite-poids', 'passe-reseau', 'passe-poids', 'tir-reseau', 'gardien', 'finition-reseau', 'finition-poids', 'choix-reseau', 'choix-poids', 'duo-jeu']) require('../../js/' + f + '.js');
+const G = +process.argv[2], N = +process.argv[3]; let b = 0, img = 0; for (let g = G + 1; g <= G + N; g++) { const J = PF.duo.cree(g); while (!J.r) PF.duo.pas(J); if (J.r === 1) { b++; img += J.t; } } console.log(JSON.stringify({ n: N, buts: b, img }));

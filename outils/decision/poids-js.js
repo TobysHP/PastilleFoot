@@ -1,0 +1,6 @@
+// Écrit les poids du réseau de décision (et de sa passe sous pression) pour la page : node outils/decision/poids-js.js poids.json nom buts sur   → js/choix-poids.js. Poids à 4 décimales, rangés en entiers (exact).
+const fs = require('fs'), path = require('path'), W = JSON.parse(fs.readFileSync(process.argv[2])), P = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../conduite/poids/passe-pression-11.json')));
+const b64 = (v) => { const q = Int32Array.from(v, (x) => Math.round(x * 1e4)), court = q.every((x) => Math.abs(x) < 32768); return [court ? 16 : 32, Buffer.from((court ? Int16Array.from(q) : q).buffer).toString('base64')]; };
+const dst = path.resolve(__dirname, '../../js/choix-poids.js');
+fs.writeFileSync(dst, '/* Poids du réseau de décision du 2 contre 1 (js/choix-reseau.js) et de la passe sous pression qu’il peut choisir. Écrit par outils/decision/poids-js.js : ne pas le modifier à la main. */\nwindow.PF.choixNet = ' + JSON.stringify({ meta: { nom: process.argv[3], buts: +process.argv[4], sur: +process.argv[5] }, tailles: W.tailles, paquets: W.couches.map((c) => c.map(b64)) }) + ';\nwindow.PF.pressionNet = ' + JSON.stringify({ tailles: P.tailles, theta: P.theta }) + ';\n');
+console.log('écrit', dst, Math.round(fs.statSync(dst).size / 1024), 'ko');
