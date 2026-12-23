@@ -22,5 +22,11 @@
   // le défenseur écrit : il court, à pleine vitesse, vers l'endroit où il peut prendre le ballon le plus tôt. Il ne frappe pas : un ballon qu'il touche est pris
   function defend(m, q) { const E = PF.engine, F = PF.F, b = m.ball; let T = { x: b.x, y: b.y }; for (let t = 1; t <= 90; t += 2) { const z = E.predictBall(b.x, b.y, b.vx, b.vy, t); T = z; if (reach(F, q, z.x, z.y) <= t) break; }
     const dx = T.x - q.x, dy = T.y - q.y, d = hyp(dx, dy) || 1, f = PF.gardien.forceDef, ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
-  PF.gardien = { place, touches, defend, R, force: 1, forceDef: 1 };   // force : part de sa vitesse qu'il a le droit d'utiliser ; 1 partout, sauf au début de l'entraînement (outils/conduite/ppo.js, GK_DEPART)
+  // Deux autres défenseurs écrits (23 décembre 2026), pour que le réseau de décision n'apprenne pas à battre un seul comportement. À moins de 70 px du ballon, ils l'attaquent comme le premier.
+  //   recule : il se tient entre le ballon et le but, à 90 px du ballon au plus ; ligne : il se tient au milieu de la ligne de passe entre le ballon et le joueur le plus éloigné du ballon
+  function vers(q, x, y) { const dx = x - q.x, dy = y - q.y, d = hyp(dx, dy) || 1, f = Math.min(1, d / 10) * PF.gardien.forceDef, ux = dx / d * f, uy = dy / d * f; return [Math.max(-uy, 0), Math.max(uy, 0), Math.max(-ux, 0), Math.max(ux, 0), 0]; }
+  const pres = (m, q) => hyp(m.ball.x - q.x, m.ball.y - q.y) < 70;
+  function recule(m, q) { if (pres(m, q)) return defend(m, q); const b = m.ball, W = PF.F.W, l = hyp(W - b.x, b.y) || 1, e = Math.min(90, l / 2); return vers(q, b.x + (W - b.x) / l * e, b.y - b.y / l * e); }
+  function ligne(m, q) { if (pres(m, q)) return defend(m, q); const [a, o] = m.players, b = m.ball, p = hyp(a.x - b.x, a.y - b.y) < hyp(o.x - b.x, o.y - b.y) ? o : a; return vers(q, (b.x + p.x) / 2, (b.y + p.y) / 2); }
+  PF.gardien = { styles: { fonce: defend, recule, ligne }, place, touches, defend, R, force: 1, forceDef: 1 };   // force : part de sa vitesse qu'il a le droit d'utiliser ; 1 partout, sauf au début de l'entraînement (outils/conduite/ppo.js, GK_DEPART)
 })();
