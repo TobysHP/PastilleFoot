@@ -13,5 +13,5 @@
   const COURSE = [0, 1, 3, 2, 4], retourne = (k) => { const a = Math.floor(k / 11), g = k % 11; return COURSE[a] * 11 + (g < 3 ? g : 3 + (8 - (g - 3)) % 8); };
   // numéro de l'option choisie (0 à 54), dans le repère du terrain
   function choisit(N, m, c) { const u = vue(m, c), o = calcul(N, u.x); let k = 0; for (let i = 1; i < 55; i++) if (o[i] > o[k]) k = i; return { k: u.s < 0 ? retourne(k) : k, note: 1 / (1 + Math.exp(-o[k])) }; }
-  PF.choix = { vue, calcul, choisit };
+  PF.choix = { vue, calcul, choisit, retourne };
 })();

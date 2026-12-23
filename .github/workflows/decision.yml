@@ -44,9 +44,9 @@ jobs:
       - run: |
           lit() { node -p "require('./calcul/decision.json').$1 ?? ''"; }; NOM=$(lit nom)
           for r in $(lit "donnees.join(' ')") ${{ github.run_id }}; do mkdir -p /tmp/don/$r; gh run download $r -R ${{ github.repository }} -p 'duo-*' -D /tmp/don/$r; done
-          python3 -I outils/decision/lire.py /tmp/don /tmp/tout.npy | tee /tmp/lu.txt
+          python3 outils/decision/lire.py /tmp/don /tmp/tout.npy | tee /tmp/lu.txt
           mkdir -p calcul/resultats/$NOM; B=calcul/resultats/$NOM/bilan.md
-          TERRAIN=760,340,90 LARGEUR=$(lit largeur) EPOQUES=$(lit epoques) python3 -I outils/decision/eleve.py /tmp/eleve.json /tmp/tout.npy | tee /tmp/apprend.txt
+          TERRAIN=760,340,90 LARGEUR=$(lit largeur) EPOQUES=$(lit epoques) python3 outils/decision/eleve.py /tmp/eleve.json /tmp/tout.npy | tee /tmp/apprend.txt
           export PASSE8=outils/conduite/poids/passe-pression-11.json DECIDE=/tmp/eleve.json
           { echo "# $NOM : le réseau de décision joue seul"; echo; cat /tmp/lu.txt; echo '```'; cat /tmp/apprend.txt; echo '```'; echo "Suivi, 1000 situations (graines 9 700 001+) :"; echo '```'; node outils/decision/duo.js 1000 9700000; echo '```'; echo "96 situations de référence (professeur : 91) :"; echo '```'; node outils/decision/duo.js 48 9600000; node outils/decision/duo.js 48 9600100; echo '```'; } > $B
           cat $B; cp /tmp/eleve.json outils/decision/poids/eleve.json; cp /tmp/eleve.json outils/decision/poids/$NOM.json

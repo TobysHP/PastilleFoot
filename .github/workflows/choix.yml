@@ -1,0 +1,30 @@
+# Entraînement direct du réseau de décision du 2 contre 1 (outils/decision/ppo-choix.py) : il joue seul et apprend de ce qui marque. Déclenchement : à chaque modification de calcul/choix.json (10 variantes au plus).
+# Bilan de chaque variante : suivi, puis 1 000 situations neuves (graines 9 800 001+) et les 96 de référence (9 600 000 et 9 600 100 ; professeur : 91).
+name: choix
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/choix.json']
+permissions:
+  contents: write
+jobs:
+  joue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          eval "$(node -e "const c=require('./calcul/choix.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' NOM='+c.nom+' VAR='+v.nom+' DEPART='+c.depart)}")"
+          export PASSE8=outils/conduite/poids/passe-pression-11.json SUIVI=15; D=calcul/resultats/$NOM; mkdir -p $D
+          python3 outils/decision/ppo-choix.py $DEPART /tmp/s.json | tee /tmp/suivi.txt
+          export DECIDE=/tmp/s.json; { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; node outils/decision/duo.js 1000 9800000; node outils/decision/duo.js 48 9600000; node outils/decision/duo.js 48 9600100; echo '```'; } > $D/$VAR.md
+          cat $D/$VAR.md; cp /tmp/s.json $D/$VAR.json
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "Bilan $NOM $VAR"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done

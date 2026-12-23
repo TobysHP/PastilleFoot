@@ -1,0 +1,11 @@
+{ "nom": "choix-1", "minutes": 315, "depart": "outils/decision/poids/dagger-1.json", "variantes": [
+  { "nom": "base", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.001 },
+  { "nom": "base-g2", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "GRAINE": 2 },
+  { "nom": "ent003", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.003 },
+  { "nom": "ent01", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.01 },
+  { "nom": "kl05", "BETA": 15, "KL": 0.05, "LR": 4e-4, "ENT": 0.001 },
+  { "nom": "kl05-ent003", "BETA": 15, "KL": 0.05, "LR": 4e-4, "ENT": 0.003 },
+  { "nom": "lots-1500", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 1500 },
+  { "nom": "lots-250", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 250 },
+  { "nom": "beta10", "BETA": 10, "KL": 0.02, "LR": 2e-4, "ENT": 0.001 },
+  { "nom": "beta10-kl05", "BETA": 10, "KL": 0.05, "LR": 4e-4, "ENT": 0.0 } ] }
