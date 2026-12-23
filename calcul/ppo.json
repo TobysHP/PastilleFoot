@@ -1,65 +1,173 @@
 {
- "nom": "ppo-conduite-7",
- "exo": "cond1,cond2,cond3,cond4,cond5",
+ "nom": "ppo-passe-11",
+ "exo": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8",
  "minutes": 300,
  "variantes": [
   {
-   "nom": "d128",
+   "nom": "d256-labo",
    "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-conduite-6/poids-presse.json,cond2:calcul/resultats/ppo-conduite-6/poids-presse.json,cond3:calcul/resultats/ppo-conduite-6/poids-presse-dernier.json,cond4:calcul/resultats/ppo-conduite-6/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-6/poids-seul-cond5.json",
     "MIN_DISTILLE": "298",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
-    "COUCHES": "128,128",
-    "GRAINE": "821"
-   }
-  },
-  {
-   "nom": "d128-doux",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-conduite-6/poids-presse.json,cond2:calcul/resultats/ppo-conduite-6/poids-presse.json,cond3:calcul/resultats/ppo-conduite-6/poids-presse-dernier.json,cond4:calcul/resultats/ppo-conduite-6/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-6/poids-seul-cond5.json",
-    "MIN_DISTILLE": "298",
+    "COUCHES": "256,256",
+    "NLOTS": "600",
     "ELEVE": "0.5",
     "BRUIT": "0.25",
-    "COUCHES": "128,128",
-    "GRAINE": "822"
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "PROFS": "passe1:outils/conduite/poids/ppo-passe-8.json,passe2:outils/conduite/poids/ppo-passe-8.json,passe3:outils/conduite/poids/ppo-passe-8.json,passe4:outils/conduite/poids/ppo-passe-8.json,passe5:outils/conduite/poids/ppo-passe-8.json,passe6:outils/conduite/poids/ppo-passe-8.json,passe7:outils/conduite/poids/ppo-passe-8.json,passe8:calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "GRAINE": "901"
    }
   },
   {
-   "nom": "d256",
+   "nom": "d256-spe",
    "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-conduite-6/poids-presse.json,cond2:calcul/resultats/ppo-conduite-6/poids-presse.json,cond3:calcul/resultats/ppo-conduite-6/poids-presse-dernier.json,cond4:calcul/resultats/ppo-conduite-6/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-6/poids-seul-cond5.json",
     "MIN_DISTILLE": "298",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
     "COUCHES": "256,256",
     "NLOTS": "600",
-    "GRAINE": "823"
-   }
-  },
-  {
-   "nom": "d256-doux",
-   "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-conduite-6/poids-presse.json,cond2:calcul/resultats/ppo-conduite-6/poids-presse.json,cond3:calcul/resultats/ppo-conduite-6/poids-presse-dernier.json,cond4:calcul/resultats/ppo-conduite-6/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-6/poids-seul-cond5.json",
-    "MIN_DISTILLE": "298",
     "ELEVE": "0.5",
     "BRUIT": "0.25",
-    "COUCHES": "256,256",
-    "NLOTS": "600",
-    "GRAINE": "824"
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "PROFS": "passe1:outils/conduite/poids/ppo-passe-8.json,passe2:outils/conduite/poids/ppo-passe-8.json,passe3:calcul/resultats/ppo-passe-8/poids-seul-passe3-suite.json,passe4:outils/conduite/poids/ppo-passe-8.json,passe5:calcul/resultats/ppo-passe-8/poids-seul-passe5-suite.json,passe6:outils/conduite/poids/ppo-passe-8.json,passe7:calcul/resultats/ppo-passe-8/poids-seul-passe7-labo.json,passe8:calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "GRAINE": "902"
    }
   },
   {
-   "nom": "d256-durs",
+   "nom": "d256-spe-2",
    "env": {
-    "PROFS": "cond1:calcul/resultats/ppo-conduite-6/poids-presse.json,cond2:calcul/resultats/ppo-conduite-6/poids-presse.json,cond3:calcul/resultats/ppo-conduite-6/poids-presse-dernier.json,cond4:calcul/resultats/ppo-conduite-6/poids-seul-cond4.json,cond5:calcul/resultats/ppo-conduite-6/poids-seul-cond5.json",
     "MIN_DISTILLE": "298",
-    "ELEVE": "0.5",
-    "BRUIT": "0.5",
     "COUCHES": "256,256",
     "NLOTS": "600",
-    "EXO": "cond1,cond2,cond3,cond4,cond5,cond5,cond4",
-    "GRAINE": "825"
+    "ELEVE": "0.5",
+    "BRUIT": "0.5",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8,passe8,passe8",
+    "PROFS": "passe1:outils/conduite/poids/ppo-passe-8.json,passe2:outils/conduite/poids/ppo-passe-8.json,passe3:calcul/resultats/ppo-passe-8/poids-seul-passe3-suite.json,passe4:outils/conduite/poids/ppo-passe-8.json,passe5:calcul/resultats/ppo-passe-8/poids-seul-passe5-suite.json,passe6:outils/conduite/poids/ppo-passe-8.json,passe7:calcul/resultats/ppo-passe-8/poids-seul-passe7-labo.json,passe8:calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "GRAINE": "903"
+   }
+  },
+  {
+   "nom": "d256-spe-sans-double",
+   "env": {
+    "MIN_DISTILLE": "298",
+    "COUCHES": "256,256",
+    "NLOTS": "600",
+    "ELEVE": "0.5",
+    "BRUIT": "0.25",
+    "EXO": "passe1,passe2,passe3,passe4,passe5,passe6,passe7,passe8",
+    "PROFS": "passe1:outils/conduite/poids/ppo-passe-8.json,passe2:outils/conduite/poids/ppo-passe-8.json,passe3:calcul/resultats/ppo-passe-8/poids-seul-passe3-suite.json,passe4:outils/conduite/poids/ppo-passe-8.json,passe5:calcul/resultats/ppo-passe-8/poids-seul-passe5-suite.json,passe6:outils/conduite/poids/ppo-passe-8.json,passe7:calcul/resultats/ppo-passe-8/poids-seul-passe7-labo.json,passe8:calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "GRAINE": "904"
+   }
+  },
+  {
+   "nom": "suite-ent005",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "ENT": "0.005",
+    "GRAINE": "905"
+   }
+  },
+  {
+   "nom": "suite-ent01",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "ENT": "0.01",
+    "GRAINE": "906"
+   }
+  },
+  {
+   "nom": "suite-ent02",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.3",
+    "TEMPS": "0.03",
+    "ENT": "0.02",
+    "GRAINE": "907"
+   }
+  },
+  {
+   "nom": "suite-doux",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "LR": "0.0004",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "ENT": "0.005",
+    "GRAINE": "908"
+   }
+  },
+  {
+   "nom": "suite-gain4",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-direct-ent.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "ENT": "0.01",
+    "GAIN": "4",
+    "GRAINE": "909"
+   }
+  },
+  {
+   "nom": "suite-seuil60",
+   "env": {
+    "EXO": "passe8",
+    "NPAS": "65536",
+    "LOT": "4096",
+    "JEUX": "64",
+    "SUIVI": "15",
+    "NSUIVI": "40",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128",
+    "DEPART": "calcul/resultats/ppo-passe-10/poids-seuil60-dernier.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "ENT": "0.01",
+    "GRAINE": "910"
    }
   }
  ]
