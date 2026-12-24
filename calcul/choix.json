@@ -1,8 +1,8 @@
 {
- "nom": "choix-3",
+ "nom": "choix-4",
  "minutes": 320,
- "def": "varie",
- "depart": "outils/decision/poids/choix-2.json",
+ "def": "libre",
+ "depart": "outils/decision/poids/choix-3.json",
  "variantes": [
   {
    "nom": "p500",
@@ -31,14 +31,6 @@
    "GRAINE": 3
   },
   {
-   "nom": "p500-beta1",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500
-  },
-  {
    "nom": "p500-ent003",
    "BETA": 0.5,
    "KL": 0.02,
@@ -47,28 +39,21 @@
    "PARTIES": 500
   },
   {
-   "nom": "p500-kl03",
-   "BETA": 0.5,
-   "KL": 0.03,
-   "LR": 0.0003,
-   "ENT": 0.001,
-   "PARTIES": 500
-  },
-  {
-   "nom": "p500-kl05",
-   "BETA": 0.5,
-   "KL": 0.05,
-   "LR": 0.0004,
-   "ENT": 0.001,
-   "PARTIES": 500
-  },
-  {
-   "nom": "p350",
+   "nom": "p500-ent003-g2",
    "BETA": 0.5,
    "KL": 0.02,
    "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 500,
+   "GRAINE": 2
+  },
+  {
+   "nom": "p500-beta1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
    "ENT": 0.001,
-   "PARTIES": 350
+   "PARTIES": 500
   },
   {
    "nom": "p800",
@@ -79,13 +64,28 @@
    "PARTIES": 800
   },
   {
-   "nom": "p500-lam98",
+   "nom": "p800-ent003",
    "BETA": 0.5,
    "KL": 0.02,
    "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 800
+  },
+  {
+   "nom": "p500-kl01",
+   "BETA": 0.5,
+   "KL": 0.01,
+   "LR": 0.0001,
    "ENT": 0.001,
-   "PARTIES": 500,
-   "LAMBDA": 0.98
+   "PARTIES": 500
+  },
+  {
+   "nom": "p800-kl01",
+   "BETA": 0.5,
+   "KL": 0.01,
+   "LR": 0.0001,
+   "ENT": 0.001,
+   "PARTIES": 800
   }
  ]
 }
