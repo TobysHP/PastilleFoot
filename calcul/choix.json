@@ -1,11 +1,91 @@
-{ "nom": "choix-2", "minutes": 320, "def": "melange", "depart": "outils/decision/poids/choix-1.json", "variantes": [
-  { "nom": "p250", "BETA": 1, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 250 },
-  { "nom": "p250-doux", "BETA": 0.5, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 250 },
-  { "nom": "p250-ent01", "BETA": 0.5, "KL": 0.02, "LR": 2e-4, "ENT": 0.01, "PARTIES": 250 },
-  { "nom": "p250-tres-doux", "BETA": 0.3, "KL": 0.02, "LR": 2e-4, "ENT": 0.003, "PARTIES": 250 },
-  { "nom": "p250-g2", "BETA": 0.5, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 250, "GRAINE": 2 },
-  { "nom": "p500", "BETA": 0.5, "KL": 0.02, "LR": 2e-4, "ENT": 0.001 },
-  { "nom": "p500-kl05", "BETA": 0.5, "KL": 0.05, "LR": 4e-4, "ENT": 0.001 },
-  { "nom": "p250-kl03", "BETA": 0.5, "KL": 0.03, "LR": 3e-4, "ENT": 0.003, "PARTIES": 250 },
-  { "nom": "depuis-dagger", "BETA": 15, "KL": 0.02, "LR": 2e-4, "ENT": 0.001, "PARTIES": 250, "DEPART": "outils/decision/poids/dagger-3.json" },
-  { "nom": "depuis-dagger-beta10", "BETA": 10, "KL": 0.02, "LR": 2e-4, "ENT": 0.003, "PARTIES": 250, "DEPART": "outils/decision/poids/dagger-3.json" } ] }
+{
+ "nom": "choix-3",
+ "minutes": 320,
+ "def": "varie",
+ "depart": "outils/decision/poids/choix-2.json",
+ "variantes": [
+  {
+   "nom": "p500",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "p500-g2",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "GRAINE": 2
+  },
+  {
+   "nom": "p500-g3",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "GRAINE": 3
+  },
+  {
+   "nom": "p500-beta1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "p500-ent003",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 500
+  },
+  {
+   "nom": "p500-kl03",
+   "BETA": 0.5,
+   "KL": 0.03,
+   "LR": 0.0003,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "p500-kl05",
+   "BETA": 0.5,
+   "KL": 0.05,
+   "LR": 0.0004,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "p350",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 350
+  },
+  {
+   "nom": "p800",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800
+  },
+  {
+   "nom": "p500-lam98",
+   "BETA": 0.5,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "LAMBDA": 0.98
+  }
+ ]
+}

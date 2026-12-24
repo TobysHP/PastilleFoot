@@ -1,5 +1,5 @@
 # Entraînement direct du réseau de décision du 2 contre 1 (outils/decision/ppo-choix.py) : il joue seul et apprend de ce qui marque. Déclenchement : à chaque modification de calcul/choix.json (10 variantes au plus).
-# Bilan de chaque variante : suivi, puis 1 000 situations neuves (graines 9 800 001+) et les 96 de référence (9 600 000 et 9 600 100 ; professeur : 91), contre chacun des trois défenseurs écrits (« def » : celui de l'entraînement ; melange = les trois).
+# Bilan de chaque variante : suivi, puis 1 000 situations neuves (graines 9 800 001+) et les 96 de référence (9 600 000 et 9 600 100 ; professeur : 91), contre chacun des trois défenseurs écrits, des réglages au hasard (varie) et un défenseur qui change sans cesse, jamais utilisé à l'entraînement (change) (« def » : celui de l'entraînement ; melange = les trois).
 name: choix
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
           eval "$(node -e "const c=require('./calcul/choix.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' NOM='+c.nom+' VAR='+v.nom+' DEPART='+(v.DEPART||c.depart)+' DEF='+(c.def||'fonce'))}")"
           export PASSE8=outils/conduite/poids/passe-pression-11.json SUIVI=15; D=calcul/resultats/$NOM; mkdir -p $D
           python3 outils/decision/ppo-choix.py $DEPART /tmp/s.json | tee /tmp/suivi.txt
-          export DECIDE=/tmp/s.json; { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for d in fonce recule ligne; do echo "défenseur : $d"; DEF=$d node outils/decision/duo.js 1000 9800000; DEF=$d node outils/decision/duo.js 48 9600000; DEF=$d node outils/decision/duo.js 48 9600100; done; echo '```'; } > $D/$VAR.md
+          export DECIDE=/tmp/s.json; { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for d in fonce recule ligne varie change; do echo "défenseur : $d"; DEF=$d node outils/decision/duo.js 1000 9800000; DEF=$d node outils/decision/duo.js 48 9600000; DEF=$d node outils/decision/duo.js 48 9600100; done; echo '```'; } > $D/$VAR.md
           cat $D/$VAR.md; cp /tmp/s.json $D/$VAR.json
           git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "Bilan $NOM $VAR"
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done
