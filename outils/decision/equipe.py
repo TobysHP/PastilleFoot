@@ -51,7 +51,7 @@ else:
         sauve(P, TMP + '/p.json'); b, A = parties(TMP + '/p.json', tour, N); tour += 1; moy.append(b); d, K, R, Z = lit(A); n = len(K)
         with torch.no_grad(): v = torch.cat([V(prend(d, slice(i, i + 32768))) for i in range(0, n, 32768)]); l0 = torch.cat([torch.log_softmax(P(prend(d, slice(i, i + 32768))), 1).gather(1, K[i:i + 32768, None])[:, 0] for i in range(0, n, 32768)])
         vn, rn, zn = v.numpy(), R.numpy(), Z.numpy(); adv = np.zeros(n, np.float32); g = 0.
-        for i in range(n - 1, -1, -1): g = rn[i] - vn[i] if zn[i] else vn[i + 1] - vn[i] + LAM * g; adv[i] = g
+        for i in range(n - 1, -1, -1): g = rn[i] - vn[i] if zn[i] else rn[i] + vn[i + 1] - vn[i] + LAM * g; adv[i] = g
         ret = torch.from_numpy(adv) + v; adv = torch.from_numpy(adv); adv = (adv - adv.mean()) / (adv.std() + 1e-6); stop = tour <= 5
         for e in range(4):
             for j in torch.randperm(n).split(4096):
