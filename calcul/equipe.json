@@ -1,0 +1,104 @@
+{
+ "nom": "equipe-1",
+ "minutes": 320,
+ "def": "varie",
+ "depart": "outils/decision/poids/equipe-0.json",
+ "variantes": [
+  {
+   "nom": "base",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "base-g2",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "GRAINE": 2
+  },
+  {
+   "nom": "base-g3",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "GRAINE": 3
+  },
+  {
+   "nom": "ent003",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 500
+  },
+  {
+   "nom": "ent003-g2",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 500,
+   "GRAINE": 2
+  },
+  {
+   "nom": "p800",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800
+  },
+  {
+   "nom": "p350",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 350
+  },
+  {
+   "nom": "kl03",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.03,
+   "LR": 0.0003,
+   "ENT": 0.001,
+   "PARTIES": 500
+  },
+  {
+   "nom": "muet",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "MUET": 1
+  },
+  {
+   "nom": "muet-g2",
+   "NA": 2,
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "MUET": 1,
+   "GRAINE": 2
+  }
+ ]
+}
