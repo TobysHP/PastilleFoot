@@ -1,11 +1,12 @@
 {
- "nom": "equipe-2",
+ "nom": "equipe-3",
  "minutes": 320,
  "def": "varie",
  "depart": "outils/decision/poids/equipe-1.json",
  "variantes": [
   {
-   "nom": "base",
+   "nom": "deux",
+   "DEUX": 1,
    "NA": "2,3",
    "BETA": 1,
    "KL": 0.02,
@@ -14,7 +15,8 @@
    "PARTIES": 500
   },
   {
-   "nom": "base-g2",
+   "nom": "deux-g2",
+   "DEUX": 1,
    "NA": "2,3",
    "BETA": 1,
    "KL": 0.02,
@@ -24,7 +26,19 @@
    "GRAINE": 2
   },
   {
-   "nom": "seul3",
+   "nom": "deux-g3",
+   "DEUX": 1,
+   "NA": "2,3",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 500,
+   "GRAINE": 3
+  },
+  {
+   "nom": "deux-seul3",
+   "DEUX": 1,
    "NA": "3",
    "BETA": 1,
    "KL": 0.02,
@@ -33,7 +47,8 @@
    "PARTIES": 500
   },
   {
-   "nom": "seul3-g2",
+   "nom": "deux-seul3-g2",
+   "DEUX": 1,
    "NA": "3",
    "BETA": 1,
    "KL": 0.02,
@@ -43,7 +58,8 @@
    "GRAINE": 2
   },
   {
-   "nom": "kl03",
+   "nom": "deux-kl03",
+   "DEUX": 1,
    "NA": "2,3",
    "BETA": 1,
    "KL": 0.03,
@@ -52,7 +68,8 @@
    "PARTIES": 500
   },
   {
-   "nom": "ent003",
+   "nom": "deux-ent003",
+   "DEUX": 1,
    "NA": "2,3",
    "BETA": 1,
    "KL": 0.02,
@@ -61,37 +78,8 @@
    "PARTIES": 500
   },
   {
-   "nom": "dedit005",
-   "NA": "2,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.005
-  },
-  {
-   "nom": "dedit01",
-   "NA": "2,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.01
-  },
-  {
-   "nom": "dedit02",
-   "NA": "2,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.02
-  },
-  {
-   "nom": "muet",
+   "nom": "deux-muet",
+   "DEUX": 1,
    "NA": "2,3",
    "BETA": 1,
    "KL": 0.02,

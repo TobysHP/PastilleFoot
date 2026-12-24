@@ -5,26 +5,29 @@ Récompense, la même pour toute l'équipe : au but, 1 − images/1500 ; sinon 0
 import sys, os, json, time, subprocess, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C)
 ICI = os.path.dirname(os.path.abspath(__file__)); TMP = f'/dev/shm/equipe-{os.getpid()}'; os.makedirs(TMP, exist_ok=True); NS, NT, NO, MT, MO = 22, 20, 13, 4, 6; FIXE = 2 + NS + MT * NT + MO * NO; LONG = FIXE + 7
-D1, D2 = 64, 256
+D1, D2 = 64, 256; DEUX = bool(int(num('DEUX', 0)))   # DEUX=1 : un réseau pour le joueur qui a le ballon, un autre pour ceux qui ne l'ont pas
 class Reseau(nn.Module):
     def __init__(s, valeur=False):
         super().__init__(); s.v = valeur; L = nn.Linear; s.t1, s.t2, s.o1, s.o2 = L(NT, D1), L(D1, D1), L(NO, D1), L(D1, D1); s.h1, s.h2 = L(NS + 2 * D1, D2), L(D2, D2)
+        if DEUX and not valeur: s.b_t1, s.b_t2, s.b_o1, s.b_o2, s.b_h1, s.b_h2 = L(NT, D1), L(D1, D1), L(NO, D1), L(D1, D1), L(NS + 2 * D1, D2), L(D2, D2)
         if valeur: s.val = L(D2, 1)
         else: s.port, s.sans, s.p1, s.p2 = L(D2, 9), L(D2, 9), L(D2 + D1, 64), L(64, 2); [nn.init.normal_(c.weight, 0, 0.01) for c in (s.port, s.sans, s.p2)]
+    def tronc(s, d, b=''):
+        S, T, O, mt, mo, _ = d; h = torch.tanh; c = lambda k: getattr(s, b + k); t = h(c('t2')(h(c('t1')(T)))); o = h(c('o2')(h(c('o1')(O)))); pt = t.masked_fill(~mt[..., None], -9).amax(1); po = o.masked_fill(~mo[..., None], -9).amax(1); return t, h(c('h2')(h(c('h1')(torch.cat([S, pt, po], 1)))))
     def forward(s, d):
-        S, T, O, mt, mo, porteur = d; h = torch.tanh; t = h(s.t2(h(s.t1(T)))); o = h(s.o2(h(s.o1(O)))); pt = t.masked_fill(~mt[..., None], -9).amax(1); po = o.masked_fill(~mo[..., None], -9).amax(1); x = h(s.h2(h(s.h1(torch.cat([S, pt, po], 1)))))
+        T, mt, porteur, h = d[1], d[3], d[5], torch.tanh; t, x = s.tronc(d)
         if s.v: return s.val(x)[:, 0]
-        n = T.shape[1]; ps = s.p2(h(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[..., None], -1e9).flatten(1); a = torch.cat([s.port(x), ps], 1); b = torch.cat([s.sans(x), torch.full_like(ps, -1e9)], 1); return torch.where(porteur[:, None], a, b)
+        n = T.shape[1]; ps = s.p2(h(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[..., None], -1e9).flatten(1); a = torch.cat([s.port(x), ps], 1); b = torch.cat([s.sans(s.tronc(d, 'b_')[1] if DEUX else x), torch.full_like(ps, -1e9)], 1); return torch.where(porteur[:, None], a, b)
 def lit(A):
     A = torch.from_numpy(A); n = len(A); nt, no = A[:, FIXE], A[:, FIXE + 1]; mT, mO = max(1, int(nt.max())), int(no.max()); T = A[:, 2 + NS:2 + NS + MT * NT].view(n, MT, NT)[:, :mT]; O = A[:, 2 + NS + MT * NT:FIXE].view(n, MO, NO)[:, :mO]
     return (A[:, 2:2 + NS], T, O, torch.arange(mT)[None] < nt[:, None], torch.arange(mO)[None] < no[:, None], A[:, 0] > 0.5), A[:, 1].long(), A[:, FIXE + 2], A[:, FIXE + 3]
 prend = lambda d, j: tuple(x[j] for x in d)
-CL = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2']
+CL = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'] + (['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'] if DEUX else [])
 def sauve(P, f): json.dump({k: [[round(float(v), 4) for v in getattr(P, k).weight.detach().numpy().ravel()], [round(float(v), 4) for v in getattr(P, k).bias.detach().numpy()]] for k in CL}, open(f, 'w'))
 def charge(P, f):
     J = json.load(open(f))
     with torch.no_grad():
-        for k in CL: c = getattr(P, k); c.weight.copy_(torch.tensor(J[k][0]).view_as(c.weight)); c.bias.copy_(torch.tensor(J[k][1]))
+        for k in CL: J.setdefault(k, J.get(k[2:]) if k[:2] == 'b_' else None); c = getattr(P, k); c.weight.copy_(torch.tensor(J[k][0]).view_as(c.weight)); c.bias.copy_(torch.tensor(J[k][1]))
 O_ = []
 def ouvriers():
     for _ in range(C): O_.append(subprocess.Popen(['node', ICI + '/equipe.js', 'ouvrier'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))

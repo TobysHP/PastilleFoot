@@ -31,7 +31,8 @@
   // couches : [poids, seuils], tanh. Un codeur par partenaire, un par adversaire (le plus fort de chaque sortie est gardé), puis un tronc et trois sorties : porteur (finir + 8 conduites), sans ballon (sur place + 8 courses), passe à ce partenaire (2 réseaux)
   function couche(c, x, lin) { const [w, b] = c, k = x.length, n = b.length, y = new Float64Array(n); for (let i = 0, o = 0; i < n; i++, o += k) { let v = b[i]; for (let j = 0; j < k; j++) v += w[o + j] * x[j]; y[i] = lin ? v : Math.tanh(v); } return y; }
   const plus = (L, n) => { const y = new Float64Array(n); if (L.length) for (let i = 0; i < n; i++) { let v = -9; for (const e of L) if (e[i] > v) v = e[i]; y[i] = v; } return y; };
-  function preferences(N, u, porteur) { const T = u.T.map((t) => couche(N.t2, couche(N.t1, t))), O = u.O.map((t) => couche(N.o2, couche(N.o1, t))), n = N.t2[1].length, x = new Float64Array(NS + 2 * n); x.set(u.S); x.set(plus(T, n), NS); x.set(plus(O, n), NS + n); const h = couche(N.h2, couche(N.h1, x)); if (!porteur) return couche(N.sans, h, 1);
+  // Deux réseaux séparés si les poids en contiennent deux : avec le ballon (t1…h2), sans le ballon (b_t1…b_h2). Sinon un tronc commun
+  function preferences(M, u, porteur) { const N = !porteur && M.b_h1 ? { t1: M.b_t1, t2: M.b_t2, o1: M.b_o1, o2: M.b_o2, h1: M.b_h1, h2: M.b_h2, sans: M.sans } : M, T = u.T.map((t) => couche(N.t2, couche(N.t1, t))), O = u.O.map((t) => couche(N.o2, couche(N.o1, t))), n = N.t2[1].length, x = new Float64Array(NS + 2 * n); x.set(u.S); x.set(plus(T, n), NS); x.set(plus(O, n), NS + n); const h = couche(N.h2, couche(N.h1, x)); if (!porteur) return couche(N.sans, h, 1);
     const g = couche(N.port, h, 1), z = new Float64Array(9 + 2 * T.length); z.set(g); T.forEach((t, j) => { const y = new Float64Array(h.length + n); y.set(h); y.set(t, h.length); z.set(couche(N.p2, couche(N.p1, y), 1), 9 + 2 * j); }); return z; }
   const meilleur = (z) => { let k = 0; for (let i = 1; i < z.length; i++) if (z[i] > z[k]) k = i; return k; }, tourne = (j) => (8 - j) % 8;
   // option k, dans le repère vu (retourné si s = −1) → l'annonce
@@ -44,8 +45,8 @@
     const pris = J.Q.some((z) => touche(m, z)); J.r = m.phase === 'goal' ? (b.x > 0 ? 1 : -1) : touche(m, J.K) || pris ? -1 : 0; if (J.r < 0) J.par = m.phase === 'goal' ? 'but contre son camp' : pris ? 'pris par un défenseur' : 'arrêt du gardien';
     if (!J.r && H(b.x - me.x, b.y - me.y) > 40) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)); if (n >= 0) { J.c = n; if (o.geste === 'passer') J.passes++; decide(J, choix); } }
     J.t++; if (!J.r && J.t >= 900) J.r = 2; }
-  let NET = null; const CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'];
-  function net() { if (NET || !PF.equipeNet) return NET; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }; NET = { meta: PF.equipeNet.meta }; for (const k of CLES) NET[k] = PF.equipeNet[k].map(lit); return NET; }
+  let NET = null; const CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
+  function net() { if (NET || !PF.equipeNet) return NET; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }; NET = { meta: PF.equipeNet.meta }; for (const k of [...CLES, ...SANS]) if (PF.equipeNet[k]) NET[k] = PF.equipeNet[k].map(lit); return NET; }
   const reseau = (N) => (J, p, u) => meilleur(preferences(N, u, J.c === p));
-  PF.equipe = { cree, pas, vue, preferences, meilleur, reseau, net, CLES, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNet && PF.pressionNet) };
+  PF.equipe = { cree, pas, vue, preferences, meilleur, reseau, net, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNet && PF.pressionNet) };
 })();
