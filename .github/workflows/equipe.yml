@@ -24,7 +24,10 @@ jobs:
           eval "$(node -e "const c=require('./calcul/equipe.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' NOM='+c.nom+' VAR='+v.nom+' DEPART='+(v.DEPART||c.depart)+' DEF='+(c.def||'fonce'))}")"
           export SUIVI=15; D=calcul/resultats/$NOM; mkdir -p $D
           python3 outils/decision/equipe.py joue $DEPART /tmp/s.json | tee /tmp/suivi.txt
-          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for n in 2x1 3x1 3x2; do for d in fonce recule ligne varie; do echo "$n, défenseur : $d"; for x in "1000 9800000" "48 9600000" "48 9600100"; do FORMES=$n DEF=$d node outils/decision/equipe.js mesure /tmp/s.json $x; done; done; done; echo '```'; } > $D/$VAR.md
-          cat $D/$VAR.md; cp /tmp/s.json $D/$VAR.json
-          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "Bilan $NOM $VAR"
-          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
+          depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
+          # les poids et le suivi sont enregistrés tout de suite : si le verdict est coupé, rien n'est perdu
+          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s.json $D/$VAR.json; depose "Poids $NOM $VAR"
+          mkdir -p /tmp/v; for n in 2x1 3x1 3x2; do for d in fonce recule ligne varie; do k=0; for x in "1000 9800000" "48 9600000" "48 9600100"; do k=$((k+1)); echo "FORMES=$n DEF=$d node outils/decision/equipe.js mesure /tmp/s.json $x > /tmp/v/$n-$d-$k"; done; done; done | xargs -P 4 -I{} sh -c '{}'
+          { echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for n in 2x1 3x1 3x2; do for d in fonce recule ligne varie; do echo "$n, défenseur : $d"; cat /tmp/v/$n-$d-1 /tmp/v/$n-$d-2 /tmp/v/$n-$d-3; done; done; echo '```'; } >> $D/$VAR.md
+          cat $D/$VAR.md; depose "Bilan $NOM $VAR"
