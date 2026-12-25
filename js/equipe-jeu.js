@@ -45,8 +45,9 @@
     const pris = J.Q.some((z) => touche(m, z)); J.r = m.phase === 'goal' ? (b.x > 0 ? 1 : -1) : touche(m, J.K) || pris ? -1 : 0; if (J.r < 0) J.par = m.phase === 'goal' ? 'but contre son camp' : pris ? 'pris par un défenseur' : 'arrêt du gardien';
     if (!J.r && H(b.x - me.x, b.y - me.y) > 40) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)); if (n >= 0) { J.c = n; if (o.geste === 'passer') J.passes++; decide(J, choix); } }
     J.t++; if (!J.r && J.t >= 900) J.r = 2; }
-  let NET = null; const CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
-  function net() { if (NET || !PF.equipeNet) return NET; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }; NET = { meta: PF.equipeNet.meta }; for (const k of [...CLES, ...SANS]) if (PF.equipeNet[k]) NET[k] = PF.equipeNet[k].map(lit); return NET; }
+  const NET = [], CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
+  // la version numéro i des poids du labo (js/equipe-poids.js)
+  function net(i = 0) { if (NET[i] || !PF.equipeNets) return NET[i]; const E = PF.equipeNets[i], lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }, N = { meta: E.meta }; for (const k of [...CLES, ...SANS]) if (E[k]) N[k] = E[k].map(lit); return NET[i] = N; }
   const reseau = (N) => (J, p, u) => meilleur(preferences(N, u, J.c === p));
-  PF.equipe = { cree, pas, vue, preferences, meilleur, reseau, net, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNet && PF.pressionNet) };
+  PF.equipe = { cree, pas, vue, preferences, meilleur, reseau, net, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
 })();
