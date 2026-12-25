@@ -1,123 +1,125 @@
 {
- "nom": "equipe-4",
+ "nom": "equipe-5",
  "minutes": 320,
  "def": "varie",
- "depart": "outils/decision/poids/equipe-3.json",
+ "depart": "outils/decision/poids/equipe-4-cout.json",
  "variantes": [
   {
-   "nom": "libre",
+   "nom": "cout",
    "DEUX": 1,
-   "NA": "2,3,3",
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
    "BETA": 1,
    "KL": 0.02,
    "LR": 0.0002,
    "ENT": 0.001,
-   "PARTIES": 500
+   "PARTIES": 800,
+   "DEDIT": 0.01
   },
   {
-   "nom": "libre-g2",
+   "nom": "cout-g2",
    "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "GRAINE": 2
-  },
-  {
-   "nom": "libre-ent003",
-   "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.003,
-   "PARTIES": 500
-  },
-  {
-   "nom": "libre-p800",
-   "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 800
-  },
-  {
-   "nom": "cout01",
-   "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.01,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
-  },
-  {
-   "nom": "cout01-g2",
-   "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.01,
-   "GRAINE": 2,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
-  },
-  {
-   "nom": "cout01-ent003",
-   "DEUX": 1,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.003,
-   "PARTIES": 500,
-   "DEDIT": 0.01,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
-  },
-  {
-   "nom": "cout01-p800",
-   "DEUX": 1,
-   "NA": "2,3,3",
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
    "BETA": 1,
    "KL": 0.02,
    "LR": 0.0002,
    "ENT": 0.001,
    "PARTIES": 800,
    "DEDIT": 0.01,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
+   "GRAINE": 2
   },
   {
-   "nom": "cout01-un",
-   "DEUX": 0,
-   "NA": "2,3,3",
-   "BETA": 1,
-   "KL": 0.02,
-   "LR": 0.0002,
-   "ENT": 0.001,
-   "PARTIES": 500,
-   "DEDIT": 0.01,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
-  },
-  {
-   "nom": "cout01-muet",
+   "nom": "cout-g3",
    "DEUX": 1,
-   "NA": "2,3,3",
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800,
+   "DEDIT": 0.01,
+   "GRAINE": 3
+  },
+  {
+   "nom": "cout-ent003",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 800,
+   "DEDIT": 0.01
+  },
+  {
+   "nom": "cout-p500",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
    "BETA": 1,
    "KL": 0.02,
    "LR": 0.0002,
    "ENT": 0.001,
    "PARTIES": 500,
+   "DEDIT": 0.01
+  },
+  {
+   "nom": "cout-kl03",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.03,
+   "LR": 0.0003,
+   "ENT": 0.001,
+   "PARTIES": 800,
+   "DEDIT": 0.01
+  },
+  {
+   "nom": "cout-muet",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800,
    "DEDIT": 0.01,
-   "MUET": 1,
-   "DEPART": "outils/decision/poids/equipe-2-dedit.json"
+   "MUET": 1
+  },
+  {
+   "nom": "libre",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800,
+   "DEDIT": 0,
+   "DEPART": "outils/decision/poids/equipe-4-libre.json"
+  },
+  {
+   "nom": "libre-g2",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.001,
+   "PARTIES": 800,
+   "DEDIT": 0,
+   "GRAINE": 2,
+   "DEPART": "outils/decision/poids/equipe-4-libre.json"
+  },
+  {
+   "nom": "libre-ent003",
+   "DEUX": 1,
+   "FORMES": "3x2,3x2,3x1,3x2,2x1",
+   "BETA": 1,
+   "KL": 0.02,
+   "LR": 0.0002,
+   "ENT": 0.003,
+   "PARTIES": 800,
+   "DEDIT": 0,
+   "DEPART": "outils/decision/poids/equipe-4-libre.json"
   }
  ]
 }
