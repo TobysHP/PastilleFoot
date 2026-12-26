@@ -1,131 +1,65 @@
 {
- "nom": "equipe-9",
- "minutes": 60,
- "suivi": 5,
+ "nom": "equipe-10",
+ "minutes": 170,
+ "suivi": 15,
  "def": "varie",
- "depart": "outils/decision/poids/equipe-4-cout.json",
+ "depart": "outils/decision/poids/equipe-9.json",
  "variantes": [
   {
    "nom": "base",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.01
   },
   {
    "nom": "base-g2",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "GRAINE": 2,
-   "FORMES": "3x2,3x2,3x1,2x1"
-  },
-  {
-   "nom": "lr4-ep2",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0004,
-   "EPOQUES": 2,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
-  },
-  {
-   "nom": "p8000-ep2",
-   "PARTIES": 8000,
-   "LOT": 4096,
-   "LR": 0.0003,
-   "EPOQUES": 2,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
-  },
-  {
-   "nom": "p2000",
-   "PARTIES": 2000,
-   "LOT": 2048,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
-  },
-  {
-   "nom": "ent003",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.003,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
-  },
-  {
-   "nom": "ent01",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
    "ENT": 0.01,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
+   "GRAINE": 2
   },
   {
-   "nom": "sans-choc",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0,
-   "FORMES": "3x2,3x2,3x1,2x1"
+   "nom": "base-g3",
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.01,
+   "GRAINE": 3
   },
   {
-   "nom": "avis-gratuit",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0,
-   "CHOC": 0.01,
-   "FORMES": "3x2,3x2,3x1,2x1"
+   "nom": "ent02",
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.02
+  },
+  {
+   "nom": "ent005",
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.005
+  },
+  {
+   "nom": "lr3",
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.01,
+   "LR": 0.0003
+  },
+  {
+   "nom": "choc02",
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.01,
+   "CHOC": 0.02
+  },
+  {
+   "nom": "sans3x3",
+   "FORMES": "3x2,3x2,3x1,2x1",
+   "ENT": 0.01
+  },
+  {
+   "nom": "grand",
+   "FORMES": "4x3,3x3,3x2,3x1,2x1",
+   "ENT": 0.01
   },
   {
    "nom": "muet",
-   "PARTIES": 4000,
-   "LOT": 4096,
-   "LR": 0.0002,
-   "EPOQUES": 4,
-   "KL": 0.02,
-   "ENT": 0.001,
-   "DEDIT": 0.01,
-   "CHOC": 0.01,
+   "FORMES": "3x3,3x2,3x2,3x1,2x1",
+   "ENT": 0.01,
    "MUET": 1,
-   "FORMES": "3x2,3x2,3x1,2x1"
+   "DEPART": "calcul/resultats/equipe-9/muet.json"
   }
  ]
 }

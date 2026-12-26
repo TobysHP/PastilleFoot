@@ -30,6 +30,6 @@ jobs:
           depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
           # les poids et le suivi sont enregistrés tout de suite : si le verdict est coupé, rien n'est perdu
           { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s.json $D/$VAR.json; depose "Poids $NOM $VAR"
-          mkdir -p /tmp/v; for n in 2x1 3x1 3x2; do for d in fonce recule ligne varie; do k=0; for x in "1000 9800000" "48 9600000" "48 9600100"; do k=$((k+1)); echo "FORMES=$n DEF=$d node outils/decision/equipe.js mesure /tmp/s.json $x > /tmp/v/$n-$d-$k"; done; done; done | xargs -P 4 -I{} sh -c '{}'
-          { echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for n in 2x1 3x1 3x2; do for d in fonce recule ligne varie; do echo "$n, défenseur : $d"; cat /tmp/v/$n-$d-1 /tmp/v/$n-$d-2 /tmp/v/$n-$d-3; done; done; echo '```'; } >> $D/$VAR.md
+          mkdir -p /tmp/v; for n in 2x1 3x1 3x2 3x3; do for d in fonce recule ligne varie; do k=0; for x in "1000 9800000" "48 9600000" "48 9600100"; do k=$((k+1)); echo "FORMES=$n DEF=$d node outils/decision/equipe.js mesure /tmp/s.json $x > /tmp/v/$n-$d-$k"; done; done; done | xargs -P 4 -I{} sh -c '{}'
+          { echo "1 000 situations neuves, puis les 96 de référence :"; echo '```'; for n in 2x1 3x1 3x2 3x3; do for d in fonce recule ligne varie; do echo "$n, défenseur : $d"; cat /tmp/v/$n-$d-1 /tmp/v/$n-$d-2 /tmp/v/$n-$d-3; done; done; echo '```'; } >> $D/$VAR.md
           cat $D/$VAR.md; depose "Bilan $NOM $VAR"
