@@ -62,9 +62,12 @@
     if (J.libre) { if (!J.r) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)), l = me ? H(b.x - me.x, b.y - me.y) : 1e9; if (n >= 0 && (c < 0 || l > 40)) { if (n !== J.de && (c < 0 || o.geste === 'passer')) J.passes++; J.c = n; J.vers = J.de = -1; tous(); } else if (me && ((o.geste === 'passer' && l > 40) || l > 100)) { J.de = c; J.vers = o.geste === 'passer' ? o.a : -1; J.c = -1; tous(); } } }
     else if (!J.r && H(b.x - me.x, b.y - me.y) > 40) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)); if (n >= 0) { J.c = n; if (o.geste === 'passer') J.passes++; tous(); } }
     J.t++; if (!J.r && J.t >= 900) J.r = 2; }
-  const NET = [], CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
+  const NET = [], NETQ = [], CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
   // la version numéro i des poids du labo (js/equipe-poids.js)
-  function net(i = 0) { if (NET[i] || !PF.equipeNets) return NET[i]; const E = PF.equipeNets[i], lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }, N = { meta: E.meta }; for (const k of [...CLES, ...SANS]) if (E[k]) N[k] = E[k].map(lit); return NET[i] = N; }
+  function net(i = 0) { return NET[i] = NET[i] || ouvre((PF.equipeNets || [])[i]); }
+  // la défense apprise numéro i (js/defense-poids.js)
+  function netQ(i = 0) { return NETQ[i] = NETQ[i] || ouvre((PF.defenseNets || [])[i]); }
+  function ouvre(E) { if (!E) return undefined; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }, N = { meta: E.meta }; for (const k of [...CLES, ...SANS]) if (E[k]) N[k] = E[k].map(lit); return N; }
   const reseau = (N) => (J, p, u) => meilleur(preferences(N, u, J.c === p)), reseauQ = (N) => (J, p, u) => meilleur(preferences(N, u, false));
-  PF.equipe = { cree, pas, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
+  PF.equipe = { cree, pas, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, netQ, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
 })();
