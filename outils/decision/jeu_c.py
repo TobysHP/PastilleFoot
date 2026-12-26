@@ -33,6 +33,16 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B = {c: sum(getattr(b, c) for b, _ in R) for c in CHAMPS}; return B, [a for _, a in R] if garde else None
+    def professeur(s, e, r, g0, n):
+        """plafond : à chaque décision, toutes les options sont simulées jusqu'au bout (il connaît d'avance les défenseurs)"""
+        s.L.jeu_prof.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.POINTER(Bilan)]; s.L.jeu_prof.restype = ct.c_int64
+        def un(g): b = Bilan(); k = s.L.jeu_prof(e, ct.byref(r), g, min(4, g0 + n - g), ct.byref(b)); return b, k
+        R = list(s.pool.map(un, range(g0, g0 + n, 4))); B = {c: sum(getattr(b, c) for b, _ in R) for c in CHAMPS}; B['essais'] = sum(k for _, k in R); return B
+    def juste(s, e, r, g0, n, m=6, sigma=3.):
+        """plafond honnête : comme le professeur, mais chaque option est jugée sur m suites légèrement décalées"""
+        s.L.jeu_juste.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.c_int, ct.c_double, ct.POINTER(Bilan)]; s.L.jeu_juste.restype = ct.c_int64
+        def un(g): b = Bilan(); k = s.L.jeu_juste(e, ct.byref(r), g, 1, m, sigma, ct.byref(b)); return b, k
+        R = list(s.pool.map(un, range(g0, g0 + n))); B = {c: sum(getattr(b, c) for b, _ in R) for c in CHAMPS}; B['essais'] = sum(k for _, k in R); return B
     def trace(s, e, r, g): t = np.empty((900, 32)); k = s.L.jeu_trace(e, ct.byref(r), g, t.ctypes.data_as(ct.POINTER(ct.c_double)), 900); return t[:k]
 def lit(f): return json.load(open(f))
 def phrase(b): n = max(1, b['parties']); return f"{100 * b['buts'] / n:.1f} % seul · {b['passes'] / n:.2f} passes · hors temps {100 * b['temps'] / n:.1f} % · demi-tours {100 * b['demi'] / max(1, b['courses']):.1f} % · parties avec contact {100 * b['avecContact'] / n:.0f} % · {b['img'] / max(1, b['buts']):.0f} images"

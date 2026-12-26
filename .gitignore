@@ -1,5 +1,6 @@
-calcul/out/
-outils/tmp/
-node_modules/
 *.avant-*
+__pycache__/
 calcul/data/
+calcul/out/
+node_modules/
+outils/tmp/
