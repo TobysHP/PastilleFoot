@@ -17,7 +17,9 @@
     "TEMPS": "0.03",
     "GK_DEPART": "1",
     "ENT": "0.005",
-    "GRAINE": "701"
+    "GRAINE": "701",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128"
    }
   },
   {
@@ -34,7 +36,9 @@
     "TEMPS": "0.03",
     "GK_DEPART": "1",
     "ENT": "0.005",
-    "GRAINE": "702"
+    "GRAINE": "702",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128"
    }
   },
   {
@@ -51,7 +55,9 @@
     "TEMPS": "0.03",
     "GK_DEPART": "1",
     "ENT": "0.002",
-    "GRAINE": "703"
+    "GRAINE": "703",
+    "COUCHES": "128,128",
+    "COUCHES_V": "128,128"
    }
   }
  ]
