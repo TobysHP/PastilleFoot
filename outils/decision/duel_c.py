@@ -45,7 +45,7 @@ def main():
         t1 = time.time(); qui = QUI if len(QUI) == 1 or reussite is None else 'a' if reussite < BAS else 'd' if reussite > HAUT else 'ad'; seuls[qui] += 1; ea, ed = (a.enC() if 'a' in QUI else a0), (d.enC() if 'd' in QUI else d0); LA, LD = [], []; n1 = int(N * (1 - ANC - (ECR if 'a' in qui else 0))); vieux = lambda P: P[int(rng.integers(max(0, len(P) - 20), len(P)))] if rng.random() < 0.8 else P[int(rng.integers(len(P)))]
         def joue(x, y, n, garde):
             nonlocal g
-            b, L = J.joue(x, regle(F, D=y, garde=garde, **cout), g, n, garde=True); g += n; A = np.concatenate(L); q = A[:, FIXE + 4] >= 5
+            b, L = J.joue(x, regle(F, D=y, garde=garde, **cout), g, n, garde=True); g += n; A = np.concatenate(L); q = A[:, 0] > 1.5
             if garde < 2: LA.append(A[~q])
             if garde > 0: LD.append(A[q])
             return b['buts'] / b['parties']

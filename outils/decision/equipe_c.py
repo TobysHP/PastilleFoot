@@ -4,7 +4,7 @@ MINUTES ; PARTIES (par tour, en tout) ; FORMES=3x2,3x1,2x1 ; DEF=varie ; LIBRE, 
 Le suivi se mesure en C ; le verdict, toujours avec le code du labo (equipe.js mesure)."""
 import sys, os, json, time, ctypes as ct, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import Jeu, CLES, SANS, phrase
-E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C); NS, NT, NO, MT, MO = 22, 20, 13, 4, 6; FIXE = 2 + NS + MT * NT + MO * NO; D1, D2 = int(num('D1', 64)), int(num('D2', 256)); LIBRE, DEUX, MUET = (bool(int(num(k, d))) for k, d in (('LIBRE', 1), ('DEUX', 1), ('MUET', 0))); SO = 10 if LIBRE else 9
+E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C); NS, NT, NO, MT, MO = 22, 20, 13, 5, 6; FIXE = 2 + NS + MT * NT + MO * NO; D1, D2 = int(num('D1', 64)), int(num('D2', 256)); LIBRE, DEUX, MUET = (bool(int(num(k, d))) for k, d in (('LIBRE', 1), ('DEUX', 1), ('MUET', 0))); SO = 10 if LIBRE else 9
 class Tronc(nn.Module):
     def __init__(s): super().__init__(); L = nn.Linear; s.t1, s.t2, s.o1, s.o2, s.h1, s.h2 = L(NT, D1), L(D1, D1), L(NO, D1), L(D1, D1), L(NS + 2 * D1, D2), L(D2, D2)
     def forward(s, S, T, O, mt, mo): h = torch.tanh; t = h(s.t2(h(s.t1(T)))); o = h(s.o2(h(s.o1(O)))); return t, h(s.h2(h(s.h1(torch.cat([S, t.masked_fill(~mt[..., None], -9).amax(1) * mt.any(1)[:, None], o.masked_fill(~mo[..., None], -9).amax(1)], 1)))))   # sans partenaire : zéros, comme dans le labo
@@ -31,7 +31,7 @@ def charge(P, f):
         for k, c in couches(P).items(): w, b = J[k] if k in J else J[k[2:]]; c.weight.copy_(torch.tensor(w).view_as(c.weight)); c.bias.copy_(torch.tensor(b))
 poids = lambda P: {k: (c.weight.detach().numpy(), c.bias.detach().numpy()) for k, c in couches(P).items()}
 def sauve(P, f): json.dump({k: [[round(float(v), 4) for v in w.ravel()], [round(float(v), 4) for v in b]] for k, (w, b) in poids(P).items()}, open(f + '.tmp', 'w')); os.replace(f + '.tmp', f)
-def lit(A): n = len(A); nt, no = A[:, FIXE], A[:, FIXE + 1]; mT, mO = max(1, int(nt.max())), int(no.max()); return (A[:, 2:2 + NS], A[:, 2 + NS:2 + NS + MT * NT].reshape(n, MT, NT)[:, :mT], A[:, 2 + NS + MT * NT:FIXE].reshape(n, MO, NO)[:, :mO], torch.arange(mT)[None] < nt[:, None], torch.arange(mO)[None] < no[:, None], A[:, 0] > 0.5), A[:, 1].long()
+def lit(A): n = len(A); nt, no = A[:, FIXE], A[:, FIXE + 1]; mT, mO = max(1, int(nt.max())), int(no.max()); return (A[:, 2:2 + NS], A[:, 2 + NS:2 + NS + MT * NT].reshape(n, MT, NT)[:, :mT], A[:, 2 + NS + MT * NT:FIXE].reshape(n, MO, NO)[:, :mO], torch.arange(mT)[None] < nt[:, None], torch.arange(mO)[None] < no[:, None], (A[:, 0] > 0.5) & (A[:, 0] < 1.5)), A[:, 1].long()
 prend = lambda d, j: tuple(x[j] for x in d)
 def main():
     J = Jeu(niveau=int(num('NIVEAU', 100)), coeurs=C); FORMES, DEF = E.get('FORMES', '3x2,3x1,2x1'), E.get('DEF', 'varie'); P, V = Reseau(), Valeur(); charge(P, sys.argv[1]); B = num('BETA', 1)

@@ -5,6 +5,10 @@ ICI = os.path.dirname(os.path.abspath(__file__)); CLES = ['t1', 't2', 'o1', 'o2'
 class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double), ('tirageq', ct.c_int), ('vite', ct.c_double), ('rate', ct.c_double)]
 CHAMPS = ['parties', 'buts', 'perdus', 'arrets', 'temps', 'passes', 'avecPasse', 'img', 'demi', 'courses', 'contacts', 'avecContact', 'lignes', 'trop', 'coursesq', 'demiq', 'contactsq', 'avecContactq']
 class Bilan(ct.Structure): _fields_ = [(c, ct.c_int64) for c in CHAMPS]
+class ReglagesM(ct.Structure): _fields_ = [('n', ct.c_int), ('duree', ct.c_int), ('entier', ct.c_int), ('muet', ct.c_int), ('muetq', ct.c_int), ('tire', ct.c_int * 2), ('garde', ct.c_int * 2), ('hasard', ct.c_double), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('but', ct.c_double)]
+CHAMPSM = [('parties', 1), ('images', 1), ('buts', 2), ('victoires', 2), ('nuls', 1), ('passes', 2), ('pertes', 2), ('contacts', 2), ('possession', 1), ('demi', 1), ('courses', 1), ('demiq', 1), ('coursesq', 1), ('lignes', 1), ('trop', 1)]
+class BilanM(ct.Structure): _fields_ = [(c, ct.c_int64 if k == 1 else ct.c_int64 * 2) for c, k in CHAMPSM]
+class Cerveaux(ct.Structure): _fields_ = [('E', ct.c_void_p * 2), ('D', ct.c_void_p * 2)]
 class Jeu:
     def __init__(s, exact=False, niveau=100, coeurs=None):
         d = tempfile.mkdtemp(prefix='jeu-'); so = d + '/jeu.so'; opt = ['-O2', '-DEXACT', '-ffp-contract=off'] if exact else ['-O3', '-march=native']; subprocess.check_call(['gcc', *opt, '-shared', '-fPIC', '-o', so, ICI + '/jeu.c', '-lm'])
@@ -50,6 +54,27 @@ class Jeu:
         s.L.jeu_juste.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.c_int, ct.c_double, ct.POINTER(Bilan)]; s.L.jeu_juste.restype = ct.c_int64
         def un(g): b = Bilan(); k = s.L.jeu_juste(e, ct.byref(r), g, 1, m, sigma, ct.byref(b)); return b, k
         R = list(s.pool.map(un, range(g0, g0 + n))); B = {c: sum(getattr(b, c) for b, _ in R) for c in CHAMPS}; B['essais'] = sum(k for _, k in R); return B
+    # ---------- le match (js/match-jeu.js) : deux équipes, chacune (attaque, défense)
+    def reglages_match(s, n=3, duree=7200, entier=True, tire=(0, 0), garde=(1, 1), hasard=0.8, dedit=0., choc=0., but=1., muet=False, muetq=False):
+        r = ReglagesM(); r.n, r.duree, r.entier, r.muet, r.muetq, r.hasard, r.dedit, r.choc, r.acc, r.kick, r.but = n, duree, int(entier), int(muet), int(muetq), hasard, dedit, choc, s.acc, s.kick, but
+        for e in (0, 1): r.tire[e], r.garde[e] = int(tire[e]), int(garde[e])
+        return r
+    def match(s, A, B, r, g0, n, garde=False, paquet=None):
+        """n matchs (ou parties, si entier=False) entre l'équipe A et l'équipe B, chacune (attaque, défense). Renvoie le bilan (listes : une valeur par équipe) et, si garde, les choix"""
+        L_ = s.L; L_.match_joue.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(BilanM)]; L_.match_joue.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; q = paquet or max(1, -(-n // (s.C * 4))); L = [(g0 + i, min(q, n - i)) for i in range(0, n, q)]
+        def un(z):
+            b = BilanM()
+            if not garde: L_.match_joue(ct.byref(C), ct.byref(r), z[0], z[1], None, 0, ct.byref(b)); return b, None
+            m = z[1] * 1000
+            while True:
+                t = np.empty((m, s.LONG), np.float32); k = L_.match_joue(ct.byref(C), ct.byref(r), z[0], z[1], t.ctypes.data, m, ct.byref(b))
+                if k >= 0: return b, t[:k].copy()
+                m *= 2
+        R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
+    def trace_match(s, A, B, r, g, hasard):
+        s.L.match_trace.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.POINTER(ct.c_double)]; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; t = np.empty((r.duree, 32)); k = s.L.match_trace(ct.byref(C), ct.byref(r), g, int(hasard), t.ctypes.data_as(ct.POINTER(ct.c_double))); return t[:k]
     def trace(s, e, r, g): t = np.empty((900, 32)); k = s.L.jeu_trace(e, ct.byref(r), g, t.ctypes.data_as(ct.POINTER(ct.c_double)), 900); return t[:k]
 def lit(f): return json.load(open(f))
 def phrase(b): n = max(1, b['parties']); return f"{100 * b['buts'] / n:.1f} % seul · {b['passes'] / n:.2f} passes · hors temps {100 * b['temps'] / n:.1f} % · demi-tours {100 * b['demi'] / max(1, b['courses']):.1f} % · parties avec contact {100 * b['avecContact'] / n:.0f} % · {b['img'] / max(1, b['buts']):.0f} images"
+
+def phrase_match(b, noms=('A', 'B')): n = max(1, b['parties']); mi = b['images'] / 3600; return f"{noms[0]} {b['victoires'][0]} victoires, {noms[1]} {b['victoires'][1]}, nuls {b['nuls']} · buts par match {b['buts'][0] / n:.2f} à {b['buts'][1] / n:.2f} · passes par minute {sum(b['passes']) / mi:.1f} · pertes par minute {sum(b['pertes']) / mi:.1f} · possession de {noms[0]} {100 * b['possession'] / max(1, b['images']):.0f} % · contacts par minute {sum(b['contacts']) / mi:.1f} · demi-tours {100 * b['demi'] / max(1, b['courses']):.1f} % et {100 * b['demiq'] / max(1, b['coursesq']):.1f} %"
