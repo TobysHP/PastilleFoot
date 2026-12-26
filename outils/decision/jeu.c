@@ -1,0 +1,218 @@
+/* Copie en C du jeu en équipe, réservée à l'entraînement (26 décembre 2026) : environ vingt fois plus rapide que le JavaScript du labo.
+   Reprend, ligne pour ligne : js/engine.js (jeu aux cinq touches), js/gardien.js, js/conduite-reseau.js, js/passe-reseau.js, js/finition-reseau.js et js/equipe-jeu.js.
+   Le labo reste la référence : tout verdict se mesure avec outils/decision/equipe.js. Toute modification du jeu se fait d'abord en JavaScript, puis ici, puis passe le contrôle outils/decision/pareil-c.py
+   (compilé avec -DEXACT, ce fichier calcule en double, dans le même ordre que le JavaScript, et doit rejouer les mêmes parties).
+   gcc -O3 -march=native -shared -fPIC -o jeu.so jeu.c -lm            (rapide : réseaux en simple précision, AVX2) */
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#ifdef EXACT
+typedef double R;
+#define HYP hypot
+#else
+#include <immintrin.h>
+typedef float R;
+static inline double HYP(double a, double b) { return sqrt(a * a + b * b); }
+#endif
+#define FW 760.0
+#define FH 340.0
+#define GY 90.0
+#define GD 44.0
+#define PR 15.0
+#define BR 10.0
+#define POST 8.0
+#define PDAMP 0.96
+#define BDAMP 0.99
+#define KDIST 4.0
+#define PMARGIN 32.0
+#define LIM (PR + BR + 0.6)
+#define PAS 15
+#define NS 22
+#define NT 20
+#define NO 13
+#define MT 4
+#define MO 6
+#define FIXE (2 + NS + MT * NT + MO * NO)
+#define LONG (FIXE + 7)
+#define MAXA 5
+#define MAXD 5
+#define MAXLIG 700
+static inline double mx(double a, double b) { return a > b ? a : b; }
+static inline double mn(double a, double b) { return a < b ? a : b; }
+static inline double borne(double x, double k) { return x > k ? k : x < -k ? -k : x; }
+
+/* ---------- réseaux ---------- */
+typedef struct { int n, k, K; R *w, *b; } Couche;
+static void *alloue(size_t o) { void *p = NULL; if (posix_memalign(&p, 64, (o + 63) / 64 * 64 + 64)) abort(); memset(p, 0, (o + 63) / 64 * 64 + 64); return p; }
+#define HAUT8(n) (((n) + 7) / 8 * 8)
+static Couche couche_de(const double *w, const double *b, int n, int k) { Couche c = { n, k, HAUT8(k), NULL, NULL }; c.w = alloue(sizeof(R) * HAUT8(n) * c.K); c.b = alloue(sizeof(R) * HAUT8(n)); for (int i = 0; i < n; i++) { for (int j = 0; j < k; j++) c.w[(size_t)i * c.K + j] = (R)w[(size_t)i * k + j]; c.b[i] = (R)b[i]; } return c; }
+static void libere(Couche *c) { free(c->w); free(c->b); c->w = c->b = NULL; }
+enum { LIN, TANH, SIG };
+#ifdef EXACT
+static void av(const Couche *c, const R *x, R *y, int act) { for (int i = 0; i < c->n; i++) { double v = c->b[i]; const R *w = c->w + (size_t)i * c->K; for (int j = 0; j < c->k; j++) v += w[j] * x[j]; y[i] = act == TANH ? tanh(v) : act == SIG ? 1 / (1 + exp(-v)) : v; } }
+#else
+static inline __m256 vexp(__m256 x) { x = _mm256_min_ps(_mm256_max_ps(x, _mm256_set1_ps(-87.f)), _mm256_set1_ps(87.f)); __m256 n = _mm256_round_ps(_mm256_mul_ps(x, _mm256_set1_ps(1.44269504088896341f)), _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC), r = _mm256_fnmadd_ps(n, _mm256_set1_ps(0.693359375f), x); r = _mm256_fnmadd_ps(n, _mm256_set1_ps(-2.12194440e-4f), r);
+  __m256 p = _mm256_set1_ps(1.9875691500E-4f); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(1.3981999507E-3f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(8.3334519073E-3f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(4.1665795894E-2f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(1.6666665459E-1f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(5.0000001201E-1f));
+  p = _mm256_fmadd_ps(_mm256_mul_ps(p, r), r, _mm256_add_ps(r, _mm256_set1_ps(1.f))); __m256i e = _mm256_slli_epi32(_mm256_add_epi32(_mm256_cvtps_epi32(n), _mm256_set1_epi32(127)), 23); return _mm256_mul_ps(p, _mm256_castsi256_ps(e)); }
+/* huit lignes à la fois ; x complété par des zéros jusqu'à un multiple de 8, y de même */
+static void av(const Couche *c, const R *x, R *y, int act) { const int K = c->K; const __m256 un = _mm256_set1_ps(1.f), deux = _mm256_set1_ps(2.f);
+  for (int i = 0; i < c->n; i += 8) { const float *w = c->w + (size_t)i * K; __m256 a0 = _mm256_setzero_ps(), a1 = a0, a2 = a0, a3 = a0, a4 = a0, a5 = a0, a6 = a0, a7 = a0;
+    for (int j = 0; j < K; j += 8) { const __m256 v = _mm256_load_ps(x + j); a0 = _mm256_fmadd_ps(_mm256_load_ps(w + j), v, a0); a1 = _mm256_fmadd_ps(_mm256_load_ps(w + K + j), v, a1); a2 = _mm256_fmadd_ps(_mm256_load_ps(w + 2 * K + j), v, a2); a3 = _mm256_fmadd_ps(_mm256_load_ps(w + 3 * K + j), v, a3);
+      a4 = _mm256_fmadd_ps(_mm256_load_ps(w + 4 * K + j), v, a4); a5 = _mm256_fmadd_ps(_mm256_load_ps(w + 5 * K + j), v, a5); a6 = _mm256_fmadd_ps(_mm256_load_ps(w + 6 * K + j), v, a6); a7 = _mm256_fmadd_ps(_mm256_load_ps(w + 7 * K + j), v, a7); }
+    __m256 u0 = _mm256_hadd_ps(_mm256_hadd_ps(a0, a1), _mm256_hadd_ps(a2, a3)), u1 = _mm256_hadd_ps(_mm256_hadd_ps(a4, a5), _mm256_hadd_ps(a6, a7)); __m256 s = _mm256_add_ps(_mm256_add_ps(_mm256_permute2f128_ps(u0, u1, 0x20), _mm256_permute2f128_ps(u0, u1, 0x31)), _mm256_load_ps(c->b + i));
+    if (act == TANH) s = _mm256_sub_ps(un, _mm256_div_ps(deux, _mm256_add_ps(vexp(_mm256_mul_ps(deux, s)), un))); else if (act == SIG) s = _mm256_div_ps(un, _mm256_add_ps(un, vexp(_mm256_sub_ps(_mm256_setzero_ps(), s)))); _mm256_store_ps(y + i, s); } }
+#endif
+#define TAMPON(nom, n) R nom[HAUT8(n)] __attribute__((aligned(64))) = { 0 }
+typedef struct { int L; Couche c[4]; } Geste;
+static Geste GESTES[4];   /* conduite, passe, passe sous pression, finition */
+enum { G_CONDUITE, G_PASSE, G_PRESSION, G_FINITION };
+/* tailles puis poids (par neurone : ses poids, puis son biais), comme dans les fichiers -poids.js du labo */
+void jeu_geste(int q, int nt, const int *T, const double *th) { Geste *g = &GESTES[q]; for (int l = 0; l < g->L; l++) libere(&g->c[l]); g->L = nt - 1; for (int l = 0; l < g->L; l++) { const int n = T[l + 1], k = T[l]; double *w = malloc(sizeof(double) * n * k), *b = malloc(sizeof(double) * n); for (int i = 0; i < n; i++) { memcpy(w + (size_t)i * k, th, sizeof(double) * k); b[i] = th[k]; th += k + 1; } g->c[l] = couche_de(w, b, n, k); free(w); free(b); } }
+static void geste(const Geste *g, R *x, R *o) { TAMPON(a, 512); TAMPON(b, 512); const R *e = x; for (int l = 0; l < g->L; l++) { R *s = l == g->L - 1 ? o : l & 1 ? b : a; av(&g->c[l], e, s, l == g->L - 1 ? SIG : TANH); e = s; } }
+
+/* ---------- le hasard du labo ---------- */
+typedef struct { uint32_t a; } Alea;
+static inline Alea mul(int64_t g) { Alea s = { (uint32_t)(uint64_t)g }; return s; }
+static inline double alea(Alea *s) { s->a += 0x6D2B79F5u; uint32_t t = (s->a ^ (s->a >> 15)) * (1u | s->a); t = (t + (t ^ (t >> 7)) * (61u | t)) ^ t; return (double)(t ^ (t >> 14)) / 4294967296.0; }
+
+/* ---------- le moteur ---------- */
+typedef struct { double x, y, vx, vy, acc, kick; int lock; } Jr;
+typedef struct { double x, y, vx, vy; } Bl;
+typedef struct { double x, y; } Pt;
+static double KT[152], C8[8], S8[8]; static int pret = 0;
+static void prepare(void) { if (pret) return; for (int t = 0; t < 152; t++) KT[t] = (1 - pow(BDAMP, t)) / (1 - BDAMP); for (int j = 0; j < 8; j++) { C8[j] = cos(j * M_PI / 4); S8[j] = sin(j * M_PI / 4); } pret = 1; }
+static inline double c01(double x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
+static inline void choc(double *ax, double *ay, double *avx, double *avy, double ra, double ia, double *bx, double *by, double *bvx, double *bvy, double rb, double ib, double bounce) {
+  const double dx = *ax - *bx, dy = *ay - *by, rs = ra + rb;
+#ifndef EXACT
+  if (dx * dx + dy * dy >= rs * rs) return;
+#endif
+  const double d = HYP(dx, dy); if (d >= rs || d == 0) return; const double nx = dx / d, ny = dy / d, s = ia + ib, ov = rs - d;
+  *ax += nx * ov * ia / s; *ay += ny * ov * ia / s; *bx -= nx * ov * ib / s; *by -= ny * ov * ib / s;
+  const double vn = (*avx - *bvx) * nx + (*avy - *bvy) * ny; if (vn < 0) { const double j = -(1 + bounce) * vn / s; *avx += nx * j * ia; *avy += ny * j * ia; *bvx -= nx * j * ib; *bvy -= ny * j * ib; } }
+/* une image ; renvoie 1 si but à droite, −1 si but à gauche, 0 sinon */
+static int etape(Jr *P, int n, Bl *b, double T[][5]) {
+  for (int i = 0; i < n; i++) { Jr *p = &P[i]; const double *t = T[i], f = c01(t[4]); const int k = f >= 0.1; const double a = k ? p->acc * 0.7 : p->acc, dx = c01(t[3]) - c01(t[2]), dy = c01(t[1]) - c01(t[0]), l = HYP(dx, dy);
+    if (l > 1e-9) { const double X = l < 1 ? l : 1, ux = dx / l, uy = dy / l, add = mx(0, mn(a, X * a / (1 - PDAMP) - (p->vx * ux + p->vy * uy))); p->vx += ux * add; p->vy += uy * add; }
+    if (!k) p->lock = 0;
+    if (k && !p->lock) { const double d = HYP(b->x - p->x, b->y - p->y); if (d - PR - BR < KDIST && d > 0) { const double pw = f * p->kick; b->vx += (b->x - p->x) / d * pw; b->vy += (b->y - p->y) / d * pw; p->lock = 1; } } }
+  for (int i = 0; i < n; i++) { Jr *p = &P[i]; p->x += p->vx; p->y += p->vy; p->vx *= PDAMP; p->vy *= PDAMP; }
+  b->x += b->vx; b->y += b->vy; b->vx *= BDAMP; b->vy *= BDAMP;
+  for (int i = 0; i < n; i++) { for (int j = i + 1; j < n; j++) choc(&P[i].x, &P[i].y, &P[i].vx, &P[i].vy, PR, 0.5, &P[j].x, &P[j].y, &P[j].vx, &P[j].vy, PR, 0.5, 0.5); choc(&P[i].x, &P[i].y, &P[i].vx, &P[i].vy, PR, 0.5, &b->x, &b->y, &b->vx, &b->vy, BR, 1, 0.05); }
+  static const double PX[4] = { -FW, -FW, FW, FW }, PY[4] = { -GY, GY, -GY, GY };
+  for (int i = 0; i <= n; i++) { if (i < n ? fabs(P[i].x) < FW - 40 : fabs(b->x) < FW - 40) continue; for (int q = 0; q < 4; q++) { double qx = PX[q], qy = PY[q], z = 0, y = 0; if (i < n) choc(&P[i].x, &P[i].y, &P[i].vx, &P[i].vy, PR, 0.5, &qx, &qy, &z, &y, POST, 0, 0.5); else choc(&b->x, &b->y, &b->vx, &b->vy, BR, 1, &qx, &qy, &z, &y, POST, 0, 0.5); } }
+  { const double r = BR, ax = fabs(b->x), sx = b->x < 0 ? -1 : 1;
+    if (ax > FW) { if (b->y - r < -GY) { b->y = -GY + r; b->vy = -b->vy * 0.2; } if (b->y + r > GY) { b->y = GY - r; b->vy = -b->vy * 0.2; } if (ax + r > FW + GD) { b->x = sx * (FW + GD - r); b->vx = -b->vx * 0.1; } }
+    else { if (b->y - r < -FH) { b->y = -FH + r; b->vy = -b->vy * 0.5; } if (b->y + r > FH) { b->y = FH - r; b->vy = -b->vy * 0.5; } if (ax + r > FW && fabs(b->y) > GY) { b->x = sx * (FW - r); b->vx = -b->vx * 0.5; } } }
+  for (int i = 0; i < n; i++) { Jr *p = &P[i]; const double Mx = FW + PMARGIN, My = FH + PMARGIN; if (p->x - PR < -Mx) { p->x = -Mx + PR; p->vx = 0; } if (p->x + PR > Mx) { p->x = Mx - PR; p->vx = 0; } if (p->y - PR < -My) { p->y = -My + PR; p->vy = 0; } if (p->y + PR > My) { p->y = My - PR; p->vy = 0; } }
+  return fabs(b->x) > FW && fabs(b->y) < GY ? (b->x > 0 ? 1 : -1) : 0; }
+
+/* ---------- gardien et défenseurs écrits (js/gardien.js) ---------- */
+static inline double reach(const Jr *e, double x, double y) { const double dx = x - e->x, dy = y - e->y, d = HYP(dx, dy), vm = 2.75; if (d < 1) return 0; const double va = (e->vx * dx + e->vy * dy) / d; return mx(0, d - PR - BR) / vm + 12 * (1 - mx(-1, mn(1, va / vm))); }
+static inline Pt predit(const Bl *b, int t) { Pt q = { b->x + b->vx * KT[t], b->y + b->vy * KT[t] }; return q; }
+static inline void touches4(double ux, double uy, double *T) { T[0] = mx(-uy, 0); T[1] = mx(uy, 0); T[2] = mx(-ux, 0); T[3] = mx(ux, 0); T[4] = 0; }
+static void gardien(const Bl *b, const Jr *g, double *T) { Pt C; int full = 0, fait = 0; const double gx = FW, k = -1;
+  if (HYP(b->vx, b->vy) > 2.2 && b->vx > 0.5) { int hit = 0, first = 0, level = 0; Pt F = { 0, 0 }, L = { 0, 0 }; double hy = 0;
+    for (int t = 1; t <= 150; t++) { const Pt q = predit(b, t); const double ahead = (q.x - gx) * k; if (!level && ahead <= (g->x - gx) * k) { level = 1; L = q; } if (!first && ahead > 8 && reach(g, q.x, q.y) <= t - 2) { first = 1; F = q; } if (ahead <= 0) { hit = 1; hy = q.y; break; } if (HYP(q.x - b->x, q.y - b->y) < 0.5 * t * 0.2) break; }
+    if (hit && fabs(hy) < GY + 30) { const Pt D = { gx + k * 12, hy }, Z = first ? F : level ? L : D; C.x = gx + k * mx(10, (Z.x - gx) * k); C.y = mx(-GY - 10, mn(GY + 10, Z.y)); full = fait = 1; } }
+  if (!fait) { const Pt bp = predit(b, 14); const double bx = mx(6, (bp.x - gx) * k), by = bp.y, d1 = HYP(bx, by - GY), d2 = HYP(bx, by + GY), fy = (GY * d2 - GY * d1) / (d1 + d2), d = HYP(bx, by - fy), out = mn(mn(70, mx(22, 70 * (1 - (d - 160) / 420))), d * 0.5), ux = bx / d, uy = (by - fy) / d; C.x = gx + k * mx(12, ux * out); C.y = mx(-GY + 4, mn(GY - 4, fy + uy * out)); }
+  const double dx = C.x - g->x, dy = C.y - g->y, d = HYP(dx, dy); if (d < 1) { memset(T, 0, 40); return; } const double f = full ? 1 : mn(1, d / 10); touches4(dx / d * f, dy / d * f, T); }
+static void fonce(const Bl *b, const Jr *q, double force, double *T) { Pt Z = { b->x, b->y }; for (int t = 1; t <= 90; t += 2) { Z = predit(b, t); if (reach(q, Z.x, Z.y) <= t) break; } const double dx = Z.x - q->x, dy = Z.y - q->y; double d = HYP(dx, dy); if (d == 0) d = 1; touches4(dx / d * force, dy / d * force, T); }
+static void vers(const Jr *q, double x, double y, double force, double *T) { const double dx = x - q->x, dy = y - q->y; double d = HYP(dx, dy); if (d == 0) d = 1; const double f = mn(1, d / 10) * force; touches4(dx / d * f, dy / d * f, T); }
+
+/* ---------- la partie (js/equipe-jeu.js) ---------- */
+enum { RIEN = -1, FINIR, PASSER, CONDUIRE, COURIR, PRENDRE };
+typedef struct { int geste, a, w, d; double Bx, By; } Dit;   /* d : direction 0 à 7, −1 sans */
+typedef struct { int NA, ND, c, t, r, par, passes, demi, courses, contacts, vers, de, libre, muet, nch, ch[2 * MAXA * MAXA]; Jr P[MAXA + 1 + MAXD]; Bl b; Dit dit[MAXA]; int style[MAXD]; double rayon, recul, part, force; char colles[MAXA][MAXA]; } Partie;
+typedef struct { Couche t1, t2, o1, o2, h1, h2; } Tronc;
+typedef struct { Tronc av, sa; Couche port, sans, p1, p2; int deux, so, D1, D2; } Equipe;
+typedef struct { int nf, na[16], nd[16], def, libre, muet, tirage; double dedit, choc, acc, kick; } Reglages;
+typedef struct { int64_t parties, buts, perdus, arrets, temps, passes, avecPasse, img, demi, courses, contacts, avecContact, lignes, trop; } Bilan;
+#define A(i) (J->P[i])
+#define GK (J->P[J->NA])
+#define Q(i) (J->P[J->NA + 1 + (i)])
+
+/* poids : t1 t2 o1 o2 h1 h2 port sans p1 p2, puis t1…h2 du réseau sans ballon s'il y en a deux ; chaque couche : poids par ligne, puis biais */
+static const double *prend(Couche *c, const double *f, int n, int k) { *c = couche_de(f, f + (size_t)n * k, n, k); return f + (size_t)n * k + n; }
+static const double *tronc_de(Tronc *t, const double *f, int D1, int D2) { f = prend(&t->t1, f, D1, NT); f = prend(&t->t2, f, D1, D1); f = prend(&t->o1, f, D1, NO); f = prend(&t->o2, f, D1, D1); f = prend(&t->h1, f, D2, NS + 2 * D1); return prend(&t->h2, f, D2, D2); }
+Equipe *equipe_de(const double *f, int deux, int so, int D1, int D2) { prepare(); Equipe *e = calloc(1, sizeof(Equipe)); e->deux = deux; e->so = so; e->D1 = D1; e->D2 = D2; f = tronc_de(&e->av, f, D1, D2); f = prend(&e->port, f, 9, D2); f = prend(&e->sans, f, so, D2); f = prend(&e->p1, f, 64, D2 + D1); f = prend(&e->p2, f, 2, 64); if (deux) tronc_de(&e->sa, f, D1, D2); return e; }
+static void libere_tronc(Tronc *t) { libere(&t->t1); libere(&t->t2); libere(&t->o1); libere(&t->o2); libere(&t->h1); libere(&t->h2); }
+void equipe_libere(Equipe *e) { libere_tronc(&e->av); if (e->deux) libere_tronc(&e->sa); libere(&e->port); libere(&e->sans); libere(&e->p1); libere(&e->p2); free(e); }
+
+static int loin(const Partie *J, double X, double Y, int na, int nq) { if (!(fabs(Y) < FH - 30 && X < FW - 60)) return 0; for (int i = 0; i < na; i++) if (!(HYP(A(i).x - X, A(i).y - Y) > 90)) return 0; for (int i = 0; i < nq; i++) if (!(HYP(Q(i).x - X, Q(i).y - Y) > 90)) return 0; return 1; }
+static void cree(Partie *J, int64_t g, int NA, int ND, const Reglages *c) { memset(J, 0, sizeof *J); J->NA = NA; J->ND = ND; J->libre = c->libre; J->muet = c->muet; J->vers = -1; J->de = -2; for (int i = 0; i < NA; i++) { A(i).acc = 0.085 + 0.025; A(i).kick = 6; J->dit[i].geste = RIEN; J->dit[i].d = -1; } for (int i = NA; i < NA + 1 + ND; i++) { J->P[i].acc = c->acc; J->P[i].kick = c->kick; }
+  Alea R_ = mul(g * 31 + 5); Alea *a = &R_; double x, y, dx, dy, ox, oy;
+  do { const double D = 300 + alea(a) * 300, an = (alea(a) - 0.5) * 1.8; x = FW - cos(an) * D; y = sin(an) * D; const double vb = atan2(-y, FW - x), z = vb + (alea(a) - 0.5) * 1.2, r = 150 + alea(a) * 100; dx = x + cos(z) * r; dy = y + sin(z) * r; const double sg = alea(a) < 0.5 ? -1 : 1; oy = y + sg * (120 + alea(a) * 180); ox = x + (alea(a) - 0.5) * 200; } while (fabs(y) > FH - 40 || fabs(dy) > FH - 25 || fabs(oy) > FH - 30 || ox > FW - 60);
+  const double h = atan2(-y, FW - x) + (alea(a) - 0.5); const double v = alea(a) < 0.5 ? 0 : alea(a) * 1.8;
+  A(0).x = x - cos(h) * 25.5; A(0).y = y - sin(h) * 25.5; A(1).x = ox; A(1).y = oy; GK.x = FW - 12; GK.y = 0; Q(0).x = dx; Q(0).y = dy; J->b.x = x; J->b.y = y; J->b.vx = A(0).vx = cos(h) * v; J->b.vy = A(0).vy = sin(h) * v;
+  for (int i = 2; i < NA; i++) { double X, Y; int n = 0; do { const int l = ++n > 20000; const double u = alea(a), w = alea(a); X = l ? (u - 0.5) * 2 * (FW - 60) : x + (u - 0.6) * 350; Y = l ? (w - 0.5) * 2 * (FH - 30) : y + (w - 0.5) * 600; } while (!loin(J, X, Y, i, 1)); A(i).x = X; A(i).y = Y; }
+  for (int i = 1; i < ND; i++) { double X, Y; int n = 0; do { const int l = ++n > 20000; const double u = alea(a), w = alea(a); X = l ? (u - 0.5) * 2 * (FW - 60) : x + u * 300; Y = l ? (w - 0.5) * 2 * (FH - 30) : y + (w - 0.5) * 500; } while (!loin(J, X, Y, NA, i) || HYP(X - x, Y - y) < 150); Q(i).x = X; Q(i).y = Y; } }
+/* format et défenseurs de la partie numéro g : comme partie() dans outils/decision/equipe.js */
+enum { S_FONCE, S_RECULE, S_LIGNE, D_MELANGE, D_VARIE };
+static void partie(Partie *J, int64_t g, const Reglages *c) { const int f = (int)((g / 4) % c->nf), NA = c->na[f], ND = c->nd[f]; static const int S[4] = { S_FONCE, S_RECULE, S_LIGNE, S_RECULE }, M[4] = { S_FONCE, S_RECULE, S_FONCE, S_LIGNE }; double ra = 70, rc = 90, pa = 0.5, fo = 1; int st[MAXD];
+  if (c->def == D_VARIE) { Alea r = mul(g * 17 + 11); ra = 45 + alea(&r) * 65; rc = 50 + alea(&r) * 110; pa = 0.3 + alea(&r) * 0.4; fo = 0.8 + alea(&r) * 0.2; for (int i = 0; i < ND; i++) st[i] = S[(g + (i ? (int)floor(alea(&r) * 4) : 0)) % 4]; } else for (int i = 0; i < ND; i++) st[i] = c->def == D_MELANGE ? M[(g + i) % 4] : c->def;
+  cree(J, g, NA, ND, c); J->rayon = ra; J->recul = rc; J->part = pa; J->force = fo; memcpy(J->style, st, sizeof st); }
+
+static double libre_(const Partie *J, int gk, double ax, double ay, double cx, double cy) { const double ux = cx - ax, uy = cy - ay, l2 = ux * ux + uy * uy + 1e-6; double d = 1e9; for (int i = gk ? -1 : 0; i < J->ND; i++) { const Jr *q = &Q(i); const double t = mx(0, mn(1, ((q->x - ax) * ux + (q->y - ay) * uy) / l2)), e = HYP(q->x - ax - t * ux, q->y - ay - t * uy); if (e < d) d = e; } return mn(d, 300) / 100; }
+static void annonce(const Partie *J, int i, int p, double s, double *o) { const Dit *a = &J->dit[i]; const int moi = J->libre && i == p && J->c < 0 && J->vers == p; memset(o, 0, 56); if (a->geste == RIEN || (J->muet && i != p)) return; const Bl *b = &J->b; double dx = 0, dy = 0;
+  if (a->geste == PASSER) { dx = A(a->a).x - b->x; dy = A(a->a).y - b->y; } else if (a->geste == FINIR) { dx = FW - b->x; dy = -b->y; } else if (a->geste == PRENDRE) { dx = b->x - A(i).x; dy = b->y - A(i).y; } else if (a->d >= 0) { dx = C8[a->d]; dy = S8[a->d]; } double l = HYP(dx, dy); if (l == 0) l = 1;
+  o[0] = a->geste == FINIR; o[1] = a->geste == PASSER; o[2] = a->geste == CONDUIRE || a->geste == PRENDRE; o[3] = a->geste == COURIR || a->geste == PRENDRE; o[4] = dx / l; o[5] = s * dy / l; o[6] = moi || (a->geste == PASSER && a->a == p); }
+typedef struct { double s; int nt, no, ids[MT]; R S[HAUT8(NS)] __attribute__((aligned(64))), T[MT][HAUT8(NT)] __attribute__((aligned(64))), O[MO][HAUT8(NO)] __attribute__((aligned(64))); } Vue;
+static void vue(const Partie *J, int p, Vue *u) { memset(u, 0, sizeof *u); const Bl *b = &J->b; const double s = b->y < 0 ? -1 : 1, by = s * b->y, X = A(p).x, Y = s * A(p).y; const Jr *me = &A(p); u->s = s; double an[7];
+  annonce(J, p, p, s, an); const double S[NS] = { (FW - X) / 300, Y / 200, me->vx / 3, s * me->vy / 3, me->lock ? 1 : 0, (b->x - X) / 200, (by - Y) / 200, HYP(b->x - X, by - Y) / 200, b->vx / 3, s * b->vy / 3, (FW - b->x) / 300, by / 200, J->c == p, an[0], an[1], an[2], an[3], an[4], an[5], an[6], libre_(J, 0, b->x, b->y, me->x, me->y), libre_(J, 1, me->x, me->y, FW, 0) }; for (int k = 0; k < NS; k++) u->S[k] = (R)borne(S[k], 5);
+  for (int i = 0; i < J->NA; i++) if (i != p) { const Jr *q = &A(i); const double qy = s * q->y; annonce(J, i, p, s, an); const double T[NT] = { (q->x - X) / 200, (qy - Y) / 200, HYP(q->x - X, qy - Y) / 200, q->vx / 3, s * q->vy / 3, (FW - q->x) / 300, qy / 200, (q->x - b->x) / 200, (qy - by) / 200, HYP(q->x - b->x, qy - by) / 200, J->c == i, an[0], an[1], an[2], an[3], an[4], an[5], an[6], libre_(J, 0, b->x, b->y, q->x, q->y), libre_(J, 1, q->x, q->y, FW, 0) }; for (int k = 0; k < NT; k++) u->T[u->nt][k] = (R)borne(T[k], 5); u->ids[u->nt++] = i; }
+  for (int i = -1; i < J->ND; i++) { const Jr *q = &Q(i); const double qy = s * q->y; const double O[NO] = { (q->x - X) / 200, (qy - Y) / 200, HYP(q->x - X, qy - Y) / 200, q->vx / 3, s * q->vy / 3, (FW - q->x) / 300, qy / 200, (q->x - b->x) / 200, (qy - by) / 200, HYP(q->x - b->x, qy - by) / 200, i < 0, (FW - q->x) / 300 - (FW - b->x) / 300, J->ND / 5.0 }; for (int k = 0; k < NO; k++) u->O[u->no][k] = (R)borne(O[k], 5); u->no++; } }
+static int preferences(const Equipe *E, const Vue *u, int porteur, double *z) { const Tronc *N = !porteur && E->deux ? &E->sa : &E->av; const int D1 = E->D1, D2 = E->D2; TAMPON(a, 512); TAMPON(x, 512); TAMPON(h, 512); TAMPON(o, 64); R t[MT][HAUT8(256)] __attribute__((aligned(64))); memset(t, 0, sizeof t); memcpy(x, u->S, sizeof(R) * NS);
+  for (int i = 0; i < u->nt; i++) { av(&N->t1, u->T[i], a, TANH); av(&N->t2, a, t[i], TANH); for (int k = 0; k < D1; k++) if (i == 0 || t[i][k] > x[NS + k]) x[NS + k] = t[i][k]; }
+  { TAMPON(e, 256); for (int i = 0; i < u->no; i++) { av(&N->o1, u->O[i], a, TANH); av(&N->o2, a, e, TANH); for (int k = 0; k < D1; k++) if (i == 0 || e[k] > x[NS + D1 + k]) x[NS + D1 + k] = e[k]; } }
+  av(&N->h1, x, a, TANH); av(&N->h2, a, h, TANH); if (!porteur) { av(&E->sans, h, o, LIN); for (int k = 0; k < E->so; k++) z[k] = o[k]; return E->so; }
+  av(&E->port, h, o, LIN); for (int k = 0; k < 9; k++) z[k] = o[k]; for (int i = 0; i < u->nt; i++) { memcpy(x, h, sizeof(R) * D2); memcpy(x + D2, t[i], sizeof(R) * D1); av(&E->p1, x, a, TANH); av(&E->p2, a, o, LIN); z[9 + 2 * i] = o[0]; z[10 + 2 * i] = o[1]; } return 9 + 2 * u->nt; }
+static Dit dit(const Partie *J, int p, const Vue *u, int k) { Dit n = { COURIR, -1, 0, -1, 0, 0 }; const int j = k > 0 && k < 9 ? (u->s < 0 ? (8 - (k - 1)) % 8 : k - 1) : -1; if (J->c != p) { if (k == 9) n.geste = PRENDRE; else n.d = j; return n; } if (k == 0) { n.geste = FINIR; return n; }
+  if (k < 9) { n.geste = CONDUIRE; n.d = j; n.Bx = mx(-FW + 30, mn(FW - 30, J->b.x + C8[j] * 150)); n.By = mx(-FH + 30, mn(FH - 30, J->b.y + S8[j] * 150)); return n; } n.geste = PASSER; n.a = u->ids[(k - 9) >> 1]; n.w = 1 + ((k - 9) & 1); return n; }
+
+/* mémoire d'une partie : les choix de chaque joueur, à la suite */
+typedef struct { const Equipe *E; const Reglages *c; Alea r; int n[MAXA]; float (*L[MAXA])[LONG]; int garde, trop, num; } Memoire;
+static int choisit(Memoire *M, const Partie *J, int p, const Vue *u) { double z[9 + 2 * MT + 8]; const int n = preferences(M->E, u, J->c == p, z); int k = 0; if (!M->c->tirage) { for (int i = 1; i < n; i++) if (z[i] > z[k]) k = i; } else { double m = -1e9, som = 0, e[32]; for (int i = 0; i < n; i++) if (z[i] > m) m = z[i]; for (int i = 0; i < n; i++) { e[i] = exp(z[i] - m); som += e[i]; } double q = alea(&M->r) * som; while (k < n - 1 && (q -= e[k]) > 0) k++; }
+  if (M->garde) { if (M->n[p] >= MAXLIG) { M->trop = 1; return k; } float *v = M->L[p][M->n[p]++]; memset(v, 0, sizeof(float) * LONG); v[0] = J->c == p; v[1] = (float)k; for (int i = 0; i < NS; i++) v[2 + i] = (float)u->S[i]; for (int j = 0; j < u->nt; j++) for (int i = 0; i < NT; i++) v[2 + NS + j * NT + i] = (float)u->T[j][i]; for (int j = 0; j < u->no; j++) for (int i = 0; i < NO; i++) v[2 + NS + MT * NT + j * NO + i] = (float)u->O[j][i]; v[FIXE] = (float)u->nt; v[FIXE + 1] = (float)u->no; v[FIXE + 4] = (float)p; v[FIXE + 5] = (float)J->t; v[FIXE + 6] = (float)M->num; }
+  return k; }
+static void decide(Partie *J, Memoire *M) { int L[MAXA], n = 0; double D[MAXA]; for (int i = 0; i < J->NA; i++) if (i != J->c) { const double d = HYP(A(i).x - J->b.x, A(i).y - J->b.y); int k = n++; while (k > 0 && D[k - 1] > d) { D[k] = D[k - 1]; L[k] = L[k - 1]; k--; } D[k] = d; L[k] = i; }
+  for (int q = J->c < 0 ? 0 : -1; q < n; q++) { const int p = q < 0 ? J->c : L[q]; Vue u; vue(J, p, &u); const Dit v = J->dit[p], w = dit(J, p, &u, choisit(M, J, p, &u)); if (p != J->c) { J->courses++; if (v.geste == COURIR && v.d >= 0 && w.geste == COURIR && w.d >= 0 && cos((v.d - w.d) * M_PI / 4) < -0.1) { J->demi++; if (M->garde && M->c->dedit != 0) M->L[p][M->n[p] - 1][FIXE + 2] -= (float)M->c->dedit; } } J->dit[p] = w; } }
+
+static void retourne(const R *o, int sx, int sy, int sw, double *T) { double H = o[0], B = o[1], G = o[2], D = o[3], t; if (sw) { const double h = H, b = B; H = G; B = D; G = h; D = b; } if (sx < 0) { t = G; G = D; D = t; } if (sy < 0) { t = H; H = B; B = t; } T[0] = H; T[1] = B; T[2] = G; T[3] = D; T[4] = o[4]; }
+static inline double m3(double x) { return x < 0 ? 0 : x > 300 ? 1 : x / 300; }
+/* conduite (Q nul) ou passe (Q : le partenaire) */
+static void vers_point(const Geste *g, const Bl *b, const Jr *p, double Bx, double By, const Jr *Q_, const Jr *def, double *T) { const double dx = Bx - b->x, dy = By - b->y; const int sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1; double v[10] = { sx * p->vx, sy * p->vy, sx * (b->x - p->x), sy * (b->y - p->y), sx * b->vx, sy * b->vy, sx * dx, sy * dy, Q_ ? sx * Q_->vx : 0, Q_ ? sy * Q_->vy : 0 };
+  double w[4] = { sx > 0 ? FW - p->x : p->x + FW, sx > 0 ? p->x + FW : FW - p->x, sy > 0 ? FH - p->y : p->y + FH, sy > 0 ? p->y + FH : FH - p->y }, e[4] = { sx * (def->x - p->x), sy * (def->y - p->y), sx * def->vx, sy * def->vy }; const int sw = v[7] > v[6]; if (sw) { double t; for (int i = 0; i < 10; i += 2) { t = v[i]; v[i] = v[i + 1]; v[i + 1] = t; } t = w[0]; w[0] = w[2]; w[2] = t; t = w[1]; w[1] = w[3]; w[3] = t; t = e[0]; e[0] = e[1]; e[1] = t; t = e[2]; e[2] = e[3]; e[3] = t; }
+  TAMPON(x, 32); TAMPON(o, 8); int n = 0; const double c = Q_ ? 4 : 3; x[n++] = (R)(v[0] / 3); x[n++] = (R)(v[1] / 3); x[n++] = (R)borne(v[2] / 30, 14); x[n++] = (R)borne(v[3] / 30, 14); x[n++] = (R)(v[4] / 3); x[n++] = (R)(v[5] / 3); x[n++] = (R)borne(v[6] / 150, c); x[n++] = (R)borne(v[7] / 150, c); if (Q_) { x[n++] = (R)(v[8] / 3); x[n++] = (R)(v[9] / 3); } for (int i = 0; i < 4; i++) x[n++] = (R)m3(w[i]); x[n++] = (R)borne(e[0] / 150, 3); x[n++] = (R)borne(e[1] / 150, 3); x[n++] = (R)(e[2] / 3); x[n++] = (R)(e[3] / 3); x[n++] = 1; x[n++] = p->lock ? 1 : 0;
+  geste(g, x, o); retourne(o, sx, sy, sw, T); }
+static void finition(const Bl *b, const Jr *p, const Jr *g, const Jr *q, double *T) { const int sy = b->y < 0 ? -1 : 1; const double bx = b->x - p->x, by = sy * (b->y - p->y); double l = HYP(bx, by); if (l == 0) l = 1; const double ux = bx / l, uy = by / l, db = FW - b->x, hit = ux > 0.05 ? borne((sy * b->y + db * uy / ux) / GY, 3) : 3 * (uy < 0 ? -1 : 1);
+  const double v[27] = { p->vx / 3, sy * p->vy / 3, borne(bx / 30, 14), borne(by / 30, 14), b->vx / 3, sy * b->vy / 3, borne(db / 200, 5), sy * b->y / GY, borne((g->x - b->x) / 100, 5), borne(sy * (g->y - b->y) / 100, 5), borne((FW - g->x) / 70, 3), borne(sy * g->y / GY, 3), g->vx / 3, sy * g->vy / 3, borne((FW - p->x) / 200, 2), borne((FH - sy * p->y) / 200, 2), borne((FH + sy * p->y) / 200, 2), ux, uy, hit, p->lock ? 1 : 0, 1, borne((q->x - b->x) / 100, 5), borne(sy * (q->y - b->y) / 100, 5), q->vx / 3, sy * q->vy / 3, 1 };
+  TAMPON(x, 32); TAMPON(o, 8); for (int i = 0; i < 27; i++) x[i] = (R)v[i]; geste(&GESTES[G_FINITION], x, o); T[0] = sy < 0 ? o[1] : o[0]; T[1] = sy < 0 ? o[0] : o[1]; T[2] = o[2]; T[3] = o[3]; T[4] = o[4]; }
+static void court(const Jr *q, int d, double *T) { memset(T, 0, 40); if (d < 0 || (q->x > FW - 45 && C8[d] > 1e-6) || (fabs(q->y) > FH - 30 && (q->y < 0 ? -1 : 1) * S8[d] > 1e-6)) return; touches4(C8[d], S8[d], T); }
+static inline double dist(const Bl *b, const Jr *q) { return HYP(b->x - q->x, b->y - q->y); }
+static void defenseur(const Partie *J, int i, double *T) { const Jr *q = &Q(i); const Bl *b = &J->b; if (J->style[i] == S_FONCE || dist(b, q) < J->rayon) { fonce(b, q, J->force, T); return; } if (J->style[i] == S_RECULE) { double l = HYP(FW - b->x, b->y); if (l == 0) l = 1; const double e = mn(J->recul, l / 2); vers(q, b->x + (FW - b->x) / l * e, b->y - b->y / l * e, J->force, T); return; }
+  int p1 = -1, p2 = -1; double d1 = 1e18, d2 = 1e18; for (int k = 0; k < J->NA; k++) { const double d = dist(b, &A(k)); if (d < d1) { d2 = d1; p2 = p1; d1 = d; p1 = k; } else if (d < d2) { d2 = d; p2 = k; } } vers(q, b->x + (A(p2).x - b->x) * J->part, b->y + (A(p2).y - b->y) * J->part, J->force, T); }
+static void pas(Partie *J, Memoire *M) { const int c = J->c >= 0 || !J->libre ? J->c : -1; if (J->t % PAS == 0) decide(J, M); Bl *b = &J->b; const Dit o = c < 0 ? (Dit){ RIEN, -1, 0, -1, 0, 0 } : J->dit[c]; double T[MAXA + 1 + MAXD][5]; int iq = 0; for (int i = 1; i < J->ND; i++) if (dist(b, &Q(i)) < dist(b, &Q(iq))) iq = i; const Jr *q = &Q(iq);
+  if (c >= 0) { const Jr *me = &A(c); if (o.geste == PASSER) vers_point(&GESTES[o.w == 2 ? G_PRESSION : G_PASSE], b, me, A(o.a).x, A(o.a).y, &A(o.a), q, T[c]); else if (o.geste == FINIR) finition(b, me, &GK, q, T[c]); else vers_point(&GESTES[G_CONDUITE], b, me, o.Bx, o.By, NULL, q, T[c]); }
+  for (int i = 0; i < J->NA; i++) if (i != c) { if (J->dit[i].geste == PRENDRE) fonce(b, &A(i), 1, T[i]); else court(&A(i), J->dit[i].geste == COURIR ? J->dit[i].d : -1, T[i]); }
+  gardien(b, &GK, T[J->NA]); for (int i = 0; i < J->ND; i++) defenseur(J, i, T[J->NA + 1 + i]); const int but = etape(J->P, J->NA + 1 + J->ND, b, T);
+  int pris = 0; for (int i = 0; i < J->ND; i++) if (dist(b, &Q(i)) <= LIM) pris = 1; J->r = but ? but : dist(b, &GK) <= LIM || pris ? -1 : 0; if (J->r < 0) J->par = but ? 3 : pris ? 1 : 2;
+  J->nch = 0; for (int i = 0; i < J->NA; i++) for (int j = i + 1; j < J->NA; j++) { const int x = HYP(A(i).x - A(j).x, A(i).y - A(j).y) < 2 * PR + 3; if (x && !J->colles[i][j]) { J->contacts++; J->ch[J->nch++] = i; J->ch[J->nch++] = j; } J->colles[i][j] = (char)x; }
+  if (!J->r) { int n = -1; for (int i = 0; i < J->NA && n < 0; i++) if (i != c && dist(b, &A(i)) <= LIM) n = i; const double l = c >= 0 ? dist(b, &A(c)) : 1e9;
+    if (J->libre) { if (n >= 0 && (c < 0 || l > 40)) { if (n != J->de && (c < 0 || o.geste == PASSER)) J->passes++; J->c = n; J->vers = J->de = -1; decide(J, M); } else if (c >= 0 && ((o.geste == PASSER && l > 40) || l > 100)) { J->de = c; J->vers = o.geste == PASSER ? o.a : -1; J->c = -1; decide(J, M); } }
+    else if (l > 40 && n >= 0) { J->c = n; if (o.geste == PASSER) J->passes++; decide(J, M); } }
+  J->t++; if (!J->r && J->t >= 900) J->r = 2; }
+
+/* joue les parties g0 à g0 + n − 1. out : les choix (une ligne de LONG nombres chacun), ou NULL. Renvoie le nombre de lignes, −1 s'il n'y a plus de place */
+int64_t jeu_joue(const Equipe *E, const Reglages *c, int64_t g0, int n, float *out, int64_t max, Bilan *B) { prepare(); Memoire M = { 0 }; M.E = E; M.c = c; M.r = mul(g0 * 7 + 3); M.garde = out != NULL; if (out) for (int i = 0; i < MAXA; i++) M.L[i] = malloc(sizeof(float) * LONG * MAXLIG); int64_t nl = 0; memset(B, 0, sizeof *B);
+  for (int k = 0; k < n; k++) { Partie J; partie(&J, g0 + k, c); memset(M.n, 0, sizeof M.n); M.num = k; while (!J.r) { pas(&J, &M); if (out && c->choc != 0) for (int i = 0; i < J.nch; i++) M.L[J.ch[i]][M.n[J.ch[i]] - 1][FIXE + 2] -= (float)c->choc; }
+    B->parties++; B->passes += J.passes; B->demi += J.demi; B->courses += J.courses; B->contacts += J.contacts; if (J.contacts) B->avecContact++; if (J.r == 1) { B->buts++; B->img += J.t; if (J.passes) B->avecPasse++; } else if (J.r == 2) B->temps++; else { B->perdus++; if (J.par == 2) B->arrets++; }
+    if (out) for (int p = 0; p < J.NA; p++) { if (nl + M.n[p] > max) { nl = -1; goto fin; } float *z = M.L[p][M.n[p] - 1]; z[FIXE + 2] += J.r == 1 ? (float)(1 - J.t / 1500.0) : 0; z[FIXE + 3] = 1; memcpy(out + nl * LONG, M.L[p], sizeof(float) * LONG * M.n[p]); nl += M.n[p]; } }
+fin: B->lignes = nl; B->trop = M.trop; if (out) for (int i = 0; i < MAXA; i++) free(M.L[i]); return nl; }
+/* contrôle : positions image par image (ballon, attaquants, gardien, défenseurs), puis qui a le ballon et le résultat */
+int jeu_trace(const Equipe *E, const Reglages *c, int64_t g, double *out, int max) { prepare(); Memoire M = { 0 }; M.E = E; M.c = c; M.r = mul(g * 7 + 3); Partie J; partie(&J, g, c); int n = 0; while (!J.r && n < max) { pas(&J, &M); double *o = out + n * 32; memset(o, 0, 256); o[0] = J.b.x; o[1] = J.b.y; for (int i = 0; i < J.NA + 1 + J.ND; i++) { o[2 + 2 * i] = J.P[i].x; o[3 + 2 * i] = J.P[i].y; } o[30] = J.c; o[31] = J.r; n++; } return n; }
+int jeu_long(void) { return LONG; }
+/* avantages (GAE) : lignes à la suite par joueur, z = 1 à la fin d'une suite */
+void jeu_gae(const float *v, const float *r, const float *z, int64_t n, float lam, float *adv) { float g = 0; for (int64_t i = n - 1; i >= 0; i--) { if (z[i] > 0.5f) g = r[i] - v[i]; else g = r[i] + v[i + 1] - v[i] + lam * g; adv[i] = g; } }
