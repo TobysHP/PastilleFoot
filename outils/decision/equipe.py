@@ -2,7 +2,7 @@
   python3 equipe.py imite sortie.json          part de l'ancien réseau de décision (2 contre 1) : PARTIES par cœur, EPOQUES
   python3 equipe.py joue depart.json sortie.json     joue et garde ce qui marque (PPO) : MINUTES, PARTIES (par tour et par cœur), LR, ENT, KL, BETA, LAMBDA, GRAINE, SUIVI
 Récompense, la même pour toute l'équipe : au but, 1 − images/1500 ; sinon 0. NA, ND, DEF : voir equipe.js."""
-import sys, os, json, time, subprocess, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+import sys, os, json, time, select, subprocess, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C)
 ICI = os.path.dirname(os.path.abspath(__file__)); TMP = f'/dev/shm/equipe-{os.getpid()}'; os.makedirs(TMP, exist_ok=True); NS, NT, NO, MT, MO = 22, 20, 13, 4, 6; FIXE = 2 + NS + MT * NT + MO * NO; LONG = FIXE + 7
 D1, D2 = 64, 256; SO = 10 if int(num('LIBRE', 0)) else 9; DEUX = bool(int(num('DEUX', 0)))   # DEUX=1 : un réseau pour le joueur qui a le ballon, un autre pour ceux qui ne l'ont pas
@@ -30,13 +30,20 @@ def charge(P, f):
     with torch.no_grad():
         for k in CL: J.setdefault(k, J.get(k[2:]) if k[:2] == 'b_' else None); c = getattr(P, k); c.weight.copy_(torch.tensor(J[k][0]).view_as(c.weight)); c.bias.copy_(torch.tensor(J[k][1]))
 O_ = []
-def ouvriers():
-    for _ in range(C): O_.append(subprocess.Popen(['node', ICI + '/equipe.js', 'ouvrier'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+def ouvrier(): return subprocess.Popen(['node', ICI + '/equipe.js', 'ouvrier'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+def ouvriers(): O_.extend(ouvrier() for _ in range(C))
+ATTENTE = num('ATTENTE', 600)   # secondes : un ouvrier muet plus longtemps est arrêté et remplacé, ses parties sont laissées de côté
 def parties(f, tour, n, mode='tirage'):
     for i, o in enumerate(O_): o.stdin.write(f"{f} {(100 + GR) * 10000000 + (tour * C + i) * n} {n} {TMP}/{i}.bin {mode}\n"); o.stdin.flush()
-    b = sum(int(o.stdout.readline().split()[0]) for o in O_); return b / (n * C), np.concatenate([np.fromfile(f'{TMP}/{i}.bin', np.float32).reshape(-1, LONG) for i in range(C)])
+    b, L, fin = 0, [], time.time() + ATTENTE
+    for i, o in enumerate(O_):
+        l = o.stdout.readline() if select.select([o.stdout], [], [], max(1, fin - time.time()))[0] else ''
+        if l.strip(): b += int(l.split()[0]); L.append(np.fromfile(f'{TMP}/{i}.bin', np.float32).reshape(-1, LONG))
+        else: print(f'OUVRIER BLOQUÉ, remplacé : tour {tour}, parties à partir de {(100 + GR) * 10000000 + (tour * C + i) * n}', flush=True); o.kill(); o.wait(); O_[i] = ouvrier()
+    if not L: raise SystemExit('tous les ouvriers sont bloqués')
+    return b / (n * len(L)), np.concatenate(L)
 def mesure(f, g=9700000, n=1000):
-    k = n // C; r = [subprocess.Popen(['node', ICI + '/equipe.js', 'mesure', f, str(k), str(g + i * k)], stdout=subprocess.PIPE, text=True) for i in range(C)]; r = [json.loads(p.communicate()[0]) for p in r]; m = lambda k: sum(x[k] for x in r) / len(r); N = sum(x['n'] for x in r)
+    k = n // C; r = [subprocess.Popen(['node', ICI + '/equipe.js', 'mesure', f, str(k), str(g + i * k)], stdout=subprocess.PIPE, text=True) for i in range(C)]; r = [json.loads(p.communicate(timeout=3600)[0]) for p in r]; m = lambda k: sum(x[k] for x in r) / len(r); N = sum(x['n'] for x in r)
     return sum(x['buts'] for x in r) / N, f"{100 * sum(x['buts'] for x in r) / N:.1f} % seul · {sum(x['passes'] for x in r) / N:.2f} passes · hors temps {100 * sum(x['temps'] for x in r) / N:.1f} % · demi-tours {100 * m('demiTours'):.1f} % · parties avec contact {100 * m('avecChoc'):.0f} % · {m('img'):.0f} images"
 if sys.argv[1] == 'imite':
     ouvriers(); A = []; n = int(num('PARTIES', 4000))

@@ -23,7 +23,8 @@ jobs:
       - run: |
           eval "$(node -e "const c=require('./calcul/equipe.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' NOM='+c.nom+' VAR='+v.nom+' DEPART='+(v.DEPART||c.depart)+' DEF='+(c.def||'fonce'))}")"
           export SUIVI=15; D=calcul/resultats/$NOM; mkdir -p $D
-          python3 outils/decision/equipe.py joue $DEPART /tmp/s.json | tee /tmp/suivi.txt
+          # si l'apprentissage se bloque, il est arrêté 20 minutes après son heure de fin et la suite s'exécute quand même : /tmp/s.json contient toujours la meilleure version
+          timeout -k 30 $((MINUTES + 20))m python3 outils/decision/equipe.py joue $DEPART /tmp/s.json | tee /tmp/suivi.txt || true; pkill node || true
           git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
           depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
           # les poids et le suivi sont enregistrés tout de suite : si le verdict est coupé, rien n'est perdu
