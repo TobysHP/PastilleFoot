@@ -1,38 +1,8 @@
 {
- "nom": "ppo-finition-3",
- "exo": "tir8,tir9",
+ "nom": "ppo-passe-12",
+ "exo": "passe8",
  "minutes": 240,
  "variantes": [
-  {
-   "nom": "suite",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "GK_DEPART": "1",
-    "GRAINE": "601"
-   }
-  },
-  {
-   "nom": "suite-2",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
-    "LR": "0.001",
-    "SIGMA0": "-0.5",
-    "GK_DEPART": "1",
-    "GRAINE": "602"
-   }
-  },
   {
    "nom": "suite-ent005",
    "env": {
@@ -41,72 +11,47 @@
     "JEUX": "64",
     "SUIVI": "15",
     "NSUIVI": "25",
-    "DEPART": "outils/conduite/poids/ppo-finition-1.json",
+    "DEPART": "outils/conduite/poids/passe-pression-11.json",
     "LR": "0.001",
-    "SIGMA0": "-0.5",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
     "GK_DEPART": "1",
     "ENT": "0.005",
-    "GRAINE": "603"
+    "GRAINE": "701"
    }
   },
   {
-   "nom": "neuf-128",
+   "nom": "suite-ent005-2",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "15",
     "NSUIVI": "25",
-    "LR": "0.003",
-    "GK_DEPART": "0",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
-    "GRAINE": "604"
-   }
-  },
-  {
-   "nom": "neuf-128-ent005",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "LR": "0.003",
-    "GK_DEPART": "0",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
+    "DEPART": "outils/conduite/poids/passe-pression-11.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "GK_DEPART": "1",
     "ENT": "0.005",
-    "GRAINE": "605"
+    "GRAINE": "702"
    }
   },
   {
-   "nom": "neuf-128-tir8",
+   "nom": "suite-ent002",
    "env": {
     "NPAS": "65536",
     "LOT": "4096",
     "JEUX": "64",
     "SUIVI": "15",
     "NSUIVI": "25",
-    "LR": "0.003",
-    "GK_DEPART": "0",
-    "COUCHES": "128,128",
-    "COUCHES_V": "128,128",
-    "EXO": "tir8",
-    "GRAINE": "606"
-   }
-  },
-  {
-   "nom": "neuf-64",
-   "env": {
-    "NPAS": "65536",
-    "LOT": "4096",
-    "JEUX": "64",
-    "SUIVI": "15",
-    "NSUIVI": "25",
-    "LR": "0.003",
-    "GK_DEPART": "0",
-    "GRAINE": "607"
+    "DEPART": "outils/conduite/poids/passe-pression-11.json",
+    "LR": "0.001",
+    "SIGMA0": "-0.7",
+    "TEMPS": "0.03",
+    "GK_DEPART": "1",
+    "ENT": "0.002",
+    "GRAINE": "703"
    }
   }
  ]
