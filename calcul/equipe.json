@@ -1,5 +1,5 @@
 {
- "nom": "equipe-7",
+ "nom": "equipe-8",
  "minutes": 150,
  "def": "varie",
  "depart": "outils/decision/poids/equipe-4-cout.json",
@@ -16,7 +16,8 @@
    "ENT": 0.001,
    "PARTIES": 500,
    "DEDIT": 0.01,
-   "CHOC": 0.01
+   "CHOC": 0.01,
+   "NIVEAU": 100
   },
   {
    "nom": "choc01-g2",
@@ -31,7 +32,8 @@
    "PARTIES": 500,
    "DEDIT": 0.01,
    "CHOC": 0.01,
-   "GRAINE": 2
+   "GRAINE": 2,
+   "NIVEAU": 100
   },
   {
    "nom": "choc01-g3",
@@ -46,7 +48,8 @@
    "PARTIES": 500,
    "DEDIT": 0.01,
    "CHOC": 0.01,
-   "GRAINE": 3
+   "GRAINE": 3,
+   "NIVEAU": 100
   },
   {
    "nom": "choc02",
@@ -60,7 +63,8 @@
    "ENT": 0.001,
    "PARTIES": 500,
    "DEDIT": 0.01,
-   "CHOC": 0.02
+   "CHOC": 0.02,
+   "NIVEAU": 100
   },
   {
    "nom": "choc02-g2",
@@ -75,7 +79,8 @@
    "PARTIES": 500,
    "DEDIT": 0.01,
    "CHOC": 0.02,
-   "GRAINE": 2
+   "GRAINE": 2,
+   "NIVEAU": 100
   },
   {
    "nom": "sans-choc",
@@ -89,7 +94,8 @@
    "ENT": 0.001,
    "PARTIES": 500,
    "DEDIT": 0.01,
-   "CHOC": 0
+   "CHOC": 0,
+   "NIVEAU": 100
   },
   {
    "nom": "choc01-avis-gratuit",
@@ -103,7 +109,8 @@
    "ENT": 0.001,
    "PARTIES": 500,
    "DEDIT": 0,
-   "CHOC": 0.01
+   "CHOC": 0.01,
+   "NIVEAU": 100
   },
   {
    "nom": "choc01-ent003",
@@ -117,7 +124,8 @@
    "ENT": 0.003,
    "PARTIES": 500,
    "DEDIT": 0.01,
-   "CHOC": 0.01
+   "CHOC": 0.01,
+   "NIVEAU": 100
   },
   {
    "nom": "choc01-p800",
@@ -131,7 +139,8 @@
    "ENT": 0.001,
    "PARTIES": 800,
    "DEDIT": 0.01,
-   "CHOC": 0.01
+   "CHOC": 0.01,
+   "NIVEAU": 100
   },
   {
    "nom": "ancien-jeu",
@@ -145,7 +154,8 @@
    "ENT": 0.001,
    "PARTIES": 500,
    "DEDIT": 0.01,
-   "CHOC": 0
+   "CHOC": 0,
+   "NIVEAU": 100
   }
  ]
 }
