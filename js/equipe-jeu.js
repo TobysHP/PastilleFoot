@@ -71,5 +71,5 @@
   function netQ(i = 0) { return NETQ[i] = NETQ[i] || ouvre((PF.defenseNets || [])[i]); }
   function ouvre(E) { if (!E) return undefined; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }, N = { meta: E.meta }; for (const k of [...CLES, ...SANS]) if (E[k]) N[k] = E[k].map(lit); return N; }
   const reseau = (N) => (J, p, u) => meilleur(preferences(N, u, J.c === p)), reseauQ = (N) => (J, p, u) => meilleur(preferences(N, u, false));
-  PF.equipe = { cree, pas, decide, decideQ, commandes, touche, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, netQ, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
+  PF.equipe = { cree, pas, decide, decideQ, commandes, touche, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, netQ, ouvre, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
 })();

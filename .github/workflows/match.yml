@@ -1,0 +1,33 @@
+# Des équipes complètes apprennent en jouant l'une contre l'autre, en match (outils/decision/match_c.py, jeu en C contrôlé par pareil-match.py ; le verdict se joue avec le code du labo). Déclenchement : à chaque modification de calcul/match.json (20 variantes au plus).
+name: match
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/match.json']
+permissions:
+  contents: write
+jobs:
+  joue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          eval "$(node -e "const c=require('./calcul/match.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' SUIVI='+(c.suivi||15)+' NOM='+c.nom+' VAR='+v.nom+' ATT='+(v.ATT||c.attaque)+' DFS='+(v.DFS||c.defense)+' ATT0='+c.attaque+' DFS0='+c.defense+' REFS='+(v.REFS||c.refs||''))}")"
+          D=calcul/resultats/$NOM; mkdir -p $D
+          python3 outils/decision/pareil-match.py $ATT0 $DFS0 20 || echo 'ATTENTION : la copie en C ne rejoue pas les matchs du labo'
+          timeout -k 30 $((MINUTES + 20))m python3 outils/decision/match_c.py $ATT $DFS /tmp/s | tee /tmp/suivi.txt || true
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
+          depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
+          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s-attaque.json $D/$VAR-attaque.json; cp /tmp/s-defense.json $D/$VAR-defense.json; depose "Poids $NOM $VAR"
+          # verdict avec le code du labo : 80 matchs de deux minutes contre l'équipe de départ
+          export N=${N:-3}; unset MUET; for g in 1 21 41 61; do echo "node outils/decision/match.js mesure /tmp/s-attaque.json /tmp/s-defense.json $ATT0 $DFS0 20 $g > /tmp/v-$g"; done | xargs -P 4 -I{} sh -c '{}'
+          { echo "Code du labo, 4 fois 20 matchs de deux minutes contre l'équipe de départ :"; echo '```'; cat /tmp/v-*; echo '```'; } >> $D/$VAR.md
+          cat $D/$VAR.md; depose "Bilan $NOM $VAR"

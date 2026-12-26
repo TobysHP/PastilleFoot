@@ -1,0 +1,99 @@
+{
+ "nom": "match-1",
+ "minutes": 110,
+ "suivi": 10,
+ "attaque": "outils/decision/poids/equipe-9.json",
+ "defense": "outils/decision/poids/defense-1.json",
+ "variantes": [
+  {
+   "nom": "base"
+  },
+  {
+   "nom": "base-g2",
+   "GRAINE": 2
+  },
+  {
+   "nom": "base-g3",
+   "GRAINE": 3
+  },
+  {
+   "nom": "base-g4",
+   "GRAINE": 4
+  },
+  {
+   "nom": "p400",
+   "PARTIES": 400
+  },
+  {
+   "nom": "p1600",
+   "PARTIES": 1600
+  },
+  {
+   "nom": "lr1",
+   "LR": 0.0001,
+   "LRQ": 0.0001
+  },
+  {
+   "nom": "lr4",
+   "LR": 0.0004,
+   "LRQ": 0.0004
+  },
+  {
+   "nom": "ent002",
+   "ENT": 0.002,
+   "ENTQ": 0.002
+  },
+  {
+   "nom": "ent01",
+   "ENT": 0.01,
+   "ENTQ": 0.01
+  },
+  {
+   "nom": "g98",
+   "G15": 0.98
+  },
+  {
+   "nom": "g995",
+   "G15": 0.995
+  },
+  {
+   "nom": "sans-ancien",
+   "ANCIEN": 0.0
+  },
+  {
+   "nom": "ancien50",
+   "ANCIEN": 0.5
+  },
+  {
+   "nom": "zero",
+   "ATT": "-",
+   "DFS": "-"
+  },
+  {
+   "nom": "zero-g2",
+   "ATT": "-",
+   "DFS": "-",
+   "GRAINE": 2
+  },
+  {
+   "nom": "muet",
+   "MUET": 1,
+   "MUETQ": 1
+  },
+  {
+   "nom": "muet-g2",
+   "MUET": 1,
+   "MUETQ": 1,
+   "GRAINE": 2
+  },
+  {
+   "nom": "n4",
+   "N": 4
+  },
+  {
+   "nom": "n5",
+   "N": 5,
+   "PARTIES": 500
+  }
+ ]
+}
