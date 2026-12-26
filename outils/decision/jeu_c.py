@@ -2,7 +2,7 @@
 import ctypes as ct, json, os, subprocess, tempfile, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2']; SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2']; DEFS = {'fonce': 0, 'recule': 1, 'ligne': 2, 'melange': 3, 'varie': 4, 'reseau': 5}
-class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double)]
+class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double), ('tirageq', ct.c_int), ('vite', ct.c_double), ('rate', ct.c_double)]
 CHAMPS = ['parties', 'buts', 'perdus', 'arrets', 'temps', 'passes', 'avecPasse', 'img', 'demi', 'courses', 'contacts', 'avecContact', 'lignes', 'trop', 'coursesq', 'demiq', 'contactsq', 'avecContactq']
 class Bilan(ct.Structure): _fields_ = [(c, ct.c_int64) for c in CHAMPS]
 class Jeu:
@@ -20,12 +20,12 @@ class Jeu:
         """réseau de la défense : t1 à h2, puis sans (10 sorties)"""
         plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES[:6] + ['sans']]); return s.L.defense_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), len(N['sans'][1]), len(N['t1'][1]), len(N['h1'][1]))
     def libere(s, e): s.L.equipe_libere(e)
-    def reglages(s, formes='2x1', defe='fonce', libre=False, muet=False, tirage=False, dedit=0., choc=0., D=None, garde=0, muetq=False, gagne=0.):
+    def reglages(s, formes='2x1', defe='fonce', libre=False, muet=False, tirage=False, dedit=0., choc=0., D=None, garde=0, muetq=False, gagne=0., tirageq=None, vite=1., rate=0.):
         """D : réseau de la défense (defe devient « reseau ») ; garde : choix gardés, 0 l'attaque, 1 les deux, 2 la défense"""
         r = Reglages(); F = [tuple(map(int, f.split('x'))) for f in formes.split(',')]; r.nf = len(F)
         for i, (a, b) in enumerate(F): r.na[i], r.nd[i] = a, b
         r.defe, r.libre, r.muet, r.tirage, r.dedit, r.choc, r.acc, r.kick = DEFS[defe], int(libre), int(muet), int(tirage), dedit, choc, s.acc, s.kick
-        r.garde, r.muetq, r.gagne = garde, int(muetq), gagne
+        r.garde, r.muetq, r.gagne, r.tirageq = garde, int(muetq), gagne, int(tirage if tirageq is None else tirageq); r.vite, r.rate = vite, rate   # vite, rate : handicaps de la défense apprise, à l'entraînement (vitesse, part de choix au hasard) ; tirage, tirageq : l'attaque, la défense tire ses choix au hasard selon ses préférences (sinon, son préféré)
         if D: r.D, r.defe = D, DEFS['reseau']
         return r
     def joue(s, e, r, g0, n, garde=False, paquet=None):

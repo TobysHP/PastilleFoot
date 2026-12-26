@@ -1,68 +1,203 @@
 {
- "nom": "duel-1",
- "minutes": 120,
+ "nom": "echelle-1",
+ "minutes": 150,
  "suivi": 10,
  "attaque": "outils/decision/poids/equipe-9.json",
- "defense": "-",
+ "defense": "calcul/resultats/duel-1/libre-defense.json,calcul/resultats/duel-1/f33-defense.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/duel-1/base-g2-defense.json,calcul/resultats/duel-1/libre-g2-defense.json,calcul/resultats/duel-1/base-defense.json,calcul/resultats/duel-1/gagne03-defense.json,calcul/resultats/duel-1/grand-defense.json,calcul/resultats/duel-1/p4000-defense.json,calcul/resultats/duel-1/sans-ancien-defense.json,ecrite",
  "variantes": [
   {
    "nom": "base",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000
   },
   {
    "nom": "base-g2",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
    "GRAINE": 2
   },
   {
-   "nom": "libre",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
-   "BAS": 0.0001,
-   "HAUT": 1
+   "nom": "base-g3",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "GRAINE": 3
   },
   {
-   "nom": "libre-g2",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
-   "BAS": 0.0001,
-   "HAUT": 1,
+   "nom": "cible50",
+   "QUI": "a",
+   "CIBLE": 0.5,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000
+  },
+  {
+   "nom": "cible30",
+   "QUI": "a",
+   "CIBLE": 0.3,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000
+  },
+  {
+   "nom": "pas02",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "PASV": 0.02
+  },
+  {
+   "nom": "ent01",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.01,
+   "PARTIES": 3000
+  },
+  {
+   "nom": "ent002",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.002,
+   "PARTIES": 3000
+  },
+  {
+   "nom": "forts",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "DFS": "calcul/resultats/duel-1/libre-defense.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/duel-1/libre-g2-defense.json,calcul/resultats/duel-1/base-defense.json,calcul/resultats/duel-1/sans-ancien-defense.json,ecrite"
+  },
+  {
+   "nom": "forts-g2",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "DFS": "calcul/resultats/duel-1/libre-defense.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/duel-1/libre-g2-defense.json,calcul/resultats/duel-1/base-defense.json,calcul/resultats/duel-1/sans-ancien-defense.json,ecrite",
    "GRAINE": 2
-  },
-  {
-   "nom": "bas15",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
-   "BAS": 0.15
-  },
-  {
-   "nom": "p4000",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 4000
-  },
-  {
-   "nom": "sans-ancien",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
-   "ANCIEN": 0.0001
   },
   {
    "nom": "f33",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
    "FORMES": "3x3,3x2",
-   "PARTIES": 2000
+   "ENT": 0.005,
+   "PARTIES": 3000
+  },
+  {
+   "nom": "f33seul",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3",
+   "ENT": 0.005,
+   "PARTIES": 3000
   },
   {
    "nom": "grand",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
    "FORMES": "4x4,4x3,3x3,3x2",
-   "PARTIES": 2000
+   "ENT": 0.005,
+   "PARTIES": 3000
   },
   {
-   "nom": "gagne03",
-   "FORMES": "3x3,3x2,2x2,3x1",
-   "PARTIES": 2000,
-   "GAGNE": 0.3
+   "nom": "zero",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "ATT": "-"
+  },
+  {
+   "nom": "zero-g2",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "ATT": "-",
+   "GRAINE": 2
+  },
+  {
+   "nom": "muet",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "MUET": 1
+  },
+  {
+   "nom": "muet-g2",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "MUET": 1,
+   "GRAINE": 2
+  },
+  {
+   "nom": "lr4",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "LR": 0.0004
+  },
+  {
+   "nom": "p6000",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 6000
+  },
+  {
+   "nom": "sans-dedit",
+   "QUI": "a",
+   "CIBLE": 0.4,
+   "VITE0": 0.15,
+   "FORMES": "3x3,3x2,2x2,2x1",
+   "ENT": 0.005,
+   "PARTIES": 3000,
+   "DEDIT": 0.0
   }
  ]
 }
