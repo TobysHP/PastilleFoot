@@ -9,14 +9,30 @@ class ReglagesM(ct.Structure): _fields_ = [('n', ct.c_int), ('duree', ct.c_int),
 CHAMPSM = [('parties', 1), ('images', 1), ('buts', 2), ('victoires', 2), ('nuls', 1), ('passes', 2), ('pertes', 2), ('contacts', 2), ('possession', 1), ('demi', 1), ('courses', 1), ('demiq', 1), ('coursesq', 1), ('lignes', 1), ('trop', 1)]
 class BilanM(ct.Structure): _fields_ = [(c, ct.c_int64 if k == 1 else ct.c_int64 * 2) for c, k in CHAMPSM]
 class Cerveaux(ct.Structure): _fields_ = [('E', ct.c_void_p * 2), ('D', ct.c_void_p * 2)]
+class BilanG(ct.Structure): _fields_ = [('parties', ct.c_int64), ('buts', ct.c_int64), ('perdus', ct.c_int64)] + [(c, ct.c_int64 * 4) for c in ('essais', 'reussis', 'rates', 'coupes', 'images')]
+NOMSG = ['conduite', 'passe', 'pression', 'finition']
 class Jeu:
     def __init__(s, exact=False, niveau=100, coeurs=None):
         d = tempfile.mkdtemp(prefix='jeu-'); so = d + '/jeu.so'; opt = ['-O2', '-DEXACT', '-ffp-contract=off'] if exact else ['-O3', '-march=native']; subprocess.check_call(['gcc', *opt, '-shared', '-fPIC', '-o', so, ICI + '/jeu.c', '-lm'])
         L = s.L = ct.CDLL(so); P = ct.POINTER(ct.c_double); L.jeu_geste.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_int), P]; L.equipe_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int, ct.c_int]; L.equipe_de.restype = ct.c_void_p; L.defense_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int]; L.defense_de.restype = ct.c_void_p; L.equipe_libere.argtypes = [ct.c_void_p]
         L.jeu_joue.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(Bilan)]; L.jeu_joue.restype = ct.c_int64; L.jeu_trace.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, P, ct.c_int]
         G = json.loads(subprocess.check_output(['node', ICI + '/gestes-c.js', str(niveau)])); s.acc, s.kick = G['acc'], G['kick']; assert abs(G['attaquant'][0] - 0.11) < 1e-12 and G['attaquant'][1] == 6
-        for q, g in enumerate(G['gestes']): t = np.array(g['tailles'], np.int32); th = np.array(g['theta'], np.float64); L.jeu_geste(q, len(t), t.ctypes.data_as(ct.POINTER(ct.c_int)), th.ctypes.data_as(P))
+        s.gestes = {}
+        for q, g in enumerate(G['gestes']): s.geste(q, g['tailles'], g['theta'])
         s.LONG = L.jeu_long(); s.C = coeurs or os.cpu_count(); s.pool = ThreadPoolExecutor(s.C); s.tampons = {}
+    def geste(s, q, tailles, theta):
+        """remplace le réseau du geste q (0 conduite, 1 passe, 2 passe sous pression, 3 finition), pour toutes les parties qui suivent"""
+        t = np.array(tailles, np.int32); th = np.array(theta, np.float64); s.L.jeu_geste(q, len(t), t.ctypes.data_as(ct.POINTER(ct.c_int)), th.ctypes.data_as(ct.POINTER(ct.c_double))); s.gestes[NOMSG[q]] = {'tailles': [int(x) for x in t], 'theta': th}
+    def joue_gestes(s, e, r, sig, g0, n, gam=0.99):
+        """n parties où les gestes sont joués avec un peu de hasard (sig : 4 × 5 écarts-types). Renvoie le bilan et les lignes, une par image du porteur"""
+        s.L.jeu_gestes.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.POINTER(ct.c_double), ct.c_double, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(BilanG)]; s.L.jeu_gestes.restype = ct.c_int64; LG = s.L.jeu_long_geste(); S = np.array(sig, np.float64).reshape(20); q = max(1, -(-n // (s.C * 4))); L = [(g0 + i, min(q, n - i)) for i in range(0, n, q)]
+        def un(z):
+            m = z[1] * 600
+            while True:
+                b = BilanG(); t = np.empty((m, LG), np.float32); k = s.L.jeu_gestes(e, ct.byref(r), S.ctypes.data_as(ct.POINTER(ct.c_double)), gam, z[0], z[1], t.ctypes.data, m, ct.byref(b))
+                if k >= 0: return b, t[:k].copy()
+                m *= 2
+        R = list(s.pool.map(un, L)); B = {c: sum(getattr(b, c) for b, _ in R) for c in ('parties', 'buts', 'perdus')}; B.update({c: [sum(getattr(b, c)[k] for b, _ in R) for k in range(4)] for c in ('essais', 'reussis', 'rates', 'coupes', 'images')}); return B, np.concatenate([a for _, a in R])
     def equipe(s, N):
         """N : dictionnaire {couche: (poids, biais)} (listes ou tableaux), les noms du fichier de poids"""
         deux = 'b_h1' in N; plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES + (SANS if deux else [])]); return s.L.equipe_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), int(deux), len(N['sans'][1]), len(N['t1'][1]), len(N['h1'][1]))

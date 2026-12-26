@@ -1,5 +1,5 @@
 {
- "nom": "atelier-2",
+ "nom": "gestes-1",
  "minutes": 300,
  "suivi": 20,
  "attaque": "outils/decision/poids/equipe-10.json",
@@ -8,100 +8,119 @@
   {
    "nom": "base",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
-   "ATVITE": 0.6
+   "ATVITE": 0.6,
+   "GESTES": 1200
   },
   {
    "nom": "base-g2",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
+   "GESTES": 1200,
    "GRAINE": 2
   },
   {
-   "nom": "base-g3",
+   "nom": "lrg5",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
-   "GRAINE": 3
+   "GESTES": 1200,
+   "LRG": 0.0005,
+   "KLG": 0.02
   },
   {
-   "nom": "autre",
+   "nom": "lrg1",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
-   "ATT": "calcul/resultats/atelier-1/suite-av-g2-attaque.json"
+   "GESTES": 1200,
+   "LRG": 0.0001
   },
   {
-   "nom": "autre-g2",
+   "nom": "g3000",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
-   "ATT": "calcul/resultats/atelier-1/suite-av-g2-attaque.json",
-   "GRAINE": 2
+   "GESTES": 3000
   },
   {
-   "nom": "cible30",
+   "nom": "fige",
+   "PARTIES": 40,
+   "ATELIER": 0,
+   "NSUIVI": 100,
+   "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
+   "AVANCE": 1,
+   "ATVITE": 0.8,
+   "GESTES": 4000,
+   "LR": 0.0,
+   "LRQ": 0.0,
+   "ENT": 0.0,
+   "ENTQ": 0.0
+  },
+  {
+   "nom": "fige-lrg5",
+   "PARTIES": 40,
+   "ATELIER": 0,
+   "NSUIVI": 100,
+   "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
+   "AVANCE": 1,
+   "ATVITE": 0.8,
+   "GESTES": 4000,
+   "LR": 0.0,
+   "LRQ": 0.0,
+   "ENT": 0.0,
+   "ENTQ": 0.0,
+   "LRG": 0.0005,
+   "KLG": 0.02
+  },
+  {
+   "nom": "sigma07",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
-   "ATCIBLE": 0.3
+   "GESTES": 1200,
+   "SIGMAG": -0.7
   },
   {
-   "nom": "ent01",
+   "nom": "gam995",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
-   "ENT": 0.01
-  },
-  {
-   "nom": "at4000",
-   "PARTIES": 200,
-   "ATELIER": 4000,
-   "NSUIVI": 100,
-   "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
-   "AVANCE": 1,
-   "ATVITE": 0.6
+   "GESTES": 1200,
+   "GAMG": 0.995
   },
   {
    "nom": "sans3x3",
    "PARTIES": 200,
-   "ATELIER": 2400,
+   "ATELIER": 1600,
    "NSUIVI": 100,
    "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
    "AVANCE": 1,
    "ATVITE": 0.6,
+   "GESTES": 1200,
    "ATFORMES": "2x1,3x1,3x2"
-  },
-  {
-   "nom": "sans-match",
-   "PARTIES": 40,
-   "ATELIER": 2400,
-   "NSUIVI": 100,
-   "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,calcul/resultats/duel-1/bas15-defense.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/muet-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-1/suite-av-defense.json,calcul/resultats/atelier-1/lr4-defense.json",
-   "AVANCE": 1,
-   "ATVITE": 0.6
   }
  ]
 }

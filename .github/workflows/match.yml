@@ -26,7 +26,7 @@ jobs:
           timeout -k 30 $((MINUTES + 20))m python3 outils/decision/match_c.py $ATT $DFS /tmp/s | tee /tmp/suivi.txt || true
           git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
           depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
-          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s-attaque.json $D/$VAR-attaque.json; cp /tmp/s-defense.json $D/$VAR-defense.json; depose "Poids $NOM $VAR"
+          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s-attaque.json $D/$VAR-attaque.json; cp /tmp/s-defense.json $D/$VAR-defense.json; if [ -f /tmp/s-gestes.json ]; then cp /tmp/s-gestes.json $D/$VAR-gestes.json; fi; depose "Poids $NOM $VAR"
           # verdict avec le code du labo : 80 matchs de deux minutes contre l'équipe de départ
           export N=${N:-3}; unset MUET; for g in 1 21 41 61; do echo "node outils/decision/match.js mesure /tmp/s-attaque.json /tmp/s-defense.json $ATT0 $DFS0 20 $g > /tmp/v-$g"; done | xargs -P 4 -I{} sh -c '{}'
           { echo "Code du labo, 4 fois 20 matchs de deux minutes contre l'équipe de départ :"; echo '```'; cat /tmp/v-*; echo '```'; } >> $D/$VAR.md

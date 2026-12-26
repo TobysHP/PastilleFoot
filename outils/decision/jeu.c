@@ -71,7 +71,11 @@ static Geste GESTES[4];   /* conduite, passe, passe sous pression, finition */
 enum { G_CONDUITE, G_PASSE, G_PRESSION, G_FINITION };
 /* tailles puis poids (par neurone : ses poids, puis son biais), comme dans les fichiers -poids.js du labo */
 void jeu_geste(int q, int nt, const int *T, const double *th) { Geste *g = &GESTES[q]; for (int l = 0; l < g->L; l++) libere(&g->c[l]); g->L = nt - 1; for (int l = 0; l < g->L; l++) { const int n = T[l + 1], k = T[l]; double *w = malloc(sizeof(double) * n * k), *b = malloc(sizeof(double) * n); for (int i = 0; i < n; i++) { memcpy(w + (size_t)i * k, th, sizeof(double) * k); b[i] = th[k]; th += k + 1; } g->c[l] = couche_de(w, b, n, k); free(w); free(b); } }
-static void geste(const Geste *g, R *x, R *o) { TAMPON(a, 512); TAMPON(b, 512); const R *e = x; for (int l = 0; l < g->L; l++) { R *s = l == g->L - 1 ? o : l & 1 ? b : a; av(&g->c[l], e, s, l == g->L - 1 ? SIG : TANH); e = s; } }
+/* À l'entraînement des gestes, chaque geste est joué avec un peu de hasard (avant la sigmoïde) et chaque image est notée : BRUIT, propre à chaque fil d'exécution, nul partout ailleurs */
+typedef struct Bruit Bruit;
+static _Thread_local Bruit *BRUIT = NULL;
+static void bruite(Bruit *B, int q, int n, const R *x, R *o);
+static void geste(const Geste *g, R *x, R *o) { TAMPON(a, 512); TAMPON(b, 512); const R *e = x; for (int l = 0; l < g->L; l++) { R *s = l == g->L - 1 ? o : l & 1 ? b : a; av(&g->c[l], e, s, l == g->L - 1 ? (BRUIT ? LIN : SIG) : TANH); e = s; } if (BRUIT) bruite(BRUIT, (int)(g - GESTES), g->c[0].k, x, o); }
 
 /* ---------- le hasard du labo ---------- */
 typedef struct { uint32_t a; } Alea;
@@ -267,6 +271,33 @@ int64_t jeu_juste(const Equipe *E, const Reglages *c, int64_t g0, int n, int m, 
 /* contrôle : positions image par image (ballon, attaquants, gardien, défenseurs), puis qui a le ballon et le résultat */
 int jeu_trace(const Equipe *E, const Reglages *c, int64_t g, double *out, int max) { prepare(); Memoire M = memoire(E, c); M.r = mul(g * 7 + 3); Partie J; partie(&J, g, c); int n = 0; while (!J.r && n < max) { pas(&J, &M); double *o = out + n * 32; memset(o, 0, 256); o[0] = J.b.x; o[1] = J.b.y; for (int i = 0; i < J.NA + 1 + J.ND; i++) { o[2 + 2 * i] = J.P[i].x; o[3 + 2 * i] = J.P[i].y; } o[30] = J.c; o[31] = J.r; n++; } return n; }
 int jeu_long(void) { return LONG; }
+/* ---------- les gestes appris en situation ----------
+   Une partie d'attaque contre défense ; chaque image où le porteur joue un geste donne une ligne : [geste, nombre d'entrées, entrées (32), touches tirées avant la sigmoïde (5), récompense, fin, essai, image, libre].
+   Un essai = un geste choisi, tant que le porteur garde ce choix. Passe : 1 si le destinataire touche le ballon le premier (0,3 si c'est un autre partenaire). Finition : 1 si but. Conduite : l'avancée du ballon dans la direction choisie (1 pour 150 px), −1 si le ballon est perdu.
+   La récompense d'une passe ou d'un tir arrive après le lâcher : elle est décotée (gam par image) et portée par la dernière image de l'essai. Fin : 1 si l'essai est jugé, 2 s'il est interrompu par un autre choix. */
+#define LG 44
+struct Bruit { double sig[4][5]; Alea r; float (*L)[LG]; int64_t n, max; int essai, t; };
+static void bruite(Bruit *B, int q, int n, const R *x, R *o) { if (B->n >= B->max) { for (int k = 0; k < 5; k++) o[k] = 1 / (1 + exp(-o[k])); B->n++; return; } float *v = B->L[B->n++]; memset(v, 0, sizeof(float) * LG); v[0] = (float)q; v[1] = (float)n; for (int i = 0; i < n; i++) v[2 + i] = (float)x[i];
+  for (int k = 0; k < 5; k++) { const double u = alea(&B->r), w = alea(&B->r), e = sqrt(-2 * log(u + 1e-12)) * cos(2 * M_PI * w), a = o[k] + B->sig[q][k] * e; v[34 + k] = (float)a; o[k] = (R)(1 / (1 + exp(-a))); } v[41] = (float)B->essai; v[42] = (float)B->t; }
+typedef struct { int64_t parties, buts, perdus, essais[4], reussis[4], rates[4], coupes[4], images[4]; } BilanG;
+typedef struct { int q, a, t; int64_t l; } Attente;
+static inline int geste_de(const Dit *o) { return o->geste == PASSER ? (o->w == 2 ? G_PRESSION : G_PASSE) : o->geste == FINIR ? G_FINITION : G_CONDUITE; }
+int64_t jeu_gestes(const Equipe *E, const Reglages *c, const double *sig, double gam, int64_t g0, int n, float *out, int64_t max, BilanG *B) { prepare(); Memoire M = memoire(E, c); M.r = mul(g0 * 7 + 3); Bruit T; memset(&T, 0, sizeof T); memcpy(T.sig, sig, sizeof T.sig); T.r = mul(g0 * 13 + 5); T.L = (float (*)[LG])out; T.max = max; memset(B, 0, sizeof *B);
+#define JUGE(at, r_, z_) do { if ((at).l < max) { T.L[(at).l][39] += (float)((r_) * pow(gam, J.t - (at).t)); T.L[(at).l][40] = (z_); } if ((z_) == 1) { if ((r_) > 0.9) B->reussis[(at).q]++; else B->rates[(at).q]++; } else B->coupes[(at).q]++; } while (0)
+  for (int k = 0; k < n; k++) { Partie J; partie(&J, g0 + k, c); int cle = -1; Attente cours = { -1, -1, 0, -1 }, vol = { -1, -1, 0, -1 };   /* cours : l'essai du porteur ; vol : une passe ou un tir parti, pas encore jugé */
+    while (!J.r) { if (J.t % PAS == 0) tous(&J, &M); const int p = J.c; Dit o = { RIEN, -1, 0, -1, 0, 0 }; if (p >= 0) o = J.dit[p]; const int f = p < 0 ? -1 : p * 1000 + o.geste * 100 + (o.geste == PASSER ? o.a * 10 + o.w : o.geste == CONDUIRE ? o.d : 0);
+      if (f != cle) { if (cours.l >= 0) JUGE(cours, 0, 2); cours.l = -1; cle = f; if (p >= 0) { cours.q = geste_de(&o); cours.a = o.a; T.essai++; B->essais[cours.q]++; } }
+      const double bx = J.b.x, by = J.b.y; const int attendait = J.attend; T.t = J.t; BRUIT = &T; const int change = image(&J); BRUIT = NULL; if (p >= 0) { cours.l = T.n - 1; cours.t = J.t; B->images[cours.q]++; if (o.geste == CONDUIRE && !attendait && cours.l < max) T.L[cours.l][39] += (float)(((J.b.x - bx) * C8[o.d] + (J.b.y - by) * S8[o.d]) / 150); }
+      if (J.r) { if (J.r == 1) { if (vol.l >= 0) JUGE(vol, vol.q == G_FINITION ? 1 : 0, vol.q == G_FINITION ? 1 : 2); if (cours.l >= 0) JUGE(cours, cours.q == G_FINITION ? 1 : 0, cours.q == G_FINITION ? 1 : 2); } else if (J.r == -1) { if (vol.l >= 0) JUGE(vol, 0, 1); if (cours.l >= 0) JUGE(cours, cours.q == G_CONDUITE ? -1 : 0, 1); } else { if (vol.l >= 0) JUGE(vol, 0, 2); if (cours.l >= 0) JUGE(cours, 0, 2); } cours.l = vol.l = -1; }
+      else if (change) { const int nc = J.c;
+        if (vol.l >= 0) { if (vol.q == G_FINITION) JUGE(vol, 0, 2); else if (nc == vol.a) JUGE(vol, 1, 1); else if (nc >= 0) JUGE(vol, 0.3, 1); else JUGE(vol, 0, 1); vol.l = -1; if (attendait && nc == p && cours.l >= 0) { tous(&J, &M); fin_image(&J); continue; } }   /* reçu par celui qui l'attendait : son essai continue, sauf s'il change d'avis */
+        if (p >= 0 && cours.l >= 0 && !attendait) { if (o.geste == PASSER && J.de == p) { vol = cours; vol.a = o.a; } else if (o.geste == PASSER && nc >= 0 && nc != p) { if (nc == o.a) JUGE(cours, 1, 1); else JUGE(cours, 0.3, 1); } else if (o.geste == FINIR && nc < 0) { vol = cours; vol.a = -1; } else if (o.geste == CONDUIRE) JUGE(cours, nc < 0 ? -0.5 : 0, 1); else JUGE(cours, 0, 2); cours.l = -1; cle = -2; }
+        tous(&J, &M); }
+      fin_image(&J); if (J.r == 2) { if (vol.l >= 0) JUGE(vol, 0, 2); if (cours.l >= 0) JUGE(cours, 0, 2); } }
+    B->parties++; if (J.r == 1) B->buts++; else if (J.r == -1) B->perdus++; }
+#undef JUGE
+  return T.n > max ? -1 : T.n; }
+int jeu_long_geste(void) { return LG; }
 /* ---------- le match (js/match-jeu.js) ---------- */
 typedef struct { int n, duree, entier, muet, muetq, tire[2], garde[2]; double hasard, dedit, choc, acc, kick, but, vite; int avance[2]; } ReglagesM;   /* entier : tout le match, avec engagements (mesure) ; sinon la partie s'arrête au premier but (entraînement) ; hasard : part des départs en plein jeu */
 typedef struct { int64_t parties, images, buts[2], victoires[2], nuls, passes[2], pertes[2], contacts[2], possession, demi, courses, demiq, coursesq, lignes, trop; } BilanM;
