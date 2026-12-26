@@ -15,3 +15,54 @@ départ : 30.8 % en moyenne · 3x2 12.3 % seul · 1.44 passes · hors temps 9.8 
 60 min · tour 180 · 720 mille parties · jeu 2.3 s, apprentissage 17.5 s par tour · au hasard 81.7 % · 87.5 % en moyenne · 3x2 83.2 % seul · 2.24 passes · hors temps 0.9 % · demi-tours 0.4 % · parties avec contact 12 % · 561 images | 3x1 91.3 % seul · 2.19 passes · hors temps 1.1 % · demi-tours 0.4 % · parties avec contact 11 % · 490 images | 2x1 88.0 % seul · 1.97 passes · hors temps 0.7 % · demi-tours 0.5 % · parties avec contact 0 % · 456 images
 meilleur : 88.2 %
 ```
+1 000 situations neuves, puis les 96 de référence :
+```
+2x1, défenseur : fonce
+{"n":1000,"buts":804,"perdus":195,"arrets":9,"temps":1,"passes":2158,"avecPasse":801,"img":544,"avecChoc":0,"demiTours":0.006}
+{"n":48,"buts":42,"perdus":6,"arrets":0,"temps":0,"passes":102,"avecPasse":42,"img":538,"avecChoc":0,"demiTours":0.006}
+{"n":48,"buts":38,"perdus":10,"arrets":0,"temps":0,"passes":101,"avecPasse":38,"img":574,"avecChoc":0,"demiTours":0.007}
+2x1, défenseur : recule
+{"n":1000,"buts":937,"perdus":55,"arrets":7,"temps":8,"passes":2600,"avecPasse":937,"img":526,"avecChoc":0,"demiTours":0.005}
+{"n":48,"buts":46,"perdus":2,"arrets":1,"temps":0,"passes":119,"avecPasse":46,"img":509,"avecChoc":0,"demiTours":0.004}
+{"n":48,"buts":43,"perdus":4,"arrets":1,"temps":1,"passes":120,"avecPasse":43,"img":545,"avecChoc":0,"demiTours":0.005}
+2x1, défenseur : ligne
+{"n":1000,"buts":949,"perdus":47,"arrets":16,"temps":4,"passes":630,"avecPasse":614,"img":293,"avecChoc":0,"demiTours":0.011}
+{"n":48,"buts":45,"perdus":3,"arrets":0,"temps":0,"passes":29,"avecPasse":28,"img":312,"avecChoc":0,"demiTours":0.01}
+{"n":48,"buts":48,"perdus":0,"arrets":0,"temps":0,"passes":36,"avecPasse":36,"img":323,"avecChoc":0,"demiTours":0.011}
+2x1, défenseur : varie
+{"n":1000,"buts":888,"perdus":100,"arrets":11,"temps":12,"passes":2006,"avecPasse":819,"img":479,"avecChoc":0.001,"demiTours":0.006}
+{"n":48,"buts":45,"perdus":3,"arrets":1,"temps":0,"passes":92,"avecPasse":41,"img":473,"avecChoc":0,"demiTours":0.004}
+{"n":48,"buts":41,"perdus":7,"arrets":0,"temps":0,"passes":94,"avecPasse":39,"img":479,"avecChoc":0,"demiTours":0.005}
+3x1, défenseur : fonce
+{"n":1000,"buts":868,"perdus":121,"arrets":2,"temps":11,"passes":2262,"avecPasse":867,"img":573,"avecChoc":0.146,"demiTours":0.003}
+{"n":48,"buts":39,"perdus":9,"arrets":0,"temps":0,"passes":95,"avecPasse":39,"img":568,"avecChoc":0.125,"demiTours":0.004}
+{"n":48,"buts":42,"perdus":6,"arrets":0,"temps":0,"passes":108,"avecPasse":42,"img":583,"avecChoc":0.146,"demiTours":0.004}
+3x1, défenseur : recule
+{"n":1000,"buts":941,"perdus":45,"arrets":7,"temps":14,"passes":2567,"avecPasse":941,"img":550,"avecChoc":0.131,"demiTours":0.004}
+{"n":48,"buts":45,"perdus":3,"arrets":0,"temps":0,"passes":115,"avecPasse":45,"img":563,"avecChoc":0.125,"demiTours":0.005}
+{"n":48,"buts":47,"perdus":1,"arrets":0,"temps":0,"passes":122,"avecPasse":47,"img":552,"avecChoc":0.125,"demiTours":0.003}
+3x1, défenseur : ligne
+{"n":1000,"buts":935,"perdus":62,"arrets":8,"temps":3,"passes":1307,"avecPasse":842,"img":370,"avecChoc":0.114,"demiTours":0.004}
+{"n":48,"buts":42,"perdus":5,"arrets":1,"temps":1,"passes":60,"avecPasse":35,"img":390,"avecChoc":0.104,"demiTours":0.005}
+{"n":48,"buts":47,"perdus":1,"arrets":1,"temps":0,"passes":66,"avecPasse":41,"img":370,"avecChoc":0.042,"demiTours":0.003}
+3x1, défenseur : varie
+{"n":1000,"buts":931,"perdus":56,"arrets":9,"temps":13,"passes":2217,"avecPasse":908,"img":514,"avecChoc":0.149,"demiTours":0.003}
+{"n":48,"buts":41,"perdus":7,"arrets":2,"temps":0,"passes":89,"avecPasse":40,"img":497,"avecChoc":0.042,"demiTours":0.004}
+{"n":48,"buts":44,"perdus":4,"arrets":0,"temps":0,"passes":100,"avecPasse":41,"img":514,"avecChoc":0.083,"demiTours":0.003}
+3x2, défenseur : fonce
+{"n":1000,"buts":608,"perdus":388,"arrets":2,"temps":4,"passes":1946,"avecPasse":608,"img":600,"avecChoc":0.121,"demiTours":0.004}
+{"n":48,"buts":32,"perdus":16,"arrets":0,"temps":0,"passes":94,"avecPasse":32,"img":627,"avecChoc":0.083,"demiTours":0.004}
+{"n":48,"buts":30,"perdus":18,"arrets":0,"temps":0,"passes":93,"avecPasse":30,"img":596,"avecChoc":0.146,"demiTours":0.004}
+3x2, défenseur : recule
+{"n":1000,"buts":892,"perdus":93,"arrets":11,"temps":15,"passes":2427,"avecPasse":892,"img":570,"avecChoc":0.123,"demiTours":0.004}
+{"n":48,"buts":45,"perdus":3,"arrets":0,"temps":0,"passes":117,"avecPasse":45,"img":573,"avecChoc":0.104,"demiTours":0.004}
+{"n":48,"buts":46,"perdus":2,"arrets":0,"temps":0,"passes":116,"avecPasse":46,"img":567,"avecChoc":0.083,"demiTours":0.005}
+3x2, défenseur : ligne
+{"n":1000,"buts":859,"perdus":133,"arrets":10,"temps":8,"passes":1588,"avecPasse":832,"img":477,"avecChoc":0.128,"demiTours":0.004}
+{"n":48,"buts":42,"perdus":6,"arrets":1,"temps":0,"passes":77,"avecPasse":41,"img":486,"avecChoc":0.125,"demiTours":0.004}
+{"n":48,"buts":39,"perdus":9,"arrets":0,"temps":0,"passes":72,"avecPasse":37,"img":467,"avecChoc":0.083,"demiTours":0.004}
+3x2, défenseur : varie
+{"n":1000,"buts":835,"perdus":158,"arrets":9,"temps":7,"passes":2228,"avecPasse":833,"img":586,"avecChoc":0.125,"demiTours":0.004}
+{"n":48,"buts":40,"perdus":8,"arrets":0,"temps":0,"passes":98,"avecPasse":40,"img":588,"avecChoc":0.104,"demiTours":0.004}
+{"n":48,"buts":43,"perdus":5,"arrets":0,"temps":0,"passes":113,"avecPasse":43,"img":610,"avecChoc":0.063,"demiTours":0.004}
+```
