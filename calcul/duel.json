@@ -1,0 +1,68 @@
+{
+ "nom": "duel-1",
+ "minutes": 120,
+ "suivi": 10,
+ "attaque": "outils/decision/poids/equipe-9.json",
+ "defense": "-",
+ "variantes": [
+  {
+   "nom": "base",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000
+  },
+  {
+   "nom": "base-g2",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "GRAINE": 2
+  },
+  {
+   "nom": "libre",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "BAS": 0.0001,
+   "HAUT": 1
+  },
+  {
+   "nom": "libre-g2",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "BAS": 0.0001,
+   "HAUT": 1,
+   "GRAINE": 2
+  },
+  {
+   "nom": "bas15",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "BAS": 0.15
+  },
+  {
+   "nom": "p4000",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 4000
+  },
+  {
+   "nom": "sans-ancien",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "ANCIEN": 0.0001
+  },
+  {
+   "nom": "f33",
+   "FORMES": "3x3,3x2",
+   "PARTIES": 2000
+  },
+  {
+   "nom": "grand",
+   "FORMES": "4x4,4x3,3x3,3x2",
+   "PARTIES": 2000
+  },
+  {
+   "nom": "gagne03",
+   "FORMES": "3x3,3x2,2x2,3x1",
+   "PARTIES": 2000,
+   "GAGNE": 0.3
+  }
+ ]
+}

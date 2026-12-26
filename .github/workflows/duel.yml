@@ -1,0 +1,33 @@
+# L'attaque et la défense apprennent l'une contre l'autre (outils/decision/duel_c.py, jeu en C contrôlé par pareil-c.py ; le verdict se mesure avec le code du labo). Déclenchement : à chaque modification de calcul/duel.json (10 variantes au plus).
+name: duel
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/duel.json']
+permissions:
+  contents: write
+jobs:
+  joue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          eval "$(node -e "const c=require('./calcul/duel.json'),v=c.variantes[${{ matrix.v }}];if(!v)console.log('exit 0');else{for(const k in v)if(k!=='nom')console.log('export '+k+'='+v[k]);console.log('export MINUTES='+c.minutes+' SUIVI='+(c.suivi||10)+' NOM='+c.nom+' VAR='+v.nom+' ATT='+(v.ATT||c.attaque)+' DFS='+(v.DFS||c.defense||'-'))}")"
+          D=calcul/resultats/$NOM; mkdir -p $D
+          python3 outils/decision/pareil-c.py $ATT 40 $(ls outils/decision/poids/defense-*.json 2>/dev/null | tail -1) || echo 'ATTENTION : la copie en C ne rejoue pas les parties du labo'
+          timeout -k 30 $((MINUTES + 20))m python3 outils/decision/duel_c.py $ATT $DFS /tmp/s | tee /tmp/suivi.txt || true
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"
+          depose() { git add calcul; git commit -qm "$1" || true; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 30 + 5)); done; }
+          { echo "# $NOM · $VAR"; echo '```'; cat /tmp/suivi.txt; echo '```'; } > $D/$VAR.md; cp /tmp/s-attaque.json $D/$VAR-attaque.json; cp /tmp/s-defense.json $D/$VAR-defense.json; depose "Poids $NOM $VAR"
+          # verdict avec le code du labo : contre la défense apprise ensemble, puis contre les défenseurs écrits
+          mkdir -p /tmp/v; unset MUET; for n in 2x1 2x2 3x1 3x2 3x3 4x4; do echo "DEFENSE=/tmp/s-defense.json FORMES=$n node outils/decision/equipe.js mesure /tmp/s-attaque.json 400 9800000 > /tmp/v/$n-apprise"; echo "FORMES=$n DEF=varie node outils/decision/equipe.js mesure /tmp/s-attaque.json 400 9800000 > /tmp/v/$n-ecrite"; done | xargs -P 4 -I{} sh -c '{}'
+          { echo "Code du labo, 400 situations neuves :"; echo '```'; for n in 2x1 2x2 3x1 3x2 3x3 4x4; do echo "$n contre la défense apprise : $(cat /tmp/v/$n-apprise)"; echo "$n contre les défenseurs écrits : $(cat /tmp/v/$n-ecrite)"; done; echo '```'; } >> $D/$VAR.md
+          cat $D/$VAR.md; depose "Bilan $NOM $VAR"
