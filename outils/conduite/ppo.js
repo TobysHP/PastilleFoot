@@ -11,6 +11,7 @@
 const path = require('path'), fs = require('fs'); global.window = global;
 const LAB = process.env.LAB || path.resolve(__dirname, '../..');
 for (const f of ['engine', 'profiles', 'coach', 'valeur', 'ai', 'gestes', 'drills', 'drills2', 'drills3', 'decision', 'drills4', 'conduite-reseau', 'passe-reseau', 'tir-reseau', 'gardien', 'finition-reseau']) require(LAB + '/js/' + f + '.js');
+if (process.env.NIVEAU) global.window.PF.niveauAdv = +process.env.NIVEAU;   // niveau du gardien et des défenseurs : 100 par défaut ; NIVEAU=60 rejoue les mesures d'avant le 26 décembre (niveau 60, par erreur)
 const E = process.env, CONF = path.resolve(__dirname, '../..', E.CONF || 'calcul/ppo.json');
 const conf = () => { try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch (e) { return null; } };
 const EXOS = (E.EXO || (conf() || {}).exo || 'cond1').split(','), TIR = /^tir/.test(EXOS[0]), PASSE = /^passe/.test(EXOS[0]), EXOU = [...new Set(EXOS)];
