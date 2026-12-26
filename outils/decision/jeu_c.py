@@ -19,7 +19,10 @@ class Jeu:
         G = json.loads(subprocess.check_output(['node', ICI + '/gestes-c.js', str(niveau)])); s.acc, s.kick = G['acc'], G['kick']; assert abs(G['attaquant'][0] - 0.11) < 1e-12 and G['attaquant'][1] == 6
         s.gestes = {}
         for q, g in enumerate(G['gestes']): s.geste(q, g['tailles'], g['theta'])
-        s.LONG = L.jeu_long(); s.C = coeurs or os.cpu_count(); s.pool = ThreadPoolExecutor(s.C); s.tampons = {}
+        s.LONG = L.jeu_long(); L.jeu_physique.argtypes = [ct.c_double, ct.c_double]; s.C = coeurs or os.cpu_count(); s.pool = ThreadPoolExecutor(s.C); s.tampons = {}
+    def physique(s, garde=0.99, frappe=6.):
+        """essais seulement : part de sa vitesse que le ballon garde à chaque image, frappe la plus forte (le labo joue 0,99 et 6)"""
+        s.L.jeu_physique(garde, frappe); s.kick = frappe
     def geste(s, q, tailles, theta):
         """remplace le réseau du geste q (0 conduite, 1 passe, 2 passe sous pression, 3 finition), pour toutes les parties qui suivent"""
         t = np.array(tailles, np.int32); th = np.array(theta, np.float64); s.L.jeu_geste(q, len(t), t.ctypes.data_as(ct.POINTER(ct.c_int)), th.ctypes.data_as(ct.POINTER(ct.c_double))); s.gestes[NOMSG[q]] = {'tailles': [int(x) for x in t], 'theta': th}

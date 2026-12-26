@@ -24,7 +24,7 @@ static inline double HYP(double a, double b) { return sqrt(a * a + b * b); }
 #define BR 10.0
 #define POST 8.0
 #define PDAMP 0.96
-#define BDAMP 0.99
+static double BDAMP = 0.99, FRAPPE = 6;   /* ballon : ce qu'il garde de sa vitesse à chaque image ; frappe la plus forte. Modifiables par jeu_physique pour des essais ; le labo joue 0,99 et 6 */
 #define KDIST 4.0
 #define PMARGIN 32.0
 #define LIM (PR + BR + 0.6)
@@ -88,6 +88,7 @@ typedef struct { double x, y, vx, vy; } Bl;
 typedef struct { double x, y; } Pt;
 static double KT[152], C8[8], S8[8]; static int pret = 0;
 static void prepare(void) { if (pret) return; for (int t = 0; t < 152; t++) KT[t] = (1 - pow(BDAMP, t)) / (1 - BDAMP); for (int j = 0; j < 8; j++) { C8[j] = cos(j * M_PI / 4); S8[j] = sin(j * M_PI / 4); } pret = 1; }
+void jeu_physique(double garde, double frappe) { BDAMP = garde; FRAPPE = frappe; pret = 0; prepare(); }
 static inline double c01(double x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
 static inline void choc(double *ax, double *ay, double *avx, double *avy, double ra, double ia, double *bx, double *by, double *bvx, double *bvy, double rb, double ib, double bounce) {
   const double dx = *ax - *bx, dy = *ay - *by, rs = ra + rb;
@@ -148,7 +149,7 @@ static void libere_tronc(Tronc *t) { libere(&t->t1); libere(&t->t2); libere(&t->
 void equipe_libere(Equipe *e) { libere_tronc(&e->av); if (e->deux) libere_tronc(&e->sa); libere(&e->port); libere(&e->sans); libere(&e->p1); libere(&e->p2); free(e); }
 
 static int loin(const Partie *J, double X, double Y, int na, int nq) { if (!(fabs(Y) < FH - 30 && X < FW - 60)) return 0; for (int i = 0; i < na; i++) if (!(HYP(A(i).x - X, A(i).y - Y) > 90)) return 0; for (int i = 0; i < nq; i++) if (!(HYP(Q(i).x - X, Q(i).y - Y) > 90)) return 0; return 1; }
-static void cree(Partie *J, int64_t g, int NA, int ND, const Reglages *c) { memset(J, 0, sizeof *J); J->NA = NA; J->ND = ND; J->libre = c->libre; J->muet = c->muet; J->avance = c->avance; J->vers = -1; J->de = -2; J->gk = -1; for (int i = 0; i < ND; i++) { J->ditq[i].geste = RIEN; J->ditq[i].d = -1; } for (int i = 0; i < NA; i++) { A(i).acc = 0.085 + 0.025; A(i).kick = 6; J->dit[i].geste = RIEN; J->dit[i].d = -1; } for (int i = NA; i < NA + 1 + ND; i++) { J->P[i].acc = c->acc; J->P[i].kick = c->kick; }
+static void cree(Partie *J, int64_t g, int NA, int ND, const Reglages *c) { memset(J, 0, sizeof *J); J->NA = NA; J->ND = ND; J->libre = c->libre; J->muet = c->muet; J->avance = c->avance; J->vers = -1; J->de = -2; J->gk = -1; for (int i = 0; i < ND; i++) { J->ditq[i].geste = RIEN; J->ditq[i].d = -1; } for (int i = 0; i < NA; i++) { A(i).acc = 0.085 + 0.025; A(i).kick = FRAPPE; J->dit[i].geste = RIEN; J->dit[i].d = -1; } for (int i = NA; i < NA + 1 + ND; i++) { J->P[i].acc = c->acc; J->P[i].kick = c->kick; }
   Alea R_ = mul(g * 31 + 5); Alea *a = &R_; double x, y, dx, dy, ox, oy;
   do { const double D = 300 + alea(a) * 300, an = (alea(a) - 0.5) * 1.8; x = FW - cos(an) * D; y = sin(an) * D; const double vb = atan2(-y, FW - x), z = vb + (alea(a) - 0.5) * 1.2, r = 150 + alea(a) * 100; dx = x + cos(z) * r; dy = y + sin(z) * r; const double sg = alea(a) < 0.5 ? -1 : 1; oy = y + sg * (120 + alea(a) * 180); ox = x + (alea(a) - 0.5) * 200; } while (fabs(y) > FH - 40 || fabs(dy) > FH - 25 || fabs(oy) > FH - 30 || ox > FW - 60);
   const double h = atan2(-y, FW - x) + (alea(a) - 0.5); const double v = alea(a) < 0.5 ? 0 : alea(a) * 1.8;
