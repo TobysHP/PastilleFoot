@@ -14,3 +14,18 @@ départ · attaque contre défenseurs écrits 3x3 80 3x2 86 2x2 53 | attaque du 
 112 min · tour 310 · jeu 1.8 s, apprentissage 19.5 s · tours attaque seule 294, défense seule 0, les deux 16 · attaque contre défenseurs écrits 3x3 27 3x2 34 2x2 22 | attaque du départ contre défense 3x3 34 3x2 58 2x2 44 (hors temps 0 %) | entre elles 3x3 8 3x2 17 2x2 5 (hors temps 1 %, passes 1.3, contacts attaque 3 % défense 52 %, demi-tours 0.4 % et 0.0 %)
 120 min · tour 336 · jeu 1.8 s, apprentissage 19.3 s · tours attaque seule 320, défense seule 0, les deux 16 · attaque contre défenseurs écrits 3x3 27 3x2 35 2x2 22 | attaque du départ contre défense 3x3 34 3x2 58 2x2 44 (hors temps 0 %) | entre elles 3x3 8 3x2 18 2x2 6 (hors temps 1 %, passes 1.4, contacts attaque 3 % défense 53 %, demi-tours 0.4 % et 0.0 %)
 ```
+Code du labo, 400 situations neuves :
+```
+2x1 contre la défense apprise : {"n":400,"buts":107,"perdus":293,"arrets":21,"temps":0,"passes":586,"avecPasse":103,"img":492,"avecChoc":0,"demiTours":0.005}
+2x1 contre les défenseurs écrits : {"n":400,"buts":200,"perdus":153,"arrets":21,"temps":47,"passes":743,"avecPasse":176,"img":405,"avecChoc":0,"demiTours":0.004}
+2x2 contre la défense apprise : {"n":400,"buts":25,"perdus":375,"arrets":11,"temps":0,"passes":500,"avecPasse":23,"img":474,"avecChoc":0,"demiTours":0.003}
+2x2 contre les défenseurs écrits : {"n":400,"buts":78,"perdus":300,"arrets":16,"temps":22,"passes":546,"avecPasse":65,"img":426,"avecChoc":0,"demiTours":0.003}
+3x1 contre la défense apprise : {"n":400,"buts":133,"perdus":254,"arrets":25,"temps":13,"passes":751,"avecPasse":130,"img":559,"avecChoc":0.12,"demiTours":0.004}
+3x1 contre les défenseurs écrits : {"n":400,"buts":223,"perdus":125,"arrets":20,"temps":52,"passes":832,"avecPasse":198,"img":437,"avecChoc":0.142,"demiTours":0.007}
+3x2 contre la défense apprise : {"n":400,"buts":72,"perdus":327,"arrets":8,"temps":1,"passes":619,"avecPasse":69,"img":590,"avecChoc":0.055,"demiTours":0.004}
+3x2 contre les défenseurs écrits : {"n":400,"buts":126,"perdus":242,"arrets":22,"temps":32,"passes":725,"avecPasse":118,"img":508,"avecChoc":0.087,"demiTours":0.005}
+3x3 contre la défense apprise : {"n":400,"buts":38,"perdus":362,"arrets":11,"temps":0,"passes":527,"avecPasse":36,"img":570,"avecChoc":0.05,"demiTours":0.003}
+3x3 contre les défenseurs écrits : {"n":400,"buts":114,"perdus":271,"arrets":13,"temps":15,"passes":620,"avecPasse":109,"img":561,"avecChoc":0.068,"demiTours":0.004}
+4x4 contre la défense apprise : {"n":400,"buts":29,"perdus":371,"arrets":4,"temps":0,"passes":432,"avecPasse":28,"img":588,"avecChoc":0.223,"demiTours":0.004}
+4x4 contre les défenseurs écrits : {"n":400,"buts":107,"perdus":286,"arrets":11,"temps":7,"passes":562,"avecPasse":105,"img":590,"avecChoc":0.315,"demiTours":0.004}
+```
