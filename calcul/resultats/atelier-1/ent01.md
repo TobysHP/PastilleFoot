@@ -14,3 +14,10 @@ départ · contre départ : 30-44-26, buts 0.47 à 0.41 | entre elles, par minut
 167 min · tour 644 · jeu 2.5 s, apprentissage 12.9 s, 141 mille choix · à l'entraînement 0.06 but par partie de 28 s, défense à 1.00 · atelier 3x1 39 % à 0.71 3x2 37 % à 0.44 3x3 41 % à 0.29 2x1 34 % à 0.68 · contre départ : 82-18-0, buts 1.99 à 0.00 | contre avant : 2-98-0, buts 0.02 à 0.00 | entre elles, par minute : 0.07 buts, 1.5 passes, 21.0 pertes, 2.8 contacts · demi-tours 0.0 % et 0.0 %
 170 min · tour 652 · jeu 2.5 s, apprentissage 13.0 s, 141 mille choix · à l'entraînement 0.06 but par partie de 28 s, défense à 1.00 · atelier 3x1 62 % à 0.71 3x2 39 % à 0.42 3x3 36 % à 0.26 2x1 51 % à 0.71 · contre départ : 86-14-0, buts 2.16 à 0.00 | contre avant : 4-92-4, buts 0.04 à 0.04 | entre elles, par minute : 0.01 buts, 1.1 passes, 20.7 pertes, 3.8 contacts · demi-tours 0.0 % et 0.0 %
 ```
+Code du labo, 4 fois 20 matchs de deux minutes contre l'équipe de départ :
+```
+{"n":20,"victoires":[16,0],"nuls":4,"buts":[1.3,0],"passes":[0.85,11.45],"pertes":[33.7,34.1],"possession":0.485,"contacts":13.3}
+{"n":20,"victoires":[18,0],"nuls":2,"buts":[1.9,0],"passes":[0.95,10.75],"pertes":[33.45,34.55],"possession":0.474,"contacts":14.9}
+{"n":20,"victoires":[17,0],"nuls":3,"buts":[1.55,0],"passes":[1.25,11.7],"pertes":[32.45,33.1],"possession":0.491,"contacts":12.9}
+{"n":20,"victoires":[16,0],"nuls":4,"buts":[1.5,0],"passes":[1.3,11.75],"pertes":[34.05,34.75],"possession":0.478,"contacts":12.4}
+```
