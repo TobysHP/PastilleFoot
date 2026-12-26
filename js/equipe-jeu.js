@@ -4,6 +4,7 @@
    Une annonce = le geste, sa direction, et à qui la passe est destinée. Les adversaires ne les entendent pas (ils sont écrits à la main, js/gardien.js, et n'y ont pas accès).
    Option « libre » (25 décembre) : dès que la passe est partie, plus personne n'est porteur ; chacun, passeur compris, choisit entre 9 courses et « aller au ballon », et l'annonce. Avant, le passeur restait porteur jusqu'à la réception et courait après sa propre passe.
    Défense apprise (26 décembre, style « reseau ») : même principe de l'autre côté. Chaque défenseur choisit entre rester, 8 courses et « aller au ballon », du plus près du ballon au plus loin, avec un réseau partagé par la défense et les annonces des autres défenseurs. Il voit les attaquants, mais n'entend pas ce qu'ils annoncent.
+   Option « avance » (26 décembre) : dès que la passe est partie, celui à qui elle est destinée est le porteur ; il choisit déjà quoi faire du ballon qui arrive (conduire, passer, finir), et ses gestes le préparent. Avant, il ne pouvait que courir vers le ballon, puis choisir une fois servi.
    Gardien et défenseurs au niveau 100, comme tout le monde (60 jusqu'au 26 décembre, par erreur ; option « niveau »).
    NA attaquants contre ND défenseurs et un gardien. Le même code joue dans le labo et à l'entraînement (outils/decision/equipe.js). À 2 contre 1, mêmes départs que js/duo-jeu.js. */
 (function () {
@@ -21,7 +22,7 @@
     const partout = () => [(R() - 0.5) * 2 * (F.W - 60), (R() - 0.5) * 2 * (F.H - 30)];
     for (let i = 2; i < NA; i++) { let X, Y, n = 0; do { [X, Y] = ++n > 20000 ? partout() : [x + (R() - 0.6) * 350, y + (R() - 0.5) * 600]; } while (!loin(X, Y, [...A.slice(0, i), Q[0]])); pose(A[i], X, Y); }
     for (let i = 1; i < ND; i++) { let X, Y, n = 0; do { [X, Y] = ++n > 20000 ? partout() : [x + R() * 300, y + (R() - 0.5) * 500]; } while (!loin(X, Y, [...A, ...Q.slice(0, i)]) || H(X - x, Y - y) < 150); pose(Q[i], X, Y); }
-    m.players.forEach((p, i) => { p.slot = i === NA ? 0 : 1; }); const s = o.style || 'fonce', J = { g, m, NA, ND, A, K, Q, styles: Array.isArray(s) ? s : Q.map(() => s), reglage: o.reglage || null, muet: !!o.muet, libre: !!o.libre, vers: -1, contacts: 0, colles: {}, choques: [], force: o.force || 1, c: 0, t: 0, r: 0, passes: 0, demi: 0, courses: 0, dit: A.map(() => null), ditQ: Q.map(() => null), muetQ: !!o.muetQ, coursesQ: 0, demiQ: 0, def: Math.round(H(Q[0].x - b.x, Q[0].y - b.y)) }; return J; }
+    m.players.forEach((p, i) => { p.slot = i === NA ? 0 : 1; }); const s = o.style || 'fonce', J = { g, m, NA, ND, A, K, Q, styles: Array.isArray(s) ? s : Q.map(() => s), reglage: o.reglage || null, muet: !!o.muet, libre: !!o.libre, avance: !!o.avance, attend: 0, vers: -1, contacts: 0, colles: {}, choques: [], force: o.force || 1, c: 0, t: 0, r: 0, passes: 0, demi: 0, courses: 0, dit: A.map(() => null), ditQ: Q.map(() => null), muetQ: !!o.muetQ, coursesQ: 0, demiQ: 0, def: Math.round(H(Q[0].x - b.x, Q[0].y - b.y)) }; return J; }
   // distance du plus proche adversaire au trajet a → c
   function libre(L, ax, ay, cx, cy) { const ux = cx - ax, uy = cy - ay, l2 = ux * ux + uy * uy + 1e-6; let d = 1e9; for (const q of L) { const t = Math.max(0, Math.min(1, ((q.x - ax) * ux + (q.y - ay) * uy) / l2)), e = H(q.x - ax - t * ux, q.y - ay - t * uy); if (e < d) d = e; } return Math.min(d, 300) / 100; }
   // une annonce, vue par p : [finir, passer, conduire, courir, direction x, direction y, « c'est pour toi »]
@@ -61,9 +62,15 @@
     const pris = J.Q.some((z) => touche(m, z)); J.r = m.phase === 'goal' ? (b.x > 0 ? 1 : -1) : touche(m, J.K) || pris ? -1 : 0; if (J.r < 0) J.par = m.phase === 'goal' ? 'but contre son camp' : pris ? 'pris par un défenseur' : 'arrêt du gardien';
     // deux partenaires qui se touchent : compté une fois par contact
     J.choques.length = 0; for (let i = 0; i < J.NA; i++) for (let j = i + 1; j < J.NA; j++) { const k = i * 9 + j, x = H(J.A[i].x - J.A[j].x, J.A[i].y - J.A[j].y) < 2 * F.PR + 3; if (x && !J.colles[k]) { J.contacts++; J.choques.push(i, j); } J.colles[k] = x; }
-    if (J.libre) { if (!J.r) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)), l = me ? H(b.x - me.x, b.y - me.y) : 1e9; if (n >= 0 && (c < 0 || l > 40)) { if (n !== J.de && (c < 0 || o.geste === 'passer')) J.passes++; J.c = n; J.vers = J.de = -1; tous(); } else if (me && ((o.geste === 'passer' && l > 40) || l > 100)) { J.de = c; J.vers = o.geste === 'passer' ? o.a : -1; J.c = -1; tous(); } } }
+    if (J.libre) { if (!J.r) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)); if (porteur(J, n, o)) tous(); } }
     else if (!J.r && H(b.x - me.x, b.y - me.y) > 40) { const n = J.A.findIndex((z, i) => i !== c && touche(m, z)); if (n >= 0) { J.c = n; if (o.geste === 'passer') J.passes++; tous(); } }
     J.t++; if (!J.r && J.t >= 900) J.r = 2; }
+  // ballon libre : qui est le porteur après cette image ? n : un partenaire qui touche le ballon (-1 : aucun) ; o : ce que faisait le porteur. Renvoie true s'il change. Partagé avec le match
+  function porteur(J, n, o) { const c = J.c, b = J.m.ball, me = c < 0 ? null : J.A[c], l = me ? H(b.x - me.x, b.y - me.y) : 1e9;
+    if (n >= 0 && (c < 0 || l > 40)) { if (n !== J.de && (c < 0 || J.attend || o.geste === 'passer')) J.passes++; J.c = n; J.vers = J.de = -1; J.attend = 0; return true; }
+    if (!me) return false; if (J.attend) { if (l <= LIM) { J.passes++; J.attend = 0; J.de = -1; return true; } if (J.t < J.attend) return false; J.attend = 0; J.c = J.vers = -1; return true; }   // le ballon arrive : reçu, ou manqué au bout de deux secondes
+    if (o.geste === 'passer' && l > 40) { J.de = c; if (J.avance) { J.c = o.a; J.attend = J.t + 120; } else { J.vers = o.a; J.c = -1; } return true; }
+    if (l > 100) { J.de = c; J.vers = J.c = -1; return true; } return false; }
   const NET = [], NETQ = [], CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2'], SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2'];
   // la version numéro i des poids du labo (js/equipe-poids.js)
   function net(i = 0) { return NET[i] = NET[i] || ouvre((PF.equipeNets || [])[i]); }
@@ -71,5 +78,5 @@
   function netQ(i = 0) { return NETQ[i] = NETQ[i] || ouvre((PF.defenseNets || [])[i]); }
   function ouvre(E) { if (!E) return undefined; const lit = ([b, s]) => { const o = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), q = b === 16 ? new Int16Array(o.buffer) : new Int32Array(o.buffer); return Float64Array.from(q, (v) => v / 1e4); }, N = { meta: E.meta }; for (const k of [...CLES, ...SANS]) if (E[k]) N[k] = E[k].map(lit); return N; }
   const reseau = (N) => (J, p, u) => meilleur(preferences(N, u, J.c === p)), reseauQ = (N) => (J, p, u) => meilleur(preferences(N, u, false));
-  PF.equipe = { cree, pas, decide, decideQ, commandes, touche, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, netQ, ouvre, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
+  PF.equipe = { cree, pas, decide, decideQ, commandes, porteur, touche, vue, vueQ, reseauQ, preferences, meilleur, reseau, net, netQ, ouvre, CLES, SANS, NS, NT, NO, MT, MO, pret: () => !!(PF.equipeNets && PF.pressionNet) };
 })();
