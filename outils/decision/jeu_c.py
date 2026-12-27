@@ -104,14 +104,19 @@ class Jeu:
         F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C))
         def un(z): mx = z[1] * (r.duree // 120 + 2); t = np.zeros((mx, T), np.uint8); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xa, xd, dmax, t.ctypes.data, mx); return t[:k].copy()
         return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
-    def sortie(s, A, B, r, banque, g0, n, garde=False, xs=50., duree=600, ordre=False):
+    def sortie(s, A, B, r, banque, g0, n, garde=False, xs=50., duree=600, cout=0., ordre=False):
         """n exercices « sortir du pressing » (match_sortie dans jeu.c), départs tirés de la banque (ordre : les n premiers, dans l'ordre). Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis] et les lignes de l'attaque"""
-        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
+        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
         def un(z):
             S = np.zeros(8); L = I[z[1]:z[1] + z[2]].astype(np.int64).copy(); mx = z[2] * (duree // r.pas[0] + 60) * 4
-            if not garde: F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, None, 0, S.ctypes.data); return S, None
-            t = np.empty((mx, s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, t.ctypes.data, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
+            if not garde: F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, cout, None, 0, S.ctypes.data); return S, None
+            t = np.empty((mx, s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, cout, t.ctypes.data, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
         R = list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R if x is not None]
+    def borne(s, A, B, r, banque, g0, n, qui=3, H=150, m=3, xs=50., duree=600):
+        """les n premiers exercices de la banque, l'équipe choisissant par simulation (match_borne dans jeu.c)"""
+        F = s.L.match_borne; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_int, ct.c_int, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
+        def un(i): S = np.zeros(8); L = np.array([i % len(banque)], np.int64); F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, g0 + i, 1, qui, H, m, xs, duree, S.ctypes.data); return S
+        return np.sum(list(s.pool.map(un, range(n))), 0)
     def avis_match(s, A, B, r, r2, g0, n, part=0.1, porte=0., tient=24, H=150, m=4, paquet=2):
         """l'avis du simulateur en match : à une part des moments de choix, toutes les options d'un joueur sont simulées m fois sur H images. Renvoie les lignes (LONG, puis le nombre d'options, puis leurs valeurs sur les suites paires et sur les impaires)"""
         LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
