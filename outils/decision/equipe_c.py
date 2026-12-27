@@ -5,7 +5,7 @@ Le suivi se mesure en C ; le verdict, toujours avec le code du labo (equipe.js m
 import sys, os, json, time, ctypes as ct, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import Jeu, CLES, SANS, phrase
 E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C); NS0, NT0, NS, NT, NO, MT, MO = 22, 20, 34, 21, 13, 5, 6; FIXE = 2 + NS + MT * NT + MO * NO; D1, D2 = int(num('D1', 64)), int(num('D2', 256)); LIBRE, DEUX, MUET, MARGES = (bool(int(num(k, d))) for k, d in (('LIBRE', 1), ('DEUX', 1), ('MUET', 0), ('MARGES', 0)));   # MARGES=1 : l'attaque voit la marge de chaque passe (12 entrées de plus, 1 par partenaire)
- SO = 10 if LIBRE else 9
+SO = 10 if LIBRE else 9
 class Tronc(nn.Module):
     def __init__(s, marges=False): super().__init__(); L = nn.Linear; s.ns, s.nt = (NS, NT) if marges else (NS0, NT0); s.t1, s.t2, s.o1, s.o2, s.h1, s.h2 = L(s.nt, D1), L(D1, D1), L(NO, D1), L(D1, D1), L(s.ns + 2 * D1, D2), L(D2, D2)
     def forward(s, S, T, O, mt, mo): h = torch.tanh; S, T = S[:, :s.ns], T[..., :s.nt]; t = h(s.t2(h(s.t1(T)))); o = h(s.o2(h(s.o1(O)))); return t, h(s.h2(h(s.h1(torch.cat([S, t.masked_fill(~mt[..., None], -9).amax(1) * mt.any(1)[:, None], o.masked_fill(~mo[..., None], -9).amax(1)], 1)))))   # sans partenaire : zéros, comme dans le labo
