@@ -1,0 +1,61 @@
+# Une manche : plusieurs machines entraînent les mêmes équipes à partir des mêmes poids, puis la moyenne de leurs poids est jugée et sert de départ à la manche suivante. Appelé par manches.yml ; réglages dans calcul/manches.json.
+name: manche
+on:
+  workflow_call:
+    inputs:
+      numero: { type: number, required: true }
+      avant: { type: number, required: true }
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      machines: ${{ steps.p.outputs.machines }}
+      faire: ${{ steps.p.outputs.faire }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          node -e "const c=require('./calcul/manches.json'),L=[];c.familles.forEach((f,i)=>{for(let k=0;k<f.machines;k++)L.push(i+'-'+k)});const fs=require('fs');fs.appendFileSync(process.env.GITHUB_OUTPUT,'machines='+JSON.stringify(L.slice(0,20))+'\nfaire='+(${{ inputs.numero }}<=c.manches?'oui':'non')+'\n')"
+  joue:
+    needs: plan
+    if: needs.plan.outputs.faire == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJSON(needs.plan.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        if: inputs.numero > 1
+        with: { name: 'moyenne-${{ inputs.avant }}', path: avant }
+      - run: |
+          eval "$(node -e "const c=require('./calcul/manches.json'),[i,k]='${{ matrix.v }}'.split('-').map(Number),f=c.familles[i],v={...c.commun,...f},n=${{ inputs.numero }};for(const q in v)if(!['nom','machines'].includes(q))console.log('export '+q+'='+v[q]);console.log('export MINUTES='+c.minutes+' SUIVI='+(c.suivi||15)+' FAM='+f.nom+' GRAINE='+(1000*n+100*i+k+(c.graine||0)*10000)+' ATT='+(n>1?'avant/'+f.nom+'-attaque.json':f.ATT||c.attaque)+' DFS='+(n>1?'avant/'+f.nom+'-defense.json':f.DFS||c.defense)+' ETAT='+(n>1?'avant/'+f.nom+'-etat.pt':'')+' CHAUFFE='+(n>1?1:5))")"
+          mkdir -p rendu; timeout -k 30 $((MINUTES + 12))m python3 outils/decision/match_c.py $ATT $DFS rendu/$FAM | tee rendu/$FAM.txt || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'm${{ inputs.numero }}-${{ matrix.v }}', path: rendu, retention-days: 5 }
+  moyenne:
+    needs: [plan, joue]
+    if: ${{ !cancelled() && needs.plan.outputs.faire == 'oui' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'm${{ inputs.numero }}-*', path: recu }
+      - run: |
+          mkdir -p sortie; N=${{ inputs.numero }}; eval "$(node -e "const c=require('./calcul/manches.json');console.log('NOM='+c.nom+' DERNIERE='+c.manches+' ATT0='+c.attaque+' DFS0='+c.defense+' FAMS=\"'+c.familles.map(f=>f.nom).join(' ')+'\"');console.log('export DEFS='+c.juges);for(const f of c.familles)console.log('PAS_'+f.nom.replace(/-/g,'_')+'='+(f.PAS||c.commun.PAS||15))")"
+          L=""; for f in $FAMS; do python3 outils/decision/moyenne.py sortie/$f $(ls recu/*/$f-attaque.json | sed 's/-attaque.json//'); p=PAS_${f//-/_}; L="$L $f=sortie/$f-attaque.json:sortie/$f-defense.json:${!p}"; done
+          D=calcul/resultats/$NOM; mkdir -p $D; { echo "# $NOM · manche $N"; echo; python3 outils/decision/juge.py 300 200 départ=$ATT0:$DFS0 $L; echo; echo '```'; for f in $FAMS; do for t in $(ls recu/*/$f.txt | head -2); do echo "$f :"; tail -1 $t; done; done; echo '```'; } > $D/manche-$N.md; cat $D/manche-$N.md
+          if [ $N = $DERNIERE ]; then cp sortie/*.json $D/; fi
+          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM manche $N"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'moyenne-${{ inputs.numero }}', path: sortie, retention-days: 10 }

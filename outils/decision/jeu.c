@@ -28,7 +28,7 @@ static double BDAMP = 0.99, FRAPPE = 6;   /* ballon : ce qu'il garde de sa vites
 #define KDIST 4.0
 #define PMARGIN 32.0
 #define LIM (PR + BR + 0.6)
-#define PAS 15
+static int PAS = 15;   /* images entre deux choix (le labo joue 15) ; modifiable par jeu_rythme pour des essais */
 #define NS 22
 #define NT 20
 #define NO 13
@@ -88,6 +88,7 @@ typedef struct { double x, y, vx, vy; } Bl;
 typedef struct { double x, y; } Pt;
 static double KT[152], C8[8], S8[8]; static int pret = 0;
 static void prepare(void) { if (pret) return; for (int t = 0; t < 152; t++) KT[t] = (1 - pow(BDAMP, t)) / (1 - BDAMP); for (int j = 0; j < 8; j++) { C8[j] = cos(j * M_PI / 4); S8[j] = sin(j * M_PI / 4); } pret = 1; }
+void jeu_rythme(int pas) { PAS = pas; }
 void jeu_physique(double garde, double frappe) { BDAMP = garde; FRAPPE = frappe; pret = 0; prepare(); }
 static inline double c01(double x) { return x > 0 ? (x < 1 ? x : 1) : 0; }
 static inline void choc(double *ax, double *ay, double *avx, double *avy, double ra, double ia, double *bx, double *by, double *bvx, double *bvy, double rb, double ib, double bounce) {
@@ -187,11 +188,12 @@ static Dit dit(const Partie *J, int p, const Vue *u, int k) { Dit n = { COURIR, 
   if (k < 9) { n.geste = CONDUIRE; n.d = j; n.Bx = mx(-FW + 30, mn(FW - 30, J->b.x + C8[j] * 150)); n.By = mx(-FH + 30, mn(FH - 30, J->b.y + S8[j] * 150)); return n; } n.geste = PASSER; n.a = u->ids[(k - 9) >> 1]; n.w = 1 + ((k - 9) & 1); return n; }
 
 /* mémoire d'une partie : les choix de chaque joueur, à la suite */
-typedef struct { const Equipe *E, *D; int ta, td, ga, gd; const int *carte; double dedit; const Reglages *c; Alea r; int n[MAXL]; float (*L[MAXL])[LONG]; int garde, trop, num; const int *impose; int rang; } Memoire;   /* E, D : réseaux de l'attaque et de la défense ; ta, td : choix tirés au hasard ; ga, gd : choix gardés ; carte : en match, le joueur réel derrière chaque rôle ; impose : choix forcés de la prochaine décision, dans l'ordre où les joueurs choisissent (−1 : le réseau) */
+typedef struct { const Equipe *E, *D; int ta, td, ga, gd; const int *carte; double dedit; const Reglages *c; Alea r; int n[MAXL]; float (*L[MAXL])[LONG]; int garde, trop, num; const int *impose; int rang, note[MAXA]; Vue *garde_vue; } Memoire;   /* E, D : réseaux de l'attaque et de la défense ; ta, td : choix tirés au hasard ; ga, gd : choix gardés ; carte : en match, le joueur réel derrière chaque rôle ; impose : choix forcés de la prochaine décision, dans l'ordre où les joueurs choisissent (−1 : le réseau) */
 /* p : l'attaquant p, ou MAXA + i pour le défenseur i */
 static Memoire memoire(const Equipe *E, const Reglages *c) { Memoire M; memset(&M, 0, sizeof M); M.E = E; M.D = c->D; M.c = c; M.ta = c->tirage; M.td = c->tirageq; M.ga = c->garde < 2; M.gd = c->garde > 0; M.dedit = c->dedit; return M; }
 static int choisit(Memoire *M, const Partie *J, int p, const Vue *u) { double z[9 + 2 * MT + 8]; const int def = p >= MAXA, garde = M->garde && (def ? M->gd : M->ga), li = M->carte ? M->carte[p] : p, n = preferences(def ? M->D : M->E, u, !def && J->c == p, z); int k = 0; if (!def && M->impose && M->impose[M->rang] >= 0) k = M->impose[M->rang]; else if (!(def ? M->td : M->ta)) { for (int i = 1; i < n; i++) if (z[i] > z[k]) k = i; } else { double m = -1e9, som = 0, e[32]; for (int i = 0; i < n; i++) if (z[i] > m) m = z[i]; for (int i = 0; i < n; i++) { e[i] = exp(z[i] - m); som += e[i]; } double q = alea(&M->r) * som; while (k < n - 1 && (q -= e[k]) > 0) k++; }
   if (def && M->c && M->c->rate > 0 && alea(&M->r) < M->c->rate) k = (int)(alea(&M->r) * n);   /* handicap de la défense à l'entraînement : un choix au hasard de temps en temps */
+  if (!def && M->garde_vue) { M->note[M->rang] = k; M->garde_vue[M->rang] = *u; }
   if (garde) { if (M->n[li] >= MAXLIG) { M->trop = 1; return k; } float *v = M->L[li][M->n[li]++]; memset(v, 0, sizeof(float) * LONG); v[0] = def ? 2 : J->c == p; v[1] = (float)k;   /* rôle : 1 avec le ballon, 0 sans, 2 en défense */ for (int i = 0; i < NS; i++) v[2 + i] = (float)u->S[i]; for (int j = 0; j < u->nt; j++) for (int i = 0; i < NT; i++) v[2 + NS + j * NT + i] = (float)u->T[j][i]; for (int j = 0; j < u->no; j++) for (int i = 0; i < NO; i++) v[2 + NS + MT * NT + j * NO + i] = (float)u->O[j][i]; v[FIXE] = (float)u->nt; v[FIXE + 1] = (float)u->no; v[FIXE + 4] = (float)li; v[FIXE + 5] = (float)J->t; v[FIXE + 6] = (float)M->num; }
   return k; }
 static void decide(Partie *J, Memoire *M) { int L[MAXA], n = 0; double D[MAXA]; for (int i = 0; i < J->NA; i++) if (i != J->c && i != J->gk) { const double d = HYP(A(i).x - J->b.x, A(i).y - J->b.y); int k = n++; while (k > 0 && D[k - 1] > d) { D[k] = D[k - 1]; L[k] = L[k - 1]; k--; } D[k] = d; L[k] = i; }
@@ -269,6 +271,20 @@ int64_t jeu_juste(const Equipe *E, const Reglages *c, int64_t g0, int n, int m, 
   for (int k = 0; k < n; k++) { Partie J; partie(&J, g0 + k, c); while (!J.r) { const int64_t g = (g0 + k) * 2000 + 2 * J.t; if (J.t % PAS == 0) decide_juste(&J, &M, 1, m, sigma, g, &essais); if (image(&J)) decide_juste(&J, &M, 0, m, sigma, g + 1, &essais); fin_image(&J); }
     B->parties++; B->passes += J.passes; B->demi += J.demi; B->courses += J.courses; B->contacts += J.contacts; if (J.contacts) B->avecContact++; if (J.r == 1) { B->buts++; B->img += J.t; if (J.passes) B->avecPasse++; } else if (J.r == 2) B->temps++; else { B->perdus++; if (J.par == 2) B->arrets++; } }
   return essais; }
+/* L'avis du simulateur (27 décembre 2026) : l'équipe joue ses parties ; à une part de ses décisions, un joueur est tiré, et chacune de ses options est simulée m fois jusqu'au bout, tout légèrement décalé (les mêmes décalages pour toutes les options).
+   Ceux qui ont choisi avant lui gardent leur choix ; tous les autres, puis la suite de la partie, jouent leur préféré. Une ligne : la ligne habituelle d'un choix (vue, option jouée), puis le nombre d'options, puis pour chacune la valeur moyenne sur les suites paires, puis sur les suites impaires (deux avis indépendants). */
+#define NQ 19
+#define LAV (LONG + 1 + 2 * NQ)
+int jeu_long_avis(void) { return LAV; }
+int64_t jeu_avis(const Equipe *E, const Reglages *c, int64_t g0, int n, int m, double sigma, double part, double porte, float *out, int64_t max, Bilan *B) { prepare(); Memoire M = memoire(E, c), S = memoire(E, c); M.r = mul(g0 * 7 + 3); S.ta = 0; Alea R_ = mul(g0 * 19 + 1); int64_t nl = 0; memset(B, 0, sizeof *B); Vue vu[MAXA]; M.garde_vue = vu;
+  for (int k = 0; k < n; k++) { Partie J; partie(&J, g0 + k, c);
+    while (!J.r) { int debut = 1, faire = J.t % PAS == 0; for (;;) { if (faire) { const Partie A0 = J; tous(&J, &M); if (alea(&R_) < part) { const int q = A0.c >= 0 && alea(&R_) < porte ? 0 : (A0.c >= 0) + (int)(alea(&R_) * (A0.NA - (A0.c >= 0))), no = A0.c >= 0 && q == 0 ? 9 + 2 * (A0.NA - 1) : E->so; if (nl >= max) return -1; float *v = out + nl++ * LAV; memset(v, 0, sizeof(float) * LAV); const Vue *u = &vu[q];
+            v[0] = A0.c >= 0 && q == 0; v[1] = (float)M.note[q]; for (int i = 0; i < NS; i++) v[2 + i] = (float)u->S[i]; for (int j = 0; j < u->nt; j++) for (int i = 0; i < NT; i++) v[2 + NS + j * NT + i] = (float)u->T[j][i]; for (int j = 0; j < u->no; j++) for (int i = 0; i < NO; i++) v[2 + NS + MT * NT + j * NO + i] = (float)u->O[j][i]; v[FIXE] = (float)u->nt; v[FIXE + 1] = (float)u->no; v[FIXE + 4] = (float)q; v[FIXE + 5] = (float)A0.t; v[FIXE + 6] = (float)k;
+            int F[MAXA]; for (int i = 0; i < MAXA; i++) F[i] = i < q ? M.note[i] : -1; const int64_t g = (g0 + k) * 2000 + 2 * A0.t + !debut; v[LONG] = (float)no; for (int z = 0; z < no; z++) { F[q] = z; for (int i = 0; i < m; i++) { Partie K = A0; Alea a = mul(g * 1009 + i); S.r = mul(g * 31 + i); secoue(&K, &a, sigma, c); v[LONG + 1 + (i & 1) * NQ + z] += (float)(suite(K, &S, F, debut) / ((i & 1) ? m / 2 : m - m / 2)); } } } }
+        if (!debut) break; debut = 0; faire = image(&J); if (!faire) break; }
+      fin_image(&J); }
+    B->parties++; B->passes += J.passes; if (J.r == 1) { B->buts++; B->img += J.t; } else if (J.r == 2) B->temps++; else B->perdus++; }
+  B->lignes = nl; return nl; }
 /* contrôle : positions image par image (ballon, attaquants, gardien, défenseurs), puis qui a le ballon et le résultat */
 int jeu_trace(const Equipe *E, const Reglages *c, int64_t g, double *out, int max) { prepare(); Memoire M = memoire(E, c); M.r = mul(g * 7 + 3); Partie J; partie(&J, g, c); int n = 0; while (!J.r && n < max) { pas(&J, &M); double *o = out + n * 32; memset(o, 0, 256); o[0] = J.b.x; o[1] = J.b.y; for (int i = 0; i < J.NA + 1 + J.ND; i++) { o[2 + 2 * i] = J.P[i].x; o[3 + 2 * i] = J.P[i].y; } o[30] = J.c; o[31] = J.r; n++; } return n; }
 int jeu_long(void) { return LONG; }
@@ -300,7 +316,7 @@ int64_t jeu_gestes(const Equipe *E, const Reglages *c, const double *sig, double
   return T.n > max ? -1 : T.n; }
 int jeu_long_geste(void) { return LG; }
 /* ---------- le match (js/match-jeu.js) ---------- */
-typedef struct { int n, duree, entier, muet, muetq, tire[2], garde[2]; double hasard, dedit, choc, acc, kick, but, vite; int avance[2]; } ReglagesM;   /* entier : tout le match, avec engagements (mesure) ; sinon la partie s'arrête au premier but (entraînement) ; hasard : part des départs en plein jeu */
+typedef struct { int n, duree, entier, muet, muetq, tire[2], garde[2]; double hasard, dedit, choc, acc, kick, but, vite; int avance[2]; double ouvert; } ReglagesM;   /* entier : tout le match, avec engagements (mesure) ; sinon la partie s'arrête au premier but (entraînement) ; hasard : part des départs en plein jeu */
 typedef struct { int64_t parties, images, buts[2], victoires[2], nuls, passes[2], pertes[2], contacts[2], possession, demi, courses, demiq, coursesq, lignes, trop; } BilanM;
 typedef struct { Partie J; Jr P[MAXL]; Bl b; Alea r; int n, k, eq, t, neuf, carte[MAXA + MAXD], score[2], passes[2], pertes[2], contacts[2], demi, courses, demiq, coursesq; } Match;
 static void suit(Match *M) { Partie *J = &M->J; const double s = M->eq ? -1 : 1; J->b.x = s * M->b.x; J->b.y = M->b.y; J->b.vx = s * M->b.vx; J->b.vy = M->b.vy; const int k = M->k, a = M->eq * k, d = (1 - M->eq) * k; for (int i = 0; i < 2 * k; i++) { const Jr *p = &M->P[i < k ? a + i : i == k ? d + M->n : d + i - k - 1]; Jr *z = &J->P[i]; *z = *p; z->x = s * p->x; z->vx = s * p->vx; } }
@@ -310,8 +326,9 @@ static void pose(Match *M, int e, const Pt *L, double bx, double by, double vx, 
 static void engage(Match *M, int e, const ReglagesM *R) { const int n = M->n; Pt L[MAXL]; L[0] = (Pt){ -25.5, 0 }; L[n + 1] = (Pt){ 170, 0 }; for (int i = 1; i < n; i++) { const int c = (i - 1) >> 1; const double y = (i % 2 ? -1 : 1) * (170 + 80 * c); double u = alea(&M->r), w = alea(&M->r); L[i] = (Pt){ -130 - 110 * c + (u - 0.5) * 60, y + (w - 0.5) * 60 }; u = alea(&M->r); w = alea(&M->r); L[n + 1 + i] = (Pt){ 260 + 90 * c + (u - 0.5) * 60, y * 0.85 + (w - 0.5) * 60 }; } L[n] = (Pt){ -FW + 12, 0 }; L[2 * n + 1] = (Pt){ FW - 12, 0 }; pose(M, e, L, 0, 0, 0, 0, R); }
 static int assez_loin(const Pt *L, int m, double x, double y, double d) { if (!(fabs(y) < FH - 25 && fabs(x) < FW - 45)) return 0; for (int i = 0; i < m; i++) if (!(HYP(L[i].x - x, L[i].y - y) > d)) return 0; return 1; }
 static void tire_place(Pt *L, int *m, Alea *a, double bx, double by, double cx, double lx, double d) { for (int k = 0;; k++) { const double u = alea(a), w = alea(a), x = k > 5000 ? (u - 0.5) * 2 * (FW - 50) : cx + (u - 0.5) * 2 * lx, y = k > 5000 ? (w - 0.5) * 2 * (FH - 30) : by * 0.3 + (w - 0.5) * 2 * (FH - 40); if (assez_loin(L, *m, x, y, 70) && (k > 9000 || HYP(x - bx, y - by) > d)) { L[(*m)++] = (Pt){ x, y }; return; } } }
-static void plein_jeu(Match *M, Alea *r, const ReglagesM *R) { const int n = M->n; Pt L[MAXL], Z[MAXL]; int m = 0; const double bx = (alea(r) - 0.45) * 2 * (FW - 160), by = (alea(r) - 0.5) * 2 * (FH - 60), a = alea(r) * 2 * M_PI; const int e = alea(r) < 0.5 ? 0 : 1; L[m++] = (Pt){ bx - cos(a) * 25.5, by - sin(a) * 25.5 };
-  for (int i = 1; i < n; i++) tire_place(L, &m, r, bx, by, bx + 40, 320, 80); for (int i = 0; i < n; i++) { const double cx = alea(r) < 0.75 ? mn(FW - 200, bx + 220) : bx - 150; tire_place(L, &m, r, bx, by, cx, 260, 120); } const double v = alea(r) < 0.5 ? 0 : alea(r) * 1.8;
+/* ouvert : part des départs où l'équipe qui défend est prise à revers (chaque défenseur derrière le ballon six fois sur dix au lieu d'une sur quatre), pour qu'il y ait assez de buts à l'entraînement sans ralentir personne */
+static void plein_jeu(Match *M, Alea *r, const ReglagesM *R) { const int n = M->n; Pt L[MAXL], Z[MAXL]; int m = 0; const int ouvre = R->ouvert > 0 && alea(r) < R->ouvert; const double devant = ouvre ? 0.4 : 0.75, bx = ouvre ? alea(r) * 800 - 250 : (alea(r) - 0.45) * 2 * (FW - 160), by = (alea(r) - 0.5) * 2 * (FH - 60), a = alea(r) * 2 * M_PI; const int e = alea(r) < 0.5 ? 0 : 1; L[m++] = (Pt){ bx - cos(a) * 25.5, by - sin(a) * 25.5 };
+  for (int i = 1; i < n; i++) tire_place(L, &m, r, bx, by, bx + 40, 320, 80); for (int i = 0; i < n; i++) { const double cx = alea(r) < devant ? mn(FW - 200, bx + 220) : bx - 150; tire_place(L, &m, r, bx, by, cx, 260, 120); } const double v = alea(r) < 0.5 ? 0 : alea(r) * 1.8;
   for (int i = 0; i < n; i++) { Z[i] = L[i]; Z[n + 1 + i] = L[n + i]; } Z[n] = (Pt){ -FW + 12, 0 }; Z[2 * n + 1] = (Pt){ FW - 12, 0 }; pose(M, e, Z, bx, by, cos(a) * v, sin(a) * v, R); Jr *p = &M->P[e * (n + 1)]; p->vx = (e ? -1 : 1) * cos(a) * v; p->vy = sin(a) * v; suit(M); }
 typedef struct { const Equipe *E[2], *D[2]; } Cerveaux;
 static void tous_match(Match *M, Memoire *m, const Cerveaux *C, const ReglagesM *R) { Partie *J = &M->J; const int e = M->eq; if (J->c != J->gk) { J->dit[J->gk].geste = RIEN; J->dit[J->gk].d = -1; } m->E = C->E[e]; m->D = C->D[1 - e]; m->ta = R->tire[e]; m->td = R->tire[1 - e]; m->ga = R->garde[e]; m->gd = R->garde[1 - e]; m->carte = M->carte; decide(J, m); decideq(J, m); M->neuf = 0; }

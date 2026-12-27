@@ -1,0 +1,48 @@
+# Vingt machines pour les mêmes équipes : des manches, chacune finissant par la moyenne des poids (manche.yml). Déclenchement : à chaque modification de calcul/manches.json (dix manches au plus ; familles : au plus vingt machines en tout).
+name: manches
+on:
+  workflow_dispatch:
+  push:
+    paths: ['calcul/manches.json']
+permissions:
+  contents: write
+jobs:
+  m1:
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 1, avant: 0 }
+  m2:
+    needs: m1
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 2, avant: 1 }
+  m3:
+    needs: m2
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 3, avant: 2 }
+  m4:
+    needs: m3
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 4, avant: 3 }
+  m5:
+    needs: m4
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 5, avant: 4 }
+  m6:
+    needs: m5
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 6, avant: 5 }
+  m7:
+    needs: m6
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 7, avant: 6 }
+  m8:
+    needs: m7
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 8, avant: 7 }
+  m9:
+    needs: m8
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 9, avant: 8 }
+  m10:
+    needs: m9
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 10, avant: 9 }

@@ -1,0 +1,44 @@
+{
+ "nom": "manches-1",
+ "manches": 4,
+ "minutes": 25,
+ "suivi": 12,
+ "attaque": "outils/decision/poids/equipe-12.json",
+ "defense": "outils/decision/poids/defense-4.json",
+ "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
+ "commun": {
+  "PARTIES": 300,
+  "ATELIER": 2000,
+  "ECRIT": 0.3,
+  "AVANCE": 1,
+  "ATFORMES": "2x1,3x1,3x2,3x3",
+  "ATVITE": 0.9,
+  "ATVITES": "3x3:0.5",
+  "NSUIVI": 60,
+  "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-2/base-defense.json,calcul/resultats/gestes-1/base-defense.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/atelier-3/match800-g2-defense.json"
+ },
+ "familles": [
+  {
+   "nom": "pas15",
+   "machines": 5,
+   "PAS": 15
+  },
+  {
+   "nom": "pas15-ouvert",
+   "machines": 5,
+   "PAS": 15,
+   "OUVERT": 0.6
+  },
+  {
+   "nom": "pas8",
+   "machines": 5,
+   "PAS": 8
+  },
+  {
+   "nom": "pas8-ouvert",
+   "machines": 5,
+   "PAS": 8,
+   "OUVERT": 0.6
+  }
+ ]
+}
