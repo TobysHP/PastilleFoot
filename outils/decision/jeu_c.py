@@ -8,7 +8,10 @@ class Bilan(ct.Structure): _fields_ = [(c, ct.c_int64) for c in CHAMPS]
 class ReglagesM(ct.Structure): _fields_ = [('n', ct.c_int), ('duree', ct.c_int), ('entier', ct.c_int), ('muet', ct.c_int), ('muetq', ct.c_int), ('tire', ct.c_int * 2), ('garde', ct.c_int * 2), ('hasard', ct.c_double), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('but', ct.c_double), ('vite', ct.c_double), ('avance', ct.c_int * 2), ('ouvert', ct.c_double), ('pas', ct.c_int * 2), ('calme', ct.c_double), ('loin', ct.c_double), ('laisse', ct.c_double), ('offre', ct.c_double)]
 CHAMPSM = [('parties', 1), ('images', 1), ('buts', 2), ('victoires', 2), ('nuls', 1), ('passes', 2), ('pertes', 2), ('contacts', 2), ('possession', 1), ('demi', 1), ('courses', 1), ('demiq', 1), ('coursesq', 1), ('lignes', 1), ('trop', 1), ('calme', 2), ('melee', 1), ('frappes', 2), ('degage', 2), ('lances', 2), ('tenu', 1), ('chez', 1), ('sol', 1), ('solv', 1)]
 class BilanM(ct.Structure): _fields_ = [(c, ct.c_int64 if k == 1 else ct.c_int64 * 2) for c, k in CHAMPSM]
-class Cerveaux(ct.Structure): _fields_ = [('E', ct.c_void_p * 2), ('D', ct.c_void_p * 2)]
+class Cerveaux(ct.Structure): _fields_ = [('E', ct.c_void_p * 2), ('D', ct.c_void_p * 2), ('X', ct.c_void_p * 2)]
+def cerveaux(A, B):
+    """une équipe : (attaque, défense), ou (attaque, défense, spécialiste de la sortie du pressing) : voir « équipe à relais » dans jeu.c"""
+    C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; C.X[0], C.X[1] = (A[2] if len(A) > 2 else None), (B[2] if len(B) > 2 else None); return C
 class BilanG(ct.Structure): _fields_ = [('parties', ct.c_int64), ('buts', ct.c_int64), ('perdus', ct.c_int64)] + [(c, ct.c_int64 * 5) for c in ('essais', 'reussis', 'rates', 'coupes', 'images')]
 NOMSG = ['conduite', 'passe', 'pression', 'finition', 'lancer']
 def sigmas25(sig): x = np.full(25, 1e-9); y = np.asarray(sig, np.float64).ravel(); x[:len(y)] = y; return x
@@ -89,7 +92,7 @@ class Jeu:
         return r
     def match(s, A, B, r, g0, n, garde=False, paquet=None):
         """n matchs (ou parties, si entier=False) entre l'équipe A et l'équipe B, chacune (attaque, défense). Renvoie le bilan (listes : une valeur par équipe) et, si garde, les choix"""
-        L_ = s.L; L_.match_joue.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(BilanM)]; L_.match_joue.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; q = paquet or max(1, -(-n // (s.C * 4))); L = [(g0 + i, min(q, n - i)) for i in range(0, n, q)]
+        L_ = s.L; L_.match_joue.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(BilanM)]; L_.match_joue.restype = ct.c_int64; C = cerveaux(A, B); q = paquet or max(1, -(-n // (s.C * 4))); L = [(g0 + i, min(q, n - i)) for i in range(0, n, q)]
         def un(z):
             b = BilanM()
             if not garde: L_.match_joue(ct.byref(C), ct.byref(r), z[0], z[1], None, 0, ct.byref(b)); return b, None
@@ -99,14 +102,20 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
+    def relais(s, xa=-300., d0=150., d1=350., xs=50., duree=600):
+        """règle quand le spécialiste joue (équipes à trois réseaux) et remet le compte à zéro"""
+        t = (ct.c_double * 5)(xa, d0, d1, xs, duree); s.L.match_relais(t)
+    def bilan_relais(s):
+        """par équipe : épisodes joués par le spécialiste, sorties, pertes, images"""
+        t = (ct.c_int64 * 8)(); s.L.match_relais_bilan(t); return [list(t)[:4], list(t)[4:]]
     def banque(s, A, B, r, g0, n, xa=-1e9, xd=-300., dmax=350.):
         """des départs pour « sortir du pressing », pris dans n matchs (match_banque dans jeu.c)"""
-        F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C))
+        F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
         def un(z): mx = z[1] * (r.duree // 120 + 2); t = np.zeros((mx, T), np.uint8); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xa, xd, dmax, t.ctypes.data, mx); return t[:k].copy()
         return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
     def sortie(s, A, B, r, banque, g0, n, garde=False, xs=50., duree=600, cout=0., ordre=False):
         """n exercices « sortir du pressing » (match_sortie dans jeu.c), départs tirés de la banque (ordre : les n premiers, dans l'ordre). Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis] et les lignes de l'attaque"""
-        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
+        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
         def un(z):
             S = np.zeros(8); L = I[z[1]:z[1] + z[2]].astype(np.int64).copy(); mx = z[2] * (duree // r.pas[0] + 60) * 4
             if not garde: F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, cout, None, 0, S.ctypes.data); return S, None
@@ -114,17 +123,42 @@ class Jeu:
         R = list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R if x is not None]
     def borne(s, A, B, r, banque, g0, n, qui=3, H=150, m=3, xs=50., duree=600):
         """les n premiers exercices de la banque, l'équipe choisissant par simulation (match_borne dans jeu.c)"""
-        F = s.L.match_borne; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_int, ct.c_int, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
+        F = s.L.match_borne; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_int, ct.c_int, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B)
         def un(i): S = np.zeros(8); L = np.array([i % len(banque)], np.int64); F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, g0 + i, 1, qui, H, m, xs, duree, S.ctypes.data); return S
         return np.sum(list(s.pool.map(un, range(n))), 0)
     def avis_match(s, A, B, r, r2, g0, n, part=0.1, porte=0., tient=24, H=150, m=4, paquet=2):
         """l'avis du simulateur en match : à une part des moments de choix, toutes les options d'un joueur sont simulées m fois sur H images. Renvoie les lignes (LONG, puis le nombre d'options, puis leurs valeurs sur les suites paires et sur les impaires)"""
-        LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
+        LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B)
         def un(z): mx = int(z[1] * (r.duree // 8 + 60) * max(0.02, 2 * part)) + 50; t = np.empty((mx, LA), np.float32); k = F(ct.byref(C), ct.byref(r), ct.byref(r2), z[0], z[1], part, porte, tient, H, m, t.ctypes.data, mx); assert k >= 0; return t[:k].copy()
         return np.concatenate(list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])))
+    def unetouche(s, A, B, r, g0, n):
+        """ce que permettrait le jeu en une touche (match_unetouche dans jeu.c), 2 zones × 12 comptes"""
+        F = s.L.match_unetouche; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
+        def un(z): S = np.zeros(24); F(ct.byref(C), ct.byref(r), z[0], z[1], S.ctypes.data); return S
+        return np.sum(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])), 0).reshape(2, 12)
+    def buts(s, A, B, r, g0, n):
+        """d'où viennent les buts (match_buts dans jeu.c) : 6 touchers × 8 nombres, puis l'équipe"""
+        F = s.L.match_buts; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
+        def un(z): t = np.zeros((z[1] * 12, 49)); k = F(ct.byref(C), ct.byref(r), z[0], z[1], t.ctypes.data, len(t)); return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
+    def apres(s, A, B, r, banque, g0, n, xs=50., duree1=600, duree=720):
+        """ce que devient l'attaque après la sortie du pressing (match_apres dans jeu.c) : 10 colonnes par sortie"""
+        F = s.L.match_apres; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_int, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
+        def un(z): L = (np.arange(z[1], z[1] + z[2]) % len(banque)).astype(np.int64); t = np.zeros((z[2], 10)); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree1, duree, t.ctypes.data); return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])))
+    def conduite_match(s, A, B, r, g0, n, N=3):
+        """les fenêtres de N choix de conduite de suite, en match (match_conduite dans jeu.c) : 7 colonnes"""
+        F = s.L.match_conduite; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
+        def un(z): t = np.zeros((z[1] * 200, 7)); k = F(ct.byref(C), ct.byref(r), z[0], z[1], N, t.ctypes.data, len(t)); return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
+    def plan(s, A, B, r, banque, g0, n, xs=1e9, duree=720, tous_les=24, plans=48, tient=48, seuil=0.02, hasard=1, sigma=2., H=240, vrai_hasard=0, qui=1):
+        """les n premiers exercices de la banque, joués par une équipe qui essaie des plans dans sa tête (match_plan dans jeu.c). plans=0 : le réseau seul. Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis, plans suivis, moments]"""
+        s.L.match_plan_regle((ct.c_double * 9)(tous_les, plans, tient, seuil, hasard, sigma, H, vrai_hasard, qui)); F = s.L.match_plan; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B); I = np.linspace(0, len(banque) - 1, n).astype(np.int64)
+        def un(i): S = np.zeros(8); L = I[i:i + 1].copy(); F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, g0 + i, 1, xs, duree, S.ctypes.data); return S
+        return np.array(list(s.pool.map(un, range(n))))
     def duels(s, A, B, r, g0, n, w=2, sig=None, gam=0.99, perte=-0.3, pres=15., tous_les=60., paquet=2):
         """n matchs ; pendant les mêlées, des essais de passe à un partenaire libre avec le réseau w. Renvoie [essais, réussis, autre partenaire, perdus avant de partir, perdus en route, trop longs, images avant de partir (total), distance (total)] et, si sig, les lignes pour apprendre"""
-        F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
+        F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
         def un(z):
             m = 0 if g_ is None else int(z[1] * r.duree / tous_les * 110) + 2000
             while True:
@@ -134,7 +168,7 @@ class Jeu:
         R = list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])); return np.sum([b for b, _ in R], 0), None if g_ is None else np.concatenate([a for _, a in R])
     def vises(s, A, B, r, g0, n, sig=None, tous_les=60., paquet=2):
         """n matchs ; de temps en temps, le porteur doit frapper fort dans une direction tirée au hasard (match_vises dans jeu.c). Renvoie [essais, frappés, note, écart, images, perdus, écarts sous 15°, bloqués] et les lignes pour apprendre"""
-        F = s.L.match_vises; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_double, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
+        F = s.L.match_vises; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_double, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
         def un(z):
             m = 0 if g_ is None else int(z[1] * r.duree / tous_les * 45) + 2000
             while True:
@@ -143,7 +177,7 @@ class Jeu:
                 m *= 2
         R = list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])); return np.sum([b for b, _ in R], 0), None if g_ is None else np.concatenate([a for _, a in R])
     def trace_match(s, A, B, r, g, hasard):
-        s.L.match_trace.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.POINTER(ct.c_double)]; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; t = np.empty((r.duree, 32)); k = s.L.match_trace(ct.byref(C), ct.byref(r), g, int(hasard), t.ctypes.data_as(ct.POINTER(ct.c_double))); return t[:k]
+        s.L.match_trace.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.POINTER(ct.c_double)]; C = cerveaux(A, B); t = np.empty((r.duree, 32)); k = s.L.match_trace(ct.byref(C), ct.byref(r), g, int(hasard), t.ctypes.data_as(ct.POINTER(ct.c_double))); return t[:k]
     def trace(s, e, r, g): t = np.empty((900, 32)); k = s.L.jeu_trace(e, ct.byref(r), g, t.ctypes.data_as(ct.POINTER(ct.c_double)), 900); return t[:k]
 def lit(f): return json.load(open(f))
 def phrase(b): n = max(1, b['parties']); return f"{100 * b['buts'] / n:.1f} % seul · {b['passes'] / n:.2f} passes · hors temps {100 * b['temps'] / n:.1f} % · demi-tours {100 * b['demi'] / max(1, b['courses']):.1f} % · parties avec contact {100 * b['avecContact'] / n:.0f} % · {b['img'] / max(1, b['buts']):.0f} images"
