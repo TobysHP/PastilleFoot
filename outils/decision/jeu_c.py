@@ -156,6 +156,9 @@ class Jeu:
         s.L.match_plan_regle((ct.c_double * 10)(tous_les, plans, tient, seuil, hasard, sigma, H, vrai_hasard, qui, -1)); F = s.L.match_plan; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B); I = np.linspace(0, len(banque) - 1, n).astype(np.int64)
         def un(i): S = np.zeros(8); L = I[i:i + 1].copy(); F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, g0 + i, 1, xs, duree, S.ctypes.data); return S
         return np.array(list(s.pool.map(un, range(n))))
+    def film_plan(s, A, B, r, banque, i, g, xs=1e9, duree=720, **k):
+        """le départ i de la banque, image par image (match_plan_film dans jeu.c) : 36 colonnes ; et le résultat"""
+        t = np.zeros((duree + 2, 36)); s.L.match_plan_film(t.ctypes.data_as(ct.POINTER(ct.c_double)), len(t)); S = s.plan(A, B, r, banque[i:i + 1], g, 1, xs=xs, duree=duree, **k)[0]; n = s.L.match_plan_film_n(); s.L.match_plan_film(None, 0); return t[:n], S
     def recolte(s, A, B, r, g0, n, suit=0.5, tous_les=24, plans=48, tient=48, seuil=0.02, hasard=1, sigma=2., H=240, qui=1, equipe=-1):
         """n parties où l'équipe qui a le ballon cherche des plans (match_recolte dans jeu.c). Renvoie [parties, buts, moments, plans suivis, images, pertes, moments avec recherche, tables, buts de l'équipe A, de l'équipe B], les lignes (FIXE + 5 : image, FIXE + 6 : partie) et les tables (partie, image, valeur du réseau, nombre de plans, puis par plan 4 choix et la valeur)"""
         s.L.match_plan_regle((ct.c_double * 10)(tous_les, plans, tient, seuil, hasard, sigma, H, 0, qui, equipe)); F = s.L.match_recolte; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); W = s.L.match_table() + 2; FX = s.LONG - 7 - 176
