@@ -2,10 +2,10 @@
 import ctypes as ct, json, os, subprocess, tempfile, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2']; SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2']; DEFS = {'fonce': 0, 'recule': 1, 'ligne': 2, 'melange': 3, 'varie': 4, 'reseau': 5}
-class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double), ('tirageq', ct.c_int), ('vite', ct.c_double), ('rate', ct.c_double), ('avance', ct.c_int)]
+class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double), ('tirageq', ct.c_int), ('vite', ct.c_double), ('rate', ct.c_double), ('avance', ct.c_int), ('pas', ct.c_int), ('pasq', ct.c_int)]
 CHAMPS = ['parties', 'buts', 'perdus', 'arrets', 'temps', 'passes', 'avecPasse', 'img', 'demi', 'courses', 'contacts', 'avecContact', 'lignes', 'trop', 'coursesq', 'demiq', 'contactsq', 'avecContactq']
 class Bilan(ct.Structure): _fields_ = [(c, ct.c_int64) for c in CHAMPS]
-class ReglagesM(ct.Structure): _fields_ = [('n', ct.c_int), ('duree', ct.c_int), ('entier', ct.c_int), ('muet', ct.c_int), ('muetq', ct.c_int), ('tire', ct.c_int * 2), ('garde', ct.c_int * 2), ('hasard', ct.c_double), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('but', ct.c_double), ('vite', ct.c_double), ('avance', ct.c_int * 2), ('ouvert', ct.c_double)]
+class ReglagesM(ct.Structure): _fields_ = [('n', ct.c_int), ('duree', ct.c_int), ('entier', ct.c_int), ('muet', ct.c_int), ('muetq', ct.c_int), ('tire', ct.c_int * 2), ('garde', ct.c_int * 2), ('hasard', ct.c_double), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('but', ct.c_double), ('vite', ct.c_double), ('avance', ct.c_int * 2), ('ouvert', ct.c_double), ('pas', ct.c_int * 2)]
 CHAMPSM = [('parties', 1), ('images', 1), ('buts', 2), ('victoires', 2), ('nuls', 1), ('passes', 2), ('pertes', 2), ('contacts', 2), ('possession', 1), ('demi', 1), ('courses', 1), ('demiq', 1), ('coursesq', 1), ('lignes', 1), ('trop', 1)]
 class BilanM(ct.Structure): _fields_ = [(c, ct.c_int64 if k == 1 else ct.c_int64 * 2) for c, k in CHAMPSM]
 class Cerveaux(ct.Structure): _fields_ = [('E', ct.c_void_p * 2), ('D', ct.c_void_p * 2)]
@@ -14,18 +14,16 @@ NOMSG = ['conduite', 'passe', 'pression', 'finition']
 class Jeu:
     def __init__(s, exact=False, niveau=100, coeurs=None):
         d = tempfile.mkdtemp(prefix='jeu-'); so = d + '/jeu.so'; opt = ['-O2', '-DEXACT', '-ffp-contract=off'] if exact else ['-O3', '-march=native']; subprocess.check_call(['gcc', *opt, '-shared', '-fPIC', '-o', so, ICI + '/jeu.c', '-lm'])
-        L = s.L = ct.CDLL(so); P = ct.POINTER(ct.c_double); L.jeu_geste.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_int), P]; L.equipe_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int, ct.c_int]; L.equipe_de.restype = ct.c_void_p; L.defense_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int]; L.defense_de.restype = ct.c_void_p; L.equipe_libere.argtypes = [ct.c_void_p]
+        L = s.L = ct.CDLL(so); P = ct.POINTER(ct.c_double); L.jeu_geste.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_int), P]; L.equipe_de.argtypes = [P] + [ct.c_int] * 6; L.equipe_de.restype = ct.c_void_p; L.defense_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int]; L.defense_de.restype = ct.c_void_p; L.equipe_libere.argtypes = [ct.c_void_p]
         L.jeu_joue.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(Bilan)]; L.jeu_joue.restype = ct.c_int64; L.jeu_trace.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, P, ct.c_int]
         G = json.loads(subprocess.check_output(['node', ICI + '/gestes-c.js', str(niveau)])); s.acc, s.kick = G['acc'], G['kick']; assert abs(G['attaquant'][0] - 0.11) < 1e-12 and G['attaquant'][1] == 6
         s.gestes = {}
         for q, g in enumerate(G['gestes']): s.geste(q, g['tailles'], g['theta'])
-        s.LONG = L.jeu_long(); L.jeu_physique.argtypes = [ct.c_double, ct.c_double]; s.C = coeurs or os.cpu_count(); s.pool = ThreadPoolExecutor(s.C); s.tampons = {}
+        s.LONG = L.jeu_long(); s.pas = 15;   # images entre deux choix, si les réglages ne le disent pas
+        L.jeu_physique.argtypes = [ct.c_double, ct.c_double]; s.C = coeurs or os.cpu_count(); s.pool = ThreadPoolExecutor(s.C); s.tampons = {}
     def physique(s, garde=0.99, frappe=6.):
         """essais seulement : part de sa vitesse que le ballon garde à chaque image, frappe la plus forte (le labo joue 0,99 et 6)"""
         s.L.jeu_physique(garde, frappe); s.kick = frappe
-    def rythme(s, pas=15):
-        """essais seulement : images entre deux choix (le labo joue 15)"""
-        s.L.jeu_rythme(int(pas)); s.pas = int(pas)
     def geste(s, q, tailles, theta):
         """remplace le réseau du geste q (0 conduite, 1 passe, 2 passe sous pression, 3 finition), pour toutes les parties qui suivent"""
         t = np.array(tailles, np.int32); th = np.array(theta, np.float64); s.L.jeu_geste(q, len(t), t.ctypes.data_as(ct.POINTER(ct.c_int)), th.ctypes.data_as(ct.POINTER(ct.c_double))); s.gestes[NOMSG[q]] = {'tailles': [int(x) for x in t], 'theta': th}
@@ -41,17 +39,17 @@ class Jeu:
         R = list(s.pool.map(un, L)); B = {c: sum(getattr(b, c) for b, _ in R) for c in ('parties', 'buts', 'perdus')}; B.update({c: [sum(getattr(b, c)[k] for b, _ in R) for k in range(4)] for c in ('essais', 'reussis', 'rates', 'coupes', 'images')}); return B, np.concatenate([a for _, a in R])
     def equipe(s, N):
         """N : dictionnaire {couche: (poids, biais)} (listes ou tableaux), les noms du fichier de poids"""
-        deux = 'b_h1' in N; plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES + (SANS if deux else [])]); return s.L.equipe_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), int(deux), len(N['sans'][1]), len(N['t1'][1]), len(N['h1'][1]))
+        deux = 'b_h1' in N; plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES + (SANS if deux else [])]); D1, D2 = len(N['t1'][1]), len(N['h1'][1]); return s.L.equipe_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), int(deux), len(N['sans'][1]), D1, D2, np.size(N['h1'][0]) // D2 - 2 * D1, np.size(N['t1'][0]) // D1)
     def defense(s, N):
         """réseau de la défense : t1 à h2, puis sans (10 sorties)"""
         plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES[:6] + ['sans']]); return s.L.defense_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), len(N['sans'][1]), len(N['t1'][1]), len(N['h1'][1]))
     def libere(s, e): s.L.equipe_libere(e)
-    def reglages(s, formes='2x1', defe='fonce', libre=False, muet=False, tirage=False, dedit=0., choc=0., D=None, garde=0, muetq=False, gagne=0., tirageq=None, vite=1., rate=0., avance=False):
+    def reglages(s, formes='2x1', defe='fonce', libre=False, muet=False, tirage=False, dedit=0., choc=0., D=None, garde=0, muetq=False, gagne=0., tirageq=None, vite=1., rate=0., avance=False, pas=None, pasq=None):
         """D : réseau de la défense (defe devient « reseau ») ; garde : choix gardés, 0 l'attaque, 1 les deux, 2 la défense"""
         r = Reglages(); F = [tuple(map(int, f.split('x'))) for f in formes.split(',')]; r.nf = len(F)
         for i, (a, b) in enumerate(F): r.na[i], r.nd[i] = a, b
         r.defe, r.libre, r.muet, r.tirage, r.dedit, r.choc, r.acc, r.kick = DEFS[defe], int(libre), int(muet), int(tirage), dedit, choc, s.acc, s.kick
-        r.garde, r.muetq, r.gagne, r.tirageq = garde, int(muetq), gagne, int(tirage if tirageq is None else tirageq); r.vite, r.rate, r.avance = vite, rate, int(avance)   # vite, rate : handicaps de la défense apprise, à l'entraînement (vitesse, part de choix au hasard) ; tirage, tirageq : l'attaque, la défense tire ses choix au hasard selon ses préférences (sinon, son préféré)
+        r.garde, r.muetq, r.gagne, r.tirageq = garde, int(muetq), gagne, int(tirage if tirageq is None else tirageq); r.vite, r.rate, r.avance, r.pas, r.pasq = vite, rate, int(avance), pas or s.pas, pasq or pas or s.pas   # vite, rate : handicaps de la défense apprise, à l'entraînement (vitesse, part de choix au hasard) ; tirage, tirageq : l'attaque, la défense tire ses choix au hasard selon ses préférences (sinon, son préféré)
         if D: r.D, r.defe = D, DEFS['reseau']
         return r
     def joue(s, e, r, g0, n, garde=False, paquet=None):
@@ -82,9 +80,9 @@ class Jeu:
         def un(z): b = Bilan(); mx = z[1] * 130; t = np.empty((mx, LA), np.float32); k = s.L.jeu_avis(e, ct.byref(r), z[0], z[1], m, sigma, part, porte, t.ctypes.data, mx, ct.byref(b)); return b, t[:max(0, k)].copy()
         R = list(s.pool.map(un, L)); return {c: sum(getattr(b, c) for b, _ in R) for c in CHAMPS}, np.concatenate([a for _, a in R])
     # ---------- le match (js/match-jeu.js) : deux équipes, chacune (attaque, défense)
-    def reglages_match(s, n=3, duree=7200, entier=True, tire=(0, 0), garde=(1, 1), hasard=0.8, dedit=0., choc=0., but=1., muet=False, muetq=False, vite=1., avance=False, ouvert=0.):
-        """ouvert : part des départs en plein jeu où la défense est prise à revers ; vite : vitesse des joueurs quand leur équipe n'a pas le ballon (1 en vrai ; moins à l'entraînement, pour que l'attaque garde de quoi apprendre)"""
-        r = ReglagesM(); r.vite, r.ouvert = vite, ouvert; r.avance[0], r.avance[1] = map(int, avance if isinstance(avance, (tuple, list)) else (avance, avance)); r.n, r.duree, r.entier, r.muet, r.muetq, r.hasard, r.dedit, r.choc, r.acc, r.kick, r.but = n, duree, int(entier), int(muet), int(muetq), hasard, dedit, choc, s.acc, s.kick, but
+    def reglages_match(s, n=3, duree=7200, entier=True, tire=(0, 0), garde=(1, 1), hasard=0.8, dedit=0., choc=0., but=1., muet=False, muetq=False, vite=1., avance=False, ouvert=0., pas=None):
+        """pas : images entre deux choix, pour les deux équipes ou (équipe A, équipe B) ; ouvert : part des départs en plein jeu où la défense est prise à revers ; vite : vitesse des joueurs quand leur équipe n'a pas le ballon (1 en vrai ; moins à l'entraînement, pour que l'attaque garde de quoi apprendre)"""
+        r = ReglagesM(); r.vite, r.ouvert = vite, ouvert; r.pas[0], r.pas[1] = pas if isinstance(pas, (tuple, list)) else (pas or s.pas, pas or s.pas); r.avance[0], r.avance[1] = map(int, avance if isinstance(avance, (tuple, list)) else (avance, avance)); r.n, r.duree, r.entier, r.muet, r.muetq, r.hasard, r.dedit, r.choc, r.acc, r.kick, r.but = n, duree, int(entier), int(muet), int(muetq), hasard, dedit, choc, s.acc, s.kick, but
         for e in (0, 1): r.tire[e], r.garde[e] = int(tire[e]), int(garde[e])
         return r
     def match(s, A, B, r, g0, n, garde=False, paquet=None):
