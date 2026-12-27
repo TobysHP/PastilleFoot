@@ -1,0 +1,35 @@
+# manches-7 · manche 1
+
+| Équipe | contre 8 défenses apprises : 2x1, 3x1, 3x2, 3x3 | contre les défenseurs écrits | la pire de chaque (3x2) | match contre départ | contre elle-même, par minute |
+|---|---|---|---|---|---|
+| départ | 53.6, 57.7, 60.7, 4.1 % | 64.5, 69.6, 53.5, 40.7 % | 18 et 32 % | 29-129-42 (46.8 %), 0.19 à 0.27 | 0.24 but, 9.6 passes, 17.9 pertes, mêlée 8 %, au calme 16 %, 50.2 frappes, 25.0 lancers, 78.5 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 5.7 % |
+| trois-deux | 53.1, 59.2, 65.0, 4.6 % | 62.7, 74.8, 58.5, 41.4 % | 26 et 46 % | 37-124-39 (49.5 %), 0.28 à 0.29 | 0.24 but, 10.6 passes, 18.3 pertes, mêlée 8 %, au calme 18 %, 48.7 frappes, 38.7 lancers, 70.1 dégagements, au ballon d'un coéquipier 2 %, partenaire libre 5.6 % |
+| trois-trois | 53.6, 56.4, 59.5, 3.5 % | 59.2, 69.3, 54.7, 42.0 % | 17 et 36 % | 30-138-32 (49.5 %), 0.21 à 0.21 | 0.24 but, 9.6 passes, 16.4 pertes, mêlée 7 %, au calme 17 %, 51.1 frappes, 39.3 lancers, 66.4 dégagements, au ballon d'un coéquipier 2 %, partenaire libre 6.1 % |
+| avis | 54.2, 57.8, 61.3, 3.5 % | 63.2, 68.4, 53.5, 41.1 % | 19 et 32 % | 32-131-37 (48.8 %), 0.23 à 0.24 | 0.25 but, 10.6 passes, 18.8 pertes, mêlée 8 %, au calme 16 %, 55.4 frappes, 25.7 lancers, 72.0 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 5.6 % |
+| avis-tous | 52.9, 57.7, 60.1, 4.3 % | 61.2, 68.6, 51.4, 38.8 % | 22 et 35 % | 35-123-42 (48.2 %), 0.25 à 0.27 | 0.20 but, 10.2 passes, 17.7 pertes, mêlée 8 %, au calme 16 %, 57.6 frappes, 24.4 lancers, 71.3 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 5.2 % |
+
+- trois-deux contre trois-trois : 77-259-64 (51.6 %), 0.25 à 0.21, lancers [17771, 14587]
+- trois-deux contre avis : 69-262-69 (50.0 %), 0.24 à 0.25, lancers [16352, 9399]
+- trois-deux contre avis-tous : 79-253-68 (51.4 %), 0.26 à 0.23, lancers [15626, 10733]
+- trois-trois contre avis : 69-238-93 (47.0 %), 0.22 à 0.29, lancers [14215, 10885]
+- trois-trois contre avis-tous : 61-268-71 (48.8 %), 0.21 à 0.24, lancers [14819, 11207]
+- avis contre avis-tous : 67-244-89 (47.2 %), 0.24 à 0.30, lancers [8881, 10238]
+
+```
+trois-deux :
+25 min · tour 121 · jeu 4.0 s, apprentissage 7.4 s, 46 mille choix · à l'entraînement 0.22 but par partie de 26 s, défense à 1.00 · atelier 3x2 49 % à 1.00 3x2 49 % à 1.00 3x2 49 % à 1.00 3x2 49 % à 1.00 · pleine vitesse 3x2 58.7 %, défenseurs écrits 3x2 53.0 % · contre départ : 18-61-21, buts 0.26 à 0.30 | contre avant : 17-66-17, buts 0.25 à 0.26 | entre elles, par minute : 0.23 buts, 10.9 passes, 17.6 pertes, 3.0 contacts, mêlée 7 %, au calme 17 %, 46.7 frappes immédiates, 31.8 lancers, 59.8 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 6.2 % · demi-tours 0.2 % et 0.0 %
+trois-deux :
+24 min · tour 88 · jeu 5.5 s, apprentissage 9.7 s, 47 mille choix · à l'entraînement 0.19 but par partie de 26 s, défense à 1.00 · atelier 3x2 42 % à 1.00 3x2 42 % à 1.00 3x2 42 % à 1.00 3x2 42 % à 1.00 · pleine vitesse 3x2 53.9 %, défenseurs écrits 3x2 52.2 % · contre départ : 24-58-18, buts 0.36 à 0.26 | contre avant : 23-58-19, buts 0.36 à 0.29 | entre elles, par minute : 0.26 buts, 11.2 passes, 17.3 pertes, 2.9 contacts, mêlée 8 %, au calme 18 %, 60.8 frappes immédiates, 34.9 lancers, 67.4 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 6.1 % · demi-tours 0.2 % et 0.0 %
+trois-trois :
+25 min · tour 54 · jeu 6.6 s, apprentissage 18.4 s, 46 mille choix · à l'entraînement 0.17 but par partie de 27 s, défense à 1.00 · atelier 3x2 38 % à 1.00 3x3 28 % à 0.44 3x2 38 % à 1.00 3x3 28 % à 0.44 · pleine vitesse 3x2 51.7 % 3x3 3.1 %, défenseurs écrits 3x2 53.0 % 3x3 42.4 % · contre départ : 16-68-16, buts 0.28 à 0.32 | contre avant : 19-57-24, buts 0.23 à 0.28 | entre elles, par minute : 0.24 buts, 10.5 passes, 17.6 pertes, 3.0 contacts, mêlée 8 %, au calme 16 %, 59.9 frappes immédiates, 43.8 lancers, 71.5 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 5.8 % · demi-tours 0.2 % et 0.0 %
+trois-trois :
+24 min · tour 52 · jeu 6.9 s, apprentissage 18.6 s, 43 mille choix · à l'entraînement 0.19 but par partie de 26 s, défense à 1.00 · atelier 3x2 45 % à 1.00 3x3 40 % à 0.39 3x2 45 % à 1.00 3x3 40 % à 0.39 · pleine vitesse 3x2 52.3 % 3x3 3.4 %, défenseurs écrits 3x2 53.3 % 3x3 37.9 % · contre départ : 13-68-19, buts 0.17 à 0.26 | contre avant : 21-54-25, buts 0.28 à 0.34 | entre elles, par minute : 0.23 buts, 9.6 passes, 15.8 pertes, 2.6 contacts, mêlée 6 %, au calme 17 %, 56.3 frappes immédiates, 48.8 lancers, 62.1 dégagements, au ballon d'un coéquipier 3 %, partenaire libre 6.2 % · demi-tours 0.2 % et 0.0 %
+avis :
+25 min · tour 67 · 107978 avis (1489 s de simulation, 16 s d'apprentissage) · sur avis neufs : gain du réseau -0.09 millièmes de but par choix (le meilleur choix : +2.72), 9 % de choix changés · gain, écart 0.033 0.053 · contre départ : 20-68-12, buts 0.29 à 0.19 | entre elles : buts par match 0.31 à 0.24 · passes par minute 10.7 · pertes par minute 16.8 · possession de A 50 % · contacts par minute 3.0 · mêlée 7 % du temps, ballon au calme 17 %, frappes immédiates par minute 55.1, lancers 24.5, dégagements 67.5, au ballon d'un coéquipier 4 %, partenaire libre 5.8 % · demi-tours 0.1 % et 0.0 %
+avis :
+25 min · tour 52 · 83922 avis (1483 s de simulation, 10 s d'apprentissage) · sur avis neufs : gain du réseau +0.05 millièmes de but par choix (le meilleur choix : +3.19), 9 % de choix changés · gain, écart 0.034 0.049 · contre départ : 14-62-24, buts 0.20 à 0.32 | entre elles : buts par match 0.21 à 0.21 · passes par minute 10.8 · pertes par minute 17.4 · possession de A 49 % · contacts par minute 2.6 · mêlée 7 % du temps, ballon au calme 16 %, frappes immédiates par minute 54.4, lancers 28.3, dégagements 65.3, au ballon d'un coéquipier 4 %, partenaire libre 5.2 % · demi-tours 0.1 % et 0.0 %
+avis-tous :
+25 min · tour 57 · 61173 avis (1492 s de simulation, 11 s d'apprentissage) · sur avis neufs : gain du réseau -0.01 millièmes de but par choix (le meilleur choix : +4.67), 11 % de choix changés · gain, écart 0.068 0.082 · contre départ : 17-59-24, buts 0.19 à 0.27 | entre elles : buts par match 0.26 à 0.24 · passes par minute 10.2 · pertes par minute 15.8 · possession de A 51 % · contacts par minute 2.5 · mêlée 7 % du temps, ballon au calme 17 %, frappes immédiates par minute 55.0, lancers 20.6, dégagements 75.0, au ballon d'un coéquipier 3 %, partenaire libre 5.5 % · demi-tours 0.2 % et 0.0 %
+avis-tous :
+25 min · tour 49 · 52615 avis (1480 s de simulation, 17 s d'apprentissage) · sur avis neufs : gain du réseau +0.04 millièmes de but par choix (le meilleur choix : +4.31), 10 % de choix changés · gain, écart 0.068 0.084 · contre départ : 19-67-14, buts 0.32 à 0.22 | entre elles : buts par match 0.23 à 0.30 · passes par minute 10.2 · pertes par minute 16.4 · possession de A 52 % · contacts par minute 2.7 · mêlée 7 % du temps, ballon au calme 16 %, frappes immédiates par minute 64.4, lancers 24.3, dégagements 59.3, au ballon d'un coéquipier 3 %, partenaire libre 6.0 % · demi-tours 0.2 % et 0.0 %
+```
