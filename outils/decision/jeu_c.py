@@ -99,6 +99,11 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
+    def avis_match(s, A, B, r, r2, g0, n, part=0.1, porte=0., tient=24, H=150, m=4, paquet=2):
+        """l'avis du simulateur en match : à une part des moments de choix, toutes les options d'un joueur sont simulées m fois sur H images. Renvoie les lignes (LONG, puis le nombre d'options, puis leurs valeurs sur les suites paires et sur les impaires)"""
+        LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
+        def un(z): mx = int(z[1] * (r.duree // 8 + 60) * max(0.02, 2 * part)) + 50; t = np.empty((mx, LA), np.float32); k = F(ct.byref(C), ct.byref(r), ct.byref(r2), z[0], z[1], part, porte, tient, H, m, t.ctypes.data, mx); assert k >= 0; return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])))
     def duels(s, A, B, r, g0, n, w=2, sig=None, gam=0.99, perte=-0.3, pres=15., tous_les=60., paquet=2):
         """n matchs ; pendant les mêlées, des essais de passe à un partenaire libre avec le réseau w. Renvoie [essais, réussis, autre partenaire, perdus avant de partir, perdus en route, trop longs, images avant de partir (total), distance (total)] et, si sig, les lignes pour apprendre"""
         F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
