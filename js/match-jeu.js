@@ -14,6 +14,10 @@
     const M = { m, n, g, avance: Array.isArray(o.avance) ? o.avance : [!!o.avance, !!o.avance], pas: Array.isArray(o.pas) ? o.pas : [o.pas || PAS, o.pas || PAS], R: mul(g * 101 + 3), eq: 0, t: 0, score: [0, 0], touche: [0, 0], J: null, buts: [], bilan: [0, 1].map(() => ({ passes: 0, pertes: 0, images: 0, contacts: 0 })) }; if (o.hasard) hasard(M, mul(g * 31 + 7)); else engage(M, g % 2); return M; }
   // place tout le monde, vu de l'équipe e : L = [champ de e, gardien de e, champ de l'autre, gardien de l'autre], puis le ballon
   function pose(M, e, L, b, v = [0, 0]) { const s = e ? -1 : 1, k = M.n + 1, P = M.m.players, B = M.m.ball; L.forEach(([x, y], i) => { const p = P[(e * k + i) % (2 * k)]; p.x = s * x; p.y = y; p.vx = p.vy = 0; p.lock = false; }); B.x = s * b[0]; B.y = b[1]; B.vx = s * v[0]; B.vy = v[1]; M.eq = e; vers(M, 0); }
+  // un départ pris dans un vrai match (js/pressing-donnees.js) : D = { A, Q, b, c }, vu de l'équipe 0, qui a le ballon ; A et Q : ses joueurs et les autres, gardien en dernier, [x, y, vx, vy, verrou] ; b : [x, y, vx, vy] ; c : le rang du porteur
+  function place(M, D) { const P = M.m.players, B = M.m.ball; [...D.A, ...D.Q].forEach(([x, y, vx, vy, l], i) => { const p = P[i]; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.lock = !!l; }); [B.x, B.y, B.vx, B.vy] = D.b; M.eq = 0; vers(M, D.c); }
+  // sortir du pressing : où en est l'exercice au bout de t images ? 'sorti' (ballon au pied au-delà de x = 50, ou but), 'perdu' (l'adversaire l'a pris, ou but contre), 'temps' (10 secondes), ou null ; e : ce qu'a renvoyé pas()
+  function pressing(M, e, t) { if (e) return e === 1 ? 'sorti' : 'perdu'; if (M.eq !== 0) return 'perdu'; const J = M.J, b = J.m.ball, z = J.c < 0 ? null : J.A[J.c]; return z && !J.attend && H(b.x - z.x, b.y - z.y) < 34 && b.x > 50 ? 'sorti' : t >= 600 ? 'temps' : null; }
   // engagement : le ballon au centre pour l'équipe e, chacun dans son camp, à 30 px près (sinon deux matchs entre les mêmes équipes seraient identiques)
   function engage(M, e) { const n = M.n, R = M.R, z = ([x, y]) => [x + (R() - 0.5) * 60, y + (R() - 0.5) * 60], A = [[-25.5, 0]], Q = [[170, 0]]; for (let i = 1; i < n; i++) { const c = (i - 1) >> 1, y = (i % 2 ? -1 : 1) * (170 + 80 * c); A.push(z([-130 - 110 * c, y])); Q.push(z([260 + 90 * c, y * 0.85])); } pose(M, e, [...A, [-F.W + 12, 0], ...Q, [F.W - 12, 0]], [0, 0]); }
   // un départ en plein jeu, pour l'entraînement et la mesure : le porteur n'importe où, les autres au hasard, plutôt entre le ballon et leur but
@@ -35,5 +39,5 @@
     J.choques.length = 0; for (let i = 0; i < M.n; i++) for (let j = i + 1; j < M.n; j++) { const k = i * 9 + j, x = H(J.A[i].x - J.A[j].x, J.A[i].y - J.A[j].y) < 2 * F.PR + 3; if (x && !J.colles[k]) { M.bilan[M.eq].contacts++; J.choques.push(i, j); } J.colles[k] = x; }
     let n = -1; for (let i = 0; i < J.NA && n < 0; i++) if (i !== c && pres(b, J.A[i])) n = i; const v = J.passes; if (E.porteur(J, n, o)) { M.bilan[M.eq].passes += J.passes - v; tous(); }
     return 0; }
-  PF.match = { cree, pas, engage, hasard, suit };
+  PF.match = { cree, pas, engage, hasard, suit, place, pressing };
 })();
