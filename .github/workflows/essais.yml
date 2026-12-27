@@ -16,6 +16,6 @@ jobs:
       - run: pip install -q numpy
       - run: |
           eval "$(node -e "const c=require('./calcul/essais.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export MINUTES='+c.minutes+' DEFS='+(c.defs||'')+' GRAINE='+((c.graine||0)*100+${{ matrix.i }})+' ATT='+c.attaque+' DFS='+c.defense)")"
-          mkdir -p rendu; python3 outils/decision/essais_c.py $ATT $DFS rendu/essais-${{ matrix.i }} | tee rendu/essais-${{ matrix.i }}.txt
+          mkdir -p rendu; python3 outils/decision/${SCRIPT:-essais_c.py} $ATT $DFS rendu/essais-${{ matrix.i }} | tee rendu/essais-${{ matrix.i }}.txt
       - uses: actions/upload-artifact@v4
         with: { name: 'essais-${{ matrix.i }}', path: rendu, retention-days: 7, compression-level: 0 }

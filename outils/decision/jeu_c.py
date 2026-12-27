@@ -181,6 +181,16 @@ class Jeu:
                 k = np.ascontiguousarray(choisit(O[vif, :9], O[vif, 9:]), np.int32)
                 for j, i in enumerate(vif): L.groupe_plan(T[i].ctypes.data, k[j].ctypes.data, ct.byref(C))
         R = np.zeros((n, 5), np.int32); [L.groupe_bilan(T[i].ctypes.data, R[i].ctypes.data) for i in range(n)]; return R
+    def fidele(s, A, B, r, g0, n, plans=48, m=16, tous=200, H=240, hasard=1, sigma=2., tient=48):
+        """moments × (plans + 1) × m valeurs, pour savoir ce qu'on peut prévoir (match_fidele dans jeu.c)"""
+        s.L.match_plan_regle((ct.c_double * 10)(24, plans, tient, 0, hasard, sigma, H, 0, 1, -1)); F = s.L.match_fidele; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B)
+        def un(i): t = np.zeros((r.duree // tous + 2, plans + 1, m), np.float32); k = F(ct.byref(C), ct.byref(r), g0 + i, 1, m, tous, t.ctypes.data, len(t)); return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, range(n))))
+    def attaques(s, A, B, r, banque, I, g0, xs=1e9, duree=720, H=240, tous_les=24, tient=48, sigma=2., budget=(48, 1, 8, 4, 2, 10, .01, 4), ecart=0, nc=80):
+        """les départs I de la banque joués par le professeur rapide (match_attaques dans jeu.c). Renvoie [issue, images, moments, plans] par attaque et, si ecart > 0, la liste des photos (une toutes les `ecart` images) de chacune"""
+        s.L.match_plan_regle((ct.c_double * 10)(tous_les, 48, tient, 0, 1, sigma, H, 0, 1, -1)); s.L.match_rapide_regle((ct.c_double * 8)(*budget)); F = s.L.match_attaques; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p, ct.c_int, ct.c_int, ct.c_void_p, ct.c_void_p]; F.restype = None; C = cerveaux(A, B); W = banque.shape[1]
+        def un(i): L = np.array([I[i]], np.int64); S = np.zeros(4, np.int32); ph = np.zeros((nc, W), banque.dtype) if ecart else None; np_ = np.zeros(1, np.int32); F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, g0 + i, 1, xs, duree, ph.ctypes.data if ecart else None, nc, max(1, ecart), np_.ctypes.data if ecart else None, S.ctypes.data); return S, (ph[:np_[0]].copy() if ecart else None)
+        R = list(s.pool.map(un, range(len(I)))); return np.array([a for a, _ in R]), [p for _, p in R]
     def duels(s, A, B, r, g0, n, w=2, sig=None, gam=0.99, perte=-0.3, pres=15., tous_les=60., paquet=2):
         """n matchs ; pendant les mêlées, des essais de passe à un partenaire libre avec le réseau w. Renvoie [essais, réussis, autre partenaire, perdus avant de partir, perdus en route, trop longs, images avant de partir (total), distance (total)] et, si sig, les lignes pour apprendre"""
         F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
