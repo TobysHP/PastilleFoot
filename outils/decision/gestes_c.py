@@ -16,21 +16,23 @@ class Reseau(nn.Module):
     def theta(s): return np.concatenate([torch.cat([c.weight, c.bias[:, None]], 1).detach().double().numpy().ravel() for c in s.c])
 class Gestes:
     def __init__(s, J, lr=1e-4, kl=0.01, gam=0.99, lam=0.95, epoques=4, lot=8192, chauffe=5, sigma=-1.2):
-        s.J, s.kl, s.gam, s.lam, s.EP, s.LOT, s.chauffe, s.tour = J, kl, gam, lam, epoques, lot, chauffe, 0; s.P = [Reseau(J.gestes[k]['tailles'], J.gestes[k]['theta'], sigma) for k in NOMSG]; s.V = [Reseau([p.tailles[0], 128, 128, 1]) for p in s.P]; s.op = [torch.optim.Adam(p.parameters(), lr, eps=1e-5) for p in s.P]; s.ov = [torch.optim.Adam(v.parameters(), 5e-4) for v in s.V]
+        s.J, s.kl, s.gam, s.lam, s.EP, s.LOT, s.chauffe, s.tour = J, kl, gam, lam, epoques, lot, chauffe, 0; s.noms = [k for k in NOMSG if k in J.gestes]; s.P = [Reseau(J.gestes[k]['tailles'], J.gestes[k]['theta'], sigma) for k in s.noms]; s.V = [Reseau([p.tailles[0], 128, 128, 1]) for p in s.P]; s.op = [torch.optim.Adam(p.parameters(), lr, eps=1e-5) for p in s.P]; s.ov = [torch.optim.Adam(v.parameters(), 5e-4) for v in s.V]
     def sigmas(s): return [p.ls.detach().clamp(-2.5, 0).exp().tolist() for p in s.P]
     def enC(s):
         for q, p in enumerate(s.P): s.J.geste(q, p.tailles, p.theta())
-    def sauve(s, f): json.dump({k: {'tailles': p.tailles, 'theta': [round(float(x), 6) for x in p.theta()], 'sigma': [round(x, 3) for x in p.ls.detach().tolist()]} for k, p in zip(NOMSG, s.P)}, open(f, 'w'))
+    def sauve(s, f): json.dump({k: {'tailles': p.tailles, 'theta': [round(float(x), 6) for x in p.theta()], 'sigma': [round(x, 3) for x in p.ls.detach().tolist()]} for k, p in zip(s.noms, s.P)}, open(f, 'w'))
     def charge(s, f):
         W = json.load(open(f))
-        for q, k in enumerate(NOMSG): s.P[q] = Reseau(W[k]['tailles'], W[k]['theta']); s.op[q] = torch.optim.Adam(s.P[q].parameters(), s.op[q].param_groups[0]['lr'], eps=1e-5); s.V[q] = Reseau([W[k]['tailles'][0], 128, 128, 1]); s.ov[q] = torch.optim.Adam(s.V[q].parameters(), 5e-4)
+        for q, k in enumerate(s.noms):
+            if k not in W: continue
+            s.P[q] = Reseau(W[k]['tailles'], W[k]['theta']); s.op[q] = torch.optim.Adam(s.P[q].parameters(), s.op[q].param_groups[0]['lr'], eps=1e-5); s.V[q] = Reseau([W[k]['tailles'][0], 128, 128, 1]); s.ov[q] = torch.optim.Adam(s.V[q].parameters(), 5e-4)
         s.enC()
     def apprend(s, L):
         """L : lignes de jeu_gestes, dans l'ordre ; chaque essai se termine par une ligne marquée"""
-        s.tour += 1; n = len(L); T = torch.from_numpy(L); q_ = T[:, 0].long(); v = torch.zeros(n); lp = lambda p, x, a: (-0.5 * ((a - p(x)) / p.ls.clamp(-2.5, 0).exp()) ** 2 - p.ls.clamp(-2.5, 0)).sum(1); I = [(q_ == q).nonzero()[:, 0] for q in range(4)]; X = [T[i, 2:2 + p.tailles[0]] for i, p in zip(I, s.P)]; A = [T[i, 34:39] for i in I]
+        s.tour += 1; n = len(L); T = torch.from_numpy(L); q_ = T[:, 0].long(); v = torch.zeros(n); lp = lambda p, x, a: (-0.5 * ((a - p(x)) / p.ls.clamp(-2.5, 0).exp()) ** 2 - p.ls.clamp(-2.5, 0)).sum(1); I = [(q_ == q).nonzero()[:, 0] for q in range(len(s.P))]; X = [T[i, 2:2 + p.tailles[0]] for i, p in zip(I, s.P)]; A = [T[i, 34:39] for i in I]
         with torch.no_grad(): L0 = [lp(p, x, a) if len(x) else torch.zeros(0) for p, x, a in zip(s.P, X, A)]; [v.__setitem__(i, w(x)[:, 0]) for i, w, x in zip(I, s.V, X) if len(i)]
         r, z, t = (L[:, k].copy() for k in (39, 40, 42)); adv = np.empty(n, np.float32); p_ = lambda x: ct.c_void_p(x.ctypes.data); s.J.L.jeu_gae2(p_(v.numpy()), p_(r), p_(z), p_(t), ct.c_int64(n), ct.c_float(s.gam ** 15), ct.c_float(s.lam), p_(adv)); adv = torch.from_numpy(adv); ret = adv + v
-        for q in range(4):
+        for q in range(len(s.P)):
             i, x, a, l0, p, w = I[q], X[q], A[q], L0[q], s.P[q], s.V[q]; m = len(i)
             if m < 2000: continue
             ad = adv[i]; ad = (ad - ad.mean()) / (ad.std() + 1e-6); re = ret[i]; stop = s.tour <= s.chauffe; ch = stop

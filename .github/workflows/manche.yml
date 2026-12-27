@@ -52,9 +52,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'm${{ inputs.numero }}-*', path: recu }
       - run: |
-          mkdir -p sortie; N=${{ inputs.numero }}; eval "$(node -e "const c=require('./calcul/manches.json');console.log('NOM='+c.nom+' DERNIERE='+c.manches+' ATT0='+c.attaque+' DFS0='+c.defense+' FAMS=\"'+c.familles.map(f=>f.nom).join(' ')+'\"');console.log('export DEFS='+c.juges);for(const f of c.familles)console.log('PAS_'+f.nom.replace(/-/g,'_')+'='+(f.PAS||c.commun.PAS||15))")"
+          mkdir -p sortie; N=${{ inputs.numero }}; eval "$(node -e "const c=require('./calcul/manches.json');console.log('PAS0='+(c.commun.PAS||15)+' NOM='+c.nom+' DERNIERE='+c.manches+' ATT0='+c.attaque+' DFS0='+c.defense+' FAMS=\"'+c.familles.map(f=>f.nom).join(' ')+'\"');console.log('export DEFS='+c.juges);for(const f of c.familles)console.log('PAS_'+f.nom.replace(/-/g,'_')+'='+(f.PAS||c.commun.PAS||15))")"
           L=""; for f in $FAMS; do python3 outils/decision/moyenne.py sortie/$f $(ls recu/*/$f-attaque.json | sed 's/-attaque.json//'); p=PAS_${f//-/_}; L="$L $f=sortie/$f-attaque.json:sortie/$f-defense.json:${!p}"; done
-          D=calcul/resultats/$NOM; mkdir -p $D; { echo "# $NOM · manche $N"; echo; python3 outils/decision/juge.py 300 200 départ=$ATT0:$DFS0 $L; echo; echo '```'; for f in $FAMS; do for t in $(ls recu/*/$f.txt | head -2); do echo "$f :"; tail -1 $t; done; done; echo '```'; } > $D/manche-$N.md; cat $D/manche-$N.md
+          D=calcul/resultats/$NOM; mkdir -p $D; { echo "# $NOM · manche $N"; echo; python3 outils/decision/juge.py 300 200 départ=$ATT0:$DFS0:$PAS0 $L; echo; echo '```'; for f in $FAMS; do for t in $(ls recu/*/$f.txt | head -2); do echo "$f :"; tail -1 $t; done; done; echo '```'; } > $D/manche-$N.md; cat $D/manche-$N.md
           if [ $N = $DERNIERE ]; then cp sortie/*.json $D/; fi
           git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM manche $N"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
       - uses: actions/upload-artifact@v4

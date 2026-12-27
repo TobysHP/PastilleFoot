@@ -1,10 +1,10 @@
 {
- "nom": "manches-3",
- "manches": 8,
+ "nom": "manches-4",
+ "manches": 6,
  "minutes": 25,
  "suivi": 12,
- "attaque": "outils/decision/poids/equipe-14.json",
- "defense": "outils/decision/poids/defense-6.json",
+ "attaque": "outils/decision/poids/match-3-attaque.json",
+ "defense": "outils/decision/poids/match-3-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "ECRIT": 0.35,
@@ -13,28 +13,28 @@
   "ATVITE": 0.9,
   "ATVITES": "3x3:0.5",
   "NSUIVI": 100,
-  "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-2/base-defense.json,calcul/resultats/gestes-1/base-defense.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/atelier-3/match800-g2-defense.json,outils/decision/poids/defense-5.json",
+  "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-2/base-defense.json,calcul/resultats/gestes-1/base-defense.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/atelier-3/match800-g2-defense.json,outils/decision/poids/defense-5.json,outils/decision/poids/match-2-defense.json,outils/decision/poids/match-3-defense.json",
   "PAS": 8,
   "OUVERT": 0.6,
   "EPOQUES": 1,
   "MARGES": 1,
   "FRAPPER": 1,
   "FRAPPER0": 4,
-  "FRAPPERQ": 1
+  "FRAPPERQ": 1,
+  "PARTIES": 320,
+  "ATELIER": 800
  },
  "familles": [
   {
-   "nom": "match",
-   "machines": 10,
-   "PARTIES": 320,
-   "ATELIER": 800
+   "nom": "lancer",
+   "machines": 12,
+   "LANCER": 1,
+   "LANCER0": 2
   },
   {
-   "nom": "atelier",
-   "machines": 10,
-   "PARTIES": 120,
-   "ATELIER": 2400
+   "nom": "temoin",
+   "machines": 8
   }
  ],
- "graine": 3
+ "graine": 4
 }
