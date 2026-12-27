@@ -1,0 +1,5 @@
+"""Ce que vaut en match une équipe qui cherche des plans (elle seule) : parties jusqu'au premier but, DUREE images au plus. python3 plan_match.py nom équipe adversaire part n [clé=valeur …]   (équipe : match-8 ; clés de Jeu.recolte ; suit=0 : le réseau seul). « SOMME nom parties marqués encaissés pertes images »"""
+import sys, os, time, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import *
+nom, a, b, part, n = sys.argv[1:6]; K = {k: float(v) for k, v in (z.split('=') for z in sys.argv[6:])}; J = Jeu(); J.pas = 8; P = os.path.dirname(os.path.abspath(__file__)) + '/poids/'; eq = lambda x: (J.equipe(lit(P + x + '-attaque.json')), J.defense(lit(P + x + '-defense.json'))); A, B = eq(a), eq(b)
+r = J.reglages_match(3, int(K.pop('duree', 3600)), entier=False, hasard=0, avance=True); S = np.zeros(10); t = time.time(); q = J.C * 2
+for i in range(0, int(n), q): s, _, _ = J.recolte(A, B, r, 5000000 + int(part) * 100000 + i, min(q, int(n) - i), equipe=0, **{'suit': 1., **K}); S += s; print('SOMME' if i + q >= int(n) else 'en cours', nom, int(S[0]), int(S[8]), int(S[9]), int(S[5]), int(S[4]), round(time.time() - t), flush=True)
