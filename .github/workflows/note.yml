@@ -1,0 +1,44 @@
+# Le réseau qui note les plans d'équipe : plusieurs variantes apprennent des mêmes essais (note_c.py), puis jouent (note_match.py). Réglages dans calcul/note.json : nom, essais (numéros des calculs « essais » dont on prend les artefacts, séparés par des espaces), attaque, defense, minutes, variantes (nom et variables de note_c.py), recherches, parties.
+name: note
+on:
+  push:
+    paths: [calcul/note.json]
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: note }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { rangs: '${{ steps.p.outputs.rangs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: node -e "const c=require('./calcul/note.json');require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'rangs='+JSON.stringify(c.variantes.map((_,i)=>i))+'\n')"
+  apprend:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { i: '${{ fromJSON(needs.plan.outputs.rangs) }}' } }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          eval "$(node -e "const c=require('./calcul/note.json'),f=c.variantes[${{ matrix.i }}];for(const q in f)if(q!='nom')console.log('export '+q+'='+f[q]);console.log('export MINUTES='+(f.MINUTES||c.minutes)+' V='+f.nom+' ESSAIS=\"'+c.essais+'\" ATT='+c.attaque+' DFS='+c.defense+' RECHERCHES=\"'+c.recherches+'\" N='+(c.parties||400))")"
+          for e in $ESSAIS; do gh run download $e -p 'essais-*' -D recu/$e; done; mkdir -p rendu; free -g | head -2
+          { echo "## $V"; python3 outils/decision/note_c.py rendu/note-$V recu/*/*/*.npz; python3 outils/decision/note_match.py rendu/note-$V.pt $ATT $DFS $N; } 2>&1 | tee rendu/note-$V.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'note-${{ matrix.i }}', path: rendu, retention-days: 10 }
+  bilan:
+    needs: apprend
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'note-*', path: recu, merge-multiple: true }
+      - run: |
+          NOM=$(node -e "console.log(require('./calcul/note.json').nom)"); mkdir -p calcul/resultats/$NOM; { echo "# $NOM"; echo; for f in recu/*.txt; do cat $f; echo; done; } > calcul/resultats/$NOM/bilan.md; cp recu/*.pt calcul/resultats/$NOM/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM : noter les plans d'équipe"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done

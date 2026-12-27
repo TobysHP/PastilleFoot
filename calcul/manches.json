@@ -1,10 +1,10 @@
 {
- "nom": "manches-9",
- "manches": 4,
+ "nom": "manches-10",
+ "manches": 3,
  "minutes": 25,
  "suivi": 12,
- "attaque": "outils/decision/poids/match-7-attaque.json",
- "defense": "outils/decision/poids/match-7-defense.json",
+ "attaque": "outils/decision/poids/match-8-attaque.json",
+ "defense": "outils/decision/poids/match-8-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "ECRIT": 0.35,
@@ -21,41 +21,30 @@
   "FRAPPER": 1,
   "FRAPPER0": 4,
   "FRAPPERQ": 1,
-  "PARTIES": 40,
+  "PARTIES": 240,
   "ATELIER": 0,
   "LANCER": 1,
   "LANCER0": 2,
   "LAISSE": 0.003,
-  "LRQ": 0,
-  "COUT": 10
+  "LRQ": 0.0002,
+  "COUT": 10,
+  "SORTIE": 2400,
+  "SORTIEVITE": 0.65,
+  "MARQUER": 2400,
+  "PLEINE": "marquer",
+  "BETA": 0.4
  },
  "familles": [
   {
-   "nom": "tout",
-   "machines": 8,
-   "ATT": "outils/decision/poids/match-8-attaque.json",
-   "DFS": "outils/decision/poids/match-8-defense.json",
-   "PARTIES": 240,
-   "LRQ": 0.0002,
-   "SORTIE": 2400,
-   "SORTIEVITE": 0.65,
-   "MARQUER": 2400,
-   "PLEINE": "marquer"
+   "nom": "curieux-tenu",
+   "machines": 6,
+   "TENU": 48
   },
   {
-   "nom": "sortir-cout",
+   "nom": "curieux",
    "machines": 6,
-   "ATT": "outils/decision/poids/sortir-1-attaque.json",
-   "DFS": "outils/decision/poids/match-7-defense.json",
-   "SORTIE": 4000,
-   "SORTIEVITE": 0.9
-  },
-  {
-   "nom": "marquer-plein",
-   "machines": 6,
-   "MARQUER": 5000,
-   "PLEINE": "marquer"
+   "TENU": 0
   }
  ],
- "graine": 10
+ "graine": 11
 }

@@ -169,6 +169,18 @@ class Jeu:
         s.L.match_plan_regle((ct.c_double * 10)(tous_les, plans, tient, 0, hasard, sigma, H, 0, 1, -1)); F = s.L.match_essais; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); W = s.L.match_essai_long()
         def un(i): m = 60 + r.duree // 4; t = np.empty((m, W), np.float32); S = np.zeros(8); k = F(ct.byref(C), ct.byref(r), g0 + i, 1, suit, t.ctypes.data, m, S.ctypes.data); assert k >= 0; t = t[:k].copy(); t[:, 0] = i; return S, t
         R = list(s.pool.map(un, range(n))); return np.sum([a for a, _ in R], 0)[:5], np.concatenate([x for _, x in R])
+    def groupe(s, A, B, r, choisit, n, g0, banque=None, equipe=0, duree=3600, xs=1e9, perte=0, tous_les=24, tient=48):
+        """n parties avancent ensemble ; choisit(m, x) reçoit les situations (m : 9 nombres, x : 276) et renvoie un plan par partie (n × 4 entiers, −1 : le réseau). banque : départs d'exercice ; l'équipe qui a le ballon au départ joue avec les plans. Renvoie un tableau [issue, images, pertes, plans suivis, moments]"""
+        L = s.L; L.match_plan_regle((ct.c_double * 10)(tous_les, 48, tient, 0, 1, 2, 240, 0, 1, -1)); W = L.match_essai_long() - 240; T = np.zeros((n, L.groupe_taille()), np.uint8); C = cerveaux(A, B); rr = ct.byref(r); L.groupe_commence.argtypes = [ct.c_void_p, ct.POINTER(ReglagesM), ct.c_int64, ct.c_void_p]; L.groupe_avance.argtypes = [ct.c_void_p, ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; L.groupe_plan.argtypes = [ct.c_void_p, ct.c_void_p, ct.POINTER(Cerveaux)]; L.groupe_bilan.argtypes = [ct.c_void_p, ct.c_void_p]
+        for i in range(n): L.groupe_commence(T[i].ctypes.data, rr, g0 + i, None if banque is None else banque[i % len(banque)].ctypes.data)
+        E_ = np.full(n, equipe); O = np.zeros((n, W), np.float32); vif = np.arange(n)
+        if banque is not None: L.match_eq.argtypes = [ct.c_void_p]; E_ = np.array([L.match_eq(banque[i % len(banque)].ctypes.data) for i in range(n)])
+        while len(vif):
+            q = max(1, len(vif) // (4 * s.C)); lot = [vif[i:i + q] for i in range(0, len(vif), q)]; f = lambda l: [i for i in l if L.groupe_avance(T[i].ctypes.data, ct.byref(C), rr, int(E_[i]), duree, xs, perte, O[i].ctypes.data)]; vif = np.array(sum(s.pool.map(f, lot), []), int)
+            if len(vif):
+                k = np.ascontiguousarray(choisit(O[vif, :9], O[vif, 9:]), np.int32)
+                for j, i in enumerate(vif): L.groupe_plan(T[i].ctypes.data, k[j].ctypes.data, ct.byref(C))
+        R = np.zeros((n, 5), np.int32); [L.groupe_bilan(T[i].ctypes.data, R[i].ctypes.data) for i in range(n)]; return R
     def duels(s, A, B, r, g0, n, w=2, sig=None, gam=0.99, perte=-0.3, pres=15., tous_les=60., paquet=2):
         """n matchs ; pendant les mêlées, des essais de passe à un partenaire libre avec le réseau w. Renvoie [essais, réussis, autre partenaire, perdus avant de partir, perdus en route, trop longs, images avant de partir (total), distance (total)] et, si sig, les lignes pour apprendre"""
         F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); LG = s.L.jeu_long_geste(); g_ = None if sig is None else sigmas25(sig)
