@@ -1,10 +1,10 @@
 {
- "nom": "manches-7",
+ "nom": "manches-8",
  "manches": 3,
  "minutes": 25,
  "suivi": 12,
- "attaque": "outils/decision/poids/match-6-attaque.json",
- "defense": "outils/decision/poids/match-6-defense.json",
+ "attaque": "outils/decision/poids/match-7-attaque.json",
+ "defense": "outils/decision/poids/match-7-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "ECRIT": 0.35,
@@ -29,37 +29,42 @@
  },
  "familles": [
   {
-   "nom": "trois-deux",
+   "nom": "sortie",
+   "machines": 6,
+   "PARTIES": 40,
+   "ATELIER": 400,
+   "ATFORMES": "3x2,3x2",
+   "SORTIE": 4000,
+   "SORTIEVITE": 0.55,
+   "LRQ": 0
+  },
+  {
+   "nom": "sortie-trois-deux",
    "machines": 5,
+   "PARTIES": 40,
+   "ATELIER": 1600,
+   "ATFORMES": "3x2,3x2,3x2,3x2",
+   "SORTIE": 2400,
+   "SORTIEVITE": 0.55,
+   "LRQ": 0
+  },
+  {
+   "nom": "trois-deux",
+   "machines": 4,
    "PARTIES": 40,
    "ATELIER": 2400,
    "ATFORMES": "3x2,3x2,3x2,3x2",
    "LRQ": 0
   },
   {
-   "nom": "trois-trois",
+   "nom": "tout",
    "machines": 5,
-   "PARTIES": 40,
-   "ATELIER": 2400,
-   "ATFORMES": "3x2,3x3,3x2,3x3",
-   "LRQ": 0
-  },
-  {
-   "nom": "avis",
-   "machines": 5,
-   "SCRIPT": "avis_c.py",
-   "PORTE": 0,
-   "MATCHS": 96,
-   "PART": 0.15
-  },
-  {
-   "nom": "avis-tous",
-   "machines": 5,
-   "SCRIPT": "avis_c.py",
-   "PORTE": 0.4,
-   "MATCHS": 96,
-   "PART": 0.1
+   "PARTIES": 240,
+   "ATELIER": 1600,
+   "ATFORMES": "3x2,3x2,3x2,3x2",
+   "SORTIE": 2400,
+   "SORTIEVITE": 0.55
   }
  ],
- "graine": 7
+ "graine": 8
 }

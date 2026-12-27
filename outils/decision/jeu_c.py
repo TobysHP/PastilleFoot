@@ -99,14 +99,19 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
-    def sortie(s, A, B, r, g0, n, garde=False, xd=-300., xs=50., duree=600, paquet=None):
-        """l'exercice « sortir du pressing », tiré de vrais moments de match (match_sortie dans jeu.c). Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis] et les lignes de l'attaque"""
-        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = paquet or max(1, n // (4 * s.C))
+    def banque(s, A, B, r, g0, n, xd=-300.):
+        """des départs pour « sortir du pressing », pris dans n matchs (match_banque dans jeu.c)"""
+        F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C))
+        def un(z): mx = z[1] * (r.duree // 120 + 2); t = np.zeros((mx, T), np.uint8); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xd, t.ctypes.data, mx); return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
+    def sortie(s, A, B, r, banque, g0, n, garde=False, xs=50., duree=600, ordre=False):
+        """n exercices « sortir du pressing » (match_sortie dans jeu.c), départs tirés de la banque (ordre : les n premiers, dans l'ordre). Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis] et les lignes de l'attaque"""
+        F = s.L.match_sortie; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
         def un(z):
-            S = np.zeros(8); mx = z[1] * (duree // r.pas[0] + 60) * 4
-            if not garde: F(ct.byref(C), ct.byref(r), z[0], z[1], xd, xs, duree, None, 0, S.ctypes.data); return S, None
-            t = np.empty((mx, s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xd, xs, duree, t.ctypes.data, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
-        R = list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R if x is not None]
+            S = np.zeros(8); L = I[z[1]:z[1] + z[2]].astype(np.int64).copy(); mx = z[2] * (duree // r.pas[0] + 60) * 4
+            if not garde: F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, None, 0, S.ctypes.data); return S, None
+            t = np.empty((mx, s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, t.ctypes.data, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
+        R = list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R if x is not None]
     def avis_match(s, A, B, r, r2, g0, n, part=0.1, porte=0., tient=24, H=150, m=4, paquet=2):
         """l'avis du simulateur en match : à une part des moments de choix, toutes les options d'un joueur sont simulées m fois sur H images. Renvoie les lignes (LONG, puis le nombre d'options, puis leurs valeurs sur les suites paires et sur les impaires)"""
         LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]
