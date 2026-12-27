@@ -1,41 +1,40 @@
 {
- "nom": "manches-2",
- "manches": 5,
+ "nom": "manches-3",
+ "manches": 8,
  "minutes": 25,
  "suivi": 12,
- "attaque": "outils/decision/poids/equipe-13.json",
- "defense": "outils/decision/poids/defense-5.json",
+ "attaque": "outils/decision/poids/equipe-14.json",
+ "defense": "outils/decision/poids/defense-6.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
-  "PARTIES": 80,
-  "ATELIER": 2400,
   "ECRIT": 0.35,
   "AVANCE": 1,
   "ATFORMES": "2x1,3x1,3x2,3x3",
   "ATVITE": 0.9,
   "ATVITES": "3x3:0.5",
-  "NSUIVI": 60,
+  "NSUIVI": 100,
   "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-2/base-defense.json,calcul/resultats/gestes-1/base-defense.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/atelier-3/match800-g2-defense.json,outils/decision/poids/defense-5.json",
   "PAS": 8,
   "OUVERT": 0.6,
-  "EPOQUES": 1
+  "EPOQUES": 1,
+  "MARGES": 1,
+  "FRAPPER": 1,
+  "FRAPPER0": 4,
+  "FRAPPERQ": 1
  },
  "familles": [
   {
-   "nom": "temoin",
-   "machines": 6
+   "nom": "match",
+   "machines": 10,
+   "PARTIES": 320,
+   "ATELIER": 800
   },
   {
-   "nom": "marges",
-   "machines": 8,
-   "MARGES": 1
-  },
-  {
-   "nom": "marges-epoques3",
-   "machines": 6,
-   "MARGES": 1,
-   "EPOQUES": 3
+   "nom": "atelier",
+   "machines": 10,
+   "PARTIES": 120,
+   "ATELIER": 2400
   }
  ],
- "graine": 2
+ "graine": 3
 }
