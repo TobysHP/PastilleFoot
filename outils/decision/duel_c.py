@@ -6,10 +6,18 @@ CIBLE=0.4 (avec QUI=a) : l'attaque apprend contre plusieurs défenses fixes (def
 La défense : 10 choix (rester, 8 courses, aller au ballon), récompense −(1 − images/1500) sur un but encaissé, +GAGNE quand elle prend le ballon, 0 au bout du temps."""
 import sys, os, json, time, ctypes as ct, numpy as np, torch, torch.nn as nn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import Jeu, phrase; from equipe_c import Tronc, Reseau, Valeur, charge, couches, lit, prend, num, E, GR, C, D2, LIBRE, MUET, FIXE
+FRAPPERQ = bool(int(num('FRAPPERQ', 0)))   # FRAPPERQ=1 : un défenseur a un choix de plus, aller au ballon et le frapper dès qu'il est à portée (FRAPPERQ0 : préférence de départ, par rapport à « aller au ballon »)
 class Defense(nn.Module):
-    def __init__(s): super().__init__(); s.t = Tronc(); s.sans = nn.Linear(D2, 10)
+    def __init__(s): super().__init__(); s.t = Tronc(); s.sans = nn.Linear(D2, 11 if FRAPPERQ else 10)
     def forward(s, d): return s.sans(s.t(*d[:5])[1])
 def couchesq(P): return {**{k: getattr(P.t, k) for k in ('t1', 't2', 'o1', 'o2', 'h1', 'h2')}, 'sans': P.sans}
+def chargeq(P, f):
+    W = json.load(open(f))
+    with torch.no_grad():
+        for k, c in couchesq(P).items():
+            w, b = torch.tensor(W[k][0]).view(len(W[k][1]), -1), list(W[k][1]); a = c.weight.shape[0] - len(b)
+            if a > 0: w = torch.cat([w, w[-1:]]); b += [b[-1] + num('FRAPPERQ0', 0)]   # le choix « frapper » n'existait pas : au départ, aussi souvent que « aller au ballon », dont c'est la suite
+            c.weight.copy_(w); c.bias.copy_(torch.tensor(b))
 def ecrit(L, f): json.dump({k: [[round(float(v), 4) for v in c.weight.detach().numpy().ravel()], [round(float(v), 4) for v in c.bias.detach().numpy()]] for k, c in L.items()}, open(f + '.tmp', 'w')); os.replace(f + '.tmp', f)
 class Eleve:
     """un camp : son réseau, sa valeur, et un tour d'apprentissage sur ses choix"""
@@ -30,10 +38,7 @@ def main():
     J = Jeu(coeurs=C); QUI = E.get('QUI', 'ad'); F = E.get('FORMES', '3x3,3x2,2x2'); N = int(num('PARTIES', 4000)); ECR, ANC = num('ECRIT', 0.1), num('ANCIEN', 0.3); fa, fd, S = sys.argv[1:4]; MUETQ = bool(int(num('MUETQ', 0)))
     a = Eleve(J, Reseau(), couches, J.equipe, num('LR', 2e-4)); fa != '-' and charge(a.P, fa); d = Eleve(J, Defense(), couchesq, J.defense, num('LRQ', 3e-4))
     if num('CIBLE', 0) > 0: return echelle(J, a, fd.split(','), F, N, S)
-    if fd != '-':
-        W = json.load(open(fd))
-        with torch.no_grad():
-            for k, c in couchesq(d.P).items(): c.weight.copy_(torch.tensor(W[k][0]).view_as(c.weight)); c.bias.copy_(torch.tensor(W[k][1]))
+    if fd != '-': chargeq(d.P, fd)
     cout = dict(tirage=True, dedit=num('DEDIT', 0.01), choc=num('CHOC', 0.01), gagne=num('GAGNE', 0.1)); regle = lambda f, **k: J.reglages(f, 'varie', LIBRE, MUET, muetq=MUETQ, **k); rng = np.random.default_rng(GR); a0, d0 = a.enC(), d.enC(); PA, PD = [a0], [d0]; NS_ = int(num('NSUIVI', 1000)); t0 = time.time(); FIN = t0 + 60 * num('MINUTES', 10); g = (100 + GR) * 1000000000; chrono = [0., 0.]; tour = 0; vu = cop = t0; BAS, HAUT = num('BAS', 0.25), num('HAUT', 0.6); reussite = None; seuls = {'a': 0, 'd': 0, 'ad': 0}; hist = []
     def mesure():
         ea, ed = a.enC(), d.enC(); L = []; FF = list(dict.fromkeys(F.split(',')))[:3]; p = lambda b: f"{100 * b['buts'] / b['parties']:.0f}"
