@@ -1,0 +1,42 @@
+# Apprendre des plans d'équipe : 19 machines font la récolte (plan_c.py), une apprend de toutes (plan_apprend.py) et juge chaque variante. Réglages dans calcul/plans.json : nom, minutes, attaque, defense, defs, variantes, reglages (variables de plan_c.py et plan_apprend.py), adversaires (nom=attaque:defense, matchs de 2 minutes).
+name: plans
+on:
+  push:
+    paths: [calcul/plans.json]
+permissions:
+  contents: write
+concurrency: { group: plans }
+jobs:
+  recolte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy
+      - run: |
+          eval "$(node -e "const c=require('./calcul/plans.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export MINUTES='+c.minutes+' DEFS='+(c.defs||'')+' GRAINE='+((c.graine||0)*100+${{ matrix.i }})+' ATT='+c.attaque+' DFS='+c.defense)")"
+          mkdir -p rendu; python3 outils/decision/plan_c.py $ATT $DFS rendu/recolte-${{ matrix.i }} | tee rendu/recolte-${{ matrix.i }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'recolte-${{ matrix.i }}', path: rendu, retention-days: 7, compression-level: 0 }
+  apprend:
+    needs: recolte
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'recolte-*', path: recu, merge-multiple: true }
+      - run: |
+          eval "$(node -e "const c=require('./calcul/plans.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export NOM='+c.nom+' ATT='+c.attaque+' DFS='+c.defense+' VARIANTES=\"'+c.variantes+'\" ADV=\"'+(c.adversaires||[]).join(' ')+'\" DEFS='+c.juges)")"
+          D=calcul/resultats/$NOM; mkdir -p sortie $D; ls -la recu | tail -25; free -g | head -2
+          { echo "# $NOM"; echo; echo '```'; tail -qn 1 recu/*.txt; python3 outils/decision/plan_apprend.py $ATT sortie/plan recu/*.npz; echo '```'; echo; L=""; for v in $(echo $VARIANTES | tr ';' ' '); do n=${v%%:*}; cp $DFS sortie/plan-$n-defense.json; L="$L $n=sortie/plan-$n-attaque.json:$DFS:8"; done; python3 outils/decision/juge.py 300 800 départ=$ATT:$DFS:8 $L; for a in $ADV; do python3 outils/decision/juge.py 20 800 $a $L | grep -v "^- " | tail -n +3 | cut -d'|' -f2,7 ; done; } 2>&1 | tee $D/bilan.md
+          cp sortie/*-attaque.json $D/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM : apprendre des plans"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'eleves', path: sortie, retention-days: 10 }

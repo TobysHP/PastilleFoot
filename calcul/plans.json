@@ -1,0 +1,19 @@
+{
+ "nom": "plans-eleve-1",
+ "minutes": 12,
+ "attaque": "outils/decision/poids/match-8-attaque.json",
+ "defense": "outils/decision/poids/match-8-defense.json",
+ "defs": "outils/decision/poids/match-2-defense.json,outils/decision/poids/match-3-defense.json,outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json",
+ "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
+ "graine": 1,
+ "variantes": "tous:1:0:1:0.3;tous-fort:1:0:0.3:0.3;gardes:0:1:0.3:0.3;mixte:1:0.5:0.5:0.3",
+ "reglages": {
+  "SUIT": 0.5,
+  "PASSES": 4,
+  "LR": 0.0003
+ },
+ "adversaires": [
+  "match-4=outils/decision/poids/match-4-attaque.json:outils/decision/poids/match-4-defense.json:8",
+  "match-7=outils/decision/poids/match-7-attaque.json:outils/decision/poids/match-7-defense.json:8"
+ ]
+}
