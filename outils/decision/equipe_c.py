@@ -4,7 +4,7 @@ MINUTES ; PARTIES (par tour, en tout) ; FORMES=3x2,3x1,2x1 ; DEF=varie ; LIBRE, 
 Le suivi se mesure en C ; le verdict, toujours avec le code du labo (equipe.js mesure)."""
 import sys, os, json, time, ctypes as ct, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import Jeu, CLES, SANS, phrase
-E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C); NS0, NT0, NS, NT, NO, MT, MO = 22, 20, 34, 21, 13, 5, 6; FIXE = 2 + NS + MT * NT + MO * NO; D1, D2 = int(num('D1', 64)), int(num('D2', 256)); LIBRE, DEUX, MUET, MARGES = (bool(int(num(k, d))) for k, d in (('LIBRE', 1), ('DEUX', 1), ('MUET', 0), ('MARGES', 0)));   # MARGES=1 : l'attaque voit la marge de chaque passe (12 entrées de plus, 1 par partenaire)
+E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 1)); torch.manual_seed(GR); C = int(num('COEURS', os.cpu_count())); torch.set_num_threads(C); NS0, NT0, NS, NT, NO, MT, MO = 22, 20, 36, 21, 13, 5, 6; FIXE = 2 + NS + MT * NT + MO * NO; D1, D2 = int(num('D1', 64)), int(num('D2', 256)); LIBRE, DEUX, MUET, MARGES, FRAPPER = (bool(int(num(k, d))) for k, d in (('LIBRE', 1), ('DEUX', 1), ('MUET', 0), ('MARGES', 0), ('FRAPPER', 0))); KF = 9 + 2 * MT   # MARGES=1 : l'attaque voit la marge de chaque passe et les courses au ballon (14 entrées de plus, 1 par partenaire) ; FRAPPER=1 : le porteur a un choix de plus, frapper tout de suite (colonne KF ; FRAPPER0 : préférence de départ)
 SO = 10 if LIBRE else 9
 class Tronc(nn.Module):
     def __init__(s, marges=False): super().__init__(); L = nn.Linear; s.ns, s.nt = (NS, NT) if marges else (NS0, NT0); s.t1, s.t2, s.o1, s.o2, s.h1, s.h2 = L(s.nt, D1), L(D1, D1), L(NO, D1), L(D1, D1), L(s.ns + 2 * D1, D2), L(D2, D2)
@@ -12,10 +12,10 @@ class Tronc(nn.Module):
 class Reseau(nn.Module):
     """avec le ballon et sans : deux troncs (DEUX) ; les lignes du lot sont triées par rôle pour ne calculer que le tronc utile"""
     def __init__(s):
-        super().__init__(); L = nn.Linear; s.av = Tronc(MARGES); s.sa = Tronc(MARGES) if DEUX else None; s.port, s.sans, s.p1, s.p2 = L(D2, 9), L(D2, SO), L(D2 + D1, 64), L(64, 2)
+        super().__init__(); L = nn.Linear; s.av = Tronc(MARGES); s.sa = Tronc(MARGES) if DEUX else None; s.port, s.sans, s.p1, s.p2 = L(D2, 10 if FRAPPER else 9), L(D2, SO), L(D2 + D1, 64), L(64, 2)
     def forward(s, d):
-        S, T, O, mt, mo, porteur = d; n = T.shape[1]; m = max(9 + 2 * n, SO); z = torch.full((len(S), m), -1e9); i = porteur.nonzero()[:, 0]; j = (~porteur).nonzero()[:, 0]
-        if len(i): t, x = s.av(S[i], T[i], O[i], mt[i], mo[i]); ps = s.p2(torch.tanh(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[i][..., None], -1e9).flatten(1); z = z.index_put((i,), Fn.pad(torch.cat([s.port(x), ps], 1), (0, m - 9 - 2 * n), value=-1e9))
+        S, T, O, mt, mo, porteur = d; n = T.shape[1]; m = KF + 1 if FRAPPER else max(9 + 2 * n, SO); z = torch.full((len(S), m), -1e9); i = porteur.nonzero()[:, 0]; j = (~porteur).nonzero()[:, 0]
+        if len(i): t, x = s.av(S[i], T[i], O[i], mt[i], mo[i]); ps = s.p2(torch.tanh(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[i][..., None], -1e9).flatten(1); g = s.port(x); z = z.index_put((i,), torch.cat([Fn.pad(torch.cat([g[:, :9], ps], 1), (0, KF - 9 - 2 * n), value=-1e9), g[:, 9:]], 1) if FRAPPER else Fn.pad(torch.cat([g, ps], 1), (0, m - 9 - 2 * n), value=-1e9))
         if len(j): x = (s.sa if DEUX else s.av)(S[j], T[j], O[j], mt[j], mo[j])[1]; z = z.index_put((j,), Fn.pad(s.sans(x), (0, m - SO), value=-1e9))
         return z
 class Valeur(nn.Module):
@@ -30,8 +30,9 @@ def charge(P, f):
     if len(J['sans'][1]) < SO: k = SO - len(J['sans'][1]); J['sans'][0] += [0.] * (D2 * k); J['sans'][1] += [num('PRENDRE', 3)] * k
     with torch.no_grad():
         for k, c in couches(P).items():
-            w, b = J[k] if k in J else J[k[2:]]; n, m = c.weight.shape; w = torch.tensor(w).view(n, -1)
-            if w.shape[1] < m: j = {'t1': NT0, 'h1': NS0}[k.replace('b_', '')]; w = torch.cat([w[:, :j], torch.zeros(n, m - w.shape[1]), w[:, j:]], 1)   # des poids d'avant les marges : les nouvelles entrées partent de zéro
+            w, b = J[k] if k in J else J[k[2:]]; n, m = c.weight.shape; w = torch.tensor(w).view(len(b), -1); a = m - w.shape[1]
+            if a > 0: j = w.shape[1] - (2 * D1 if 'h1' in k else 0); w = torch.cat([w[:, :j], torch.zeros(len(b), a), w[:, j:]], 1)   # des poids d'avant les marges ou les courses : les nouvelles entrées partent de zéro
+            if len(b) < n: w = torch.cat([w, torch.zeros(n - len(b), m)]); b = list(b) + [num('FRAPPER0', 0)] * (n - len(b))   # le choix « frapper » n'existait pas
             c.weight.copy_(w); c.bias.copy_(torch.tensor(b))
 poids = lambda P: {k: (c.weight.detach().numpy(), c.bias.detach().numpy()) for k, c in couches(P).items()}
 def sauve(P, f): json.dump({k: [[round(float(v), 4) for v in w.ravel()], [round(float(v), 4) for v in b]] for k, (w, b) in poids(P).items()}, open(f + '.tmp', 'w')); os.replace(f + '.tmp', f)
