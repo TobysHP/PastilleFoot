@@ -1,0 +1,11 @@
+{
+ "nom": "essais-1",
+ "minutes": 25,
+ "attaque": "outils/decision/poids/match-8-attaque.json",
+ "defense": "outils/decision/poids/match-8-defense.json",
+ "defs": "outils/decision/poids/match-2-defense.json,outils/decision/poids/match-3-defense.json,outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json",
+ "graine": 1,
+ "reglages": {
+  "SUIT": 0.5
+ }
+}
