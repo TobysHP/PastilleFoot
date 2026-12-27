@@ -1,50 +1,58 @@
 {
- "nom": "manches-10",
+ "nom": "envers-1",
  "manches": 3,
  "minutes": 25,
  "suivi": 12,
+ "graine": 12,
  "attaque": "outils/decision/poids/match-8-attaque.json",
  "defense": "outils/decision/poids/match-8-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
-  "ECRIT": 0.35,
-  "AVANCE": 1,
-  "ATFORMES": "3x2,3x3",
-  "ATVITE": 0.9,
-  "ATVITES": "3x3:0.5",
-  "NSUIVI": 100,
-  "DEFS": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/match-1/base-g2-defense.json,calcul/resultats/match-1/base-g3-defense.json,calcul/resultats/match-1/p400-defense.json,calcul/resultats/atelier-2/base-defense.json,calcul/resultats/gestes-1/base-defense.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/atelier-3/match800-g2-defense.json,outils/decision/poids/defense-5.json,outils/decision/poids/match-2-defense.json,outils/decision/poids/match-3-defense.json,outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json,outils/decision/poids/match-8-defense.json",
+  "SCRIPT": "envers_c.py",
+  "ENVERS_RUN": "52185938624",
   "PAS": 8,
-  "OUVERT": 0.6,
-  "EPOQUES": 1,
+  "AVANCE": 1,
+  "DEFS": "outils/decision/poids/match-2-defense.json,outils/decision/poids/match-3-defense.json,outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json",
+  "ATTAQUES": 3000,
+  "EPOQUES": 2,
+  "LR": 0.0002,
+  "CIBLE": 0.5,
+  "MARGE": 150,
+  "K0": 120,
+  "LIBRE": 1,
+  "DEUX": 1,
   "MARGES": 1,
   "FRAPPER": 1,
-  "FRAPPER0": 4,
-  "FRAPPERQ": 1,
-  "PARTIES": 240,
-  "ATELIER": 0,
-  "LANCER": 1,
-  "LANCER0": 2,
-  "LAISSE": 0.003,
-  "LRQ": 0.0002,
-  "COUT": 10,
-  "SORTIE": 2400,
-  "SORTIEVITE": 0.65,
-  "MARQUER": 2400,
-  "PLEINE": "marquer",
-  "BETA": 0.4
+  "LANCER": 1
  },
  "familles": [
   {
-   "nom": "curieux-tenu",
-   "machines": 6,
-   "TENU": 48
+   "nom": "ancre",
+   "machines": 4,
+   "ANCRE": 1
+  },
+  {
+   "nom": "ancre-leger",
+   "machines": 4,
+   "ANCRE": 0.3
+  },
+  {
+   "nom": "libre",
+   "machines": 4,
+   "ANCRE": 0
   },
   {
    "nom": "curieux",
-   "machines": 6,
-   "TENU": 0
+   "machines": 4,
+   "ANCRE": 0.3,
+   "BETA": 0.5,
+   "TENU": 48
+  },
+  {
+   "nom": "ancre-vite",
+   "machines": 4,
+   "ANCRE": 1,
+   "LR": 0.0005
   }
- ],
- "graine": 11
+ ]
 }
