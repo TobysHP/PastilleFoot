@@ -99,10 +99,10 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
-    def banque(s, A, B, r, g0, n, xd=-300.):
+    def banque(s, A, B, r, g0, n, xa=-1e9, xd=-300., dmax=350.):
         """des départs pour « sortir du pressing », pris dans n matchs (match_banque dans jeu.c)"""
-        F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C))
-        def un(z): mx = z[1] * (r.duree // 120 + 2); t = np.zeros((mx, T), np.uint8); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xd, t.ctypes.data, mx); return t[:k].copy()
+        F = s.L.match_banque; T = s.L.match_taille(); F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_double, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; k0 = max(1, n // (4 * s.C))
+        def un(z): mx = z[1] * (r.duree // 120 + 2); t = np.zeros((mx, T), np.uint8); k = F(ct.byref(C), ct.byref(r), z[0], z[1], xa, xd, dmax, t.ctypes.data, mx); return t[:k].copy()
         return np.concatenate(list(s.pool.map(un, [(g0 + i, min(k0, n - i)) for i in range(0, n, k0)])))
     def sortie(s, A, B, r, banque, g0, n, garde=False, xs=50., duree=600, ordre=False):
         """n exercices « sortir du pressing » (match_sortie dans jeu.c), départs tirés de la banque (ordre : les n premiers, dans l'ordre). Renvoie [exercices, réussis, perdus, buts contre, temps écoulé, images des réussis] et les lignes de l'attaque"""

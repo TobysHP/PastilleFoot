@@ -9,7 +9,7 @@
  "commun": {
   "ECRIT": 0.35,
   "AVANCE": 1,
-  "ATFORMES": "2x1,3x1,3x2,3x3",
+  "ATFORMES": "3x2,3x3",
   "ATVITE": 0.9,
   "ATVITES": "3x3:0.5",
   "NSUIVI": 100,
@@ -21,49 +21,37 @@
   "FRAPPER": 1,
   "FRAPPER0": 4,
   "FRAPPERQ": 1,
-  "PARTIES": 320,
-  "ATELIER": 800,
+  "PARTIES": 40,
+  "ATELIER": 0,
   "LANCER": 1,
   "LANCER0": 2,
-  "LAISSE": 0.003
+  "LAISSE": 0.003,
+  "LRQ": 0
  },
  "familles": [
   {
-   "nom": "sortie",
-   "machines": 6,
-   "PARTIES": 40,
-   "ATELIER": 400,
-   "ATFORMES": "3x2,3x2",
-   "SORTIE": 4000,
-   "SORTIEVITE": 0.55,
-   "LRQ": 0
-  },
-  {
-   "nom": "sortie-trois-deux",
+   "nom": "sortir",
    "machines": 5,
-   "PARTIES": 40,
-   "ATELIER": 1600,
-   "ATFORMES": "3x2,3x2,3x2,3x2",
-   "SORTIE": 2400,
-   "SORTIEVITE": 0.55,
-   "LRQ": 0
+   "SORTIE": 4000
   },
   {
-   "nom": "trois-deux",
-   "machines": 4,
-   "PARTIES": 40,
-   "ATELIER": 2400,
-   "ATFORMES": "3x2,3x2,3x2,3x2",
-   "LRQ": 0
+   "nom": "marquer",
+   "machines": 5,
+   "MARQUER": 4000
+  },
+  {
+   "nom": "les-deux",
+   "machines": 5,
+   "SORTIE": 2400,
+   "MARQUER": 2400
   },
   {
    "nom": "tout",
    "machines": 5,
+   "SORTIE": 2000,
+   "MARQUER": 2000,
    "PARTIES": 240,
-   "ATELIER": 1600,
-   "ATFORMES": "3x2,3x2,3x2,3x2",
-   "SORTIE": 2400,
-   "SORTIEVITE": 0.55
+   "LRQ": 0.0002
   }
  ],
  "graine": 8
