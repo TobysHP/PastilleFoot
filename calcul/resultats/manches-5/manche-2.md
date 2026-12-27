@@ -1,0 +1,35 @@
+# manches-5 · manche 2
+
+| Équipe | contre 8 défenses apprises : 2x1, 3x1, 3x2, 3x3 | contre les défenseurs écrits | la pire de chaque (3x2) | match contre départ | contre elle-même, par minute |
+|---|---|---|---|---|---|
+| départ | 52.5, 59.8, 53.8, 3.0 % | 60.7, 64.2, 44.8, 36.2 % | 15 et 17 % | 37-131-32 (51.2 %), 0.23 à 0.19 | 0.20 but, 11.7 passes, 16.6 pertes, mêlée 7 %, au calme 17 %, 80.4 frappes, 12.6 lancers, 67.0 dégagements, au ballon d'un coéquipier 26 % |
+| temoin | 51.2, 54.7, 51.5, 3.4 % | 60.8, 62.9, 45.8, 38.4 % | 11 et 18 % | 53-117-30 (55.8 %), 0.34 à 0.19 | 0.23 but, 11.4 passes, 16.7 pertes, mêlée 7 %, au calme 18 %, 85.7 frappes, 16.8 lancers, 57.9 dégagements, au ballon d'un coéquipier 24 % |
+| laisse | 53.9, 56.2, 51.6, 2.8 % | 62.0, 64.6, 44.4, 37.4 % | 11 et 18 % | 45-126-29 (54.0 %), 0.28 à 0.19 | 0.22 but, 9.8 passes, 17.2 pertes, mêlée 7 %, au calme 15 %, 46.0 frappes, 6.8 lancers, 64.2 dégagements, au ballon d'un coéquipier 4 % |
+| ralenti | 52.5, 56.6, 49.0, 2.6 % | 60.0, 61.1, 42.4, 33.4 % | 12 et 16 % | 22-135-43 (44.8 %), 0.14 à 0.28 | 0.04 but, 8.6 passes, 28.7 pertes, mêlée 7 %, au calme 40 %, 75.9 frappes, 43.8 lancers, 2.5 dégagements, au ballon d'un coéquipier 20 % |
+| figee | 47.6, 55.1, 49.5, 2.9 % | 62.6, 65.2, 47.6, 37.0 % | 13 et 19 % | 44-133-23 (55.2 %), 0.27 à 0.14 | 0.20 but, 10.9 passes, 16.1 pertes, mêlée 7 %, au calme 18 %, 69.5 frappes, 17.6 lancers, 65.1 dégagements, au ballon d'un coéquipier 24 % |
+
+- temoin contre laisse : 71-255-74 (49.6 %), 0.25 à 0.26, lancers [6550, 2509]
+- temoin contre ralenti : 111-256-33 (59.8 %), 0.35 à 0.11, lancers [2546, 23964]
+- temoin contre figee : 67-278-55 (51.5 %), 0.23 à 0.21, lancers [7383, 7106]
+- laisse contre ralenti : 98-260-42 (57.0 %), 0.33 à 0.17, lancers [1204, 26834]
+- laisse contre figee : 67-273-60 (50.9 %), 0.21 à 0.19, lancers [2553, 7605]
+- ralenti contre figee : 41-264-95 (43.2 %), 0.14 à 0.29, lancers [23462, 3834]
+
+```
+temoin :
+24 min · tour 61 · jeu 5.2 s, apprentissage 17.3 s, 383 mille choix · à l'entraînement 0.15 but par partie de 27 s, défense à 1.00 · atelier 2x1 70 % à 1.00 3x1 80 % à 1.00 3x2 44 % à 0.84 3x3 37 % à 0.39 · pleine vitesse 2x1 49.4 % 3x1 52.3 % 3x2 44.9 % 3x3 2.9 %, défenseurs écrits 2x1 62.5 % 3x1 62.9 % 3x2 47.5 % 3x3 33.8 % · contre départ : 20-64-16, buts 0.22 à 0.18 | contre avant : 18-63-19, buts 0.23 à 0.25 | entre elles, par minute : 0.29 buts, 11.5 passes, 16.7 pertes, 3.7 contacts, mêlée 6 %, au calme 19 %, 79.6 frappes immédiates, 5.8 lancers, 46.7 dégagements, au ballon d'un coéquipier 17 % · demi-tours 0.0 % et 0.0 %
+temoin :
+25 min · tour 88 · jeu 3.8 s, apprentissage 12.2 s, 379 mille choix · à l'entraînement 0.18 but par partie de 26 s, défense à 1.00 · atelier 2x1 66 % à 1.00 3x1 71 % à 1.00 3x2 44 % à 0.69 3x3 35 % à 0.35 · pleine vitesse 2x1 44.1 % 3x1 46.2 % 3x2 41.8 % 3x3 2.6 %, défenseurs écrits 2x1 59.9 % 3x1 62.0 % 3x2 44.4 % 3x3 33.5 % · contre départ : 21-61-18, buts 0.30 à 0.28 | contre avant : 17-63-20, buts 0.24 à 0.27 | entre elles, par minute : 0.21 buts, 10.8 passes, 16.8 pertes, 3.1 contacts, mêlée 8 %, au calme 19 %, 73.5 frappes immédiates, 24.4 lancers, 78.3 dégagements, au ballon d'un coéquipier 28 % · demi-tours 0.1 % et 0.0 %
+laisse :
+25 min · tour 56 · jeu 5.9 s, apprentissage 19.0 s, 364 mille choix · à l'entraînement 0.17 but par partie de 27 s, défense à 1.00 · atelier 2x1 75 % à 1.00 3x1 61 % à 1.00 3x2 36 % à 0.86 3x3 38 % à 0.42 · pleine vitesse 2x1 51.3 % 3x1 53.0 % 3x2 46.1 % 3x3 3.3 %, défenseurs écrits 2x1 63.0 % 3x1 62.1 % 3x2 46.2 % 3x3 33.0 % · contre départ : 11-70-19, buts 0.19 à 0.28 | contre avant : 15-70-15, buts 0.19 à 0.18 | entre elles, par minute : 0.21 buts, 10.3 passes, 15.3 pertes, 3.2 contacts, mêlée 7 %, au calme 16 %, 56.5 frappes immédiates, 10.5 lancers, 63.2 dégagements, au ballon d'un coéquipier 6 % · demi-tours 0.1 % et 0.0 %
+laisse :
+25 min · tour 114 · jeu 4.6 s, apprentissage 7.6 s, 353 mille choix · à l'entraînement 0.19 but par partie de 26 s, défense à 1.00 · atelier 2x1 72 % à 1.00 3x1 61 % à 1.00 3x2 30 % à 0.57 3x3 49 % à 0.39 · pleine vitesse 2x1 41.3 % 3x1 46.5 % 3x2 40.4 % 3x3 3.1 %, défenseurs écrits 2x1 56.5 % 3x1 60.3 % 3x2 43.8 % 3x3 30.5 % · contre départ : 12-64-24, buts 0.20 à 0.32 | contre avant : 19-63-18, buts 0.27 à 0.25 | entre elles, par minute : 0.34 buts, 10.6 passes, 23.6 pertes, 3.3 contacts, mêlée 12 %, au calme 15 %, 56.7 frappes immédiates, 4.7 lancers, 92.3 dégagements, au ballon d'un coéquipier 4 % · demi-tours 0.1 % et 0.0 %
+ralenti :
+25 min · tour 126 · jeu 4.4 s, apprentissage 6.6 s, 316 mille choix · à l'entraînement 0.39 but par partie de 23 s, défense à 0.61 · atelier 2x1 56 % à 1.00 3x1 64 % à 1.00 3x2 23 % à 0.42 3x3 41 % à 0.23 · pleine vitesse 2x1 46.6 % 3x1 50.2 % 3x2 33.5 % 3x3 1.9 %, défenseurs écrits 2x1 59.3 % 3x1 58.6 % 3x2 38.0 % 3x3 29.0 % · contre départ : 1-89-10, buts 0.02 à 0.12 | contre avant : 5-87-8, buts 0.05 à 0.08 | entre elles, par minute : 0.05 buts, 6.9 passes, 25.7 pertes, 2.9 contacts, mêlée 5 %, au calme 46 %, 53.4 frappes immédiates, 46.9 lancers, 1.2 dégagements, au ballon d'un coéquipier 17 % · demi-tours 0.1 % et 0.0 %
+ralenti :
+24 min · tour 56 · jeu 6.4 s, apprentissage 17.5 s, 307 mille choix · à l'entraînement 0.38 but par partie de 23 s, défense à 0.59 · atelier 2x1 65 % à 1.00 3x1 64 % à 1.00 3x2 36 % à 0.57 3x3 43 % à 0.23 · pleine vitesse 2x1 43.5 % 3x1 46.9 % 3x2 40.3 % 3x3 2.4 %, défenseurs écrits 2x1 61.0 % 3x1 63.1 % 3x2 42.0 % 3x3 28.4 % · contre départ : 2-89-9, buts 0.04 à 0.10 | contre avant : 5-89-6, buts 0.05 à 0.06 | entre elles, par minute : 0.03 buts, 9.7 passes, 24.5 pertes, 1.9 contacts, mêlée 7 %, au calme 39 %, 125.0 frappes immédiates, 40.3 lancers, 6.3 dégagements, au ballon d'un coéquipier 19 % · demi-tours 0.1 % et 0.0 %
+figee :
+25 min · tour 81 · jeu 4.0 s, apprentissage 13.4 s, 381 mille choix · à l'entraînement 0.18 but par partie de 27 s, défense à 1.00 · atelier 2x1 81 % à 1.00 3x1 70 % à 1.00 3x2 40 % à 0.72 3x3 40 % à 0.32 · pleine vitesse 2x1 45.5 % 3x1 46.6 % 3x2 44.7 % 3x3 3.1 %, défenseurs écrits 2x1 60.2 % 3x1 61.8 % 3x2 45.1 % 3x3 31.5 % · contre départ : 17-72-11, buts 0.23 à 0.17 | contre avant : 13-63-24, buts 0.26 à 0.40 | entre elles, par minute : 0.20 buts, 10.3 passes, 15.3 pertes, 3.0 contacts, mêlée 8 %, au calme 16 %, 66.1 frappes immédiates, 15.2 lancers, 90.3 dégagements, au ballon d'un coéquipier 16 % · demi-tours 0.0 % et 0.0 %
+figee :
+24 min · tour 62 · jeu 5.3 s, apprentissage 16.8 s, 373 mille choix · à l'entraînement 0.20 but par partie de 26 s, défense à 1.00 · atelier 2x1 80 % à 1.00 3x1 66 % à 1.00 3x2 43 % à 0.86 3x3 39 % à 0.39 · pleine vitesse 2x1 47.3 % 3x1 49.7 % 3x2 43.2 % 3x3 2.7 %, défenseurs écrits 2x1 59.2 % 3x1 64.2 % 3x2 46.4 % 3x3 34.0 % · contre départ : 18-52-30, buts 0.23 à 0.39 | contre avant : 20-53-27, buts 0.32 à 0.40 | entre elles, par minute : 0.34 buts, 11.7 passes, 14.5 pertes, 4.0 contacts, mêlée 8 %, au calme 18 %, 68.7 frappes immédiates, 15.8 lancers, 63.3 dégagements, au ballon d'un coéquipier 33 % · demi-tours 0.0 % et 0.0 %
+```
