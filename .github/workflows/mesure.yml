@@ -1,0 +1,51 @@
+# Des mesures en parallèle : une commande par machine (20 au plus), écrites dans calcul/mesure.json ; tout ce qu'elles affichent est réuni dans calcul/resultats/<nom>.md. Une ligne qui commence par « SOMME nom a b c » est additionnée avec celles du même nom.
+name: mesure
+on:
+  push:
+    paths: [calcul/mesure.json]
+permissions:
+  contents: write
+concurrency: { group: mesure }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { rangs: '${{ steps.p.outputs.rangs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: node -e "const c=require('./calcul/mesure.json');require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'rangs='+JSON.stringify(c.commandes.slice(0,20).map((_,i)=>i))+'\n')"
+  mesure:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { i: '${{ fromJSON(needs.plan.outputs.rangs) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy
+      - run: |
+          mkdir -p rendu; node -e "console.log(require('./calcul/mesure.json').commandes[${{ matrix.i }}])" > /tmp/commande.sh; { echo "\$ $(cat /tmp/commande.sh)"; bash /tmp/commande.sh 2>&1; } | tee rendu/${{ matrix.i }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'r-${{ matrix.i }}', path: rendu, retention-days: 5 }
+  bilan:
+    needs: mesure
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'r-*', path: recu, merge-multiple: true }
+      - run: |
+          NOM=$(node -e "console.log(require('./calcul/mesure.json').nom)"); mkdir -p calcul/resultats; python3 - > calcul/resultats/$NOM.md <<'FIN'
+          import glob, collections
+          S, N = collections.OrderedDict(), collections.Counter(); T = []
+          for f in sorted(glob.glob('recu/*.txt'), key=lambda f: int(f.split('/')[-1][:-4])):
+              t = open(f).read(); T.append(t)
+              for l in t.splitlines():
+                  if l.startswith('SOMME '):
+                      _, nom, *v = l.split(); v = [float(x) for x in v]; S[nom] = [a + b for a, b in zip(S.get(nom, [0] * len(v)), v)]; N[nom] += 1
+          for k, v in S.items(): print('SOMME', k, *[round(x, 3) for x in v], f'({N[k]} machines)')
+          print('\n```'); print('\n'.join(T)); print('```')
+          FIN
+          head -c 3000 calcul/resultats/$NOM.md; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "Mesure $NOM"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done

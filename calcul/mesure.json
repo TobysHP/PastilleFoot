@@ -1,0 +1,25 @@
+{
+ "nom": "plans-1",
+ "commandes": [
+  "python3 outils/decision/plan_mesure.py marquer-reseau match-7 match-5 0 1 1000 ex=marquer plans=0 && python3 outils/decision/plan_mesure.py sortir-reseau match-7 match-5 0 1 1000 ex=sortir plans=0",
+  "python3 outils/decision/plan_mesure.py marquer-plans match-7 match-5 0 4 90 ex=marquer",
+  "python3 outils/decision/plan_mesure.py marquer-plans match-7 match-5 1 4 90 ex=marquer",
+  "python3 outils/decision/plan_mesure.py marquer-plans match-7 match-5 2 4 90 ex=marquer",
+  "python3 outils/decision/plan_mesure.py marquer-plans match-7 match-5 3 4 90 ex=marquer",
+  "python3 outils/decision/plan_mesure.py marquer-partenaires match-7 match-5 0 3 90 ex=marquer qui=2",
+  "python3 outils/decision/plan_mesure.py marquer-partenaires match-7 match-5 1 3 90 ex=marquer qui=2",
+  "python3 outils/decision/plan_mesure.py marquer-partenaires match-7 match-5 2 3 90 ex=marquer qui=2",
+  "python3 outils/decision/plan_mesure.py marquer-economique match-7 match-5 0 2 90 ex=marquer plans=24 H=180",
+  "python3 outils/decision/plan_mesure.py marquer-economique match-7 match-5 1 2 90 ex=marquer plans=24 H=180",
+  "python3 outils/decision/plan_mesure.py marquer-long match-7 match-5 0 3 90 ex=marquer tient=72 tous_les=36 H=300",
+  "python3 outils/decision/plan_mesure.py marquer-long match-7 match-5 1 3 90 ex=marquer tient=72 tous_les=36 H=300",
+  "python3 outils/decision/plan_mesure.py marquer-long match-7 match-5 2 3 90 ex=marquer tient=72 tous_les=36 H=300",
+  "python3 outils/decision/plan_mesure.py marquer-30s match-7 match-5 0 4 45 ex=marquer duree=1800",
+  "python3 outils/decision/plan_mesure.py marquer-30s match-7 match-5 1 4 45 ex=marquer duree=1800",
+  "python3 outils/decision/plan_mesure.py marquer-30s match-7 match-5 2 4 45 ex=marquer duree=1800",
+  "python3 outils/decision/plan_mesure.py marquer-30s match-7 match-5 3 4 45 ex=marquer duree=1800",
+  "python3 outils/decision/plan_mesure.py sortir-plans match-7 match-5 0 3 90 ex=sortir",
+  "python3 outils/decision/plan_mesure.py sortir-plans match-7 match-5 1 3 90 ex=sortir",
+  "python3 outils/decision/plan_mesure.py sortir-plans match-7 match-5 2 3 90 ex=sortir"
+ ]
+}
