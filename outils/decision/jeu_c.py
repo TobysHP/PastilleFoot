@@ -97,6 +97,16 @@ class Jeu:
                 if k >= 0: return b, t[:k].copy()
                 m *= 2
         R = list(s.pool.map(un, L)); B_ = {c: sum(getattr(b, c) for b, _ in R) if k == 1 else [sum(getattr(b, c)[e] for b, _ in R) for e in (0, 1)] for c, k in CHAMPSM}; return B_, [a for _, a in R] if garde else None
+    def duels(s, A, B, r, g0, n, w=2, sig=None, gam=0.99, perte=-0.3, pres=15., tous_les=60., paquet=2):
+        """n matchs ; pendant les mêlées, des essais de passe à un partenaire libre avec le réseau w. Renvoie [essais, réussis, autre partenaire, perdus avant de partir, perdus en route, trop longs, images avant de partir (total), distance (total)] et, si sig, les lignes pour apprendre"""
+        F = s.L.match_duels; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p] + [ct.c_double] * 4 + [ct.c_int, ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; LG = s.L.jeu_long_geste(); g_ = None if sig is None else np.array(sig, np.float64).reshape(20)
+        def un(z):
+            m = 0 if g_ is None else int(z[1] * r.duree / tous_les * 110) + 2000
+            while True:
+                t = np.zeros((max(1, m), LG), np.float32); b = np.zeros(8); k = F(ct.byref(C), ct.byref(r), None if g_ is None else g_.ctypes.data, gam, perte, pres, tous_les, w, z[0], z[1], t.ctypes.data, m, b.ctypes.data)
+                if k >= 0: return b, t[:k].copy()
+                m *= 2
+        R = list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])); return np.sum([b for b, _ in R], 0), None if g_ is None else np.concatenate([a for _, a in R])
     def trace_match(s, A, B, r, g, hasard):
         s.L.match_trace.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.POINTER(ct.c_double)]; C = Cerveaux(); C.E[0], C.E[1], C.D[0], C.D[1] = A[0], B[0], A[1], B[1]; t = np.empty((r.duree, 32)); k = s.L.match_trace(ct.byref(C), ct.byref(r), g, int(hasard), t.ctypes.data_as(ct.POINTER(ct.c_double))); return t[:k]
     def trace(s, e, r, g): t = np.empty((900, 32)); k = s.L.jeu_trace(e, ct.byref(r), g, t.ctypes.data_as(ct.POINTER(ct.c_double)), 900); return t[:k]
