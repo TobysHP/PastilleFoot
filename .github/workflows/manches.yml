@@ -6,6 +6,7 @@ on:
     paths: ['calcul/manches.json']
 permissions:
   contents: write
+  actions: read
 jobs:
   m1:
     uses: ./.github/workflows/manche.yml

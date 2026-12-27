@@ -7,6 +7,7 @@ on:
       avant: { type: number, required: true }
 permissions:
   contents: write
+  actions: read
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -23,6 +24,7 @@ jobs:
     if: needs.plan.outputs.faire == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    env: { GH_TOKEN: '${{ github.token }}' }
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +39,7 @@ jobs:
         with: { name: 'moyenne-${{ inputs.avant }}', path: avant }
       - run: |
           eval "$(node -e "const c=require('./calcul/manches.json'),[i,k]='${{ matrix.v }}'.split('-').map(Number),f=c.familles[i],v={...c.commun,...f},n=${{ inputs.numero }};for(const q in v)if(!['nom','machines'].includes(q))console.log('export '+q+'='+v[q]);console.log('export MINUTES='+c.minutes+' SUIVI='+(c.suivi||15)+' FAM='+f.nom+' GRAINE='+(1000*n+100*i+k+(c.graine||0)*10000)+' ATT='+(n>1?'avant/'+f.nom+'-attaque.json':f.ATT||c.attaque)+' DFS='+(n>1?'avant/'+f.nom+'-defense.json':f.DFS||c.defense)+' ETAT='+(n>1?'avant/'+f.nom+'-etat.pt':'')+' CHAUFFE='+(n>1?1:5)+(n>1?' BETA=1':''))")"
+          if [ -n "$ENVERS_RUN" ]; then for e in $(echo $ENVERS_RUN | tr ',' ' '); do gh run download $e -p 'essais-*' -D photos/$e; done; export ENVERS=photos; du -sh photos; fi
           mkdir -p rendu; timeout -k 30 $((MINUTES + 12))m python3 outils/decision/${SCRIPT:-match_c.py} $ATT $DFS rendu/$FAM | tee rendu/$FAM.txt || true
       - uses: actions/upload-artifact@v4
         with: { name: 'm${{ inputs.numero }}-${{ matrix.v }}', path: rendu, retention-days: 5 }
