@@ -1,11 +1,11 @@
 {
- "nom": "envers-1",
- "manches": 3,
+ "nom": "envers-2",
+ "manches": 6,
  "minutes": 25,
  "suivi": 12,
- "graine": 12,
- "attaque": "outils/decision/poids/match-8-attaque.json",
- "defense": "outils/decision/poids/match-8-defense.json",
+ "graine": 13,
+ "attaque": "calcul/resultats/envers-1/ancre-attaque.json",
+ "defense": "calcul/resultats/envers-1/ancre-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
@@ -16,43 +16,32 @@
   "ATTAQUES": 3000,
   "EPOQUES": 2,
   "LR": 0.0002,
-  "CIBLE": 0.5,
+  "CIBLE": 0.35,
   "MARGE": 150,
-  "K0": 120,
+  "K0": 240,
   "LIBRE": 1,
   "DEUX": 1,
   "MARGES": 1,
   "FRAPPER": 1,
-  "LANCER": 1
+  "LANCER": 1,
+  "FRONT": 0.6,
+  "ANCRE": 1
  },
  "familles": [
   {
-   "nom": "ancre",
-   "machines": 4,
-   "ANCRE": 1
+   "nom": "suite",
+   "machines": 7,
+   "FRONT": 0.3,
+   "CIBLE": 0.5
   },
   {
-   "nom": "ancre-leger",
-   "machines": 4,
-   "ANCRE": 0.3
+   "nom": "front",
+   "machines": 7
   },
   {
-   "nom": "libre",
-   "machines": 4,
-   "ANCRE": 0
-  },
-  {
-   "nom": "curieux",
-   "machines": 4,
-   "ANCRE": 0.3,
-   "BETA": 0.5,
-   "TENU": 48
-  },
-  {
-   "nom": "ancre-vite",
-   "machines": 4,
-   "ANCRE": 1,
-   "LR": 0.0005
+   "nom": "reel",
+   "machines": 6,
+   "REEL": 0.4
   }
  ]
 }
