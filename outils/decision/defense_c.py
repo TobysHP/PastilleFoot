@@ -1,12 +1,12 @@
 """La défense apprend avec la note d'une situation (28 décembre 2026) : depuis de vrais moments de match, chaque placement compte tout de suite, selon ce que la situation vaut ensuite si les deux équipes jouaient comme le professeur ; plus besoin d'attendre un but encaissé. Même usage que match_c.py et envers_c.py (manche.yml) :
   python3 defense_c.py attaque.json defense.json sortie      → sortie-attaque.json (inchangée), sortie-defense.json, sortie-etat.pt
-NOTE : la note (fichier -note.pt, avec son -note.json) ; ATTS : attaques en plus, séparées par des virgules ; MOMENTS (6000 par tour) ; DUREEQ (360 images) ; LAMBDAN (0,93) ; ANCRE : poids de l'écart à la défense de départ (0,1) ; ENT (0,003), LR (3e-4), KL (0,02), EPOQUES (3), LOT (8192), CHAUFFE (5), GAMMA (0,99), MINUTES, SUIVI, GRAINE, ETAT, BASE (défense de départ pour l'écart et la comparaison)."""
+NOTE : la note (fichier -note.pt, avec son -note.json) ; ATTS : attaques en plus, séparées par des virgules ; MOMENTS (6000 par tour) ; DUREEQ (360 images) ; LAMBDAN (0,93) ; TIENTQ (0) : images pendant lesquelles il faut garder le ballon repris pour qu'il compte ; ANCRE : poids de l'écart à la défense de départ (0,1) ; ENT (0,003), LR (3e-4), KL (0,02), EPOQUES (3), LOT (8192), CHAUFFE (5), GAMMA (0,99), MINUTES, SUIVI, GRAINE, ETAT, BASE (défense de départ pour l'écart et la comparaison)."""
 import os, sys, time, json, ctypes as ct, numpy as np
 for k, v in dict(LIBRE=1, DEUX=1, MARGES=1, FRAPPER=1, LANCER=1, FRAPPERQ=1).items(): os.environ.setdefault(k, str(v))
 import torch, torch.nn as nn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from equipe_c import *; from duel_c import Defense, chargeq, couchesq, ecrit; from jeu_c import Jeu
 def main():
-    fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); D, D0, VD = Defense(), Defense(), Valeur(); chargeq(D, fd); chargeq(D0, E.get('BASE') or fd); lj = lambda f: json.load(open(f)); J.noteur(lj(E['NOTE'][:-3] + '.json')); g15, lan, T_ = num('GAMMA', .99), num('LAMBDAN', .93), int(num('DUREEQ', 360))
+    fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); D, D0, VD = Defense(), Defense(), Valeur(); chargeq(D, fd); chargeq(D0, E.get('BASE') or fd); lj = lambda f: json.load(open(f)); J.noteur(lj(E['NOTE'][:-3] + '.json')); J.L.match_defense_tient(int(num('TIENTQ', 0))); g15, lan, T_ = num('GAMMA', .99), num('LAMBDAN', .93), int(num('DUREEQ', 360))
     if E.get('ETAT') and os.path.exists(E['ETAT']):
         z = torch.load(E['ETAT'])
         if 'defense' in z['atv']: VD.load_state_dict(z['vd'])
@@ -14,7 +14,7 @@ def main():
     RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); BR = J.banque(f6, f6, RB, 9790000, 1600, xa=-1e9, xd=1e9, dmax=1e9); cout = dict(dedit=num('DEDIT', .005), choc=num('CHOC', .005), hasard=.8, avance=True); N, EP, LOT, KL, ENT, LA = int(num('MOMENTS', 6000)), int(num('EPOQUES', 3)), int(num('LOT', 8192)), num('KL', .02), num('ENT', .003), num('ANCRE', .1); g = (800 + GR) * 1000000000; BQ, tb = None, -1e9
     def mesure():
         d = enD(); t = []
-        for nom, a in (('match-4', a4), ('la nôtre', a0)): o, _ = J.defend((a, d), (a, d), RB, BR, 9795000, 1000, ordre=True, duree=600); t.append(f"{nom} {100 * o[2] / o[0]:.1f} % de buts, {100 * o[1] / o[0]:.0f} % repris, rapporte {1000 * o[5] / o[0]:.0f}")
+        for nom, a in (('match-4', a4), ('la nôtre', a0)): o, _ = J.defend((a, d), (a, d), RB, BR, 9795000, 1000, ordre=True, duree=600); t.append(f"{nom} {100 * o[2] / o[0]:.1f} % de buts, {100 * o[1] / o[0]:.0f} % repris{f' et gardés, {100 * o[6] / o[0]:.0f} % reperdus' if num('TIENTQ', 0) else ''}, rapporte {1000 * o[5] / o[0]:.0f}")
         b, _ = J.match((a0, d), (a0, dep), J.reglages_match(3, 7200, avance=True), 9700000, 400); v = b['victoires']; c, _ = J.match((a0, d), (a0, d), J.reglages_match(3, 7200, avance=True), 9760000, 200); mi = c['images'] / 3600; J.libere(d)
         return f"mille moments, attaque de {' ; '.join(t)} | contre départ {v[0]}-{b['nuls']}-{v[1]} ({(v[0] + b['nuls'] / 2) / 4:.1f} %), {b['buts'][0] / 400:.2f} à {b['buts'][1] / 400:.2f} | contre elle-même, par minute : {sum(c['buts']) / mi:.2f} but, {sum(c['passes']) / mi:.1f} passes, {sum(c['pertes']) / mi:.1f} pertes, mêlée {100 * c['melee'] / c['images']:.0f} %"
     def garde(): open(S + '-attaque.json', 'w').write(open(fa).read()); ecrit(couchesq(D), S + '-defense.json'); torch.save({'va': VD.state_dict(), 'vd': VD.state_dict(), 'vt': VD.state_dict(), 'atv': {'defense': 1.}}, S + '-etat.pt')
@@ -38,5 +38,5 @@ def main():
                 if float((ra - 1 - q).mean().detach()) > 1.5 * KL: stop = True
             if stop and not chauffe: break
         ch[1] += time.time() - t2; mt = time.time()
-        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); o = np.sum(no[-40:], 0); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · à l'entraînement {100 * o[2] / o[0]:.1f} % de buts, {100 * o[1] / o[0]:.0f} % repris, rapporte {1000 * o[5] / o[0]:.0f} · {mesure()}", flush=True)
+        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); o = np.sum(no[-40:], 0); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · à l'entraînement {100 * o[2] / o[0]:.1f} % de buts, {100 * o[1] / o[0]:.0f} % repris, {100 * o[6] / o[0]:.0f} % reperdus, rapporte {1000 * o[5] / o[0]:.0f} · {mesure()}", flush=True)
 if __name__ == '__main__': main()

@@ -1,9 +1,9 @@
 {
- "nom": "boussole-3",
- "manches": 4,
+ "nom": "defense-2",
+ "manches": 3,
  "minutes": 25,
  "suivi": 12,
- "graine": 19,
+ "graine": 20,
  "attaque": "calcul/resultats/envers-2/front-attaque.json",
  "defense": "calcul/resultats/envers-2/front-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
@@ -36,32 +36,26 @@
  },
  "familles": [
   {
-   "nom": "defense",
-   "machines": 6,
+   "nom": "garde-72",
+   "machines": 4,
    "SCRIPT": "defense_c.py",
    "MOMENTS": 6000,
    "ANCRE": 0.05,
    "BASE": "calcul/resultats/envers-2/front-defense.json",
    "ENVERS_RUN": "",
-   "ATTS": "outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-5-attaque.json,outils/decision/poids/match-7-attaque.json,outils/decision/poids/match-8-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json"
+   "ATTS": "outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-5-attaque.json,outils/decision/poids/match-7-attaque.json,outils/decision/poids/match-8-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json",
+   "TIENTQ": 72
   },
   {
-   "nom": "note2",
-   "machines": 5,
-   "ANCRE": 0.3,
-   "ANCRAGE": 40,
-   "BASE": "calcul/resultats/envers-2/front-attaque.json"
-  },
-  {
-   "nom": "note2-curieux",
-   "machines": 5,
-   "BETA": 0.5,
-   "ENT": 0.005
-  },
-  {
-   "nom": "note2-eleve",
+   "nom": "garde-144",
    "machines": 4,
-   "ATT": "calcul/resultats/prof-1/prof-eleve-attaque.json"
+   "SCRIPT": "defense_c.py",
+   "MOMENTS": 6000,
+   "ANCRE": 0.05,
+   "BASE": "calcul/resultats/envers-2/front-defense.json",
+   "ENVERS_RUN": "",
+   "ATTS": "outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-5-attaque.json,outils/decision/poids/match-7-attaque.json,outils/decision/poids/match-8-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json",
+   "TIENTQ": 144
   }
  ]
 }
