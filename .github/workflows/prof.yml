@@ -1,0 +1,42 @@
+# Apprendre du professeur rapide : 19 machines jouent ses parties (prof_c.py), une apprend de toutes (prof_apprend.py : la note d'une situation, et des élèves) et juge les élèves seuls. Réglages dans calcul/prof.json : nom, minutes, attaque, defense, defs, variantes, reglages, adversaires, matchs.
+name: prof
+on:
+  push:
+    paths: [calcul/prof.json]
+permissions:
+  contents: write
+concurrency: { group: prof }
+jobs:
+  recolte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy
+      - run: |
+          eval "$(node -e "const c=require('./calcul/prof.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export MINUTES='+c.minutes+' DEFS='+(c.defs||'')+' GRAINE='+((c.graine||0)*100+${{ matrix.i }})+' ATT='+c.attaque+' DFS='+c.defense)")"
+          mkdir -p rendu; python3 outils/decision/prof_c.py $ATT $DFS rendu/prof-${{ matrix.i }} | tee rendu/prof-${{ matrix.i }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'prof-${{ matrix.i }}', path: rendu, retention-days: 14, compression-level: 0 }
+  apprend:
+    needs: recolte
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'prof-*', path: recu, merge-multiple: true }
+      - run: |
+          eval "$(node -e "const c=require('./calcul/prof.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export NOM='+c.nom+' ATT='+c.attaque+' DFS='+c.defense+' VARIANTES=\"'+c.variantes+'\" ADVERSAIRES=\"'+(c.adversaires||[]).join(' ')+'\" MATCHS='+(c.matchs||800))")"
+          D=calcul/resultats/$NOM; mkdir -p sortie $D; free -g | head -2
+          { echo "# $NOM"; echo; echo '```'; grep -h SOMME recu/*.txt; python3 outils/decision/prof_apprend.py $ATT sortie/prof recu/*.npz; echo '```'; echo; L=""; for v in $(echo $VARIANTES | tr ';' ' '); do n=${v%%:*}; L="$L $n=sortie/prof-$n-attaque.json:$DFS"; done; python3 outils/decision/plan_juge.py $MATCHS sortie/choix.txt base=$ATT:$DFS $L; } 2>&1 | tee $D/bilan.md
+          cp sortie/* $D/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM : apprendre du professeur rapide"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'eleves', path: sortie, retention-days: 14 }

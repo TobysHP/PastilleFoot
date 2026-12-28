@@ -1,0 +1,19 @@
+{
+ "nom": "prof-1",
+ "minutes": 30,
+ "attaque": "calcul/resultats/envers-1/ancre-leger-attaque.json",
+ "defense": "outils/decision/poids/match-8-defense.json",
+ "defs": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json",
+ "graine": 1,
+ "variantes": "eleve:1:0:1;gagnants:1:1:1;eleve-fort:1:0:0.2",
+ "matchs": 800,
+ "reglages": {
+  "DUREE": 3600,
+  "HASARD": 0.8,
+  "PASSESN": 5,
+  "PASSES": 4
+ },
+ "adversaires": [
+  "match-4=outils/decision/poids/match-4-attaque.json:outils/decision/poids/match-4-defense.json"
+ ]
+}
