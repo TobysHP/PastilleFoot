@@ -1,19 +1,21 @@
 {
- "nom": "prof-1",
+ "nom": "prof-2",
  "minutes": 30,
- "attaque": "calcul/resultats/envers-1/ancre-leger-attaque.json",
+ "attaque": "calcul/resultats/boussole-3/note2-curieux-attaque.json",
  "defense": "outils/decision/poids/match-8-defense.json",
- "defs": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json",
- "graine": 1,
- "variantes": "eleve:1:0:1;gagnants:1:1:1;eleve-fort:1:0:0.2",
+ "defs": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json,outils/decision/poids/match-8-defense.json,calcul/resultats/defense-2/garde-72-defense.json,calcul/resultats/defense-2/garde-144-defense.json,calcul/resultats/boussole-3/defense-defense.json",
+ "graine": 2,
+ "variantes": "aucune",
  "matchs": 800,
  "reglages": {
   "DUREE": 3600,
   "HASARD": 0.8,
-  "PASSESN": 5,
-  "PASSES": 4
+  "PASSESN": 6,
+  "LRN": 0.0007,
+  "SUIVANT": 1,
+  "NOTEUR": "calcul/resultats/prof-1/suivant-note.json",
+  "NOTEH": 72,
+  "DEFEND": 1
  },
- "adversaires": [
-  "match-4=outils/decision/poids/match-4-attaque.json:outils/decision/poids/match-4-defense.json"
- ]
+ "adversaires": []
 }

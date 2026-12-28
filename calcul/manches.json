@@ -1,18 +1,18 @@
 {
- "nom": "defense-2",
- "manches": 3,
+ "nom": "boussole-4",
+ "manches": 4,
  "minutes": 25,
  "suivi": 12,
- "graine": 20,
- "attaque": "calcul/resultats/envers-2/front-attaque.json",
- "defense": "calcul/resultats/envers-2/front-defense.json",
+ "graine": 21,
+ "attaque": "calcul/resultats/boussole-3/note2-curieux-attaque.json",
+ "defense": "calcul/resultats/boussole-3/note2-curieux-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
   "ENVERS_RUN": "52185938624",
   "PAS": 8,
   "AVANCE": 1,
-  "DEFS": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json,outils/decision/poids/match-8-defense.json",
+  "DEFS": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json,outils/decision/poids/match-8-defense.json,calcul/resultats/defense-2/garde-72-defense.json,calcul/resultats/defense-2/garde-144-defense.json,calcul/resultats/boussole-3/defense-defense.json",
   "ATTAQUES": 1500,
   "EPOQUES": 3,
   "LR": 0.0003,
@@ -36,26 +36,15 @@
  },
  "familles": [
   {
-   "nom": "garde-72",
-   "machines": 4,
-   "SCRIPT": "defense_c.py",
-   "MOMENTS": 6000,
-   "ANCRE": 0.05,
-   "BASE": "calcul/resultats/envers-2/front-defense.json",
-   "ENVERS_RUN": "",
-   "ATTS": "outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-5-attaque.json,outils/decision/poids/match-7-attaque.json,outils/decision/poids/match-8-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json",
-   "TIENTQ": 72
+   "nom": "suite",
+   "machines": 7,
+   "ENT": 0.005
   },
   {
-   "nom": "garde-144",
-   "machines": 4,
-   "SCRIPT": "defense_c.py",
-   "MOMENTS": 6000,
-   "ANCRE": 0.05,
-   "BASE": "calcul/resultats/envers-2/front-defense.json",
-   "ENVERS_RUN": "",
-   "ATTS": "outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-5-attaque.json,outils/decision/poids/match-7-attaque.json,outils/decision/poids/match-8-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json",
-   "TIENTQ": 144
+   "nom": "suite-curieux",
+   "machines": 7,
+   "BETA": 0.6,
+   "ENT": 0.005
   }
  ]
 }
