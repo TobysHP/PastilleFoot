@@ -49,6 +49,10 @@ class Jeu:
         """réseau de la défense : t1 à h2, puis sans (10 sorties)"""
         plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES[:6] + ['sans']]); return s.L.defense_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), len(N['sans'][1]), len(N['t1'][1]), len(N['h1'][1]))
     def libere(s, e): s.L.equipe_libere(e)
+    def noteur(s, N, equipes=3, H=72, budget=(48, 1, 8, 4, 2, 10, 0.01, 4)):
+        """donne au professeur une note de situation (prof_apprend.py, SUIVANT=1 : fichier -note.json) ; None : sans. equipes : 1, 2 ou 3, celles qui s'en servent ; H : images par suite ; budget : comme celui du professeur rapide"""
+        if N is None: s.L.match_noteur(None, 0, 0, None); return
+        plat = np.concatenate([np.concatenate([np.asarray(N[k][0], np.float64).ravel(), np.asarray(N[k][1], np.float64).ravel()]) for k in CLES[:6] + ['v']]); s.L.note_de.restype = ct.c_void_p; s.L.match_noteur(ct.c_void_p(s.L.note_de(plat.ctypes.data_as(ct.POINTER(ct.c_double)), len(N['t1'][1]), len(N['h1'][1]))), equipes, int(H), (ct.c_double * 8)(*budget))
     def reglages(s, formes='2x1', defe='fonce', libre=False, muet=False, tirage=False, dedit=0., choc=0., D=None, garde=0, muetq=False, gagne=0., tirageq=None, vite=1., rate=0., avance=False, pas=None, pasq=None, laisse=0., offre=0.):
         """D : réseau de la défense (defe devient « reseau ») ; garde : choix gardés, 0 l'attaque, 1 les deux, 2 la défense"""
         r = Reglages(); F = [tuple(map(int, f.split('x'))) for f in formes.split(',')]; r.nf = len(F)
