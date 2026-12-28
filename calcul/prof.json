@@ -1,10 +1,10 @@
 {
- "nom": "prof-2",
+ "nom": "prof-3",
  "minutes": 30,
- "attaque": "calcul/resultats/boussole-3/note2-curieux-attaque.json",
- "defense": "outils/decision/poids/match-8-defense.json",
- "defs": "outils/decision/poids/match-4-defense.json,outils/decision/poids/match-5-defense.json,outils/decision/poids/match-7-defense.json,outils/decision/poids/match-8-defense.json,calcul/resultats/defense-2/garde-72-defense.json,calcul/resultats/defense-2/garde-144-defense.json,calcul/resultats/boussole-3/defense-defense.json",
- "graine": 2,
+ "attaque": "outils/decision/poids/match-10-attaque.json",
+ "defense": "outils/decision/poids/match-10-defense.json",
+ "defs": "calcul/resultats/defense-3/tenace-defense.json,calcul/resultats/defense-3/curieuse-defense.json,calcul/resultats/defense-2/garde-144-defense.json,outils/decision/poids/match-9-defense.json",
+ "graine": 3,
  "variantes": "aucune",
  "matchs": 800,
  "reglages": {
@@ -13,7 +13,7 @@
   "PASSESN": 6,
   "LRN": 0.0007,
   "SUIVANT": 1,
-  "NOTEUR": "calcul/resultats/prof-1/suivant-note.json",
+  "NOTEUR": "calcul/resultats/prof-2/prof-note.json",
   "NOTEH": 72,
   "DEFEND": 1
  },
