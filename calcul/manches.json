@@ -1,11 +1,11 @@
 {
- "nom": "boussole-4",
- "manches": 4,
+ "nom": "defense-3",
+ "manches": 3,
  "minutes": 25,
  "suivi": 12,
- "graine": 21,
- "attaque": "calcul/resultats/boussole-3/note2-curieux-attaque.json",
- "defense": "calcul/resultats/boussole-3/note2-curieux-defense.json",
+ "graine": 22,
+ "attaque": "outils/decision/poids/match-9-attaque.json",
+ "defense": "outils/decision/poids/match-8-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
@@ -36,15 +36,28 @@
  },
  "familles": [
   {
-   "nom": "suite",
-   "machines": 7,
-   "ENT": 0.005
+   "nom": "curieuse",
+   "machines": 5,
+   "SCRIPT": "defense_c.py",
+   "MOMENTS": 6000,
+   "ENVERS_RUN": "",
+   "BASE": "outils/decision/poids/match-8-defense.json",
+   "ATTS": "calcul/resultats/boussole-3/note2-curieux-attaque.json,calcul/resultats/boussole-3/note2-curieux-attaque.json,calcul/resultats/boussole-3/note2-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json,outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-8-attaque.json",
+   "BETA": 0.5,
+   "ENT": 0.005,
+   "TIENTQ": 72
   },
   {
-   "nom": "suite-curieux",
-   "machines": 7,
-   "BETA": 0.6,
-   "ENT": 0.005
+   "nom": "tenace",
+   "machines": 4,
+   "SCRIPT": "defense_c.py",
+   "MOMENTS": 6000,
+   "ENVERS_RUN": "",
+   "BASE": "outils/decision/poids/match-8-defense.json",
+   "ATTS": "calcul/resultats/boussole-3/note2-curieux-attaque.json,calcul/resultats/boussole-3/note2-curieux-attaque.json,calcul/resultats/boussole-3/note2-attaque.json,calcul/resultats/envers-1/ancre-leger-attaque.json,outils/decision/poids/match-4-attaque.json,outils/decision/poids/match-8-attaque.json",
+   "ENT": 0.003,
+   "TIENTQ": 72,
+   "ANCRE": 0.02
   }
  ]
 }
