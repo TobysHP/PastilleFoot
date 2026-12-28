@@ -126,6 +126,12 @@ class Jeu:
             if not garde: F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, cout, None, 0, S.ctypes.data); return S, None
             t = np.empty((mx, s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], xs, duree, cout, t.ctypes.data, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
         R = list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R if x is not None]
+    def defend(s, A, B, r, banque, g0, n, garde=False, duree=360, ordre=False):
+        """n moments de match du côté de la défense (match_defense dans jeu.c ; il faut une note, voir noteur). Renvoie [moments, ballons repris, buts encaissés, arrêtés par le temps, images, somme rapportée] et les lignes de la défense"""
+        F = s.L.match_defense; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64, ct.c_void_p]; F.restype = ct.c_int64; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C)); I = np.arange(n) % len(banque) if ordre else np.random.default_rng(g0).integers(len(banque), size=n)
+        def un(z):
+            S = np.zeros(8); L = I[z[1]:z[1] + z[2]].astype(np.int64).copy(); mx = z[2] * (duree // r.pas[0] + 60) * 4 if garde else 0; t = np.empty((max(1, mx), s.LONG), np.float32); k = F(ct.byref(C), ct.byref(r), banque.ctypes.data, L.ctypes.data, z[0], z[2], duree, t.ctypes.data if garde else None, mx, S.ctypes.data); assert k >= 0; return S, t[:k].copy()
+        R = list(s.pool.map(un, [(g0 + i, i, min(k0, n - i)) for i in range(0, n, k0)])); return np.sum([a for a, _ in R], 0), [x for _, x in R]
     def borne(s, A, B, r, banque, g0, n, qui=3, H=150, m=3, xs=50., duree=600):
         """les n premiers exercices de la banque, l'équipe choisissant par simulation (match_borne dans jeu.c)"""
         F = s.L.match_borne; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_void_p, ct.c_void_p, ct.c_int64, ct.c_int, ct.c_int, ct.c_int, ct.c_int, ct.c_double, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B)

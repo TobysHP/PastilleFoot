@@ -10,6 +10,6 @@ __attribute__((export_name("note"))) void *note_(const double *f, int D1, int D2
 __attribute__((export_name("noteur"))) void noteur_(void *e, int equipes, int H, const double *b) { match_noteur(e, equipes, H, b); }
 __attribute__((export_name("budget"))) double *budget_(void) { return PQ; }
 __attribute__((export_name("regle"))) double *regle_(void) { return PP; }
-static const int PLAN2[2] = { 1, 1 };
+static int PLAN2[2] = { 1, 1 }; __attribute__((export_name("qui"))) void qui_(int a, int b) { PLAN2[0] = a; PLAN2[1] = b; }   /* 0 : le réseau seul ; 1 : réfléchit avec le ballon ; 2 : avec et sans */
 __attribute__((export_name("joue"))) int joue_(int g, int duree, double *film, int *St) { return match_montre(&CC, &RR, g, PLAN2, duree, film, St); }
 int main(void) { return 0; }

@@ -36,7 +36,7 @@ jobs:
       - run: |
           eval "$(node -e "const c=require('./calcul/prof.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export NOM='+c.nom+' ATT='+c.attaque+' DFS='+c.defense+' VARIANTES=\"'+c.variantes+'\" ADVERSAIRES=\"'+(c.adversaires||[]).join(' ')+'\" MATCHS='+(c.matchs||800))")"
           D=calcul/resultats/$NOM; mkdir -p sortie $D; free -g | head -2
-          { echo "# $NOM"; echo; echo '```'; grep -h SOMME recu/*.txt; python3 outils/decision/prof_apprend.py $ATT sortie/prof recu/*.npz; echo '```'; echo; L=""; for v in $(echo $VARIANTES | tr ';' ' '); do n=${v%%:*}; L="$L $n=sortie/prof-$n-attaque.json:$DFS"; done; python3 outils/decision/plan_juge.py $MATCHS sortie/choix.txt base=$ATT:$DFS $L; } 2>&1 | tee $D/bilan.md
+          { echo "# $NOM"; echo; echo '```'; grep -h SOMME recu/*.txt; python3 outils/decision/prof_apprend.py $ATT sortie/prof recu/*.npz; echo '```'; echo; L=""; [ "$VARIANTES" = aucune ] || for v in $(echo $VARIANTES | tr ';' ' '); do n=${v%%:*}; L="$L $n=sortie/prof-$n-attaque.json:$DFS"; done; [ -z "$L" ] || python3 outils/decision/plan_juge.py $MATCHS sortie/choix.txt base=$ATT:$DFS $L; } 2>&1 | tee $D/bilan.md
           cp sortie/* $D/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM : apprendre du professeur rapide"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
       - uses: actions/upload-artifact@v4
         with: { name: 'eleves', path: sortie, retention-days: 14 }
