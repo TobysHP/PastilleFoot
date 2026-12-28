@@ -1,9 +1,9 @@
 {
- "nom": "boussole-1",
+ "nom": "boussole-2",
  "manches": 4,
  "minutes": 25,
  "suivi": 12,
- "graine": 17,
+ "graine": 18,
  "attaque": "calcul/resultats/envers-2/front-attaque.json",
  "defense": "calcul/resultats/envers-2/front-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
@@ -26,7 +26,7 @@
   "LANCER": 1,
   "FRONT": 0.6,
   "ANCRE": 0,
-  "NOTE": "calcul/resultats/prof-1/prof-note.pt",
+  "NOTE": "calcul/resultats/prof-1/suivant-note.pt",
   "REEL": 2,
   "REELX": -1000000000.0,
   "REELT": 360,
@@ -36,21 +36,21 @@
  },
  "familles": [
   {
-   "nom": "note",
-   "machines": 7,
+   "nom": "note2",
+   "machines": 4,
    "ANCRE": 0.3,
    "ANCRAGE": 40,
    "BASE": "calcul/resultats/envers-2/front-attaque.json"
   },
   {
-   "nom": "note-curieux",
-   "machines": 7,
+   "nom": "note2-curieux",
+   "machines": 4,
    "BETA": 0.5,
    "ENT": 0.005
   },
   {
-   "nom": "note-eleve",
-   "machines": 6,
+   "nom": "note2-eleve",
+   "machines": 4,
    "ATT": "calcul/resultats/prof-1/prof-eleve-attaque.json"
   }
  ]

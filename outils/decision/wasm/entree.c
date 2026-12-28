@@ -6,6 +6,8 @@ __attribute__((export_name("equipe"))) void *equipe_(const double *f, int deux, 
 __attribute__((export_name("defense"))) void *defense_(const double *f, int so, int D1, int D2) { return defense_de(f, so, D1, D2); }
 static Cerveaux CC; static ReglagesM RR;
 __attribute__((export_name("prepare_match"))) void prepare_match(void *ea, void *da, void *eb, void *db, double acc, double kick) { memset(&CC, 0, sizeof CC); CC.E[0] = ea; CC.D[0] = da; CC.E[1] = eb; CC.D[1] = db; memset(&RR, 0, sizeof RR); RR.n = 3; RR.duree = 7200; RR.entier = 1; RR.acc = acc; RR.kick = kick; RR.vite = 1; RR.avance[0] = RR.avance[1] = 1; RR.pas[0] = RR.pas[1] = 8; }
+__attribute__((export_name("note"))) void *note_(const double *f, int D1, int D2) { return note_de(f, D1, D2); }
+__attribute__((export_name("noteur"))) void noteur_(void *e, int equipes, int H, const double *b) { match_noteur(e, equipes, H, b); }
 __attribute__((export_name("budget"))) double *budget_(void) { return PQ; }
 __attribute__((export_name("regle"))) double *regle_(void) { return PP; }
 static const int PLAN2[2] = { 1, 1 };

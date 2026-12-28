@@ -18,7 +18,7 @@ def main():
     fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0, VT = Reseau(), Reseau(), Valeur(MARGES); charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
     with torch.no_grad():
         for c in (A.port, A.sans, A.p2, A.l3): c.weight *= num('BETA', 1); c.bias *= num('BETA', 1)
-    NO_ = E.get('NOTE'); PH, lan, RX, RT = Valeur(MARGES), num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_))
+    NO_ = E.get('NOTE'); PH, lan, RX, RT = Valeur(MARGES), num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_)); SUI = NO_ and os.path.exists(NO_[:-3] + '.json'); SUI and J.noteur(json.load(open(NO_[:-3] + ".json")))   # une note « prochain but » (prof_apprend.py, SUIVANT=1) : le ballon perdu coûte ce que la situation vaut pour les autres
     if E.get('ETAT') and os.path.exists(E['ETAT']):
         z = torch.load(E['ETAT']); K = 1000 * z['atv'].get('envers', K / 1000)
         if bool(NO_) == ('note' in z['atv']): VT.load_state_dict(z['vt'])   # avec une note, VT dit ce que l'équipe perd d'habitude par rapport à elle : il repart de zéro la première fois
@@ -49,7 +49,7 @@ def main():
         with torch.no_grad(): v = torch.cat([VT(prend(d, s)) for s in lots]); l0 = torch.cat([torch.log_softmax(A(prend(d, s)), 1).gather(1, k_[s][:, None])[:, 0] for s in lots])
         Z = [T[:, FIXE + j].numpy().copy() for j in (2, 3, 5)]; adv = np.empty(n, np.float32); p = lambda x: ct.c_void_p(x.ctypes.data)
         if NO_:
-            with torch.no_grad(): f = torch.cat([PH(prend(d, s)) for s in lots]).clamp(0, 1).numpy()
+            with torch.no_grad(): f = torch.cat([PH(prend(d, s)) for s in lots]).clamp(-1 if SUI else 0, 1).numpy()
             h = (Z[1] > 1.1) & (Z[1] < 1.4); Z[0][h] += f[h]; J.L.jeu_gae2(p(f), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lan), p(adv)); adv = torch.from_numpy(adv); ret = adv.clone(); adv = adv - v; no.append((float(ret.mean()), float(f.mean())))
         else: J.L.jeu_gae2(p(v.numpy()), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lam), p(adv)); adv = torch.from_numpy(adv); ret = adv + v
         adv = (adv - adv.mean()) / (adv.std() + 1e-6); stop = chauffe = tour <= int(num('CHAUFFE', 5)); na = 0
