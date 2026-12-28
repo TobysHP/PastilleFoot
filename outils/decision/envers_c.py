@@ -1,6 +1,7 @@
 """Apprendre à marquer à l'envers (28 décembre 2026) : l'attaque part de photos des attaques où le professeur d'équipe a marqué (attaques_c.py), d'abord juste avant le but, puis de plus en plus tôt à mesure qu'elle réussit. La défense est apprise et joue à pleine vitesse.
   python3 envers_c.py attaque.json defense.json sortie      (même usage que match_c.py : sortie-attaque.json, sortie-defense.json, sortie-etat.pt)
 ENVERS : dossier ou fichiers .npz des photos ; K0 : images avant le but au départ (120) ; KPAS (6) ; CIBLE : réussite visée (0,5) ; MARGE : images de plus pour marquer (150) ; FRONT : au plus près, cette part de K (0,3) ; REEL : part des attaques qui partent d'un vrai moment de match, ballon au pied dans le camp adverse, 12 secondes (0) ; ATTAQUES par tour (3000) ; COUT : ce que coûte une perte, fois son danger (0) ;
+NOTE : réseau qui note une situation comme si le professeur jouait la suite (prof_apprend.py) : l'attaque apprend alors à amener le jeu là où il marquerait, sans attendre son propre but ; LAMBDAN (0,9) ; REELX : au plus près de son but, x du ballon des vrais moments de match (100), REELT : leurs images (720) ;
 ANCRE : poids de l'écart au réseau de départ, mesuré sur des parties ordinaires (1), pour ne pas oublier le reste ; ANCRAGE : parties ordinaires par tour (40) ; ANCREX : ce poids quand le ballon est au-delà de x = 100 (0,3) ; BETA, TENU, LR, ENT, KL, EPOQUES, LOT, GAMMA, LAMBDA, DEFS, MINUTES, SUIVI, GRAINE, ETAT : comme match_c.py."""
 import os, sys, time, json, glob, ctypes as ct, numpy as np
 for k, v in dict(LIBRE=1, DEUX=1, MARGES=1, FRAPPER=1, LANCER=1).items(): os.environ[k] = str(v)
@@ -17,7 +18,10 @@ def main():
     fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0, VT = Reseau(), Reseau(), Valeur(MARGES); charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
     with torch.no_grad():
         for c in (A.port, A.sans, A.p2, A.l3): c.weight *= num('BETA', 1); c.bias *= num('BETA', 1)
-    if E.get('ETAT') and os.path.exists(E['ETAT']): z = torch.load(E['ETAT']); VT.load_state_dict(z['vt']); K = 1000 * z['atv'].get('envers', K / 1000)
+    NO_ = E.get('NOTE'); PH, lan, RX, RT = Valeur(MARGES), num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_))
+    if E.get('ETAT') and os.path.exists(E['ETAT']):
+        z = torch.load(E['ETAT']); K = 1000 * z['atv'].get('envers', K / 1000)
+        if bool(NO_) == ('note' in z['atv']): VT.load_state_dict(z['vt'])   # avec une note, VT dit ce que l'équipe perd d'habitude par rapport à elle : il repart de zéro la première fois
     ph, m = photos(E['ENVERS']); assert ph.shape[1] == J.L.match_taille(), (ph.shape, J.L.match_taille()); neuf = (m[:, 0].astype(np.int64) * 2654435761 % 1000) < 100; tr, te = np.nonzero(~neuf)[0], np.nonzero(neuf)[0]; tr = tr[np.argsort(m[tr, 1], kind='stable')]; ktr = m[tr, 1]
     op, ov = torch.optim.Adam(A.parameters(), num('LR', 2e-4), eps=1e-5), torch.optim.Adam(VT.parameters(), 5e-4); lit_j = lambda f: json.load(open(f)); D0 = J.defense(lit_j(fd)); D = [D0] + [J.defense(lit_j(f)) for f in E.get('DEFS', '').split(',') if f]; dep = J.equipe(lit_j(E.get('BASE') or fa)); enA = lambda: J.equipe(poids(A))
     ICI = os.path.dirname(os.path.abspath(__file__)) + '/poids/match-'; f6 = (J.equipe(lit_j(ICI + '6-attaque.json')), J.defense(lit_j(ICI + '6-defense.json'))); d5 = J.defense(lit_j(ICI + '5-defense.json')); RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); BR = [(n, J.banque(f6, f6, RB, 9790000, 1600, **a), k) for n, a, k in (('sortir', dict(xa=-1e9, xd=-300., dmax=350.), dict(xs=50., duree=600)), ('marquer', dict(xa=100., xd=1e9, dmax=1e9), dict(xs=1e9, duree=720)))]
@@ -31,19 +35,24 @@ def main():
             if len(z) > 9: o, _ = J.sortie((a, d5), (a, d5), RB, ph[np.resize(z, 600)], 9792000, 600, ordre=True, xs=1e9, duree=k + MG); t.append(f"{k} : {100 * o[1] / o[0]:.0f}")
         rng.bit_generator.state = st; ex = ', '.join(f"{n} {100 * o[1] / o[0]:.1f} % (perdu {100 * o[2] / o[0]:.0f})" for n, b, kw in BR for o in [J.sortie((a, d5), (a, d5), RB, b, 9791000, 1000, ordre=True, **kw)[0]]); b, _ = J.match((a, D0), (dep, D0), J.reglages_match(3, 7200, avance=True), 9700000, 400); v = b['victoires']; c, _ = J.match((a, D0), (a, D0), J.reglages_match(3, 7200, avance=True), 9760000, 200); mi = c['images'] / 3600; J.libere(a)
         return f"but en partant k images avant celui du professeur (jamais vus) : {' · '.join(t)} % | {ex} | contre départ {v[0]}-{b['nuls']}-{v[1]} ({(v[0] + b['nuls'] / 2) / 4:.1f} %), {b['buts'][0] / 400:.2f} à {b['buts'][1] / 400:.2f} | contre elle-même, par minute : {sum(c['buts']) / mi:.2f} but, {sum(c['passes']) / mi:.1f} passes, {sum(c['pertes']) / mi:.1f} pertes, au calme {100 * sum(c['calme']) / c['images']:.0f} %"
-    def garde(): sauve(A, S + '-attaque.json'); open(S + '-defense.json', 'w').write(open(fd).read()); torch.save({'va': VT.state_dict(), 'vd': VT.state_dict(), 'vt': VT.state_dict(), 'atv': {'envers': K / 1000}}, S + '-etat.pt')
-    t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; ps, pr = [], []; print(f"{len(np.unique(m[:, 0]))} buts, {len(m)} photos · départ · {mesure()}", flush=True)
+    def garde(): sauve(A, S + '-attaque.json'); open(S + '-defense.json', 'w').write(open(fd).read()); torch.save({'va': VT.state_dict(), 'vd': VT.state_dict(), 'vt': VT.state_dict(), 'atv': {'envers': K / 1000, **({'note': 1.} if NO_ else {})}}, S + '-etat.pt')
+    t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; ps, pr, no = [], [], []; print(f"{len(np.unique(m[:, 0]))} buts, {len(m)} photos · départ · {mesure()}", flush=True)
     while time.time() < FIN:
         J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []
-        if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RB, g, 2400, xa=100., xd=1e9, dmax=1e9); g += 2400
-        if RE: x = D[int(rng.integers(len(D)))]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < .5)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=720, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0])
+        if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RB, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
+        if RE: x = D[int(rng.integers(len(D)))]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < .5)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0])
         for _ in range(3):
             x = D[0] if rng.random() < .4 else D[int(rng.integers(len(D)))]; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < .5)), **cout), prends(tr, K, N // 3), g, N // 3, garde=True, ordre=True, xs=1e9, duree=int(K) + MG, cout=num('COUT', 0)); g += N; LT += X; r_.append(o[1] / o[0])
         ps.append(np.mean(r_)); q = np.mean(ps[-3:]); c = num('CIBLE', .5); K = float(np.clip(K + num('KPAS', 6) * (1 if q > c + .03 else -1 if q < c - .03 else 0), 24, 480)); LM = []
         if LA and NA: x = D[int(rng.integers(len(D)))]; h = int(rng.random() < .5); _, LM = J.match((a, D0), (dep, x), J.reglages_match(3, 1800, entier=False, tire=(h, 0), garde=(1, 0), **cout), g, NA, garde=True); g += NA
         J.libere(a); J.L.jeu_tenu(0); T = torch.from_numpy(np.concatenate(LT)); del LT; t2 = time.time(); ch[0] += t2 - t1; tour += 1; d, k_ = lit(T); n = len(k_); lots = [slice(i, i + 32768) for i in range(0, n, 32768)]
         with torch.no_grad(): v = torch.cat([VT(prend(d, s)) for s in lots]); l0 = torch.cat([torch.log_softmax(A(prend(d, s)), 1).gather(1, k_[s][:, None])[:, 0] for s in lots])
-        Z = [T[:, FIXE + j].numpy().copy() for j in (2, 3, 5)]; adv = np.empty(n, np.float32); p = lambda x: ct.c_void_p(x.ctypes.data); J.L.jeu_gae2(p(v.numpy()), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lam), p(adv)); adv = torch.from_numpy(adv); ret = adv + v; adv = (adv - adv.mean()) / (adv.std() + 1e-6); stop = chauffe = tour <= int(num('CHAUFFE', 5)); na = 0
+        Z = [T[:, FIXE + j].numpy().copy() for j in (2, 3, 5)]; adv = np.empty(n, np.float32); p = lambda x: ct.c_void_p(x.ctypes.data)
+        if NO_:
+            with torch.no_grad(): f = torch.cat([PH(prend(d, s)) for s in lots]).clamp(0, 1).numpy()
+            h = (Z[1] > 1.1) & (Z[1] < 1.4); Z[0][h] += f[h]; J.L.jeu_gae2(p(f), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lan), p(adv)); adv = torch.from_numpy(adv); ret = adv.clone(); adv = adv - v; no.append((float(ret.mean()), float(f.mean())))
+        else: J.L.jeu_gae2(p(v.numpy()), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lam), p(adv)); adv = torch.from_numpy(adv); ret = adv + v
+        adv = (adv - adv.mean()) / (adv.std() + 1e-6); stop = chauffe = tour <= int(num('CHAUFFE', 5)); na = 0
         if LM:
             M = torch.from_numpy(np.concatenate(LM)); del LM; M = M[M[:, 0] < 1.5]; M = M[torch.randperm(len(M))[:40000]]; da, _ = lit(M); na = len(M); w_ = torch.where(760 - M[:, 2] * 300 > 100, LAX, 1.)
             with torch.no_grad(): la = torch.cat([torch.log_softmax(A0(prend(da, slice(i, i + 32768))), 1) for i in range(0, na, 32768)])
@@ -57,5 +66,5 @@ def main():
                 if float((ra - 1 - q).mean().detach()) > 1.5 * KL: stop = True
             if stop and not chauffe: break
         ch[1] += time.time() - t2; mt = time.time()
-        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · part de {K:.0f} images avant le but, réussit {100 * np.mean(ps[-6:]):.0f} %{f', vrais moments {100 * np.mean(pr[-20:]):.1f} %' if pr else ''} · {mesure()}", flush=True)
+        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · part de {K:.0f} images avant le but, réussit {100 * np.mean(ps[-6:]):.0f} %{f', vrais moments {100 * np.mean(pr[-20:]):.1f} %' if pr else ''}{f' ; note {100 * np.mean([x[1] for x in no[-6:]]):.1f}, perdu par choix {1000 * np.mean([x[0] for x in no[-6:]]):.1f} millièmes' if no else ''} · {mesure()}", flush=True)
 if __name__ == '__main__': main()
