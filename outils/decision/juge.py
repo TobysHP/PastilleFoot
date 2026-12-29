@@ -12,6 +12,13 @@ for nom, f in L:
     o = [(lambda q: 100 * q[1] / q[0])(J.sortie((e, d5), (e, d5), J.reglages_match(3, 1800, entier=False, hasard=0.8, ouvert=0.6, avance=av), x, 9791000, 1000, ordre=True, **k)[0]) for x, (_, k) in zip(BR, EX)]
     b, _ = J.match((e, d), ref, J.reglages_match(3, 7200, avance=av, pas=(J.pas, pr)), 9750000, nm); c, _ = J.match((e, d), (e, d), J.reglages_match(3, 7200, avance=av), 9760000, nm); mi = c['images'] / 3600; v = b['victoires']
     print(f"| {nom} | " + ', '.join(f"{np.mean(A[F]):.1f}" for F in FF) + ' % | ' + ', '.join(f"{np.mean(W[F]):.1f}" for F in FF) + f" % | {min(A['3x2']):.0f} et {min(W['3x2']):.0f} % | {o[0]:.1f} et {o[1]:.1f} % | {v[0]}-{b['nuls']}-{v[1]} ({100 * (v[0] + b['nuls'] / 2) / nm:.1f} %), {b['buts'][0] / nm:.2f} à {b['buts'][1] / nm:.2f} | {sum(c['buts']) / mi:.2f} but, {sum(c['passes']) / mi:.1f} passes, {sum(c['pertes']) / mi:.1f} pertes, mêlée {100 * c['melee'] / c['images']:.0f} %, au calme {100 * sum(c['calme']) / c['images']:.0f} %, {sum(c['frappes']) / mi:.1f} frappes, {sum(c['lances']) / mi:.1f} lancers, {sum(c['degage']) / mi:.1f} dégagements, au ballon d'un coéquipier {100 * c['chez'] / max(1, c['tenu']):.0f} %, partenaire libre {100 * c['solv'] / max(1, c['sol']):.1f} % |", flush=True)
+V_ = [z for z in os.environ.get('PANNEAU', '4,8,9,10,11,12').split(',') if z]   # les anciennes versions du match : battre la dernière ne prouve pas un progrès (29 décembre 2026)
+if V_:
+    J.pas = 8; O = {k: (J.equipe(lit(f'{ICI}{k}-attaque.json')), J.defense(lit(f'{ICI}{k}-defense.json'))) for k in V_}; print()
+    for nom, e, d, pa in E_:
+        t = []; g = []
+        for k, o in O.items(): b, _ = J.match((e, d), o, J.reglages_match(3, 7200, avance=av, pas=(pa, 8)), 9780000, 200); t.append(100 * (b['victoires'][0] + b['nuls'] / 2) / 200); g.append(f"{b['buts'][0] / 200:.2f} à {b['buts'][1] / 200:.2f}")
+        print(f"- {nom} contre les anciennes : " + ' ; '.join(f"match-{k} {x:.0f} % ({y})" for k, x, y in zip(O, t, g)) + f" · moyenne {np.mean(t):.1f} %", flush=True)
 if len(E_) > 2:   # les équipes entre elles
     print()
     for i in range(1, len(E_)):
