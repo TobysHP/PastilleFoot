@@ -142,6 +142,11 @@ class Jeu:
         LA = s.L.jeu_long_avis(); F = s.L.match_avis; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B)
         def un(z): mx = int(z[1] * (r.duree // 8 + 60) * max(0.02, 2 * part)) + 50; t = np.empty((mx, LA), np.float32); k = F(ct.byref(C), ct.byref(r), ct.byref(r2), z[0], z[1], part, porte, tient, H, m, t.ctypes.data, mx); assert k >= 0; return t[:k].copy()
         return np.concatenate(list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])))
+    def avis_note(s, A, B, r, r2, g0, n, part=0.1, porte=0.3, tient=24, m=4, hasard=0, sigma=2., paquet=2):
+        """l'avis du professeur, option par option, jugé par la note (match_avis_note dans jeu.c ; noteur d'abord). hasard : 1, les adversaires imaginés tirent leurs choix au hasard ; 0, ils jouent leur préféré, comme en match"""
+        s.L.match_plan_regle((ct.c_double * 10)(24, 48, tient, 0, hasard, sigma, 240, 0, 1, -1)); LA = s.L.jeu_long_avis(); F = s.L.match_avis_note; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_double, ct.c_double, ct.c_int, ct.c_int, ct.c_void_p, ct.c_int64]; F.restype = ct.c_int64; C = cerveaux(A, B)
+        def un(z): mx = int(z[1] * (r.duree // 8 + 60) * max(0.02, 2 * part)) + 50; t = np.empty((mx, LA), np.float32); k = F(ct.byref(C), ct.byref(r), ct.byref(r2), z[0], z[1], part, porte, tient, m, t.ctypes.data, mx); assert k >= 0; return t[:k].copy()
+        return np.concatenate(list(s.pool.map(un, [(g0 + i, min(paquet, n - i)) for i in range(0, n, paquet)])))
     def unetouche(s, A, B, r, g0, n):
         """ce que permettrait le jeu en une touche (match_unetouche dans jeu.c), 2 zones × 12 comptes"""
         F = s.L.match_unetouche; F.argtypes = [ct.POINTER(Cerveaux), ct.POINTER(ReglagesM), ct.c_int64, ct.c_int, ct.c_void_p]; F.restype = None; C = cerveaux(A, B); k0 = max(1, n // (4 * s.C))
