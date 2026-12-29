@@ -1,12 +1,22 @@
 {
- "nom": "professeur-defense",
+ "nom": "direct-1",
  "commandes": [
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-match-4 calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json match-4 20 0 128 rendu 48,1,8,4,2,10,0.01,4 6",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-match-4 calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json match-4 20 1 128 rendu 48,1,8,4,2,10,0.01,4 0",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-sans-defense calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json 21 0 80 rendu 48,1,8,4,2,10,0.01,4",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-sans-defense calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json 21 1 80 rendu 48,1,8,4,2,10,0.01,4",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-lui-meme calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json 22 0 64 rendu 48,1,8,4,2,10,0.01,4 6",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-lui-meme calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json 22 1 64 rendu 48,1,8,4,2,10,0.01,4 0",
-  "NOTEUR=calcul/resultats/prof-1/suivant-note.json NOTEM=3 NOTEH=72 python3 outils/decision/montre_c.py pense-tout-contre-lui-meme calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json calcul/resultats/envers-1/ancre-leger-attaque.json:outils/decision/poids/match-8-defense.json 22 2 64 rendu 48,1,8,4,2,10,0.01,4 0"
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-48-plans match-12 match-12 10 100 96 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-48-plans match-12 match-12 10 101 96 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-48-plans match-12 match-12 10 102 96 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-48-plans match-12 match-12 10 103 96 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-et-sans-48-plans match-12 match-12 20 100 64 rendu 48,1,8,4,2,10,0.01,4 6",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-et-sans-48-plans match-12 match-12 20 101 64 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-et-sans-48-plans match-12 match-12 20 102 64 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-et-sans-48-plans match-12 match-12 20 103 64 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-24-plans match-12 match-12 10 100 128 rendu 24,1,6,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-24-plans match-12 match-12 10 101 128 rendu 24,1,6,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-24-plans match-12 match-12 10 102 128 rendu 24,1,6,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-12-plans match-12 match-12 10 100 160 rendu 12,1,4,4,2,8,0.01,2 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-12-plans match-12 match-12 10 101 160 rendu 12,1,4,4,2,8,0.01,2 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py avec-ballon-12-plans match-12 match-12 10 102 160 rendu 12,1,4,4,2,8,0.01,2 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py les-deux-pensent match-12 match-12 22 100 40 rendu 48,1,8,4,2,10,0.01,4 6",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py les-deux-pensent match-12 match-12 22 101 40 rendu 48,1,8,4,2,10,0.01,4 0",
+  "NOTEUR=calcul/resultats/prof-4/prof-note.json NOTEM=3 NOTEH=48 python3 outils/decision/montre_c.py les-deux-pensent match-12 match-12 22 102 40 rendu 48,1,8,4,2,10,0.01,4 0"
  ]
 }
