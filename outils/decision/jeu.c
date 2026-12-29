@@ -266,7 +266,8 @@ static const Equipe *NOTEUR = NULL; static int NOTEM = 3, NOTEH = 72; static dou
 static __thread int SANS_NOTE = 0;   /* pour comparer les deux juges */
 #define NOTE_ICI(e) (NOTEUR && !SANS_NOTE && (NOTEM >> (e) & 1))
 Equipe *note_de(const double *f, int D1, int D2) { prepare(); Equipe *e = calloc(1, sizeof(Equipe)); e->so = 1; e->D1 = D1; e->D2 = D2; e->ns = NS; e->nt = NT; f = tronc_de(&e->av, f, D1, D2, NS, NT); prend(&e->sans, f, 1, D2); return e; }
-static double note_situation(const Partie *J) { double s = 0; int n = 0; for (int i = 0; i < J->NA; i++) { if (i == J->gk && i != J->c) continue; Vue u; vue(J, i, &u, 2); double z[64]; preferences(NOTEUR, &u, 0, z); s += z[0]; n++; } return mx(-1, mn(1, s / n)); }
+static const Equipe *NOTEUR2 = NULL; void match_noteur2(const Equipe *e) { NOTEUR2 = e; }   /* ce qu'il faut ajouter à la note pour qu'elle dise vrai de l'équipe telle qu'elle joue aujourd'hui (29 décembre 2026 : une note fixe finit par tromper l'équipe qui la suit) */
+static double note_situation(const Partie *J) { double s = 0; int n = 0; for (int i = 0; i < J->NA; i++) { if (i == J->gk && i != J->c) continue; Vue u; vue(J, i, &u, 2); double z[64]; preferences(NOTEUR, &u, 0, z); s += z[0]; if (NOTEUR2) { preferences(NOTEUR2, &u, 0, z); s += z[0]; } n++; } return mx(-1, mn(1, s / n)); }
 static double LNG = 0.01005033585350145; void match_gamma(double g) { LNG = -log(g); }   /* ce que perd un but à chaque quart de seconde d'attente : 1 % d'habitude */
 static double PERTEN = 1; void match_perte(double w) { PERTEN = w; }   /* avec une note, le poids d'un ballon perdu et d'un but encaissé : 1, autant qu'un but marqué ; la moitié : la victoire à trois points (de 0–0 à 1–0, on gagne deux points ; de 0–0 à 0–1, on en perd un) */
 static inline double decote(int h) { return exp(-LNG * h / 15); }

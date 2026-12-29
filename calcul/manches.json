@@ -1,18 +1,18 @@
 {
- "nom": "recette-1",
- "manches": 4,
+ "nom": "boussole-6",
+ "manches": 5,
  "minutes": 25,
  "suivi": 12,
- "graine": 26,
+ "graine": 27,
  "attaque": "calcul/resultats/ligue-1/attaque-attaque.json",
- "defense": "calcul/resultats/ligue-1/defense-defense.json",
+ "defense": "calcul/resultats/defense-4/suite-defense.json",
  "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
   "ENVERS_RUN": "52185938624",
   "PAS": 8,
   "AVANCE": 1,
-  "DEFS": "calcul/resultats/ligue-1/defense-defense.json,calcul/resultats/ligue-1/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
+  "DEFS": "calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,calcul/resultats/ligue-1/defense-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
   "ATTAQUES": 1500,
   "EPOQUES": 3,
   "LR": 0.0003,
@@ -26,7 +26,7 @@
   "LANCER": 1,
   "FRONT": 0.6,
   "ANCRE": 0,
-  "NOTE": "calcul/resultats/prof-4/prof-note.pt",
+  "NOTE": "calcul/resultats/prof-5/prof-note.pt",
   "REEL": 2,
   "REELX": -1000000000.0,
   "REELT": 360,
@@ -36,54 +36,22 @@
  },
  "familles": [
   {
-   "nom": "a-temoin",
-   "machines": 3,
-   "ENT": 0.005
+   "nom": "suit",
+   "machines": 7,
+   "ENT": 0.005,
+   "SUIT": 1
   },
   {
-   "nom": "a-vraie",
-   "machines": 3,
+   "nom": "suit-vraie",
+   "machines": 6,
    "ENT": 0.005,
+   "SUIT": 1,
    "TIREQ": 0
   },
   {
-   "nom": "a-tenue",
-   "machines": 3,
-   "ENT": 0.005,
-   "TENU": 32
-  },
-  {
-   "nom": "a-grande",
-   "machines": 4,
-   "ENT": 0.005,
-   "D1": 128,
-   "D2": 384,
-   "ATT": "calcul/departs/grande-attaque.json"
-  },
-  {
-   "nom": "d-temoin",
-   "machines": 3,
-   "ENT": 0.003,
-   "SCRIPT": "defense_c.py",
-   "MOMENTS": 6000,
-   "ENVERS_RUN": "",
-   "TIENTQ": 72,
-   "ANCRE": 0,
-   "BASE": "calcul/resultats/ligue-1/defense-defense.json",
-   "ATTS": "calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/ligue-1/osee-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,calcul/resultats/boussole-5/suite-attaque.json,outils/decision/poids/match-9-attaque.json"
-  },
-  {
-   "nom": "d-nette",
-   "machines": 4,
-   "ENT": 0.0005,
-   "BETA": 4,
-   "SCRIPT": "defense_c.py",
-   "MOMENTS": 6000,
-   "ENVERS_RUN": "",
-   "TIENTQ": 72,
-   "ANCRE": 0,
-   "BASE": "calcul/resultats/ligue-1/defense-defense.json",
-   "ATTS": "calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/ligue-1/osee-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,calcul/resultats/boussole-5/suite-attaque.json,outils/decision/poids/match-9-attaque.json"
+   "nom": "fixe",
+   "machines": 6,
+   "ENT": 0.005
   }
  ]
 }

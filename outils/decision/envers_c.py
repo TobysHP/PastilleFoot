@@ -2,6 +2,7 @@
   python3 envers_c.py attaque.json defense.json sortie      (même usage que match_c.py : sortie-attaque.json, sortie-defense.json, sortie-etat.pt)
 ENVERS : dossier ou fichiers .npz des photos ; K0 : images avant le but au départ (120) ; KPAS (6) ; CIBLE : réussite visée (0,5) ; MARGE : images de plus pour marquer (150) ; FRONT : au plus près, cette part de K (0,3) ; REEL : part des attaques qui partent d'un vrai moment de match, ballon au pied dans le camp adverse, 12 secondes (0) ; ATTAQUES par tour (3000) ; COUT : ce que coûte une perte, fois son danger (0) ;
 NOTE : réseau qui note une situation comme si le professeur jouait la suite (prof_apprend.py) : l'attaque apprend alors à amener le jeu là où il marquerait, sans attendre son propre but ; LAMBDAN (0,9) ; PERTEN (1) : poids d'un ballon perdu, moins de 1 pour une attaque qui ose ; REELX : au plus près de son but, x du ballon des vrais moments de match (100), REELT : leurs images (720) ;
+SUIT (0) : 1, la note suit l'équipe : VT apprend au fil des tours ce qu'il faut lui ajouter pour qu'elle dise vrai de l'équipe telle qu'elle joue, et cette note corrigée sert partout (sinon l'équipe finit par chercher les situations où la note se trompe) ;
 TIREQ : part des attaques où la défense tire ses choix au hasard selon ses préférences (0,5) ; 0 : elle joue toujours son choix préféré, comme en match ; D1, D2 : taille du réseau (64, 256), voir agrandit.py ;
 ANCRE : poids de l'écart au réseau de départ, mesuré sur des parties ordinaires (1), pour ne pas oublier le reste ; ANCRAGE : parties ordinaires par tour (40) ; ANCREX : ce poids quand le ballon est au-delà de x = 100 (0,3) ; BETA, TENU, LR, ENT, KL, EPOQUES, LOT, GAMMA, LAMBDA, DEFS, MINUTES, SUIVI, GRAINE, ETAT : comme match_c.py."""
 import os, sys, time, json, glob, ctypes as ct, numpy as np
@@ -19,7 +20,7 @@ def main():
     fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0, VT = Reseau(), Reseau(), Valeur(MARGES); charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
     with torch.no_grad():
         for c in (A.port, A.sans, A.p2, A.l3): c.weight *= num('BETA', 1); c.bias *= num('BETA', 1)
-    TQ = num('TIREQ', .5); NO_ = E.get('NOTE'); d_ = equipe_c.D1, equipe_c.D2; equipe_c.D1, equipe_c.D2 = 64, 256; PH = Valeur(MARGES); equipe_c.D1, equipe_c.D2 = d_   # la note garde sa taille, même quand l'attaque est plus grande
+    TQ = num('TIREQ', .5); NO_ = E.get('NOTE'); SU2 = bool(NO_) and num('SUIT', 0) > 0; SU2 and [nn.init.zeros_(q) for q in VT.v.parameters()]; corr = lambda: {**{k: [c.weight.detach().numpy(), c.bias.detach().numpy()] for k, c in ((k, getattr(VT.t, k)) for k in CLES[:6])}, 'v': [VT.v.weight.detach().numpy(), VT.v.bias.detach().numpy()]}; d_ = equipe_c.D1, equipe_c.D2; equipe_c.D1, equipe_c.D2 = 64, 256; PH = Valeur(MARGES); equipe_c.D1, equipe_c.D2 = d_   # la note garde sa taille, même quand l'attaque est plus grande
     lan, RX, RT = num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_)); SUI = NO_ and os.path.exists(NO_[:-3] + '.json'); J.L.match_perte.argtypes = [ct.c_double]; J.L.match_perte(num('PERTEN', 1)); SUI and J.noteur(json.load(open(NO_[:-3] + ".json")))   # une note « prochain but » (prof_apprend.py, SUIVANT=1) : le ballon perdu coûte ce que la situation vaut pour les autres
     if E.get('ETAT') and os.path.exists(E['ETAT']):
         z = torch.load(E['ETAT']); K = 1000 * z['atv'].get('envers', K / 1000)
@@ -40,7 +41,7 @@ def main():
     def garde(): sauve(A, S + '-attaque.json'); open(S + '-defense.json', 'w').write(open(fd).read()); torch.save({'va': VT.state_dict(), 'vd': VT.state_dict(), 'vt': VT.state_dict(), 'atv': {'envers': K / 1000, **({'note': 1.} if NO_ else {})}}, S + '-etat.pt')
     t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; ps, pr, no = [], [], []; print(f"{len(np.unique(m[:, 0]))} buts, {len(m)} photos · départ · {mesure()}", flush=True)
     while time.time() < FIN:
-        J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []
+        J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []; SU2 and J.noteur2(corr())
         if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RB, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
         if RE: x = D[int(rng.integers(len(D)))]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0])
         for _ in range(3):
@@ -51,8 +52,8 @@ def main():
         with torch.no_grad(): v = torch.cat([VT(prend(d, s)) for s in lots]); l0 = torch.cat([torch.log_softmax(A(prend(d, s)), 1).gather(1, k_[s][:, None])[:, 0] for s in lots])
         Z = [T[:, FIXE + j].numpy().copy() for j in (2, 3, 5)]; adv = np.empty(n, np.float32); p = lambda x: ct.c_void_p(x.ctypes.data)
         if NO_:
-            with torch.no_grad(): f = torch.cat([PH(prend(d, s)) for s in lots]).clamp(-1 if SUI else 0, 1).numpy()
-            h = (Z[1] > 1.1) & (Z[1] < 1.4); Z[0][h] += f[h]; J.L.jeu_gae2(p(f), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lan), p(adv)); adv = torch.from_numpy(adv); ret = adv.clone(); adv = adv - v; no.append((float(ret.mean()), float(f.mean())))
+            with torch.no_grad(): f0 = torch.cat([PH(prend(d, s)) for s in lots]).clamp(-1 if SUI else 0, 1); f = ((f0 + v).clamp(-1, 1) if SU2 else f0).numpy()
+            h = (Z[1] > 1.1) & (Z[1] < 1.4); Z[0][h] += f[h]; J.L.jeu_gae2(p(f), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lan), p(adv)); adv = torch.from_numpy(adv); ret = adv + torch.from_numpy(f) - f0 if SU2 else adv.clone(); adv = adv if SU2 else adv - v; no.append((float(v.mean() if SU2 else ret.mean()), float(f.mean())))   # SUIT : la note corrigée (PH + VT) sert partout, et VT apprend ce qui lui manque pour dire vrai
         else: J.L.jeu_gae2(p(v.numpy()), p(Z[0]), p(Z[1]), p(Z[2]), ct.c_int64(n), ct.c_float(g15), ct.c_float(lam), p(adv)); adv = torch.from_numpy(adv); ret = adv + v
         adv = (adv - adv.mean()) / (adv.std() + 1e-6); stop = chauffe = tour <= int(num('CHAUFFE', 5)); na = 0
         if LM:
@@ -68,5 +69,5 @@ def main():
                 if float((ra - 1 - q).mean().detach()) > 1.5 * KL: stop = True
             if stop and not chauffe: break
         ch[1] += time.time() - t2; mt = time.time()
-        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · part de {K:.0f} images avant le but, réussit {100 * np.mean(ps[-6:]):.0f} %{f', vrais moments {100 * np.mean(pr[-20:]):.1f} %' if pr else ''}{f' ; note {100 * np.mean([x[1] for x in no[-6:]]):.1f}, perdu par choix {1000 * np.mean([x[0] for x in no[-6:]]):.1f} millièmes' if no else ''} · {mesure()}", flush=True)
+        if mt - vu > 60 * num('SUIVI', 10) or mt >= FIN: vu = mt; garde(); print(f"{(mt - t0) / 60:.0f} min · tour {tour} · jeu {ch[0] / tour:.1f} s, apprentissage {ch[1] / tour:.1f} s, {n / 1000:.0f} mille choix · part de {K:.0f} images avant le but, réussit {100 * np.mean(ps[-6:]):.0f} %{f', vrais moments {100 * np.mean(pr[-20:]):.1f} %' if pr else ''}{f' ; note {100 * np.mean([x[1] for x in no[-6:]]):.1f}, {"correction" if SU2 else "perdu par choix"} {1000 * np.mean([x[0] for x in no[-6:]]):.1f} millièmes' if no else ''} · {mesure()}", flush=True)
 if __name__ == '__main__': main()
