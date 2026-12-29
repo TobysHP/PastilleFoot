@@ -1,13 +1,23 @@
-# Apprendre du professeur rapide : 19 machines jouent ses parties (prof_c.py), une apprend de toutes (prof_apprend.py : la note d'une situation, et des élèves) et juge les élèves seuls. Réglages dans calcul/prof.json : nom, minutes, attaque, defense, defs, variantes, reglages, adversaires, matchs.
+# Apprendre du professeur rapide : 19 machines jouent ses parties (prof_c.py), une apprend de toutes (prof_apprend.py : la note d'une situation, et des élèves) et juge les élèves seuls. Réglages dans calcul/prof.json : nom, minutes, attaque, defense, defs, variantes, reglages, adversaires, matchs ; recolte : le numéro d'un calcul dont on reprend les parties (rien n'est rejoué).
 name: prof
 on:
   push:
     paths: [calcul/prof.json]
 permissions:
   contents: write
+  actions: read
 concurrency: { group: prof }
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { recolte: '${{ steps.p.outputs.recolte }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "recolte=$(node -p "require('./calcul/prof.json').recolte||''")" >> $GITHUB_OUTPUT
   recolte:
+    needs: plan
+    if: needs.plan.outputs.recolte == ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] } }
@@ -22,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'prof-${{ matrix.i }}', path: rendu, retention-days: 14, compression-level: 0 }
   apprend:
-    needs: recolte
+    needs: [plan, recolte]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -32,7 +42,7 @@ jobs:
         with: { node-version: 22 }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v4
-        with: { pattern: 'prof-*', path: recu, merge-multiple: true }
+        with: { pattern: 'prof-*', path: recu, merge-multiple: true, run-id: '${{ needs.plan.outputs.recolte || github.run_id }}', github-token: '${{ github.token }}' }
       - run: |
           eval "$(node -e "const c=require('./calcul/prof.json');for(const q in c.reglages||{})console.log('export '+q+'='+c.reglages[q]);console.log('export NOM='+c.nom+' ATT='+c.attaque+' DFS='+c.defense+' VARIANTES=\"'+c.variantes+'\" ADVERSAIRES=\"'+(c.adversaires||[]).join(' ')+'\" MATCHS='+(c.matchs||800))")"
           D=calcul/resultats/$NOM; mkdir -p sortie $D; free -g | head -2

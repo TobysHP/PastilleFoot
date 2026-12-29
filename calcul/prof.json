@@ -15,7 +15,9 @@
   "SUIVANT": 1,
   "NOTEUR": "calcul/resultats/prof-3/prof-note.json",
   "NOTEH": 72,
-  "DEFEND": 1
+  "DEFEND": 1,
+  "LIGNESN": 8000000
  },
- "adversaires": []
+ "adversaires": [],
+ "recolte": "52397052954"
 }

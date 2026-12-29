@@ -3,18 +3,21 @@
   2. des élèves, qui partent du réseau de base et refont ses choix → sortie-<variante>-attaque.json.
   python3 prof_apprend.py base-attaque.json sortie récolte1.npz récolte2.npz …
 SUIVANT=1 : la note dit plutôt qui marquera le prochain but : +1 l'équipe qui a le ballon, −1 l'autre (une perte n'arrête rien) ; elle sert alors de juge au professeur lui-même (jeu.c, note_situation).
-VARIANTES (« aucune » : seulement la note) : « nom:plan:gagnants:reste;… » : poids des choix du plan ; 1 : seulement en proportion de ce que la suite a rapporté de plus que la note ; poids de l'écart au réseau de base ailleurs. PASSESN (4), PASSES (4), LRN (5e-4), LR (3e-4), LOT (8192), GAMMA (0,99). Une partie sur dix n'est jamais apprise."""
+VARIANTES (« aucune » : seulement la note) : « nom:plan:gagnants:reste;… » : poids des choix du plan ; 1 : seulement en proportion de ce que la suite a rapporté de plus que la note ; poids de l'écart au réseau de base ailleurs. PASSESN (4), PASSES (4), LRN (5e-4), LR (3e-4), LOT (8192), GAMMA (0,99), LIGNESN (8 millions de lignes au plus). Une partie sur dix n'est jamais apprise."""
 import os, sys, time, numpy as np
 for k, v in dict(LIBRE=1, DEUX=1, MARGES=1, FRAPPER=1, LANCER=1).items(): os.environ[k] = str(v)
 import torch, torch.nn as nn; torch.set_flush_denormal(True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from equipe_c import *
 def main():
-    base, S, F = sys.argv[1], sys.argv[2], sys.argv[3:]; t0 = time.time(); X, M, V, d0 = [], [], [], 0
+    base, S, F = sys.argv[1], sys.argv[2], sys.argv[3:]; t0 = time.time(); M, V, G, d0 = [], [], [], 0
     for f in F:
-        try: z = np.load(f); x, m, v = z['X'], z['meta'], z['V']
+        try: z = np.load(f); m, v = z['meta'], z['V']
         except Exception as e: print('illisible', f, e); continue
-        m[:, 6] += d0; v[:, 0] += d0; d0 = int(m[:, 6].max()) + 1; X.append(x); M.append(m); V.append(v)
-    X, M, V = np.concatenate(X), np.concatenate(M), np.concatenate(V); n = len(X); SU = num('SUIVANT', 0) > 0; print(f"{len(np.unique(M[:, 6]))} parties, {int((V[:, 2] == 1).sum())} buts, {int((V[:, 2] == 2).sum())} pertes", flush=True); V = V[V[:, 2] == 1] if SU else V; part = M[:, 6].astype(np.int64); eq = M[:, 4].astype(int) // 4; g15 = num('GAMMA', .99); LOT = int(num('LOT', 8192))
+        m[:, 6] += d0; v[:, 0] += d0; d0 = int(m[:, 6].max()) + 1; M.append(m); V.append(v); G.append(f)
+    pt = min(1., num('LIGNESN', 8e6) / sum(map(len, M))); K = [np.nonzero(rng_(500 + i).random(len(m)) < pt)[0] for i, m in enumerate(M)]; X = np.empty((sum(map(len, K)), FIXE + NK * NC), np.float16); i = 0   # LIGNESN lignes au plus, tirées au hasard : deux lignes voisines se ressemblent, et la mémoire d'une machine de GitHub n'en tient pas douze millions
+    for f, k in zip(G, K): X[i:i + len(k)] = np.load(f)['X'][k]; i += len(k)
+    M = [m[k] for m, k in zip(M, K)]; print(f"{100 * pt:.0f} % des lignes gardées", flush=True)
+    M, V = np.concatenate(M), np.concatenate(V); n = len(X); SU = num('SUIVANT', 0) > 0; print(f"{len(np.unique(M[:, 6]))} parties, {int((V[:, 2] == 1).sum())} buts, {int((V[:, 2] == 2).sum())} pertes", flush=True); V = V[V[:, 2] == 1] if SU else V; part = M[:, 6].astype(np.int64); eq = M[:, 4].astype(int) // 4; g15 = num('GAMMA', .99); LOT = int(num('LOT', 8192))
     # la suite de chaque ligne : le premier événement de sa partie après elle
     ce, cl = V[:, 0].astype(np.int64) * 10000 + V[:, 1].astype(np.int64), part * 10000 + M[:, 5].astype(np.int64); o = np.argsort(ce, kind='stable'); r = np.searchsorted(ce[o], cl, side='right'); ok = r < len(o); e = o[np.minimum(r, len(o) - 1)]; ok &= V[e, 0].astype(np.int64) == part; dt = V[e, 1] - M[:, 5]; but = ok & (V[e, 2] == 1); y = np.where(but, np.where(V[e, 3] == eq, 1, -1) * g15 ** (dt / 15), 0).astype(np.float32); coupe = ~ok
     te = (part * 2654435761 % 1000) < 100; tr, tt = np.nonzero(~te)[0], np.nonzero(te)[0]; print(f"{n} lignes de {len(np.unique(part))} parties, {int((V[:, 2] == 1).sum())} buts, {int((V[:, 2] == 2).sum())} pertes, {100 * coupe.mean():.0f} % de lignes sans suite · {100 * (M[:, 3] == 2).mean():.0f} % de choix d'un plan, {100 * (M[:, 3] == 1).mean():.0f} % laissés au réseau dans un plan · {time.time() - t0:.0f} s", flush=True)
