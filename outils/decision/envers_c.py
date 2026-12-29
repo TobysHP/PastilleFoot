@@ -2,11 +2,12 @@
   python3 envers_c.py attaque.json defense.json sortie      (même usage que match_c.py : sortie-attaque.json, sortie-defense.json, sortie-etat.pt)
 ENVERS : dossier ou fichiers .npz des photos ; K0 : images avant le but au départ (120) ; KPAS (6) ; CIBLE : réussite visée (0,5) ; MARGE : images de plus pour marquer (150) ; FRONT : au plus près, cette part de K (0,3) ; REEL : part des attaques qui partent d'un vrai moment de match, ballon au pied dans le camp adverse, 12 secondes (0) ; ATTAQUES par tour (3000) ; COUT : ce que coûte une perte, fois son danger (0) ;
 NOTE : réseau qui note une situation comme si le professeur jouait la suite (prof_apprend.py) : l'attaque apprend alors à amener le jeu là où il marquerait, sans attendre son propre but ; LAMBDAN (0,9) ; PERTEN (1) : poids d'un ballon perdu, moins de 1 pour une attaque qui ose ; REELX : au plus près de son but, x du ballon des vrais moments de match (100), REELT : leurs images (720) ;
+TIREQ : part des attaques où la défense tire ses choix au hasard selon ses préférences (0,5) ; 0 : elle joue toujours son choix préféré, comme en match ; D1, D2 : taille du réseau (64, 256), voir agrandit.py ;
 ANCRE : poids de l'écart au réseau de départ, mesuré sur des parties ordinaires (1), pour ne pas oublier le reste ; ANCRAGE : parties ordinaires par tour (40) ; ANCREX : ce poids quand le ballon est au-delà de x = 100 (0,3) ; BETA, TENU, LR, ENT, KL, EPOQUES, LOT, GAMMA, LAMBDA, DEFS, MINUTES, SUIVI, GRAINE, ETAT : comme match_c.py."""
 import os, sys, time, json, glob, ctypes as ct, numpy as np
 for k, v in dict(LIBRE=1, DEUX=1, MARGES=1, FRAPPER=1, LANCER=1).items(): os.environ[k] = str(v)
 import torch, torch.nn as nn
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from equipe_c import *; from jeu_c import Jeu
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import equipe_c; from equipe_c import *; from jeu_c import Jeu
 def photos(z):
     F = [f for p in z.split(',') for f in (sorted(glob.glob(p + '/**/*.npz', recursive=True)) if os.path.isdir(p) else [p])]; P, M, d = [], [], 0
     for f in F:
@@ -18,7 +19,8 @@ def main():
     fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0, VT = Reseau(), Reseau(), Valeur(MARGES); charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
     with torch.no_grad():
         for c in (A.port, A.sans, A.p2, A.l3): c.weight *= num('BETA', 1); c.bias *= num('BETA', 1)
-    NO_ = E.get('NOTE'); PH, lan, RX, RT = Valeur(MARGES), num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_)); SUI = NO_ and os.path.exists(NO_[:-3] + '.json'); J.L.match_perte.argtypes = [ct.c_double]; J.L.match_perte(num('PERTEN', 1)); SUI and J.noteur(json.load(open(NO_[:-3] + ".json")))   # une note « prochain but » (prof_apprend.py, SUIVANT=1) : le ballon perdu coûte ce que la situation vaut pour les autres
+    TQ = num('TIREQ', .5); NO_ = E.get('NOTE'); d_ = equipe_c.D1, equipe_c.D2; equipe_c.D1, equipe_c.D2 = 64, 256; PH = Valeur(MARGES); equipe_c.D1, equipe_c.D2 = d_   # la note garde sa taille, même quand l'attaque est plus grande
+    lan, RX, RT = num('LAMBDAN', .9), num('REELX', 100), int(num('REELT', 720)); NO_ and PH.load_state_dict(torch.load(NO_)); SUI = NO_ and os.path.exists(NO_[:-3] + '.json'); J.L.match_perte.argtypes = [ct.c_double]; J.L.match_perte(num('PERTEN', 1)); SUI and J.noteur(json.load(open(NO_[:-3] + ".json")))   # une note « prochain but » (prof_apprend.py, SUIVANT=1) : le ballon perdu coûte ce que la situation vaut pour les autres
     if E.get('ETAT') and os.path.exists(E['ETAT']):
         z = torch.load(E['ETAT']); K = 1000 * z['atv'].get('envers', K / 1000)
         if bool(NO_) == ('note' in z['atv']): VT.load_state_dict(z['vt'])   # avec une note, VT dit ce que l'équipe perd d'habitude par rapport à elle : il repart de zéro la première fois
@@ -40,9 +42,9 @@ def main():
     while time.time() < FIN:
         J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []
         if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RB, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
-        if RE: x = D[int(rng.integers(len(D)))]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < .5)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0])
+        if RE: x = D[int(rng.integers(len(D)))]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0])
         for _ in range(3):
-            x = D[0] if rng.random() < .4 else D[int(rng.integers(len(D)))]; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < .5)), **cout), prends(tr, K, N // 3), g, N // 3, garde=True, ordre=True, xs=1e9, duree=int(K) + MG, cout=num('COUT', 0)); g += N; LT += X; r_.append(o[1] / o[0])
+            x = D[0] if rng.random() < .4 else D[int(rng.integers(len(D)))]; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), prends(tr, K, N // 3), g, N // 3, garde=True, ordre=True, xs=1e9, duree=int(K) + MG, cout=num('COUT', 0)); g += N; LT += X; r_.append(o[1] / o[0])
         ps.append(np.mean(r_)); q = np.mean(ps[-3:]); c = num('CIBLE', .5); K = float(np.clip(K + num('KPAS', 6) * (1 if q > c + .03 else -1 if q < c - .03 else 0), 24, 480)); LM = []
         if LA and NA: x = D[int(rng.integers(len(D)))]; h = int(rng.random() < .5); _, LM = J.match((a, D0), (dep, x), J.reglages_match(3, 1800, entier=False, tire=(h, 0), garde=(1, 0), **cout), g, NA, garde=True); g += NA
         J.libere(a); J.L.jeu_tenu(0); T = torch.from_numpy(np.concatenate(LT)); del LT; t2 = time.time(); ch[0] += t2 - t1; tour += 1; d, k_ = lit(T); n = len(k_); lots = [slice(i, i + 32768) for i in range(0, n, 32768)]
