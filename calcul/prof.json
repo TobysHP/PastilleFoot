@@ -1,23 +1,23 @@
 {
- "nom": "prof-4",
- "minutes": 60,
- "attaque": "calcul/resultats/boussole-4/suite-attaque.json",
- "defense": "calcul/resultats/defense-4/suite-defense.json",
- "defs": "calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-3/tenace-defense.json,outils/decision/poids/match-10-defense.json",
- "graine": 4,
+ "nom": "prof-5",
+ "minutes": 20,
+ "attaque": "calcul/resultats/ligue-1/attaque-attaque.json",
+ "defense": "calcul/resultats/ligue-1/defense-defense.json",
+ "defs": "calcul/resultats/ligue-1/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,outils/decision/poids/match-10-defense.json",
+ "graine": 5,
  "variantes": "aucune",
  "matchs": 800,
  "reglages": {
   "DUREE": 3600,
   "HASARD": 0.8,
+  "BUDGET": "1,1,1,1,1,1,9,1",
+  "DEFEND": 0,
+  "GARDE": 0.045,
+  "ATTS": "calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/ligue-1/osee-attaque.json,calcul/resultats/boussole-4/suite-attaque.json",
   "PASSESN": 6,
   "LRN": 0.0007,
   "SUIVANT": 1,
-  "NOTEUR": "calcul/resultats/prof-3/prof-note.json",
-  "NOTEH": 72,
-  "DEFEND": 1,
   "LIGNESN": 8000000
  },
- "adversaires": [],
- "recolte": "52397052954"
+ "adversaires": []
 }
