@@ -1,4 +1,4 @@
-# Vingt machines pour les mêmes équipes : des manches, chacune finissant par la moyenne des poids (manche.yml). Déclenchement : à chaque modification de calcul/manches.json (seize manches au plus ; familles : au plus vingt machines en tout).
+# Vingt machines pour les mêmes équipes : des manches, chacune finissant par la moyenne des poids (manche.yml). Déclenchement : à chaque modification de calcul/manches.json (vingt-huit manches au plus ; familles : au plus vingt machines en tout).
 name: manches
 on:
   workflow_dispatch:
@@ -71,3 +71,51 @@ jobs:
     needs: m15
     uses: ./.github/workflows/manche.yml
     with: { numero: 16, avant: 15 }
+  m17:
+    needs: m16
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 17, avant: 16 }
+  m18:
+    needs: m17
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 18, avant: 17 }
+  m19:
+    needs: m18
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 19, avant: 18 }
+  m20:
+    needs: m19
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 20, avant: 19 }
+  m21:
+    needs: m20
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 21, avant: 20 }
+  m22:
+    needs: m21
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 22, avant: 21 }
+  m23:
+    needs: m22
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 23, avant: 22 }
+  m24:
+    needs: m23
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 24, avant: 23 }
+  m25:
+    needs: m24
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 25, avant: 24 }
+  m26:
+    needs: m25
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 26, avant: 25 }
+  m27:
+    needs: m26
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 27, avant: 26 }
+  m28:
+    needs: m27
+    uses: ./.github/workflows/manche.yml
+    with: { numero: 28, avant: 27 }
