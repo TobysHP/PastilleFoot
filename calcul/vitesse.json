@@ -1,0 +1,1 @@
+{ "machines": ["ubuntu-latest", "ubuntu-24.04-arm", "macos-14", "macos-15"], "minutes": 6, "famille": "0-0" }

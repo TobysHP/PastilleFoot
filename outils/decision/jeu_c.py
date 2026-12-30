@@ -1,5 +1,5 @@
 """Le jeu en équipe en C (outils/decision/jeu.c), vu de Python : compilation, réseaux de gestes, poids de l'équipe, parties sur plusieurs cœurs. Réservé à l'entraînement ; le labo (JavaScript) reste la référence."""
-import ctypes as ct, json, os, subprocess, tempfile, numpy as np
+import ctypes as ct, json, os, platform, subprocess, tempfile, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); CLES = ['t1', 't2', 'o1', 'o2', 'h1', 'h2', 'port', 'sans', 'p1', 'p2']; SANS = ['b_t1', 'b_t2', 'b_o1', 'b_o2', 'b_h1', 'b_h2']; LANCE = ['l1', 'l2', 'l3']; DEFS = {'fonce': 0, 'recule': 1, 'ligne': 2, 'melange': 3, 'varie': 4, 'reseau': 5}
 class Reglages(ct.Structure): _fields_ = [('nf', ct.c_int), ('na', ct.c_int * 16), ('nd', ct.c_int * 16), ('defe', ct.c_int), ('libre', ct.c_int), ('muet', ct.c_int), ('tirage', ct.c_int), ('dedit', ct.c_double), ('choc', ct.c_double), ('acc', ct.c_double), ('kick', ct.c_double), ('D', ct.c_void_p), ('garde', ct.c_int), ('muetq', ct.c_int), ('gagne', ct.c_double), ('tirageq', ct.c_int), ('vite', ct.c_double), ('rate', ct.c_double), ('avance', ct.c_int), ('pas', ct.c_int), ('pasq', ct.c_int), ('laisse', ct.c_double), ('offre', ct.c_double)]
@@ -17,7 +17,7 @@ NOMSG = ['conduite', 'passe', 'pression', 'finition', 'lancer']
 def sigmas25(sig): x = np.full(25, 1e-9); y = np.asarray(sig, np.float64).ravel(); x[:len(y)] = y; return x
 class Jeu:
     def __init__(s, exact=False, niveau=100, coeurs=None):
-        d = tempfile.mkdtemp(prefix='jeu-'); so = d + '/jeu.so'; opt = ['-O2', '-DEXACT', '-ffp-contract=off'] if exact else ['-O3', '-march=native']; subprocess.check_call(['gcc', *opt, '-shared', '-fPIC', '-o', so, ICI + '/jeu.c', '-lm'])
+        d = tempfile.mkdtemp(prefix='jeu-'); so = d + '/jeu.so'; opt = ['-O2', '-DEXACT', '-ffp-contract=off'] if exact else ['-O3', '-mcpu=native' if platform.machine() in ('arm64', 'aarch64') else '-march=native']; subprocess.check_call(['gcc', *opt, '-shared', '-fPIC', '-o', so, ICI + '/jeu.c', '-lm'])
         L = s.L = ct.CDLL(so); P = ct.POINTER(ct.c_double); L.jeu_geste.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_int), P]; L.equipe_de.argtypes = [P] + [ct.c_int] * 8; L.equipe_de.restype = ct.c_void_p; L.defense_de.argtypes = [P, ct.c_int, ct.c_int, ct.c_int]; L.defense_de.restype = ct.c_void_p; L.equipe_libere.argtypes = [ct.c_void_p]
         L.jeu_joue.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, ct.c_int, ct.c_void_p, ct.c_int64, ct.POINTER(Bilan)]; L.jeu_joue.restype = ct.c_int64; L.jeu_trace.argtypes = [ct.c_void_p, ct.POINTER(Reglages), ct.c_int64, P, ct.c_int]
         G = json.loads(subprocess.check_output(['node', ICI + '/gestes-c.js', str(niveau)])); s.acc, s.kick = G['acc'], G['kick']; assert abs(G['attaquant'][0] - 0.11) < 1e-12 and G['attaquant'][1] == 6

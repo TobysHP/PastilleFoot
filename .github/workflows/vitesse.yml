@@ -1,0 +1,31 @@
+# Essai de vitesse : la même commande sur plusieurs sortes de machines (calcul/vitesse.json : machines, minutes, famille de manches.json). On lit le résultat dans le journal du calcul.
+name: vitesse
+on:
+  push:
+    paths: [calcul/vitesse.json]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/calcul/vitesse.json" }
+      - id: p
+        run: node -e "console.log('m='+JSON.stringify(require('./calcul/vitesse.json').machines))" >> $GITHUB_OUTPUT
+  essai:
+    needs: plan
+    runs-on: ${{ matrix.m }}
+    timeout-minutes: 40
+    env: { GH_TOKEN: '${{ github.token }}' }
+    strategy: { fail-fast: false, matrix: { m: '${{ fromJSON(needs.plan.outputs.m) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: if [ "$RUNNER_OS" = Linux ]; then pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple; else pip install -q numpy torch; fi
+      - run: |
+          (lscpu | grep 'Model name') || sysctl -n machdep.cpu.brand_string hw.ncpu; python3 -c "import torch,os;print(torch.__version__,os.cpu_count(),torch.get_num_threads());print(torch.__config__.show())" | head -20
+          eval "$(node outils/decision/manche.js machine 1 $(node -p "require('./calcul/vitesse.json').famille"))"; export MINUTES=$(node -p "require('./calcul/vitesse.json').minutes") SUIVI=100 DEPART=0
+          if [ -n "$ENVERS_RUN" ]; then for e in $(echo $ENVERS_RUN | tr ',' ' '); do gh run download $e -p 'essais-*' -D photos/$e; done; export ENVERS=photos; fi
+          mkdir -p rendu; time python3 outils/decision/$SCRIPT $ATT $DFS rendu/x

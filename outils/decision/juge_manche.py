@@ -1,0 +1,19 @@
+"""Juge la moyenne d'une manche (manche.yml), avec le jeu en C, pendant que la manche suivante s'entraîne : des matchs de deux minutes contre l'équipe de départ (l'équipe entière, puis son attaque seule et sa défense seule), contre elle-même et contre les anciennes versions du labo.
+  python3 juge_manche.py numéro dossier      dossier : famille-attaque.json, famille-defense.json et famille-suivi.txt (dernière ligne de deux machines) ; réglages dans calcul/manches.json ; écrit le tableau sur la sortie
+NM (600) : matchs contre le départ ; PANNEAU (4,10,12,13,14) : les anciennes versions, NP (200) matchs chacune"""
+import sys, os, json, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from jeu_c import Jeu, lit
+c = json.load(open('calcul/manches.json')); N, DOS = int(sys.argv[1]), sys.argv[2]; NM, NP = int(os.environ.get('NM', 600)), int(os.environ.get('NP', 200)); J = Jeu(); J.pas = 8; ICI = os.path.dirname(os.path.abspath(__file__)) + '/poids/match-'; eq = lambda a, d: (J.equipe(lit(a)), J.defense(lit(d))); v_ = lambda k: eq(f'{ICI}{k}-attaque.json', f'{ICI}{k}-defense.json')
+RM = J.reglages_match(3, 7200, avance=True); RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); f6 = v_(6); d5 = J.defense(lit(ICI + '5-defense.json')); A0, D0 = eq(c['attaque'], c['defense'])
+EX = [(J.banque(f6, f6, RB, 9790000, 1600, **a), k) for a, k in ((dict(xa=-1e9, xd=-300., dmax=350.), dict(xs=50., duree=600)), (dict(xa=100., xd=1e9, dmax=1e9), dict(xs=1e9, duree=720)))]
+def duel(x, y, g, n): b, _ = J.match(x, y, RM, g, n); v, u = b['victoires'], b['nuls']; return 100 * (v[0] + u / 2) / n, f"{v[0]}-{u}-{v[1]} ({100 * (v[0] + u / 2) / n:.1f} %), {b['buts'][0] / n:.2f} à {b['buts'][1] / n:.2f}"
+def seule(x): b, _ = J.match(x, x, RM, 9760000, 400); m = b['images'] / 3600; return f"{sum(b['buts']) / 400:.2f} buts par match, {sum(b['passes']) / m:.1f} passes et {sum(b['pertes']) / m:.1f} pertes par minute, mêlée {100 * b['melee'] / b['images']:.1f} %, {sum(b['lances']) / m:.0f} lancers"
+def ex(a): return ' et '.join(f"{100 * o[1] / o[0]:.1f}" for b, k in EX for o in [J.sortie((a, d5), (a, d5), RB, b, 9791000, 1000, ordre=True, **k)[0]]) + ' %'
+VS = {k: v_(k) for k in os.environ.get('PANNEAU', '4,10,12,13,14').split(',') if k}
+def vieux(x): t = [(k, *duel(x, o, 9780000, NP)) for k, o in VS.items()]; return f"{np.mean([z[1] for z in t]):.1f} % : " + ' ; '.join(f"match-{k} {p:.0f} % ({s.split('), ')[1]})" for k, p, s in t)
+print(f"# {c['nom']} · manche {N}\n\n| Équipe | contre le départ | son attaque seule (défense du départ) | sa défense seule (attaque du départ) | contre elle-même | sortir du pressing, marquer | contre les anciennes versions |\n|---|---|---|---|---|---|---|", flush=True); F = {}
+if N == 1: print(f"| départ | | | | {seule((A0, D0))} | {ex(A0)} | {vieux((A0, D0))} |", flush=True)
+for f in c['familles']: n = f['nom']; a, d = F[n] = eq(f'{DOS}/{n}-attaque.json', f'{DOS}/{n}-defense.json'); print(f"| {n} | {duel((a, d), (A0, D0), 9750000, NM)[1]} | {duel((a, D0), (A0, D0), 9751000, NM)[1]} | {duel((A0, d), (A0, D0), 9752000, NM)[1]} | {seule((a, d))} | {ex(a)} | {vieux((a, d))} |", flush=True)
+G = c['familles']; P = [(x['nom'], y['nom']) for i, x in enumerate(G) for y in G[i + 1:] if x.get('SCRIPT') == y.get('SCRIPT')]; print()
+for x, y in P: print(f"- {x} contre {y} : {duel(F[x], F[y], 9770000, NM)[1]}", flush=True)
+print('\n```'); [print(f"{f['nom']} :\n" + open(f"{DOS}/{f['nom']}-suivi.txt").read().strip()) for f in G if os.path.exists(f"{DOS}/{f['nom']}-suivi.txt")]; print('```')

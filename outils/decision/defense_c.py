@@ -23,7 +23,7 @@ def main():
         b, _ = J.match((a0, d), (a0, dep), J.reglages_match(3, 7200, avance=True), 9700000, 400); v = b['victoires']; c, _ = J.match((a0, d), (a0, d), J.reglages_match(3, 7200, avance=True), 9760000, 200); mi = c['images'] / 3600; J.libere(d)
         return f"mille moments, attaque de {' ; '.join(t)} | contre départ {v[0]}-{b['nuls']}-{v[1]} ({(v[0] + b['nuls'] / 2) / 4:.1f} %), {b['buts'][0] / 400:.2f} à {b['buts'][1] / 400:.2f} | contre elle-même, par minute : {sum(c['buts']) / mi:.2f} but, {sum(c['passes']) / mi:.1f} passes, {sum(c['pertes']) / mi:.1f} pertes, mêlée {100 * c['melee'] / c['images']:.0f} %"
     def garde(): open(S + '-attaque.json', 'w').write(open(fa).read()); ecrit(couchesq(D), S + '-defense.json'); torch.save({'va': VD.state_dict(), 'vd': VD.state_dict(), 'vt': VD.state_dict(), 'atv': {'defense': 1.}}, S + '-etat.pt')
-    t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; no = []; print('départ ·', mesure(), flush=True)
+    t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; no = []; num('DEPART', 1) and print('départ ·', mesure(), flush=True)
     while time.time() < FIN:
         t1 = time.time(); d = enD(); L = []
         if time.time() - tb > 480: tb = time.time(); BQ = J.banque((AT[int(rng.integers(len(AT)))], d), (AT[int(rng.integers(len(AT)))], d), RB, g, 2400, xa=-1e9, xd=1e9, dmax=1e9); g += 2400

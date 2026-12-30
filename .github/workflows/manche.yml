@@ -1,4 +1,4 @@
-# Une manche : plusieurs machines entraînent les mêmes équipes à partir des mêmes poids, puis la moyenne de leurs poids est jugée et sert de départ à la manche suivante. Appelé par manches.yml ; réglages dans calcul/manches.json. « @famille » : les poids de cette famille à la manche précédente (DEFS, ATTS, ATT, DFS). ETAT0 : ce que la note et l'exercice avaient appris, repris à la première manche.
+# Une manche : plusieurs machines entraînent les mêmes équipes à partir des mêmes poids, puis la moyenne de leurs poids sert de départ à la manche suivante. Pendant qu'une manche s'entraîne, une vingtième machine juge la précédente. Appelé par manches.yml ; réglages dans calcul/manches.json, lus par outils/decision/manche.js.
 name: manche
 on:
   workflow_call:
@@ -11,14 +11,12 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs:
-      machines: ${{ steps.p.outputs.machines }}
-      faire: ${{ steps.p.outputs.faire }}
+    outputs: { machines: '${{ steps.p.outputs.machines }}', faire: '${{ steps.p.outputs.faire }}', derniere: '${{ steps.p.outputs.derniere }}', chemins: '${{ steps.p.outputs.chemins }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/calcul/manches.json\n/outils/decision/manche.js" }
       - id: p
-        run: |
-          node -e "const c=require('./calcul/manches.json'),L=[];c.familles.forEach((f,i)=>{for(let k=0;k<f.machines;k++)L.push(i+'-'+k)});const fs=require('fs');fs.appendFileSync(process.env.GITHUB_OUTPUT,'machines='+JSON.stringify(L.slice(0,20))+'\nfaire='+(${{ inputs.numero }}<=c.manches?'oui':'non')+'\n')"
+        run: node outils/decision/manche.js plan ${{ inputs.numero }} >> $GITHUB_OUTPUT
   joue:
     needs: plan
     if: needs.plan.outputs.faire == 'oui'
@@ -31,17 +29,16 @@ jobs:
         v: ${{ fromJSON(needs.plan.outputs.machines) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.chemins }}' }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v4
         if: inputs.numero > 1
         with: { name: 'moyenne-${{ inputs.avant }}', path: avant }
       - run: |
-          eval "$(node -e "const c=require('./calcul/manches.json'),[i,k]='${{ matrix.v }}'.split('-').map(Number),f=c.familles[i],v={...c.commun,...f},n=${{ inputs.numero }},F=Object.fromEntries(c.familles.map(g=>[g.nom,g]));const G=(f,k,t,d)=>{const s=f[k]&&f[k][0]==='@'?f[k].slice(1):'';return n>1?'avant/'+(s||f.nom)+t:s?(F[s][k]||d):f[k]||d};for(const [q,t,u] of [['DEFS','-defense.json','DFS'],['ATTS','-attaque.json','ATT']])if(v[q])v[q]=v[q].split(',').map(x=>x[0]!=='@'?x:n>1?'avant/'+x.slice(1)+t:F[x.slice(1)][u]||(u==='DFS'?c.defense:c.attaque)).join(',');for(const q in v)if(!['nom','machines','ATT','DFS'].includes(q))console.log('export '+q+'='+v[q]);console.log('export MINUTES='+c.minutes+' SUIVI='+(c.suivi||15)+' FAM='+f.nom+' GRAINE='+(1000*n+100*i+k+(c.graine||0)*10000)+' ATT='+G(f,'ATT','-attaque.json',c.attaque)+' DFS='+G(f,'DFS','-defense.json',c.defense)+' ETAT='+(n>1?'avant/'+f.nom+'-etat.pt':f.ETAT0||'')+' CHAUFFE='+(n>1?1:5)+(n>1?' BETA=1':''))")"
-          if [ -n "$NOTE_SI" ] && git fetch -q --depth 1 origin main && git cat-file -e FETCH_HEAD:$NOTE_SI 2>/dev/null; then git checkout -q FETCH_HEAD -- $NOTE_SI ${NOTE_SI%.pt}.json; export NOTE=$NOTE_SI; fi; echo "note : $NOTE · DEFS $DEFS · ATTS $ATTS"
+          eval "$(node outils/decision/manche.js machine ${{ inputs.numero }} ${{ matrix.v }})"
+          if [ -n "$NOTE_SI" ] && git fetch -q --depth 1 origin main && git cat-file -e FETCH_HEAD:$NOTE_SI 2>/dev/null; then git show FETCH_HEAD:$NOTE_SI > /tmp/note.pt; git show FETCH_HEAD:${NOTE_SI%.pt}.json > /tmp/note.json; export NOTE=/tmp/note.pt; fi; echo "note : $NOTE · DEFS $DEFS · ATTS $ATTS"
           if [ -n "$ENVERS_RUN" ]; then for e in $(echo $ENVERS_RUN | tr ',' ' '); do gh run download $e -p 'essais-*' -D photos/$e; done; export ENVERS=photos; du -sh photos; fi
-          mkdir -p rendu; timeout -k 30 $((MINUTES + 12))m python3 outils/decision/${SCRIPT:-match_c.py} $ATT $DFS rendu/$FAM | tee rendu/$FAM.txt || true
+          mkdir -p rendu; lscpu | grep 'Model name'; timeout -k 30 $((MINUTES + 12))m python3 outils/decision/${SCRIPT:-match_c.py} $ATT $DFS rendu/$FAM | tee rendu/$FAM.txt || true
       - uses: actions/upload-artifact@v4
         with: { name: 'm${{ inputs.numero }}-${{ matrix.v }}', path: rendu, retention-days: 5 }
   moyenne:
@@ -50,16 +47,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/calcul/manches.json\n/outils/decision/*" }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v4
         with: { pattern: 'm${{ inputs.numero }}-*', path: recu }
       - run: |
-          mkdir -p sortie; N=${{ inputs.numero }}; eval "$(node -e "const c=require('./calcul/manches.json');console.log('PAS0='+(c.commun.PAS||15)+' NOM='+c.nom+' DERNIERE='+c.manches+' ATT0='+c.attaque+' DFS0='+c.defense+' FAMS=\"'+c.familles.map(f=>f.nom).join(' ')+'\"');console.log('export DEFS='+c.juges);for(const f of c.familles)console.log('PAS_'+f.nom.replace(/-/g,'_')+'='+(f.PAS||c.commun.PAS||15))")"
-          L=""; for f in $FAMS; do python3 outils/decision/moyenne.py sortie/$f $(ls recu/*/$f-attaque.json | sed 's/-attaque.json//'); p=PAS_${f//-/_}; L="$L $f=sortie/$f-attaque.json:sortie/$f-defense.json:${!p}"; done
-          D=calcul/resultats/$NOM; mkdir -p $D; { echo "# $NOM · manche $N"; echo; python3 outils/decision/juge.py 300 200 départ=$ATT0:$DFS0:$PAS0 $L; echo; echo '```'; for f in $FAMS; do for t in $(ls recu/*/$f.txt | head -2); do echo "$f :"; tail -1 $t; done; done; echo '```'; } > $D/manche-$N.md; cat $D/manche-$N.md
-          if [ $N = $DERNIERE ]; then cp sortie/*.json $D/; fi
-          git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add calcul; git commit -qm "$NOM manche $N"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
+          mkdir -p sortie; eval "$(node outils/decision/manche.js juge)"
+          for f in $FAMS; do python3 outils/decision/moyenne.py sortie/$f $(ls recu/*/$f-attaque.json | sed 's/-attaque.json//'); for t in $(ls recu/*/$f.txt | head -2); do tail -1 $t; done > sortie/$f-suivi.txt; done; ls -la sortie
+          if [ ${{ inputs.numero }} = $DERNIERE ]; then D=calcul/resultats/$NOM; mkdir -p $D; cp sortie/*.json sortie/*.pt $D/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add --sparse $D; git commit -qm "$NOM : les poids de la dernière manche"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done; fi
       - uses: actions/upload-artifact@v4
         with: { name: 'moyenne-${{ inputs.numero }}', path: sortie, retention-days: 10 }
+  juge:   # la manche d'avant, pendant que celle-ci s'entraîne
+    needs: plan
+    if: needs.plan.outputs.faire == 'oui' && inputs.numero > 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.chemins }}' }
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: { name: 'moyenne-${{ inputs.avant }}', path: avant }
+      - run: bash outils/decision/juge-manche.sh ${{ inputs.avant }} avant
+  juge-fin:
+    needs: [plan, moyenne]
+    if: needs.plan.outputs.faire == 'oui' && needs.plan.outputs.derniere == 'oui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.chemins }}' }
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: { name: 'moyenne-${{ inputs.numero }}', path: sortie }
+      - run: bash outils/decision/juge-manche.sh ${{ inputs.numero }} sortie

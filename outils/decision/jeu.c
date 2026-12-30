@@ -14,6 +14,8 @@ typedef double R;
 #else
 #ifdef __wasm__   /* compilé pour un navigateur (outils/decision/wasm.sh) : quatre nombres à la fois */
 #include <wasm_simd128.h>
+#elif defined __aarch64__   /* processeurs ARM (les Mac et une partie des machines de GitHub) : quatre nombres à la fois */
+#include <arm_neon.h>
 #else
 #include <immintrin.h>
 #endif
@@ -73,6 +75,15 @@ static inline V4 vtanh(V4 s) { return wasm_f32x4_sub(V(1.f), wasm_f32x4_div(V(2.
 static void av(const Couche *c, const R *x, R *y, int act) { const int K = c->K; for (int i = 0; i < c->n; i += 4) { const float *w = c->w + (size_t)i * K; V4 a0 = V(0.f), a1 = a0, a2 = a0, a3 = a0; for (int j = 0; j < K; j += 4) { const V4 v = wasm_v128_load(x + j); a0 = fma4(wasm_v128_load(w + j), v, a0); a1 = fma4(wasm_v128_load(w + K + j), v, a1); a2 = fma4(wasm_v128_load(w + 2 * K + j), v, a2); a3 = fma4(wasm_v128_load(w + 3 * K + j), v, a3); }
     const V4 t0 = wasm_i32x4_shuffle(a0, a1, 0, 4, 1, 5), t1 = wasm_i32x4_shuffle(a0, a1, 2, 6, 3, 7), t2 = wasm_i32x4_shuffle(a2, a3, 0, 4, 1, 5), t3 = wasm_i32x4_shuffle(a2, a3, 2, 6, 3, 7); V4 s = wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_add(wasm_i32x4_shuffle(t0, t2, 0, 1, 4, 5), wasm_i32x4_shuffle(t0, t2, 2, 3, 6, 7)), wasm_f32x4_add(wasm_i32x4_shuffle(t1, t3, 0, 1, 4, 5), wasm_i32x4_shuffle(t1, t3, 2, 3, 6, 7))), wasm_v128_load(c->b + i));
     if (act == TANH) s = vtanh(s); else if (act == SIG) s = wasm_f32x4_div(V(1.f), wasm_f32x4_add(V(1.f), vexp(wasm_f32x4_neg(s)))); wasm_v128_store(y + i, s); } }
+#elif defined __aarch64__
+typedef float32x4_t V4;
+#define V(x) vdupq_n_f32(x)
+static inline V4 vexp(V4 x) { x = vminq_f32(vmaxq_f32(x, V(-87.f)), V(87.f)); const V4 n = vrndnq_f32(vmulq_f32(x, V(1.44269504088896341f))); V4 r = vfmsq_f32(x, n, V(0.693359375f)); r = vfmsq_f32(r, n, V(-2.12194440e-4f)); V4 p = V(1.9875691500E-4f); p = vfmaq_f32(V(1.3981999507E-3f), p, r); p = vfmaq_f32(V(8.3334519073E-3f), p, r); p = vfmaq_f32(V(4.1665795894E-2f), p, r); p = vfmaq_f32(V(1.6666665459E-1f), p, r); p = vfmaq_f32(V(5.0000001201E-1f), p, r); p = vfmaq_f32(vaddq_f32(r, V(1.f)), vmulq_f32(p, r), r); return vmulq_f32(p, vreinterpretq_f32_s32(vshlq_n_s32(vaddq_s32(vcvtq_s32_f32(n), vdupq_n_s32(127)), 23))); }
+static inline V4 vtanh(V4 s) { return vsubq_f32(V(1.f), vdivq_f32(V(2.f), vaddq_f32(vexp(vaddq_f32(s, s)), V(1.f)))); }
+/* quatre lignes à la fois, huit nombres par ligne */
+static void av(const Couche *c, const R *x, R *y, int act) { const int K = c->K; for (int i = 0; i < c->n; i += 4) { const float *w0 = c->w + (size_t)i * K, *w1 = w0 + K, *w2 = w1 + K, *w3 = w2 + K; V4 a0 = V(0.f), a1 = a0, a2 = a0, a3 = a0, b0 = a0, b1 = a0, b2 = a0, b3 = a0;
+    for (int j = 0; j < K; j += 8) { const V4 u = vld1q_f32(x + j), v = vld1q_f32(x + j + 4); a0 = vfmaq_f32(a0, vld1q_f32(w0 + j), u); b0 = vfmaq_f32(b0, vld1q_f32(w0 + j + 4), v); a1 = vfmaq_f32(a1, vld1q_f32(w1 + j), u); b1 = vfmaq_f32(b1, vld1q_f32(w1 + j + 4), v); a2 = vfmaq_f32(a2, vld1q_f32(w2 + j), u); b2 = vfmaq_f32(b2, vld1q_f32(w2 + j + 4), v); a3 = vfmaq_f32(a3, vld1q_f32(w3 + j), u); b3 = vfmaq_f32(b3, vld1q_f32(w3 + j + 4), v); }
+    V4 s = vaddq_f32(vpaddq_f32(vpaddq_f32(vaddq_f32(a0, b0), vaddq_f32(a1, b1)), vpaddq_f32(vaddq_f32(a2, b2), vaddq_f32(a3, b3))), vld1q_f32(c->b + i)); if (act == TANH) s = vtanh(s); else if (act == SIG) s = vdivq_f32(V(1.f), vaddq_f32(V(1.f), vexp(vnegq_f32(s)))); vst1q_f32(y + i, s); } }
 #else
 static inline __m256 vexp(__m256 x) { x = _mm256_min_ps(_mm256_max_ps(x, _mm256_set1_ps(-87.f)), _mm256_set1_ps(87.f)); __m256 n = _mm256_round_ps(_mm256_mul_ps(x, _mm256_set1_ps(1.44269504088896341f)), _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC), r = _mm256_fnmadd_ps(n, _mm256_set1_ps(0.693359375f), x); r = _mm256_fnmadd_ps(n, _mm256_set1_ps(-2.12194440e-4f), r);
   __m256 p = _mm256_set1_ps(1.9875691500E-4f); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(1.3981999507E-3f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(8.3334519073E-3f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(4.1665795894E-2f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(1.6666665459E-1f)); p = _mm256_fmadd_ps(p, r, _mm256_set1_ps(5.0000001201E-1f));
@@ -90,6 +101,8 @@ static void av(const Couche *c, const R *x, R *y, int act) { const int K = c->K;
 static void tanh_somme(const R *l, R *e, int n) { for (int i = 0; i < n; i++) e[i] = tanh(l[i] + e[i]); }
 #elif defined __wasm__
 static void tanh_somme(const R *l, R *e, int n) { for (int i = 0; i < n; i += 4) wasm_v128_store(e + i, vtanh(wasm_f32x4_add(wasm_v128_load(l + i), wasm_v128_load(e + i)))); }
+#elif defined __aarch64__
+static void tanh_somme(const R *l, R *e, int n) { for (int i = 0; i < n; i += 4) vst1q_f32(e + i, vtanh(vaddq_f32(vld1q_f32(l + i), vld1q_f32(e + i)))); }
 #else
 static void tanh_somme(const R *l, R *e, int n) { const __m256 un = _mm256_set1_ps(1.f), deux = _mm256_set1_ps(2.f); for (int i = 0; i < n; i += 8) _mm256_store_ps(e + i, _mm256_sub_ps(un, _mm256_div_ps(deux, _mm256_add_ps(vexp(_mm256_mul_ps(deux, _mm256_add_ps(_mm256_load_ps(l + i), _mm256_load_ps(e + i)))), un)))); }
 #endif
