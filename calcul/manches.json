@@ -1,17 +1,17 @@
 {
- "nom": "ligue-4",
+ "nom": "ligue-5",
  "manches": 16,
  "minutes": 25,
  "suivi": 100,
- "graine": 31,
- "attaque": "calcul/resultats/ligue-3/attaque-attaque.json",
- "defense": "calcul/resultats/ligue-2/defense-defense.json",
+ "graine": 32,
+ "attaque": "calcul/resultats/ligue-4/attaque-attaque.json",
+ "defense": "calcul/resultats/ligue-4/defense-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
   "ENVERS_RUN": "52185938624",
   "PAS": 8,
   "AVANCE": 1,
-  "DEFS": "calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json",
+  "DEFS": "",
   "ATTAQUES": 1500,
   "EPOQUES": 3,
   "LR": 0.0003,
@@ -37,37 +37,73 @@
  "familles": [
   {
    "nom": "attaque",
-   "machines": 6,
+   "machines": [
+    10,
+    10,
+    10,
+    10,
+    19,
+    19,
+    14,
+    19,
+    19,
+    19,
+    19,
+    19,
+    14,
+    19
+   ],
    "ENT": 0.005,
    "DFS": "@defense",
-   "DEFS": "@defense,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
-   "ETAT0": "calcul/resultats/ligue-3/attaque-etat.pt",
+   "DEFS": "@defense,@defense,@defense*,calcul/resultats/ligue-4/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
+   "ETAT0": "calcul/resultats/ligue-4/attaque-etat.pt",
    "CHOISIES": 2048
   },
   {
    "nom": "toutes",
-   "machines": 6,
+   "machines": [
+    9,
+    9,
+    9,
+    9,
+    0
+   ],
    "ENT": 0.005,
    "DFS": "@defense",
-   "DEFS": "@defense,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
-   "ETAT0": "calcul/resultats/ligue-3/attaque-etat.pt",
+   "DEFS": "@defense,@defense,@defense*,calcul/resultats/ligue-4/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
+   "ETAT0": "calcul/resultats/ligue-4/attaque-etat.pt",
    "CHOISIES": 0
   },
   {
    "nom": "defense",
-   "machines": 7,
+   "machines": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    0
+   ],
    "SCRIPT": "defense_c.py",
    "MOMENTS": 6000,
    "ENVERS_RUN": "",
    "TIENTQ": 72,
    "ANCRE": 0,
    "ENT": 0.003,
-   "BASE": "calcul/resultats/ligue-2/defense-defense.json",
+   "BASE": "calcul/resultats/ligue-4/defense-defense.json",
    "ATT": "@attaque",
-   "ATTS": "@attaque,@toutes,@toutes,calcul/resultats/ligue-3/attaque-attaque.json,calcul/resultats/ligue-2/attaque-attaque.json,calcul/resultats/boussole-6/suit-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,outils/decision/poids/match-9-attaque.json,outils/decision/poids/match-4-attaque.json",
-   "ETAT0": "calcul/resultats/ligue-2/defense-etat.pt",
+   "ATTS": "@attaque,@attaque,@attaque,calcul/resultats/ligue-3/attaque-attaque.json,calcul/resultats/ligue-2/attaque-attaque.json,calcul/resultats/boussole-6/suit-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,outils/decision/poids/match-9-attaque.json,outils/decision/poids/match-4-attaque.json",
+   "ETAT0": "calcul/resultats/ligue-4/defense-etat.pt",
    "CHOISIES": 2048
   }
  ],
- "panneau": "4,10,12,13,14"
+ "panneau": "4,10,12,13,14,15"
 }

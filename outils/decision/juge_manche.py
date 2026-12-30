@@ -13,7 +13,8 @@ VS = {k: v_(k) for k in os.environ.get('PANNEAU', '4,10,12,13,14').split(',') if
 def vieux(x): t = [(k, *duel(x, o, 9780000, NP)) for k, o in VS.items()]; return f"{np.mean([z[1] for z in t]):.1f} % : " + ' ; '.join(f"match-{k} {p:.0f} % ({s.split('), ')[1]})" for k, p, s in t)
 print(f"# {c['nom']} · manche {N}\n\n| Équipe | contre le départ | son attaque seule (défense du départ) | sa défense seule (attaque du départ) | contre elle-même | sortir du pressing, marquer | contre les anciennes versions |\n|---|---|---|---|---|---|---|", flush=True); F = {}
 if N == 1: print(f"| départ | | | | {seule((A0, D0))} | {ex(A0)} | {vieux((A0, D0))} |", flush=True)
-for f in c['familles']: n = f['nom']; a, d = F[n] = eq(f'{DOS}/{n}-attaque.json', f'{DOS}/{n}-defense.json'); print(f"| {n} | {duel((a, d), (A0, D0), 9750000, NM)[1]} | {duel((a, D0), (A0, D0), 9751000, NM)[1]} | {duel((A0, d), (A0, D0), 9752000, NM)[1]} | {seule((a, d))} | {ex(a)} | {vieux((a, d))} |", flush=True)
-G = c['familles']; P = [(x['nom'], y['nom']) for i, x in enumerate(G) for y in G[i + 1:] if x.get('SCRIPT') == y.get('SCRIPT')]; print()
+ACT = os.environ.get('ACTIVES', '').split() or [f['nom'] for f in c['familles']]   # une famille au repos n'est pas rejugée
+for f in [f for f in c['familles'] if f['nom'] in ACT]: n = f['nom']; a, d = F[n] = eq(f'{DOS}/{n}-attaque.json', f'{DOS}/{n}-defense.json'); print(f"| {n} | {duel((a, d), (A0, D0), 9750000, NM)[1]} | {duel((a, D0), (A0, D0), 9751000, NM)[1]} | {duel((A0, d), (A0, D0), 9752000, NM)[1]} | {seule((a, d))} | {ex(a)} | {vieux((a, d))} |", flush=True)
+G = [f for f in c['familles'] if f['nom'] in ACT]; P = [(x['nom'], y['nom']) for i, x in enumerate(G) for y in G[i + 1:] if x.get('SCRIPT') == y.get('SCRIPT')]; print()
 for x, y in P: print(f"- {x} contre {y} : {duel(F[x], F[y], 9770000, NM)[1]}", flush=True)
 print('\n```'); [print(f"{f['nom']} :\n" + open(f"{DOS}/{f['nom']}-suivi.txt").read().strip()) for f in G if os.path.exists(f"{DOS}/{f['nom']}-suivi.txt")]; print('```')

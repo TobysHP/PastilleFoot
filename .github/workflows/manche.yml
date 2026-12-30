@@ -48,14 +48,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/calcul/manches.json\n/outils/decision/*" }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.chemins }}' }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v4
         with: { pattern: 'm${{ inputs.numero }}-*', path: recu }
-      - run: |
-          mkdir -p sortie; eval "$(node outils/decision/manche.js juge)"
-          for f in $FAMS; do python3 outils/decision/moyenne.py sortie/$f $(ls recu/*/$f-attaque.json | sed 's/-attaque.json//'); for t in $(ls recu/*/$f.txt | head -2); do tail -1 $t; done > sortie/$f-suivi.txt; done; ls -la sortie
-          if [ ${{ inputs.numero }} = $DERNIERE ]; then D=calcul/resultats/$NOM; mkdir -p $D; cp sortie/*.json sortie/*.pt $D/; git config user.name "calcul"; git config user.email "calcul@users.noreply.github.com"; git add --sparse $D; git commit -qm "$NOM : les poids de la dernière manche"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done; fi
+      - uses: actions/download-artifact@v4
+        if: inputs.numero > 1
+        with: { name: 'moyenne-${{ inputs.avant }}', path: avant }
+      - run: bash outils/decision/moyenne-manche.sh ${{ inputs.numero }}
       - uses: actions/upload-artifact@v4
         with: { name: 'moyenne-${{ inputs.numero }}', path: sortie, retention-days: 10 }
   juge:   # la manche d'avant, pendant que celle-ci s'entraîne
