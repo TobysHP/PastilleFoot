@@ -15,6 +15,13 @@ print(f"# {c['nom']} · manche {N}\n\n| Équipe | contre le départ | son attaqu
 if N == 1: print(f"| départ | | | | {seule((A0, D0))} | {ex(A0)} | {vieux((A0, D0))} |", flush=True)
 ACT = os.environ.get('ACTIVES', '').split() or [f['nom'] for f in c['familles']]   # une famille au repos n'est pas rejugée
 for f in [f for f in c['familles'] if f['nom'] in ACT]: n = f['nom']; a, d = F[n] = eq(f'{DOS}/{n}-attaque.json', f'{DOS}/{n}-defense.json'); print(f"| {n} | {duel((a, d), (A0, D0), 9750000, NM)[1]} | {duel((a, D0), (A0, D0), 9751000, NM)[1]} | {duel((A0, d), (A0, D0), 9752000, NM)[1]} | {seule((a, d))} | {ex(a)} | {vieux((a, d))} |", flush=True)
+# contre la boucle pierre-feuille-ciseaux : chaque attaque contre chaque défense de la liste, l'autre moitié des équipes restant la même (défense du départ, attaque du départ) ; buts par match
+L_ = {}; [L_.setdefault(x, None) for f in c['familles'] for x in str(f.get('DEFS', '')).split(',') if x and x[0] != '@']; L_ = [(x.split('resultats/')[-1].replace('-defense.json', '').replace('.json', '').replace('outils/decision/poids/', ''), x) for x in L_] + [(x[:-5], f'{DOS}/archive/{x}') for x in sorted(os.listdir(f'{DOS}/archive') if os.path.isdir(f'{DOS}/archive') else [], key=lambda x: (int(x[:-5].split('-')[-1]), x))]
+def boucle(nom, a): t = [(k, J.match((a, D0), (A0, J.defense(lit(x))), RM, 9740000, NB)[0]['buts'][0] / NB) for k, x in L_]; print(f"- {nom}, buts par match contre chaque défense : " + ' ; '.join(f'{k} {v:.2f}' for k, v in t) + f" ; moyenne {np.mean([v for _, v in t]):.2f}, la plus dure {min(v for _, v in t):.2f}", flush=True)
+NB = int(os.environ.get('NB', 150)); print()
+if L_ and N == 1: boucle('match-16', v_(16)[0]); boucle('départ', A0)
+for f in c['familles']:
+    if L_ and f['nom'] in ACT and f.get('SCRIPT') != 'defense_c.py': boucle(f['nom'], F[f['nom']][0])
 G = [f for f in c['familles'] if f['nom'] in ACT]; P = [(x['nom'], y['nom']) for i, x in enumerate(G) for y in G[i + 1:] if x.get('SCRIPT') == y.get('SCRIPT')]; print()
 for x, y in P: print(f"- {x} contre {y} : {duel(F[x], F[y], 9770000, NM)[1]}", flush=True)
 print('\n```'); [print(f"{f['nom']} :\n" + open(f"{DOS}/{f['nom']}-suivi.txt").read().strip()) for f in G if os.path.exists(f"{DOS}/{f['nom']}-suivi.txt")]; print('```')
