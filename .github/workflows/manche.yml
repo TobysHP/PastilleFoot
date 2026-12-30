@@ -22,6 +22,7 @@ jobs:
     if: needs.plan.outputs.faire == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    continue-on-error: true   # une machine perdue n'arrête pas la suite
     env: { GH_TOKEN: '${{ github.token }}' }
     strategy:
       fail-fast: false
@@ -61,6 +62,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.faire == 'oui' && inputs.numero > 1
     runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.chemins }}' }

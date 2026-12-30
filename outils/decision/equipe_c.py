@@ -43,6 +43,13 @@ poids = lambda P: {k: (c.weight.detach().numpy(), c.bias.detach().numpy()) for k
 def sauve(P, f): json.dump({k: [[round(float(v), 4) for v in w.ravel()], [round(float(v), 4) for v in b]] for k, (w, b) in poids(P).items()}, open(f + '.tmp', 'w')); os.replace(f + '.tmp', f)
 def lit(A): n = len(A); nt, no = A[:, FIXE], A[:, FIXE + 1]; mT, mO = max(1, int(nt.max())), int(no.max()); return (A[:, 2:2 + NS], A[:, 2 + NS:2 + NS + MT * NT].reshape(n, MT, NT)[:, :mT], A[:, 2 + NS + MT * NT:FIXE].reshape(n, MO, NO)[:, :mO], torch.arange(mT)[None] < nt[:, None], torch.arange(mO)[None] < no[:, None], (A[:, 0] > 0.5) & (A[:, 0] < 1.5)) + ((A[:, FIXE + 7:].reshape(n, NK, NC),) if LANCER else ()), A[:, 1].long()
 prend = lambda d, j: tuple(x[j] for x in d)
+def pesees(P, d, k, lots):
+    """log-probabilité du choix joué, et combien chaque ligne tire sur les préférences (à multiplier par l'avantage) : une ligne où le réseau est sûr de lui n'apprend presque rien"""
+    with torch.no_grad(): Z = [(l.gather(1, k[s][:, None])[:, 0], l.exp().pow(2).sum(1)) for s in lots for l in [torch.log_softmax(P(prend(d, s)), 1)]]
+    l0, c = torch.cat([z[0] for z in Z]), torch.cat([z[1] for z in Z]); p = l0.exp(); return l0, ((1 - p) ** 2 + c - p ** 2).clamp(min=0).sqrt()
+def tire(x, n, lot, sol=.2):
+    """n pas de « lot » lignes, tirées selon leur importance x, avec le poids qui rend la moyenne juste (30 décembre 2026 : 2 048 lignes ainsi choisies valent plus que 8 192 au hasard, 5 % des lignes portant 40 % de ce qu'il y a à apprendre)"""
+    q = sol + (1 - sol) * x / x.mean().clamp(min=1e-9); j = torch.multinomial(q, n * lot, replacement=True); return list(zip(j.split(lot), (q.mean() / q[j]).split(lot)))
 def main():
     J = Jeu(niveau=int(num('NIVEAU', 100)), coeurs=C); FORMES, DEF = E.get('FORMES', '3x2,3x1,2x1'), E.get('DEF', 'varie'); P, V = Reseau(), Valeur(MARGES); charge(P, sys.argv[1]); B = num('BETA', 1)
     if E.get('VALEUR') and os.path.exists(E['VALEUR']): V.load_state_dict(torch.load(E['VALEUR']))

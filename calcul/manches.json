@@ -2,11 +2,10 @@
  "nom": "ligue-4",
  "manches": 16,
  "minutes": 25,
- "suivi": 12,
- "graine": 30,
+ "suivi": 100,
+ "graine": 31,
  "attaque": "calcul/resultats/ligue-3/attaque-attaque.json",
  "defense": "calcul/resultats/ligue-2/defense-defense.json",
- "juges": "outils/decision/poids/defense-1.json,outils/decision/poids/defense-2.json,outils/decision/poids/defense-3.json,outils/decision/poids/defense-4.json,calcul/resultats/atelier-3/base-defense.json,calcul/resultats/atelier-3/trois-g2-defense.json,calcul/resultats/atelier-3/dur-defense.json,calcul/resultats/match-1/p400-defense.json",
  "commun": {
   "SCRIPT": "envers_c.py",
   "ENVERS_RUN": "52185938624",
@@ -38,15 +37,25 @@
  "familles": [
   {
    "nom": "attaque",
-   "machines": 11,
+   "machines": 6,
    "ENT": 0.005,
    "DFS": "@defense",
    "DEFS": "@defense,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
-   "ETAT0": "calcul/resultats/ligue-3/attaque-etat.pt"
+   "ETAT0": "calcul/resultats/ligue-3/attaque-etat.pt",
+   "CHOISIES": 2048
+  },
+  {
+   "nom": "toutes",
+   "machines": 6,
+   "ENT": 0.005,
+   "DFS": "@defense",
+   "DEFS": "@defense,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/ligue-2/defense-defense.json,calcul/resultats/defense-4/suite-defense.json,calcul/resultats/defense-4/curieuse-defense.json,calcul/resultats/defense-2/garde-72-defense.json,outils/decision/poids/match-8-defense.json,outils/decision/poids/match-4-defense.json",
+   "ETAT0": "calcul/resultats/ligue-3/attaque-etat.pt",
+   "CHOISIES": 0
   },
   {
    "nom": "defense",
-   "machines": 9,
+   "machines": 7,
    "SCRIPT": "defense_c.py",
    "MOMENTS": 6000,
    "ENVERS_RUN": "",
@@ -55,8 +64,10 @@
    "ENT": 0.003,
    "BASE": "calcul/resultats/ligue-2/defense-defense.json",
    "ATT": "@attaque",
-   "ATTS": "@attaque,@attaque,calcul/resultats/ligue-3/attaque-attaque.json,calcul/resultats/ligue-2/attaque-attaque.json,calcul/resultats/boussole-6/suit-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,outils/decision/poids/match-9-attaque.json,outils/decision/poids/match-4-attaque.json",
-   "ETAT0": "calcul/resultats/ligue-2/defense-etat.pt"
+   "ATTS": "@attaque,@toutes,@toutes,calcul/resultats/ligue-3/attaque-attaque.json,calcul/resultats/ligue-2/attaque-attaque.json,calcul/resultats/boussole-6/suit-attaque.json,calcul/resultats/ligue-1/attaque-attaque.json,calcul/resultats/boussole-4/suite-attaque.json,outils/decision/poids/match-9-attaque.json,outils/decision/poids/match-4-attaque.json",
+   "ETAT0": "calcul/resultats/ligue-2/defense-etat.pt",
+   "CHOISIES": 2048
   }
- ]
+ ],
+ "panneau": "4,10,12,13,14"
 }
