@@ -7,7 +7,8 @@ c = json.load(open('calcul/manches.json')); N, DOS = int(sys.argv[1]), sys.argv[
 RM = J.reglages_match(3, 7200, avance=True); RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); f6 = v_(6); d5 = J.defense(lit(ICI + '5-defense.json')); A0, D0 = eq(c['attaque'], c['defense'])
 EX = [(J.banque(f6, f6, RB, 9790000, 1600, **a), k) for a, k in ((dict(xa=-1e9, xd=-300., dmax=350.), dict(xs=50., duree=600)), (dict(xa=100., xd=1e9, dmax=1e9), dict(xs=1e9, duree=720)))]
 def duel(x, y, g, n): b, _ = J.match(x, y, RM, g, n); v, u = b['victoires'], b['nuls']; return 100 * (v[0] + u / 2) / n, f"{v[0]}-{u}-{v[1]} ({100 * (v[0] + u / 2) / n:.1f} %), {b['buts'][0] / n:.2f} à {b['buts'][1] / n:.2f}"
-def seule(x): b, _ = J.match(x, x, RM, 9760000, 400); m = b['images'] / 3600; return f"{sum(b['buts']) / 400:.2f} buts par match, {sum(b['passes']) / m:.1f} passes et {sum(b['pertes']) / m:.1f} pertes par minute, mêlée {100 * b['melee'] / b['images']:.1f} %, {sum(b['lances']) / m:.0f} lancers"
+RE = J.reglages_match(3, 600, entier=False, hasard=0, avance=True)   # engagements seuls, dix secondes
+def seule(x): b, _ = J.match(x, x, RM, 9760000, 400); e_, _ = J.match(x, x, RE, 9765000, 1000); m = b['images'] / 3600; return f"{sum(b['buts']) / 400:.2f} buts par match, {sum(e_['buts']) / 10:.0f} % des engagements finissent en but, {sum(b['passes']) / m:.1f} passes et {sum(b['pertes']) / m:.1f} pertes par minute, mêlée {100 * b['melee'] / b['images']:.1f} %, {sum(b['lances']) / m:.0f} lancers"
 def ex(a): return ' et '.join(f"{100 * o[1] / o[0]:.1f}" for b, k in EX for o in [J.sortie((a, d5), (a, d5), RB, b, 9791000, 1000, ordre=True, **k)[0]]) + ' %'
 VS = {k: v_(k) for k in os.environ.get('PANNEAU', '4,10,12,13,14').split(',') if k}
 def vieux(x): t = [(k, *duel(x, o, 9780000, NP)) for k, o in VS.items()]; return f"{np.mean([z[1] for z in t]):.1f} % : " + ' ; '.join(f"match-{k} {p:.0f} % ({s.split('), ')[1]})" for k, p, s in t)
