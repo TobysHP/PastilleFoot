@@ -6,6 +6,7 @@ SUIT (0) : 1, la note suit l'équipe : VT apprend au fil des tours ce qu'il faut
 TIREQ : part des attaques où la défense tire ses choix au hasard selon ses préférences (0,5) ; 0 : elle joue toujours son choix préféré, comme en match ; D1, D2 : taille du réseau (64, 256), voir agrandit.py ;
 HASARD (0,8) : part des vrais moments pris dans des parties qui commencent en plein jeu ; 1 : aucun engagement, même après un but ;
 PHOTOS (1) : 0, plus de photos d'attaques du professeur, seulement de vrais moments de match ; REFS : anciennes attaques à ne pas laisser faire mieux que la nôtre, contre aucune défense (avec DUR) ;
+SIENS (0) : minutes ; les vrais moments joués contre une défense viennent de parties contre elle, refaites toutes les SIENS minutes (31 décembre 2026 : ils venaient de parties contre une seule défense tirée au hasard, et les défenses les plus dures n'étaient jamais travaillées là où elles gênent vraiment) ;
 DUR (0) : 1, l'attaque joue plus souvent contre les défenses contre qui elle marque le moins ; une défense désapprise revient donc d'elle-même (30 décembre 2026, contre la boucle pierre-feuille-ciseaux) ;
 CHOISIES (0) : lignes par pas d'apprentissage, choisies selon ce qu'elles apprennent (tire, dans equipe_c.py) ; 0 : toutes les lignes, par lots de LOT (sans ANCRE seulement) ;
 ANCRE : poids de l'écart au réseau de départ, mesuré sur des parties ordinaires (1), pour ne pas oublier le reste ; ANCRAGE : parties ordinaires par tour (40) ; ANCREX : ce poids quand le ballon est au-delà de x = 100 (0,3) ; BETA, TENU, LR, ENT, KL, EPOQUES, LOT, GAMMA, LAMBDA, DEFS, MINUTES, SUIVI, GRAINE, ETAT : comme match_c.py."""
@@ -37,6 +38,12 @@ def main():
     def qui():   # l'adversaire suivant : au hasard, ou plus souvent ceux contre qui l'attaque marque le moins (DUR), pour ne rien désapprendre
         if not DUR: return int(rng.integers(len(D)))
         m = np.nan_to_num(su, nan=0.); w = np.maximum(.15, 1 - m / max(m.max(), 1e-6)); w = w if manque is None else np.maximum(w, manque); return int(rng.choice(len(D), p=w / w.sum()))
+    SI, BX, NBX = 60 * num('SIENS', 0), {}, int(num('SIENSN', 800))
+    def moments(ix):   # de vrais moments de match pour la défense ix
+        nonlocal g
+        if not SI: return BQ
+        if ix not in BX or time.time() - BX[ix][0] > SI: BX[ix] = (time.time(), J.banque((a, D[ix]), (a, D[ix]), RP, g, NBX, xa=RX, xd=1e9, dmax=1e9)); g += NBX
+        return BX[ix][1]
     def prends(ids, k, n): z = ids[(m[ids, 1] <= k) & (m[ids, 1] >= FR * k)]; return ph[rng.choice(z, n)] if len(z) else None
     def mesure():
         a = enA(); t = []; st = rng.bit_generator.state; rng.bit_generator.state = np.random.default_rng(5).bit_generator.state
@@ -49,16 +56,16 @@ def main():
     t0 = vu = time.time(); FIN = t0 + 60 * num('MINUTES', 10); tour = 0; ch = [0., 0.]; ps, pr, no = [], [], []; print(f"{len(np.unique(m[:, 0]))} buts, {len(m)} photos{' · départ · ' + mesure() if num('DEPART', 1) else ''}", flush=True)
     while time.time() < FIN:
         J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []; SU2 and J.noteur2(corr())
-        if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RP, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
+        if RE and not SI and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RP, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
         if RF and manque is None:   # ce que d'anciennes attaques réussissaient contre chaque défense, sur les mêmes moments : là où la nôtre fait moins bien, elle joue plus souvent
-            tx = lambda q, x: (lambda o: o[1] / o[0])(J.sortie((q, x), (q, x), J.reglages_match(3, 1800, avance=True), BQ[:300], 991000, 300, ordre=True, xs=1e9, duree=RT)[0]); un = {}; cle = E.get('DEFS', '').split(','); ref = []
+            tx = lambda q, x: (lambda o: o[1] / o[0])(J.sortie((q, x), (q, x), J.reglages_match(3, 1800, avance=True), mo[:300], 991000, 300, ordre=True, xs=1e9, duree=RT)[0]); un = {}; cle = E.get('DEFS', '').split(','); ref = []
             for i, x in enumerate(D):
-                k = ([fd] + cle)[i]; un[k] = un.get(k) or (max(tx(q, x) for q in RF), tx(a, x)); ref.append(un[k])
+                k = ([fd] + cle)[i]; mo = moments(i); un[k] = un.get(k) or (max(tx(q, x) for q in RF), tx(a, x)); ref.append(un[k])
             ref = np.array(ref); su = ref[:, 1].copy(); manque = np.clip(1 - ref[:, 1] / np.maximum(ref[:, 0], 1e-3), 0, 1); print('manque face aux anciennes attaques :', ' '.join(f'{100 * z:.0f}' for z in manque), '%', flush=True)
-        if RE: ix = qui(); x = D[ix]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0]); su[ix] = pr[-1] if np.isnan(su[ix]) else .8 * su[ix] + .2 * pr[-1]
+        if RE: ix = qui(); x = D[ix]; nr = int(RE * N); mo = moments(ix); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), mo[rng.choice(len(mo), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0]); su[ix] = pr[-1] if np.isnan(su[ix]) else .8 * su[ix] + .2 * pr[-1]
         for _ in range(3):
             if SANS:   # pas de photos : encore de vrais moments, contre d'autres défenses
-                ix = qui(); x = D[ix]; nr = N // 3; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; r_.append(num('CIBLE', .5)); su[ix] = o[1] / o[0] if np.isnan(su[ix]) else .9 * su[ix] + .1 * o[1] / o[0]; continue
+                ix = qui(); x = D[ix]; nr = N // 3; mo = moments(ix); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), mo[rng.choice(len(mo), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; r_.append(num('CIBLE', .5)); su[ix] = o[1] / o[0] if np.isnan(su[ix]) else .9 * su[ix] + .1 * o[1] / o[0]; continue
             x = D[qui()] if DUR else D[0] if rng.random() < .4 else D[int(rng.integers(len(D)))]; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), prends(tr, K, N // 3), g, N // 3, garde=True, ordre=True, xs=1e9, duree=int(K) + MG, cout=num('COUT', 0)); g += N; LT += X; r_.append(o[1] / o[0])
         ps.append(np.mean(r_)); q = np.mean(ps[-3:]); c = num('CIBLE', .5); K = float(np.clip(K + num('KPAS', 6) * (1 if q > c + .03 else -1 if q < c - .03 else 0), 24, 480)); LM = []
         if LA and NA: x = D[int(rng.integers(len(D)))]; h = int(rng.random() < .5); _, LM = J.match((a, D0), (dep, x), J.reglages_match(3, 1800, entier=False, tire=(h, 0), garde=(1, 0), **cout), g, NA, garde=True); g += NA
