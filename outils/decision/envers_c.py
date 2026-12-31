@@ -51,7 +51,7 @@ def main():
         J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []; SU2 and J.noteur2(corr())
         if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RP, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
         if RF and manque is None:   # ce que d'anciennes attaques réussissaient contre chaque défense, sur les mêmes moments : là où la nôtre fait moins bien, elle joue plus souvent
-            tx = lambda q, x: (lambda o: o[1] / o[0])(J.sortie((q, x), (q, x), J.reglages_match(3, 1800, avance=True), BQ[:500], 991000, 500, ordre=True, xs=1e9, duree=RT)[0]); un = {}; cle = E.get('DEFS', '').split(','); ref = []
+            tx = lambda q, x: (lambda o: o[1] / o[0])(J.sortie((q, x), (q, x), J.reglages_match(3, 1800, avance=True), BQ[:300], 991000, 300, ordre=True, xs=1e9, duree=RT)[0]); un = {}; cle = E.get('DEFS', '').split(','); ref = []
             for i, x in enumerate(D):
                 k = ([fd] + cle)[i]; un[k] = un.get(k) or (max(tx(q, x) for q in RF), tx(a, x)); ref.append(un[k])
             ref = np.array(ref); su = ref[:, 1].copy(); manque = np.clip(1 - ref[:, 1] / np.maximum(ref[:, 0], 1e-3), 0, 1); print('manque face aux anciennes attaques :', ' '.join(f'{100 * z:.0f}' for z in manque), '%', flush=True)
