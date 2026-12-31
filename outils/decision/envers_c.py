@@ -4,6 +4,7 @@ ENVERS : dossier ou fichiers .npz des photos ; K0 : images avant le but au dépa
 NOTE : réseau qui note une situation comme si le professeur jouait la suite (prof_apprend.py) : l'attaque apprend alors à amener le jeu là où il marquerait, sans attendre son propre but ; LAMBDAN (0,9) ; PERTEN (1) : poids d'un ballon perdu, moins de 1 pour une attaque qui ose ; REELX : au plus près de son but, x du ballon des vrais moments de match (100), REELT : leurs images (720) ;
 SUIT (0) : 1, la note suit l'équipe : VT apprend au fil des tours ce qu'il faut lui ajouter pour qu'elle dise vrai de l'équipe telle qu'elle joue, et cette note corrigée sert partout (sinon l'équipe finit par chercher les situations où la note se trompe) ;
 TIREQ : part des attaques où la défense tire ses choix au hasard selon ses préférences (0,5) ; 0 : elle joue toujours son choix préféré, comme en match ; D1, D2 : taille du réseau (64, 256), voir agrandit.py ;
+PHOTOS (1) : 0, plus de photos d'attaques du professeur, seulement de vrais moments de match ; REFS : anciennes attaques à ne pas laisser faire mieux que la nôtre, contre aucune défense (avec DUR) ;
 DUR (0) : 1, l'attaque joue plus souvent contre les défenses contre qui elle marque le moins ; une défense désapprise revient donc d'elle-même (30 décembre 2026, contre la boucle pierre-feuille-ciseaux) ;
 CHOISIES (0) : lignes par pas d'apprentissage, choisies selon ce qu'elles apprennent (tire, dans equipe_c.py) ; 0 : toutes les lignes, par lots de LOT (sans ANCRE seulement) ;
 ANCRE : poids de l'écart au réseau de départ, mesuré sur des parties ordinaires (1), pour ne pas oublier le reste ; ANCRAGE : parties ordinaires par tour (40) ; ANCREX : ce poids quand le ballon est au-delà de x = 100 (0,3) ; BETA, TENU, LR, ENT, KL, EPOQUES, LOT, GAMMA, LAMBDA, DEFS, MINUTES, SUIVI, GRAINE, ETAT : comme match_c.py."""
@@ -31,10 +32,10 @@ def main():
     op, ov = torch.optim.Adam(A.parameters(), num('LR', 2e-4), eps=1e-5), torch.optim.Adam(VT.parameters(), 5e-4); lit_j = lambda f: json.load(open(f)); D0 = J.defense(lit_j(fd)); D = [D0] + [J.defense(lit_j(f)) for f in E.get('DEFS', '').split(',') if f]; dep = J.equipe(lit_j(E.get('BASE') or fa)); enA = lambda: J.equipe(poids(A))
     ICI = os.path.dirname(os.path.abspath(__file__)) + '/poids/match-'; f6 = (J.equipe(lit_j(ICI + '6-attaque.json')), J.defense(lit_j(ICI + '6-defense.json'))); d5 = J.defense(lit_j(ICI + '5-defense.json')); RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); BR = [(n, J.banque(f6, f6, RB, 9790000, 1600, **a), k) for n, a, k in (('sortir', dict(xa=-1e9, xd=-300., dmax=350.), dict(xs=50., duree=600)), ('marquer', dict(xa=100., xd=1e9, dmax=1e9), dict(xs=1e9, duree=720)))]
     cout = dict(laisse=num('LAISSE', 0.003), dedit=num('DEDIT', 0.005), choc=num('CHOC', 0.005), duel=num('DUEL', 0), hasard=0.8, avance=True); N, MG = int(num('ATTAQUES', 3000)), int(num('MARGE', 150)); NA, LA, LAX = int(num('ANCRAGE', 40)), num('ANCRE', 1), num('ANCREX', .3); EP, LOT, KL, ENT = int(num('EPOQUES', 2)), int(num('LOT', 8192)), num('KL', .02), num('ENT', .003); g15, lam = num('GAMMA', .99), num('LAMBDA', .95); g = (600 + GR) * 1000000000
-    FR, RE = num('FRONT', .3), num('REEL', 0); BQ, tb = None, -1e9; CH = int(num('CHOISIES', 0)); pas = 0; DUR, su = num('DUR', 0) > 0, np.full(len(D), np.nan)
+    FR, RE = num('FRONT', .3), num('REEL', 0); BQ, tb = None, -1e9; CH = int(num('CHOISIES', 0)); pas = 0; DUR, su = num('DUR', 0) > 0, np.full(len(D), np.nan); SANS = num('PHOTOS', 1) == 0; RF, manque = [J.equipe(lit_j(f)) for f in E.get('REFS', '').split(',') if f], None
     def qui():   # l'adversaire suivant : au hasard, ou plus souvent ceux contre qui l'attaque marque le moins (DUR), pour ne rien désapprendre
         if not DUR: return int(rng.integers(len(D)))
-        m = np.nan_to_num(su, nan=0.); w = np.maximum(.15, 1 - m / max(m.max(), 1e-6)); return int(rng.choice(len(D), p=w / w.sum()))
+        m = np.nan_to_num(su, nan=0.); w = np.maximum(.15, 1 - m / max(m.max(), 1e-6)); w = w if manque is None else np.maximum(w, manque); return int(rng.choice(len(D), p=w / w.sum()))
     def prends(ids, k, n): z = ids[(m[ids, 1] <= k) & (m[ids, 1] >= FR * k)]; return ph[rng.choice(z, n)] if len(z) else None
     def mesure():
         a = enA(); t = []; st = rng.bit_generator.state; rng.bit_generator.state = np.random.default_rng(5).bit_generator.state
@@ -48,8 +49,15 @@ def main():
     while time.time() < FIN:
         J.L.jeu_tenu(int(num('TENU', 0))); t1 = time.time(); a = enA(); LT, r_ = [], []; SU2 and J.noteur2(corr())
         if RE and time.time() - tb > 480: tb = time.time(); BQ = J.banque((a, D[int(rng.integers(len(D)))]), (a, D[int(rng.integers(len(D)))]), RB, g, 2400, xa=RX, xd=1e9, dmax=1e9); g += 2400
+        if RF and manque is None:   # ce que d'anciennes attaques réussissaient contre chaque défense, sur les mêmes moments : là où la nôtre fait moins bien, elle joue plus souvent
+            tx = lambda q, x: (lambda o: o[1] / o[0])(J.sortie((q, x), (q, x), J.reglages_match(3, 1800, avance=True), BQ[:500], 991000, 500, ordre=True, xs=1e9, duree=RT)[0]); un = {}; cle = E.get('DEFS', '').split(','); ref = []
+            for i, x in enumerate(D):
+                k = ([fd] + cle)[i]; un[k] = un.get(k) or (max(tx(q, x) for q in RF), tx(a, x)); ref.append(un[k])
+            ref = np.array(ref); su = ref[:, 1].copy(); manque = np.clip(1 - ref[:, 1] / np.maximum(ref[:, 0], 1e-3), 0, 1); print('manque face aux anciennes attaques :', ' '.join(f'{100 * z:.0f}' for z in manque), '%', flush=True)
         if RE: ix = qui(); x = D[ix]; nr = int(RE * N); o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; pr.append(o[1] / o[0]); su[ix] = pr[-1] if np.isnan(su[ix]) else .8 * su[ix] + .2 * pr[-1]
         for _ in range(3):
+            if SANS:   # pas de photos : encore de vrais moments, contre d'autres défenses
+                ix = qui(); x = D[ix]; nr = N // 3; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), BQ[rng.choice(len(BQ), nr)], g, nr, garde=True, ordre=True, xs=1e9, duree=RT, cout=num('COUT', 0)); g += nr; LT += X; r_.append(num('CIBLE', .5)); su[ix] = o[1] / o[0] if np.isnan(su[ix]) else .9 * su[ix] + .1 * o[1] / o[0]; continue
             x = D[qui()] if DUR else D[0] if rng.random() < .4 else D[int(rng.integers(len(D)))]; o, X = J.sortie((a, x), (a, x), J.reglages_match(3, 1800, tire=(1, int(rng.random() < TQ)), **cout), prends(tr, K, N // 3), g, N // 3, garde=True, ordre=True, xs=1e9, duree=int(K) + MG, cout=num('COUT', 0)); g += N; LT += X; r_.append(o[1] / o[0])
         ps.append(np.mean(r_)); q = np.mean(ps[-3:]); c = num('CIBLE', .5); K = float(np.clip(K + num('KPAS', 6) * (1 if q > c + .03 else -1 if q < c - .03 else 0), 24, 480)); LM = []
         if LA and NA: x = D[int(rng.integers(len(D)))]; h = int(rng.random() < .5); _, LM = J.match((a, D0), (dep, x), J.reglages_match(3, 1800, entier=False, tire=(h, 0), garde=(1, 0), **cout), g, NA, garde=True); g += NA

@@ -1,0 +1,10 @@
+2 min · 32 attaques, 1 buts, 8 perdues, 23 au bout du temps
+5 min · 96 attaques, 18 buts, 29 perdues, 49 au bout du temps
+9 min · 160 attaques, 30 buts, 47 perdues, 83 au bout du temps
+12 min · 224 attaques, 45 buts, 71 perdues, 108 au bout du temps
+15 min · 288 attaques, 55 buts, 93 perdues, 140 au bout du temps
+19 min · 352 attaques, 62 buts, 116 perdues, 174 au bout du temps
+22 min · 416 attaques, 78 buts, 134 perdues, 204 au bout du temps
+24 min · 448 attaques, 82 buts, 141 perdues, 225 au bout du temps
+28 min · 512 attaques, 90 buts, 169 perdues, 253 au bout du temps
+SOMME attaques 544 93 181 0 270 21972 93 2484
