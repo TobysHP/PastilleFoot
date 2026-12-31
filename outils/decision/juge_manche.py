@@ -19,7 +19,12 @@ for f in [f for f in c['familles'] if f['nom'] in ACT]: n = f['nom']; a, d = F[n
 # contre la boucle pierre-feuille-ciseaux : chaque attaque contre chaque défense de la liste, en plein jeu (trente secondes, sans engagement : une combinaison d'engagement apprise par cœur cacherait le reste) ; l'autre moitié des équipes est toujours celle de match-15 ; buts pour cent parties
 L_ = {}; [L_.setdefault(x, None) for f in c['familles'] for x in str(f.get('DEFS', '')).split(',') if x and x[0] != '@']; L_ = [(x.split('resultats/')[-1].replace('-defense.json', '').replace('.json', '').replace('outils/decision/poids/', ''), x) for x in L_] + [(x[:-5], f'{DOS}/archive/{x}') for x in sorted(os.listdir(f'{DOS}/archive') if os.path.isdir(f'{DOS}/archive') else [], key=lambda x: (int(x[:-5].split('-')[-1]), x))]
 RJ = J.reglages_match(3, 1800, entier=False, hasard=1, ouvert=.6, avance=True); A15, D15 = v_(15); NB = int(os.environ.get('NB', 600))
-def boucle(nom, a): t = [(k, 100 * J.match((a, D15), (A15, J.defense(lit(x))), RJ, 9740000, NB)[0]['buts'][0] / NB) for k, x in L_]; print(f"- {nom}, buts pour cent parties en plein jeu contre chaque défense : " + ' ; '.join(f'{k} {v:.0f}' for k, v in t) + f" ; moyenne {np.mean([v for _, v in t]):.1f}, les quatre plus dures {np.mean(sorted(v for _, v in t)[:4]):.1f}", flush=True)
+def boucle(nom, a): t = [(k, 100 * J.match((style(nom, x) if nom in STY else a, D15), (A15, J.defense(lit(x))), RJ, 9740000, NB)[0]['buts'][0] / NB) for k, x in L_]; print(f"- {nom}, buts pour cent parties en plein jeu contre chaque défense : " + ' ; '.join(f'{k} {v:.0f}' for k, v in t) + f" ; moyenne {np.mean([v for _, v in t]):.1f}, les quatre plus dures {np.mean(sorted(v for _, v in t)[:4]):.1f}", flush=True)
+# une famille qui a un style par défense (STYLE) est jugée avec le bon style contre chaque défense connue, et avec son style moyen ailleurs
+STY = {f['nom']: lit(f"{DOS}/{f['nom']}-styles.json") for f in c['familles'] if os.path.exists(f"{DOS}/{f['nom']}-styles.json")}
+def style(n, x):
+    e = STY[n].get('@' + x.split('/')[-1][:-5] if '/archive/' in x and x.startswith(DOS) else '/'.join(x[:-5].split('/')[-2:]))
+    W = lit(f'{DOS}/{n}-attaque.json'); return J.equipe(W if e is None else {**W, **{k: [W[k][0], [p + q for p, q in zip(W[k][1], e[i * len(W[k][1]):])]] for i, k in enumerate(('h1', 'b_h1'))}})
 print()
 if L_ and N == 1: boucle('match-16', v_(16)[0]); boucle('départ', A0)
 for f in c['familles']:

@@ -9,16 +9,17 @@ E = os.environ; num = lambda k, d: float(E.get(k) or d); GR = int(num('GRAINE', 
 SO = 10 if LIBRE else 9
 class Tronc(nn.Module):
     def __init__(s, marges=False): super().__init__(); L = nn.Linear; s.ns, s.nt = (NS, NT) if marges else (NS0, NT0); s.t1, s.t2, s.o1, s.o2, s.h1, s.h2 = L(s.nt, D1), L(D1, D1), L(NO, D1), L(D1, D1), L(s.ns + 2 * D1, D2), L(D2, D2)
-    def forward(s, S, T, O, mt, mo): h = torch.tanh; S, T = S[:, :s.ns], T[..., :s.nt]; t = h(s.t2(h(s.t1(T)))); o = h(s.o2(h(s.o1(O)))); return t, h(s.h2(h(s.h1(torch.cat([S, t.masked_fill(~mt[..., None], -9).amax(1) * mt.any(1)[:, None], o.masked_fill(~mo[..., None], -9).amax(1)], 1)))))   # sans partenaire : zéros, comme dans le labo
+    def forward(s, S, T, O, mt, mo, dec=0): h = torch.tanh; S, T = S[:, :s.ns], T[..., :s.nt]; t = h(s.t2(h(s.t1(T)))); o = h(s.o2(h(s.o1(O)))); return t, h(s.h2(h(s.h1(torch.cat([S, t.masked_fill(~mt[..., None], -9).amax(1) * mt.any(1)[:, None], o.masked_fill(~mo[..., None], -9).amax(1)], 1)) + dec)))   # sans partenaire : zéros, comme dans le labo
 class Reseau(nn.Module):
     """avec le ballon et sans : deux troncs (DEUX) ; les lignes du lot sont triées par rôle pour ne calculer que le tronc utile"""
     def __init__(s):
-        super().__init__(); L = nn.Linear; s.av = Tronc(MARGES); s.sa = Tronc(MARGES) if DEUX else None; s.port, s.sans, s.p1, s.p2 = L(D2, 10 if FRAPPER else 9), L(D2, SO), L(D2 + D1, 64), L(64, 2)
+        super().__init__(); L = nn.Linear; s.E = None; s.av = Tronc(MARGES);   # E : un style par défense (STYLE, envers_c.py), un décalage de la première couche ; la dernière case du lot dit laquelle
+        s.sa = Tronc(MARGES) if DEUX else None; s.port, s.sans, s.p1, s.p2 = L(D2, 10 if FRAPPER else 9), L(D2, SO), L(D2 + D1, 64), L(64, 2)
         if LANCER: s.l1, s.l2, s.l3 = L(D2, 64), L(NC, 64), L(64, 1)
     def forward(s, d):
         S, T, O, mt, mo, porteur = d[:6]; n = T.shape[1]; m = KF + 1 + (NK if LANCER else 0) if FRAPPER else max(9 + 2 * n, SO); z = torch.full((len(S), m), -1e9); i = porteur.nonzero()[:, 0]; j = (~porteur).nonzero()[:, 0]
-        if len(i): t, x = s.av(S[i], T[i], O[i], mt[i], mo[i]); ps = s.p2(torch.tanh(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[i][..., None], -1e9).flatten(1); g = s.port(x); z = z.index_put((i,), torch.cat([Fn.pad(torch.cat([g[:, :9], ps], 1), (0, KF - 9 - 2 * n), value=-1e9), g[:, 9:]] + ([s.l3(torch.tanh(s.l1(x)[:, None] + s.l2(d[6][i])))[..., 0]] if LANCER else []), 1) if FRAPPER else Fn.pad(torch.cat([g, ps], 1), (0, m - 9 - 2 * n), value=-1e9))
-        if len(j): x = (s.sa if DEUX else s.av)(S[j], T[j], O[j], mt[j], mo[j])[1]; z = z.index_put((j,), Fn.pad(s.sans(x), (0, m - SO), value=-1e9))
+        if len(i): t, x = s.av(S[i], T[i], O[i], mt[i], mo[i], 0 if s.E is None else s.E[d[-1][i], 0]); ps = s.p2(torch.tanh(s.p1(torch.cat([x[:, None].expand(-1, n, -1), t], 2)))).masked_fill(~mt[i][..., None], -1e9).flatten(1); g = s.port(x); z = z.index_put((i,), torch.cat([Fn.pad(torch.cat([g[:, :9], ps], 1), (0, KF - 9 - 2 * n), value=-1e9), g[:, 9:]] + ([s.l3(torch.tanh(s.l1(x)[:, None] + s.l2(d[6][i])))[..., 0]] if LANCER else []), 1) if FRAPPER else Fn.pad(torch.cat([g, ps], 1), (0, m - 9 - 2 * n), value=-1e9))
+        if len(j): x = (s.sa if DEUX else s.av)(S[j], T[j], O[j], mt[j], mo[j], 0 if s.E is None else s.E[d[-1][j], 1])[1]; z = z.index_put((j,), Fn.pad(s.sans(x), (0, m - SO), value=-1e9))
         return z
 class Valeur(nn.Module):
     def __init__(s, marges=False): super().__init__(); s.t = Tronc(marges); s.v = nn.Linear(D2, 1)
@@ -39,6 +40,7 @@ def charge(P, f):
             if a > 0: j = w.shape[1] - (2 * D1 if 'h1' in k else 0); w = torch.cat([w[:, :j], torch.zeros(len(b), a), w[:, j:]], 1)   # des poids d'avant les marges ou les courses : les nouvelles entrées partent de zéro
             if len(b) < n: w = torch.cat([w, torch.zeros(n - len(b), m)]); b = list(b) + [num('FRAPPER0', 0)] * (n - len(b))   # le choix « frapper » n'existait pas
             c.weight.copy_(w); c.bias.copy_(torch.tensor(b))
+def decale(W, e): e = np.asarray(e).reshape(2, -1); return {**W, **{k: (W[k][0], np.asarray(W[k][1]) + e[i]) for i, k in enumerate(('h1', 'b_h1'))}}   # les poids de l'attaque dans un style
 poids = lambda P: {k: (c.weight.detach().numpy(), c.bias.detach().numpy()) for k, c in couches(P).items()}
 def sauve(P, f): json.dump({k: [[round(float(v), 4) for v in w.ravel()], [round(float(v), 4) for v in b]] for k, (w, b) in poids(P).items()}, open(f + '.tmp', 'w')); os.replace(f + '.tmp', f)
 def lit(A): n = len(A); nt, no = A[:, FIXE], A[:, FIXE + 1]; mT, mO = max(1, int(nt.max())), int(no.max()); return (A[:, 2:2 + NS], A[:, 2 + NS:2 + NS + MT * NT].reshape(n, MT, NT)[:, :mT], A[:, 2 + NS + MT * NT:FIXE].reshape(n, MO, NO)[:, :mO], torch.arange(mT)[None] < nt[:, None], torch.arange(mO)[None] < no[:, None], (A[:, 0] > 0.5) & (A[:, 0] < 1.5)) + ((A[:, FIXE + 7:].reshape(n, NK, NC),) if LANCER else ()), A[:, 1].long()
