@@ -486,7 +486,7 @@ int match_taille(void) { return (int)sizeof(Match); }
 int match_eq(const Match *M) { return M->eq; }
 int64_t match_banque(const Cerveaux *C, const ReglagesM *R, int64_t g0, int n, double xa, double xd, double dmax, Match *out, int64_t max) { prepare(); Memoire m; memset(&m, 0, sizeof m); m.r = mul(g0 * 11 + 5); int64_t nl = 0;
   for (int q = 0; q < n; q++) { Match B; commence(&B, g0 + q, R); int prochain = 0; for (int t = 0; t < R->duree; t++) { const Partie *J = &B.J; if (t >= prochain && nl < max && !B.neuf && J->t % J->pas == 0 && J->c >= 0 && !J->attend && dist(&J->b, &A(J->c)) < 34 && J->b.x >= xa && J->b.x < xd) { double da = 1e9; for (int i = 0; i < J->ND; i++) da = mn(da, dist(&J->b, &Q(i))); if (da >= 150 && da < dmax) { out[nl++] = B; prochain = t + 120; } }
-      const int but = pas_match(&B, &m, C, R); if (but) engage(&B, 2 - but, R); } }
+      const int but = pas_match(&B, &m, C, R); if (but) { if (!R->entier && R->hasard >= 1) { Alea r = mul((g0 + q) * 77 + t); plein_jeu(&B, &r, R); } else engage(&B, 2 - but, R); } } }   /* hasard = 1 : jamais d'engagement, même après un but (31 décembre 2026 : plus une attaque marquait sur engagement, plus elle s'entraînait aux engagements) */
   return nl; }
 /* ce que risque l'équipe qui perd le ballon en (x, y), son but étant à gauche : la part de ces pertes suivies d'un but encaissé dans les 5 secondes, ajustée à la main sur 84 663 pertes de match-7 (20 % devant le but, 4 à 7 % dans l'axe à 200 ou 300 px, 1 à 3 % ailleurs dans son camp) */
 static double danger(double x, double y) { const double dy = mx(0, fabs(y) - 75), d = HYP(x + FW, dy); return 0.25 * exp(-d / 60) + 0.06 * exp(-d / 700) * (1 - 0.5 * mn(1, dy / 150)); }
