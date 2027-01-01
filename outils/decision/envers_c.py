@@ -9,6 +9,7 @@ PHOTOS (1) : 0, plus de photos d'attaques du professeur, seulement de vrais mome
 RAPPEL (0) : là où une ancienne attaque (REFS) fait encore mieux que la nôtre contre une défense, poids d'un rappel de ses choix, sur les situations que nous y rencontrons ;
 STYLE (0) : 1, l'attaque sait contre quelle défense elle joue : un style par défense (un décalage de la première couche), le reste du réseau est commun. Mesure de ce qu'on gagnerait à reconnaître la tactique d'en face (31 décembre 2026) ;
 TETES (0) : 1, la note a une tête par défense : elle sait contre qui on joue, l'attaque non. Sans cela elle surestime l'attaque contre les défenses les plus dures (50 millièmes en six secondes) et la sous-estime contre les faciles (31 décembre 2026) ; PLANCHER (0,15) : part minimale d'une défense facile (DUR) ;
+MAITRES : fichier {défense : numéro du maître dans REFS}. Sans lui, le maître d'une défense est celui qui réussit le mieux un petit test, refait par chaque machine : entre maîtres proches, le choix est du hasard et l'élève reçoit des consignes contradictoires (ligue-15, 1er janvier 2027). Avec lui, chaque défense a toujours le même maître, rappelé en permanence ;
 SIENS (0) : minutes ; les vrais moments joués contre une défense viennent de parties contre elle, refaites toutes les SIENS minutes (31 décembre 2026 : ils venaient de parties contre une seule défense tirée au hasard, et les défenses les plus dures n'étaient jamais travaillées là où elles gênent vraiment) ;
 DUR (0) : 1, l'attaque joue plus souvent contre les défenses contre qui elle marque le moins ; une défense désapprise revient donc d'elle-même (30 décembre 2026, contre la boucle pierre-feuille-ciseaux) ;
 CHOISIES (0) : lignes par pas d'apprentissage, choisies selon ce qu'elles apprennent (tire, dans equipe_c.py) ; 0 : toutes les lignes, par lots de LOT (sans ANCRE seulement) ;
@@ -24,8 +25,12 @@ def photos(z):
         except Exception as e: print('illisible', f, e); continue
         if len(m): m[:, 0] += d; d = int(m[:, 0].max()) + 1; P.append(p); M.append(m)
     return np.concatenate(P), np.concatenate(M)
+def reseau_de(f):
+    """un réseau d'attaque à la taille de son fichier (les maîtres peuvent être plus petits que l'élève)"""
+    N = json.load(open(f)); o = equipe_c.D1, equipe_c.D2; equipe_c.D1, equipe_c.D2 = len(N['t1'][1]), len(N['h1'][1]); P = Reseau(); equipe_c.D1, equipe_c.D2 = o; charge(P, f); return P
 def main():
-    fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0, VT = Reseau(), Reseau(), Valeur(MARGES); charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
+    fa, fd, S = sys.argv[1:4]; J = Jeu(); J.pas = int(num('PAS', 8)); rng = np.random.default_rng(GR); A, A0 = Reseau(), Reseau(); d_ = equipe_c.D1, equipe_c.D2; equipe_c.D1, equipe_c.D2 = 64, 256; VT = Valeur(MARGES); equipe_c.D1, equipe_c.D2 = d_;   # la note garde sa taille, même quand l'attaque est plus grande
+    charge(A, fa); charge(A0, E.get('BASE') or fa); K = num('K0', 120)
     with torch.no_grad():
         for c in (A.port, A.sans, A.p2, A.l3): c.weight *= num('BETA', 1); c.bias *= num('BETA', 1)
     TQ = num('TIREQ', .5); NO_ = E.get('NOTE'); SU2 = bool(NO_) and num('SUIT', 0) > 0; SU2 and [nn.init.zeros_(q) for q in VT.v.parameters()]; TE_ = num('TETES', 0) > 0; noms = [(lambda x: '@' + x[6:].replace('archive/', '').replace('-defense', '') if x.startswith('avant/') else '/'.join(x.split('/')[-2:]))(x[:-5]) for x in [fd] + [f for f in E.get('DEFS', '').split(',') if f]]; pos = [list(dict.fromkeys(noms)).index(x) for x in noms]; noms = list(dict.fromkeys(noms)); HW, HB = nn.Parameter(torch.zeros(len(noms), VT.v.in_features)), nn.Parameter(torch.zeros(len(noms))); ST_ = num('STYLE', 0) > 0; AS = {}
@@ -50,7 +55,7 @@ def main():
         return AS[pos[ix]]
     ICI = os.path.dirname(os.path.abspath(__file__)) + '/poids/match-'; f6 = (J.equipe(lit_j(ICI + '6-attaque.json')), J.defense(lit_j(ICI + '6-defense.json'))); d5 = J.defense(lit_j(ICI + '5-defense.json')); RB = J.reglages_match(3, 1800, entier=False, hasard=.8, ouvert=.6, avance=True); BR = [(n, J.banque(f6, f6, RB, 9790000, 1600, **a), k) for n, a, k in (('sortir', dict(xa=-1e9, xd=-300., dmax=350.), dict(xs=50., duree=600)), ('marquer', dict(xa=100., xd=1e9, dmax=1e9), dict(xs=1e9, duree=720)))]
     cout = dict(laisse=num('LAISSE', 0.003), dedit=num('DEDIT', 0.005), choc=num('CHOC', 0.005), duel=num('DUEL', 0), hasard=0.8, avance=True); N, MG = int(num('ATTAQUES', 3000)), int(num('MARGE', 150)); NA, LA, LAX = int(num('ANCRAGE', 40)), num('ANCRE', 1), num('ANCREX', .3); EP, LOT, KL, ENT = int(num('EPOQUES', 2)), int(num('LOT', 8192)), num('KL', .02), num('ENT', .003); g15, lam = num('GAMMA', .99), num('LAMBDA', .95); g = (600 + GR) * 1000000000
-    FR, RE = num('FRONT', .3), num('REEL', 0); BQ, tb = None, -1e9; CH = int(num('CHOISIES', 0)); pas = 0; RP = J.reglages_match(3, 1800, entier=False, hasard=num('HASARD', .8), ouvert=.6, avance=True); DUR, su = num('DUR', 0) > 0, np.full(len(D), np.nan); SANS = num('PHOTOS', 1) == 0; RF, manque = [J.equipe(lit_j(f)) for f in E.get('REFS', '').split(',') if f], None; RAP, meil, LR_ = num('RAPPEL', 0), None, []; RN = [(lambda P: (charge(P, f), P)[1])(Reseau()) for f in E.get('REFS', '').split(',') if f] if RAP else []
+    FR, RE = num('FRONT', .3), num('REEL', 0); BQ, tb = None, -1e9; CH = int(num('CHOISIES', 0)); pas = 0; RP = J.reglages_match(3, 1800, entier=False, hasard=num('HASARD', .8), ouvert=.6, avance=True); DUR, su = num('DUR', 0) > 0, np.full(len(D), np.nan); SANS = num('PHOTOS', 1) == 0; RF, manque = [J.equipe(lit_j(f)) for f in E.get('REFS', '').split(',') if f], None; RAP, meil, LR_ = num('RAPPEL', 0), None, []; RN = [reseau_de(f) for f in E.get('REFS', '').split(',') if f] if RAP else []; MTR = lit_j(E['MAITRES']) if E.get('MAITRES') else {}
     def qui():   # l'adversaire suivant : au hasard, ou plus souvent ceux contre qui l'attaque marque le moins (DUR), pour ne rien désapprendre
         if not DUR: return int(rng.integers(len(D)))
         m = np.nan_to_num(su, nan=0.); w = np.maximum(num('PLANCHER', .15), 1 - m / max(m.max(), 1e-6)); w = w if manque is None else np.maximum(w, manque); return int(rng.choice(len(D), p=w / w.sum()))
@@ -61,9 +66,10 @@ def main():
         if ix not in BX or time.time() - BX[ix][0] > SI: BX[ix] = (time.time(), J.banque((ap(ix), D[ix]), (ap(ix), D[ix]), RP, g, NBX, xa=RX, xd=1e9, dmax=1e9)); g += NBX
         return BX[ix][1]
     def rappelle(ix, X):   # garde des situations rencontrées contre une défense oubliée, avec ce que l'ancienne attaque y ferait
-        if not RAP or manque is None or manque[ix] < .1: return
+        km = MTR.get(noms[pos[ix]]) if MTR else None if manque is None or manque[ix] < .1 else meil[ix]
+        if not RAP or km is None: return
         Y = np.concatenate(X); Y = Y[Y[:, 0] < 1.5]; Y = torch.from_numpy(Y[rng.permutation(len(Y))[:12000]]); e, _ = lit(Y)
-        with torch.no_grad(): LR_.append((Y, torch.log_softmax(RN[meil[ix]](e), 1), torch.full((len(Y),), float(min(1., manque[ix] / .3)))))
+        with torch.no_grad(): LR_.append((Y, torch.log_softmax(RN[km](e), 1), torch.full((len(Y),), 1. if MTR else float(min(1., manque[ix] / .3)))))
     def prends(ids, k, n): z = ids[(m[ids, 1] <= k) & (m[ids, 1] >= FR * k)]; return ph[rng.choice(z, n)] if len(z) else None
     def mesure():
         a = enA(); t = []; st = rng.bit_generator.state; rng.bit_generator.state = np.random.default_rng(5).bit_generator.state
